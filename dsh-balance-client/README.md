@@ -1,6 +1,6 @@
 # dsh-balance-client
 
-DCCH 的本地 Web 客户端、Node 服务、RoleChat 集成与 Android WebView 源码。
+DeepSeek Character Creation Harness 的本地 Web 客户端、Node 服务、RoleChat 集成与 Android WebView 源码。
 
 完整运行说明见仓库根目录 [README.md](../README.md)。
 

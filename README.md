@@ -1,6 +1,6 @@
 # DeepSeek Character Creation Harness
 
-DCCH（DeepSeek Character Creation Harness）是一个面向角色创作与数值评估的本地工作台：
+DeepSeek Character Creation Harness 是一个面向角色创作与数值评估的本地工作台：
 
 - 角色评估：输出 / 辅助 / 生存三轴、i+j 天梯、专武与套装
 - LLM 创作工作区：角色草稿 / 角色卡草稿、工具调用、联网搜索

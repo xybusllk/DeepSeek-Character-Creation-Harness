@@ -3,7 +3,7 @@
   "version": "2.4.0",
   "private": true,
   "type": "module",
-  "description": "DCCH：角色评估、LLM 创作工作区与 RoleChat 角色对话的本地工作台",
+  "description": "DeepSeek Character Creation Harness：角色评估、LLM 创作工作区与 RoleChat 角色对话的本地工作台",
   "license": "MIT",
   "engines": {
     "node": ">=22"
