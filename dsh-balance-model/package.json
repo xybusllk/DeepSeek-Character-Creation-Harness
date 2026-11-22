@@ -26,5 +26,5 @@
     "test": "node test/smoke.mjs",
     "test:consistency": "node test/consistency.mjs"
   },
-  "license": "MIT"
+  "license": "PolyForm-Noncommercial-1.0.0"
 }

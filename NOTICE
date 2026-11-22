@@ -1,0 +1,52 @@
+# NOTICE
+
+DeepSeek Character Creation Harness  
+Copyright (c) 2026 WaningOath Dev and contributors
+
+This repository contains components under different licenses. The root
+`LICENSE` covers source code under the PolyForm Noncommercial License 1.0.0.
+Creative content is covered by `LICENSE-CONTENT` under CC BY-NC 4.0.
+
+## Third-party components
+
+### jsQR
+
+- Path: `dsh-balance-client/public/rolechat/vendor/jsQR.js`
+- License: Apache License 2.0
+- License text: `dsh-balance-client/public/rolechat/vendor/jsQR-LICENSE.txt`
+
+### qrcode-generator
+
+- Paths: `dsh-balance-client/public/rolechat/vendor/qrcode.js`,
+  `qrcode_UTF8.js`
+- Copyright (c) 2009-2011 Kazuhiko Arase
+- License: MIT
+- The word "QR Code" is a registered trademark of DENSO WAVE INCORPORATED.
+
+### RoleChat web client
+
+- Path: `dsh-balance-client/public/rolechat/`
+- The embedded RoleChat web client is derived from the RoleChat project.
+  Copyright and license remain with its original authors.
+- It is included for integration and is not relicensed by this project.
+- Redistributors must comply with the upstream terms. If the upstream
+  distribution does not include an explicit license, obtain permission before
+  redistributing this directory.
+
+### Desktop and Android icons
+
+- Paths: `build/icon.ico`, `dsh-balance-client/build/icon.ico`,
+  `dsh-balance-client/android/app/src/main/res/mipmap-*/ic_launcher.png`
+- Generated for this project from `build/make-icon.py`.
+- The icon generator uses a glyph from the system font Microsoft YaHei; no font
+  file is distributed in this repository.
+
+## Project licenses
+
+- Source code: PolyForm Noncommercial License 1.0.0 — `LICENSE`
+- Game content: CC BY-NC 4.0 — `LICENSE-CONTENT`,
+  `LICENSES/CC-BY-NC-4.0.txt`
+- Third-party components: their respective licenses above.
+
+Commercial use of project code or content requires separate written permission
+from the relevant copyright holder.

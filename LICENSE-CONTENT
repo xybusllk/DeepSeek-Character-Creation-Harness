@@ -1,0 +1,42 @@
+# Game Content License
+
+DeepSeek Character Creation Harness — Game Content  
+Copyright (c) 2026 WaningOath Dev and contributors
+
+Unless a file or directory states otherwise, the following content is licensed
+under the **Creative Commons Attribution-NonCommercial 4.0 International
+License** (`CC-BY-NC-4.0`):
+
+- `data/` — character profiles, skills, effects, weapons, gear sets, story
+  text, world settings and numeric tables
+- `workspace-context.json` — generated world/character context
+- `leaderboard.json` — generated evaluation data
+- documentation, lore, artwork, icons and audio created for this project
+- other non-code creative content in this repository
+
+License summary:
+
+- You may copy, modify, adapt and share the content for non-commercial
+  purposes.
+- You must give appropriate credit, provide a link to the license, and indicate
+  whether changes were made.
+- You may not use the content for commercial advantage or monetary
+  compensation.
+
+Full license text:
+
+- [CC BY-NC 4.0 legal code](LICENSES/CC-BY-NC-4.0.txt)
+- https://creativecommons.org/licenses/by-nc/4.0/
+
+Commercial use requires separate written permission from the copyright holder.
+
+The source code is licensed separately under the PolyForm Noncommercial
+License 1.0.0. Third-party components retain their own licenses; see
+[NOTICE](NOTICE).
+
+Attribution:
+
+- Project: DeepSeek Character Creation Harness
+- Maintainer: xybusllk
+- World and character contributions: 宪法号五等风帆护卫舰
+- Full credits: [CREDITS.md](CREDITS.md)

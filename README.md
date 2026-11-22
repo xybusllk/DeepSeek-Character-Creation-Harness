@@ -21,9 +21,13 @@ DeepSeek Character Creation Harness 是一个在开发过程中使用 AI 辅助�
 ├── dsh-balance-model/      # 角色三轴评估模型
 ├── data/                   # 角色、特效、武器、套装、表格数据
 ├── build/                  # 桌面图标
+├── LICENSES/               # CC BY-NC 4.0 等许可证全文
+├── LICENSE                 # 代码许可证：PolyForm Noncommercial 1.0.0
+├── LICENSE-CONTENT         # 游戏内容许可证：CC BY-NC 4.0
+├── NOTICE                  # 第三方组件与商标说明
+├── CREDITS.md              # 贡献者与署名
 ├── build-workspace-context.mjs
 ├── CHANGELOG.md
-├── LICENSE
 └── package.json
 ```
 
@@ -97,10 +101,22 @@ Android 的 `android/app/src/main/assets/` 是构建生成目录，源码快照�
 
 ## 许可
 
-除非具体文件或目录另有说明，本项目源代码采用 **MIT License**，见 [LICENSE](LICENSE)。
+本项目是 **source-available**，不是 OSI 定义的开源项目。代码与游戏内容使用不同许可证。
 
-MIT 允许使用、复制、修改、合并、发布、再许可和销售本软件，但要求保留版权声明与许可声明，并且不提供任何担保。
+| 范围 | 许可证 |
+|---|---|
+| 源代码：`dsh-balance-client/**`、`dsh-balance-model/**`、构建脚本 | [PolyForm Noncommercial 1.0.0](LICENSE) |
+| 游戏内容：`data/**`、`workspace-context.json`、`leaderboard.json`、剧情/设定/文档/美术等 | [CC BY-NC 4.0](LICENSE-CONTENT) |
+| `public/rolechat/vendor/**` 第三方库 | 各自原许可证，见 [NOTICE](NOTICE) |
+| `public/rolechat/**` 内嵌 RoleChat Web 客户端 | 原项目许可证；本项目不重新授权 |
 
-《未尽之誓》的角色、剧情、美术、音频等游戏内容，以及 `public/rolechat/vendor/` 下的第三方组件，不自动适用 MIT；其权利与许可分别归各自权利人所有。再分发或商用前应确认相应授权。
+核心限制：
 
-本项目为独立开源项目，与深度求索（DeepSeek）官方无隶属、赞助或背书关系。DeepSeek、RoleChat 等名称仅用于说明集成对象。
+- 允许个人使用、研究、修改、闭源修改和非商业分发
+- **不允许商业使用**，包括付费会员、订阅、卖额度、付费托管服务等
+- 商业使用需要单独取得版权所有者的书面授权
+
+项目代码与内容包含制作组成员贡献；贡献授权与署名见 [CREDITS.md](CREDITS.md)。  
+第三方组件、字体与 RoleChat 客户端不自动适用本项目许可证，详见 [NOTICE](NOTICE)。
+
+本项目为独立项目，与深度求索（DeepSeek）官方无隶属、赞助或背书关系。DeepSeek、RoleChat 等名称仅用于说明集成对象。
