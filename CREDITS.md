@@ -10,10 +10,13 @@
 
 - 宪法号五等风帆护卫舰 — world setting, character and skill contributions
 
+## Project components
+
+- RoleChat — original roleplay web client by xybusllk; integrated into this
+  project and covered by the project code license
+
 ## Third-party
 
-- RoleChat — embedded roleplay web client; copyright remains with its original
-  authors
 - jsQR — Apache License 2.0
 - qrcode-generator — Copyright (c) 2009-2011 Kazuhiko Arase, MIT License
 - Microsoft YaHei — system font used only to render the project icon; no font

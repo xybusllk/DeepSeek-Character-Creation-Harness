@@ -108,7 +108,7 @@ Android 的 `android/app/src/main/assets/` 是构建生成目录，源码快照�
 | 源代码：`dsh-balance-client/**`、`dsh-balance-model/**`、构建脚本 | [PolyForm Noncommercial 1.0.0](LICENSE) |
 | 游戏内容：`data/**`、`workspace-context.json`、`leaderboard.json`、剧情/设定/文档/美术等 | [CC BY-NC 4.0](LICENSE-CONTENT) |
 | `public/rolechat/vendor/**` 第三方库 | 各自原许可证，见 [NOTICE](NOTICE) |
-| `public/rolechat/**` 内嵌 RoleChat Web 客户端 | 原项目许可证；本项目不重新授权 |
+| `public/rolechat/**`（不含 vendor） | RoleChat 集成代码（原创） | [PolyForm Noncommercial 1.0.0](LICENSE) |
 
 核心限制：
 
@@ -117,6 +117,6 @@ Android 的 `android/app/src/main/assets/` 是构建生成目录，源码快照�
 - 商业使用需要单独取得版权所有者的书面授权
 
 项目代码与内容包含制作组成员贡献；贡献授权与署名见 [CREDITS.md](CREDITS.md)。  
-第三方组件、字体与 RoleChat 客户端不自动适用本项目许可证，详见 [NOTICE](NOTICE)。
+第三方组件与字体不自动适用本项目许可证，详见 [NOTICE](NOTICE)。
 
 本项目为独立项目，与深度求索（DeepSeek）官方无隶属、赞助或背书关系。DeepSeek、RoleChat 等名称仅用于说明集成对象。

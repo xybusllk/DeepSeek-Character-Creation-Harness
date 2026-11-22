@@ -23,15 +23,16 @@ Creative content is covered by `LICENSE-CONTENT` under CC BY-NC 4.0.
 - License: MIT
 - The word "QR Code" is a registered trademark of DENSO WAVE INCORPORATED.
 
-### RoleChat web client
+### RoleChat
 
 - Path: `dsh-balance-client/public/rolechat/`
-- The embedded RoleChat web client is derived from the RoleChat project.
-  Copyright and license remain with its original authors.
-- It is included for integration and is not relicensed by this project.
-- Redistributors must comply with the upstream terms. If the upstream
-  distribution does not include an explicit license, obtain permission before
-  redistributing this directory.
+- RoleChat is an original roleplay web client created by the project maintainer
+  (WaningOath Dev / xybusllk). It was previously unpublished and the standalone
+  original is no longer distributed separately.
+- The integrated RoleChat code is licensed under the PolyForm Noncommercial
+  License 1.0.0 as part of this project.
+- Third-party libraries under `public/rolechat/vendor/` remain under their own
+  licenses.
 
 ### Desktop and Android icons
 
