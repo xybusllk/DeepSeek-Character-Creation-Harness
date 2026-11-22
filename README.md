@@ -1,6 +1,6 @@
 # DeepSeek Character Creation Harness
 
-DeepSeek Character Creation Harness 是一个面向角色创作与数值评估的本地工作台：
+DeepSeek Character Creation Harness 是一个在开发过程中使用 AI 辅助、面向角色创作与游戏化数值评估的本地工作台。
 
 - 角色评估：输出 / 辅助 / 生存三轴、i+j 天梯、专武与套装
 - LLM 创作工作区：角色草稿 / 角色卡草稿、工具调用、联网搜索
@@ -8,8 +8,10 @@ DeepSeek Character Creation Harness 是一个面向角色创作与数值评估�
 - 世界观隔离：内置《未尽之誓》与独立导入世界观
 - 本地服务：Node 22+；桌面端通过 Electron 启动，Android 通过 WebView 离线运行
 
-> 这是源码快照，不包含 `release/`、APK、Electron 运行时、Android 构建中间产物或任何 API Key。  
-> 角色评估模型不是 DPR/战斗模拟器，具体边界见 `dsh-balance-model/README.md`。
+> 本仓库是源码快照，不包含 `release/`、APK、Electron 运行时、Android 构建中间产物或任何 API Key。  
+> 提交 PR 时，变更不应包含密钥、签名文件、构建产物或本机路径。贡献者可使用任意 AI Agent 协助生成并检查源码快照。
+
+角色评估模型不是 DPR / 战斗模拟器，具体边界见 `dsh-balance-model/README.md`。
 
 ## 目录结构
 
@@ -25,7 +27,7 @@ DeepSeek Character Creation Harness 是一个面向角色创作与数值评估�
 └── package.json
 ```
 
-`dsh-balance-client/server.mjs` 通过相对路径引用 `../dsh-balance-model`，模型默认从仓库根目录的 `data/` 读取数据，因此请保持这三个目录同级。
+`dsh-balance-client/server.mjs` 通过相对路径引用 `../dsh-balance-model`，模型默认从仓库根目录的 `data/` 读取数据，因此这三个目录需要保持同级。
 
 ## 运行
 
@@ -75,7 +77,7 @@ node dsh-balance-client/build-leaderboard.mjs
 
 ## 桌面端与 Android 构建（可选）
 
-源码不附带 Electron / Android 工具链。构建脚本需要外部提供的 Electron、`@electron/packager`、Android SDK Build Tools 与签名文件，并通过环境变量指定，避免在仓库中写入本机路径或密码。
+源码不附带 Electron / Android 工具链。构建脚本通过环境变量接收外部提供的 Electron、`@electron/packager`、Android SDK Build Tools 与签名文件，避免在仓库中写入本机路径或密码。
 
 ```powershell
 $env:MD_VIEWER_ROOT = "C:\path\to\electron-and-android-toolchain"
@@ -91,10 +93,14 @@ node dsh-balance-client\build-android.mjs
 
 Android 的 `android/app/src/main/assets/` 是构建生成目录，源码快照不包含它；`build-android.mjs` 会从 `public/`、`data/` 和 `android/offline-entry.mjs` 重新生成。
 
-如果不准备重新打包，直接运行 Node 服务即可。
+不重新打包时，直接运行 Node 服务即可。
 
 ## 许可
 
-MIT。见 [LICENSE](LICENSE)。
+除非具体文件或目录另有说明，本项目源代码采用 **MIT License**，见 [LICENSE](LICENSE)。
 
-本项目与 DeepSeek 官方无隶属关系；DeepSeek、RoleChat 等名称仅用于说明集成对象。
+MIT 允许使用、复制、修改、合并、发布、再许可和销售本软件，但要求保留版权声明与许可声明，并且不提供任何担保。
+
+《未尽之誓》的角色、剧情、美术、音频等游戏内容，以及 `public/rolechat/vendor/` 下的第三方组件，不自动适用 MIT；其权利与许可分别归各自权利人所有。再分发或商用前应确认相应授权。
+
+本项目为独立开源项目，与深度求索（DeepSeek）官方无隶属、赞助或背书关系。DeepSeek、RoleChat 等名称仅用于说明集成对象。
