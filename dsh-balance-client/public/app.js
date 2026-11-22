@@ -1,0 +1,4217 @@
+const $ = (sel, root = document) => root.querySelector(sel)
+const $$ = (sel, root = document) => [...root.querySelectorAll(sel)]
+
+document.addEventListener('pointerdown', event => {
+  if (window.matchMedia?.('(prefers-reduced-motion: reduce)').matches) return
+  const target = event.target.closest?.('.btn, .icon-btn, .tab')
+  if (!target || target.disabled) return
+  const rect = target.getBoundingClientRect()
+  const ripple = document.createElement('span')
+  ripple.className = 'ripple'
+  ripple.style.left = `${event.clientX - rect.left}px`
+  ripple.style.top = `${event.clientY - rect.top}px`
+  target.appendChild(ripple)
+  window.setTimeout(() => ripple.remove(), 600)
+})
+
+// Android WebView on file:// can expose localStorage as a SecurityError. Keep
+// the app usable (and still persist when the platform allows it) via a safe
+// wrapper, instead of letting a top-level storage access kill every listener.
+const memoryStore = new Map()
+function storeGet(key) {
+  try { return window.localStorage?.getItem(key) ?? memoryStore.get(key) ?? null } catch { return memoryStore.get(key) ?? null }
+}
+function storeSet(key, value) {
+  memoryStore.set(key, String(value))
+  try { window.localStorage?.setItem(key, String(value)) } catch { /* file:// without DOM storage */ }
+}
+function storeRemove(key) {
+  memoryStore.delete(key)
+  try { window.localStorage?.removeItem(key) } catch { /* ignore */ }
+}
+const sessionStore = {
+  get(key) { try { return window.sessionStorage?.getItem(key) ?? null } catch { return null } },
+  set(key, value) { try { window.sessionStorage?.setItem(key, value) } catch { /* ignore */ } },
+}
+
+window.__WO_ERRORS__ = []
+window.addEventListener('error', event => {
+  const message = event?.message || '页面脚本错误'
+  window.__WO_ERRORS__.push(message)
+  try {
+    console.error('[WO]', message, event?.filename, event?.lineno)
+    let node = document.getElementById('wo-fatal')
+    if (!node) {
+      node = document.createElement('div')
+      node.id = 'wo-fatal'
+      node.style.cssText = 'position:fixed;left:8px;right:8px;bottom:8px;z-index:99999;padding:8px 10px;background:#fff1f2;color:#a40e1a;border:1px solid #f1b8bd;border-radius:8px;font:12px/1.4 sans-serif;white-space:pre-wrap'
+      document.body?.appendChild(node)
+    }
+    node.textContent = `页面脚本错误：${message}`
+  } catch { /* ignore */ }
+})
+
+const state = {
+  presets: null,
+  characters: [],
+  board: null,
+  lastCharacter: null,
+  lastCustom: null,
+  customSource: null,
+  customMatrix: null,
+  chat: {
+    messages: [],
+    ui: [],
+    context: null,
+    reviewContext: null,
+    busy: false,
+    usage: { prompt: 0, completion: 0, cached: 0, totalCached: 0, totalPrompt: 0, calls: 0 },
+    contextWindow: 128000,
+  },
+  mode: storeGet('balance.mode') === 'compatible' ? 'compatible' : 'quick',
+  workspaceMode: storeGet('balance.workspace.mode') === 'card' ? 'card' : 'character',
+  filters: {
+    build: '0+0',
+    role: '主C',
+    mode: '全部',
+    generation: '全部',
+    rarity: '5★',
+  },
+  llm: {
+    baseUrl: storeGet('balance.llm.baseUrl') || 'https://api.deepseek.com/v1',
+    model: storeGet('balance.llm.model') || 'deepseek-chat',
+    apiKey: storeGet('balance.llm.apiKey') || '',
+    effort: storeGet('balance.llm.effort') || 'high',
+  },
+  llmValidated: storeGet('balance.llm.validated') === '1',
+  webSearch: storeGet('balance.llm.webSearch') === '1',
+  rolechatKeyMode: storeGet('balance.rolechat.keyMode') === 'separate' ? 'separate' : 'shared',
+  rolechatPlayer: (() => {
+    try {
+      const value = JSON.parse(storeGet('balance.rolechat.player') || '{}')
+      return { name: String(value.name || ''), gender: String(value.gender || ''), persona: String(value.persona || '') }
+    } catch {
+      return { name: '', gender: '', persona: '' }
+    }
+  })(),
+  rolechatReady: false,
+  pendingRoleCard: null,
+  roleCardImage: '',
+  roleCardMusicName: '',
+  workdir: {
+    root: storeGet('balance.workdir.root') || '',
+    permission: storeGet('balance.workdir.permission') === 'workspaceWrite' ? 'workspaceWrite' : 'readOnly',
+    status: '',
+  },
+  world: {
+    id: storeGet('balance.world.id') || 'wanyingoath',
+    worlds: [],
+    draftId: '',
+    draftName: '',
+    draftContent: '',
+    chat: { messages: [], ui: [], busy: false },
+  },
+}
+
+const ELEMENT_LABELS = {
+  wind: '风', fire: '火', ice: '冰', lightning: '雷', physical: '物理',
+  resonance: '共振', liye: '离谒', aria: '咏叹',
+}
+const WEAPON_LABELS = {
+  gun: '配枪', dao: '单刀', sword: '长剑', focus: '施术仪',
+}
+
+async function api(path, options = {}) {
+  const response = await fetch(path, {
+    headers: { 'content-type': 'application/json' },
+    ...options,
+  })
+  const value = await response.json().catch(() => ({}))
+  if (!response.ok) {
+    const error = new Error(value.error || `HTTP ${response.status}`)
+    error.payload = value
+    throw error
+  }
+  return value
+}
+
+function escapeHtml(value) {
+  return String(value ?? '')
+    .replace(/&/g, '&amp;')
+    .replace(/</g, '&lt;')
+    .replace(/>/g, '&gt;')
+    .replace(/"/g, '&quot;')
+}
+
+function autoGrow(textarea) {
+  if (!textarea) return
+  textarea.style.height = 'auto'
+  textarea.style.height = `${Math.max(46, textarea.scrollHeight)}px`
+}
+
+function syncAutoGrow(root = document) {
+  for (const textarea of $$('textarea.auto-grow', root)) autoGrow(textarea)
+}
+
+function option(value, label, selected = false) {
+  return `<option value="${escapeHtml(value)}"${selected ? ' selected' : ''}>${escapeHtml(label)}</option>`
+}
+
+function fillSelect(select, values, { valueKey = null, labelKey = null, placeholder = '' } = {}) {
+  if (!select) return
+  select.innerHTML = placeholder ? option('', placeholder) : ''
+  for (const item of values) {
+    const value = valueKey ? item[valueKey] : item
+    const label = labelKey ? item[labelKey] : item
+    select.insertAdjacentHTML('beforeend', option(value, label))
+  }
+}
+
+function buildOptions() {
+  const values = []
+  for (let eidolon = 0; eidolon <= 6; eidolon += 1) {
+    for (let weapon = 0; weapon <= 5; weapon += 1) {
+      values.push({ value: `${eidolon}+${weapon}`, label: `${eidolon}+${weapon}` })
+    }
+  }
+  return values
+}
+
+function parseBuild(value) {
+  const [eidolon, weapon] = String(value || '6+5').split('+').map(Number)
+  return {
+    eidolon: Number.isFinite(eidolon) ? eidolon : 0,
+    weapon: Number.isFinite(weapon) ? weapon : 0,
+  }
+}
+
+function elementLabel(value) {
+  return String(value || '').split('/').map(part => ELEMENT_LABELS[part] || part).join('/') || '未选属性'
+}
+
+function weaponLabel(value) {
+  return WEAPON_LABELS[value] || value || '未选武器'
+}
+
+function generationTag(label) {
+  const key = String(label || '')
+  const cls = key === 'G1' ? 'g1' : key === 'G2' ? 'g2' : key === 'G3' ? 'g3' : key === '非C' ? 'nonc' : ''
+  return `<span class="tag ${cls}">${escapeHtml(key)}</span>`
+}
+
+function energyText(skill) {
+  const parts = []
+  if (Number(skill.energyGain) > 0) parts.push(`回 ${Number(skill.energyGain)}`)
+  if (Number(skill.energyCost) > 0) parts.push(`耗 ${Number(skill.energyCost)}`)
+  return parts.length ? parts.join(' / ') : '—'
+}
+
+function scoreCard(label, value, cls = '') {
+  const width = Math.max(0, Math.min(100, Number(value) / 3))
+  return `<div class="score-card ${cls}">
+    <div class="label">${escapeHtml(label)}</div>
+    <div class="value">${Number(value).toFixed(1)}</div>
+    <div class="bar"><i style="--w:${width}%; width:${width}%"></i></div>
+  </div>`
+}
+
+function scorePlot(scores = {}) {
+  return `<div class="plot-card">
+    <div class="plot-head">
+      <strong>三轴三维分布</strong>
+      <span>输出 X · 辅助 Y · 生存 Z　拖动旋转</span>
+    </div>
+    <canvas class="score-3d" role="img" aria-label="输出、辅助、生存三轴三维分布图"></canvas>
+  </div>`
+}
+
+function initScorePlot(canvas, scores = {}) {
+  if (!canvas) return
+  const values = {
+    output: Math.max(0, Math.min(1, Number(scores.output ?? 0) / 300)),
+    support: Math.max(0, Math.min(1, Number(scores.support ?? 0) / 300)),
+    survival: Math.max(0, Math.min(1, Number(scores.survival ?? 0) / 300)),
+  }
+  canvas._woScores = values
+  canvas._woYaw = 0.35
+  canvas._woPitch = 0.55
+  canvas._woDragging = false
+
+  const draw = () => {
+    const rect = canvas.getBoundingClientRect()
+    const width = Math.max(260, rect.width || canvas.parentElement?.clientWidth || 320)
+    const height = 260
+    const dpr = Math.min(window.devicePixelRatio || 1, 2)
+    if (canvas.width !== Math.round(width * dpr) || canvas.height !== Math.round(height * dpr)) {
+      canvas.width = Math.round(width * dpr)
+      canvas.height = Math.round(height * dpr)
+    }
+    const ctx = canvas.getContext('2d')
+    if (!ctx) return
+    ctx.setTransform(dpr, 0, 0, dpr, 0, 0)
+    ctx.clearRect(0, 0, width, height)
+    const style = getComputedStyle(canvas)
+    const accent = style.getPropertyValue('--accent').trim() || '#2f5bce'
+    const text = style.getPropertyValue('--text-soft').trim() || '#5d6470'
+    const faint = style.getPropertyValue('--text-faint').trim() || '#8a93a3'
+    const border = style.getPropertyValue('--border').trim() || '#e3e7ee'
+    const green = '#3e9b68'
+    const purple = '#7c5cd6'
+
+    const cx = width / 2
+    const cy = height * 0.58
+    const scale = Math.min(width * 0.31, height * 0.42)
+    const yaw = canvas._woYaw
+    const pitch = canvas._woPitch
+    const project = (x, y, z) => {
+      const xr = x * Math.cos(yaw) - z * Math.sin(yaw)
+      const zr = x * Math.sin(yaw) + z * Math.cos(yaw)
+      const depth = (xr + zr) / 2
+      return {
+        x: cx + (xr - zr) * 0.866 * scale,
+        y: cy + (depth * Math.sin(pitch) - y * Math.cos(pitch)) * scale,
+      }
+    }
+
+    const drawLine = (a, b, color, dash = []) => {
+      ctx.save()
+      ctx.beginPath()
+      ctx.strokeStyle = color
+      ctx.lineWidth = 1
+      ctx.setLineDash(dash)
+      ctx.moveTo(a.x, a.y)
+      ctx.lineTo(b.x, b.y)
+      ctx.stroke()
+      ctx.restore()
+    }
+    const gridColor = `${border}`
+    for (let i = 0; i <= 4; i += 1) {
+      const t = i / 4
+      drawLine(project(0, 0, t), project(1, 0, t), gridColor)
+      drawLine(project(t, 0, 0), project(t, 0, 1), gridColor)
+      drawLine(project(1, 0, t), project(1, 1, t), `${border}99`)
+      drawLine(project(0, t, 1), project(1, t, 1), `${border}99`)
+    }
+
+    const origin = project(0, 0, 0)
+    const xTip = project(1, 0, 0)
+    const yTip = project(0, 1, 0)
+    const zTip = project(0, 0, 1)
+    ctx.save()
+    ctx.lineWidth = 2
+    ctx.strokeStyle = accent
+    ctx.beginPath(); ctx.moveTo(origin.x, origin.y); ctx.lineTo(xTip.x, xTip.y); ctx.stroke()
+    ctx.strokeStyle = purple
+    ctx.beginPath(); ctx.moveTo(origin.x, origin.y); ctx.lineTo(yTip.x, yTip.y); ctx.stroke()
+    ctx.strokeStyle = green
+    ctx.beginPath(); ctx.moveTo(origin.x, origin.y); ctx.lineTo(zTip.x, zTip.y); ctx.stroke()
+    ctx.restore()
+
+    const label = (point, textValue, color) => {
+      ctx.save()
+      ctx.fillStyle = color
+      ctx.font = '600 12px sans-serif'
+      ctx.textAlign = 'center'
+      ctx.textBaseline = 'middle'
+      ctx.fillText(textValue, point.x, point.y)
+      ctx.restore()
+    }
+    label({ x: xTip.x + 14, y: xTip.y + 10 }, '输出', accent)
+    label({ x: yTip.x - 18, y: yTip.y - 8 }, '辅助', purple)
+    label({ x: zTip.x - 14, y: zTip.y + 10 }, '生存', green)
+
+    const point = project(values.output, values.support, values.survival)
+    const floor = project(values.output, 0, values.survival)
+    drawLine(point, floor, `${accent}88`, [4, 4])
+    drawLine(floor, project(values.output, 0, 0), `${accent}55`, [3, 4])
+    drawLine(floor, project(0, 0, values.survival), `${accent}55`, [3, 4])
+
+    ctx.save()
+    ctx.beginPath()
+    ctx.fillStyle = `${accent}22`
+    ctx.arc(point.x, point.y, 13, 0, Math.PI * 2)
+    ctx.fill()
+    ctx.beginPath()
+    ctx.fillStyle = accent
+    ctx.arc(point.x, point.y, 5, 0, Math.PI * 2)
+    ctx.fill()
+    ctx.fillStyle = text
+    ctx.font = '600 12px sans-serif'
+    ctx.textAlign = 'left'
+    ctx.textBaseline = 'middle'
+    ctx.fillText('当前评估', point.x + 17, point.y - 2)
+    ctx.fillStyle = faint
+    ctx.font = '11px sans-serif'
+    ctx.fillText(`输出 ${Number(scores.output ?? 0).toFixed(1)} · 辅助 ${Number(scores.support ?? 0).toFixed(1)} · 生存 ${Number(scores.survival ?? 0).toFixed(1)}`, 12, height - 12)
+    ctx.restore()
+  }
+
+  canvas._woDraw = draw
+  canvas.addEventListener('pointerdown', event => {
+    canvas._woDragging = true
+    canvas._woLastX = event.clientX
+    canvas._woLastY = event.clientY
+    canvas.setPointerCapture?.(event.pointerId)
+    canvas.style.cursor = 'grabbing'
+  })
+  canvas.addEventListener('pointermove', event => {
+    if (!canvas._woDragging) return
+    const dx = event.clientX - canvas._woLastX
+    const dy = event.clientY - canvas._woLastY
+    canvas._woLastX = event.clientX
+    canvas._woLastY = event.clientY
+    canvas._woYaw += dx * 0.008
+    canvas._woPitch = Math.max(0.15, Math.min(1.15, canvas._woPitch + dy * 0.006))
+    draw()
+  })
+  const end = () => {
+    canvas._woDragging = false
+    canvas.style.cursor = 'grab'
+  }
+  canvas.addEventListener('pointerup', end)
+  canvas.addEventListener('pointercancel', end)
+  canvas.style.cursor = 'grab'
+  draw()
+}
+
+function drawAllScorePlots() {
+  for (const canvas of $$('.score-3d')) {
+    if (canvas._woScores && canvas._woDraw) canvas._woDraw()
+  }
+}
+
+function skillTable(skills, modeLabel = '') {
+  if (!skills?.length) return '<p class="muted">未解析到技能。</p>'
+  return `<table class="skill-table">
+    <thead><tr><th>模态</th><th>位置</th><th>类型</th><th>技能</th><th>回能 / 耗能</th><th>简评</th></tr></thead>
+    <tbody>${skills.map(skill => `<tr>
+      <td>${escapeHtml(skill.mode || modeLabel || '默认')}</td>
+      <td>${escapeHtml(skill.slot)}</td>
+      <td>${escapeHtml(skill.type)}</td>
+      <td>${escapeHtml(skill.name)}</td>
+      <td class="energy">${escapeHtml(energyText(skill))}</td>
+      <td>${escapeHtml(skill.summary)}</td>
+    </tr>`).join('')}</tbody>
+  </table>`
+}
+
+function narrative(character) {
+  if (character.summary) return character.summary
+  const scores = character.scores || {}
+  const team = character.team || {}
+  const generation = character.generation || {}
+  return `${character.name}：定位 ${character.role || '未知'}，综合 ${scores.composite ?? '—'}（${scores.grade ?? '—'}），最强轴 ${scores.bestAxis || '—'}；团队依赖 ${team.dependency ?? '—'}/100；设计代际 ${generation.declared || '—'}，模型建议 ${generation.suggested || '—'}。`
+}
+
+function growthPanels(character) {
+  const growth = character.growth
+  if (!growth) return ''
+  const eidolons = growth.eidolons || []
+  const weapon = growth.weapon
+  const eidolonRows = eidolons.length
+    ? eidolons.map(item => `<div class="growth-line ${item.enabled ? '' : 'disabled'}"><strong>${item.rank}权 · ${escapeHtml(item.name)}</strong>：${escapeHtml(item.summary)}</div>`).join('')
+    : '<div class="growth-line">无权阶数据</div>'
+  const weaponRows = weapon
+    ? [
+      `<div class="growth-line"><strong>${escapeHtml(weapon.name)}</strong> · ${escapeHtml(weapon.mainStat)} / ${escapeHtml(weapon.subStat)}</div>`,
+      ...(weapon.tiers || []).map(tier => `<div class="growth-line ${tier.enabled ? '' : 'disabled'}"><strong>覆写 ${tier.rank} 阶</strong>：${escapeHtml(tier.summary)}</div>`),
+    ].join('')
+    : '<div class="growth-line">无专武数据</div>'
+  return `<div class="growth-grid">
+    <div class="growth-panel"><h4>权阶 · 每权阶提升</h4>${eidolonRows}</div>
+    <div class="growth-panel"><h4>专武 · 每覆写提升</h4>${weaponRows}</div>
+  </div>`
+}
+
+function advisoryPanels(character) {
+  const highlights = Array.isArray(character.highlights) ? character.highlights : []
+  const painPoints = Array.isArray(character.painPoints) ? character.painPoints : []
+  const suggestions = Array.isArray(character.suggestions) ? character.suggestions : []
+  if (!highlights.length && !painPoints.length && !suggestions.length) return ''
+  const list = items => items.length
+    ? `<ul>${items.map(item => `<li>${escapeHtml(item)}</li>`).join('')}</ul>`
+    : '<p class="muted">未给出条目。</p>'
+  return `<h3>LLM 点评 <span class="hint">仅文字建议，未修改任何数据</span></h3>
+    <div class="advisory-stack">
+      <section class="advisory-card highlight"><h4>亮点 / 优势</h4>${list(highlights)}</section>
+      <section class="advisory-card pain"><h4>毒点 / 风险</h4>${list(painPoints)}</section>
+      <section class="advisory-card suggestion"><h4>改进建议</h4>${list(suggestions)}</section>
+    </div>`
+}
+
+function renderCharacter(character, target = '#character-detail', options = {}) {
+  const host = $(target)
+  if (!host) return
+  host.className = ''
+  const scores = character.scores || {}
+  const team = character.team || {}
+  const generation = character.generation || {}
+  const charge = character.charge || {}
+  const skills = character.skills || []
+  const source = character.source === 'llm'
+    ? '<span class="badge gold">兼容模式 · LLM</span>'
+    : '<span class="badge">快速模式 · 本地模型</span>'
+  const noEnergy = charge.noEnergy || charge.label === '无能量系统'
+
+  host.innerHTML = `
+    <div class="card">
+      <div class="hero">
+        <div>
+          <div class="eyebrow">${character.rarity ? `${character.rarity}★` : '临时草稿'} · ${escapeHtml(weaponLabel(character.weaponType))}</div>
+          <h2>${escapeHtml(character.name)}</h2>
+          <div class="meta">${escapeHtml(character.role || '未定')} · ${escapeHtml(elementLabel(character.element))}</div>
+        </div>
+        <div class="badges">
+          ${source}
+          <span class="badge gold">综合 ${scores.composite ?? '—'} · ${scores.grade ?? '—'}</span>
+          ${character.modeLabel ? `<span class="badge">${escapeHtml(character.modeLabel)}</span>` : ''}
+          ${generationTag(generation.declared || '未归档')}
+          ${character.build?.label ? `<span class="badge">${escapeHtml(character.build.label)}</span>` : ''}
+          ${generation.suggested && generation.suggested !== generation.declared
+            ? `<span class="badge red">建议 ${escapeHtml(generation.suggested)}</span>`
+            : `<span class="badge green">建议 ${escapeHtml(generation.suggested || '—')}</span>`}
+          ${charge.label ? `<span class="badge">${escapeHtml(charge.label)}</span>` : ''}
+        </div>
+      </div>
+
+      <div class="score-grid">
+        ${scoreCard('输出', scores.output ?? 0)}
+        ${scoreCard('辅助', scores.support ?? 0, 'support')}
+        ${scoreCard('生存', scores.survival ?? 0, 'survival')}
+      </div>
+
+      ${scorePlot(scores)}
+
+      <div class="kv">
+        <div><span>参考等级</span><span>${escapeHtml(generation.referenceLevel || '80级 / 0权 / 10级技能 / 角色本体')}</span></div>
+        <div><span>技能等级</span><span>${character.skillLevel ?? 10} 级${character.skillLevelMultiplier ? `（×${character.skillLevelMultiplier}）` : ''}</span></div>
+        <div><span>设计代际</span><span>${escapeHtml(generation.declared || '—')}</span></div>
+        <div><span>建议代际</span><span>${escapeHtml(generation.suggested || '—')}</span></div>
+        <div><span>团队依赖</span><span>${Number(team.dependency ?? scores.teamDependency ?? 0).toFixed(1)} / 100</span></div>
+        <div><span>单人输出参考</span><span>${team.soloOutput ?? '—'}</span></div>
+        <div><span>团队输出参考</span><span>${team.teamOutput ?? '—'}</span></div>
+        <div><span>终结技循环</span><span>${noEnergy ? '无能量系统' : `${charge.actionsPerUltimate ?? '—'} 动 / 大`}</span></div>
+        <div><span>充能效率</span><span>${charge.energyRegen != null ? `${(charge.energyRegen * 100).toFixed(0)}%` : '—'}</span></div>
+        <div><span>充能评分</span><span>${charge.score ?? '—'}</span></div>
+      </div>
+
+      <div class="summary-box">${escapeHtml(narrative(character))}</div>
+      ${character.reasoning ? `<details class="llm-reasoning"><summary>LLM 思考过程</summary><pre>${escapeHtml(character.reasoning)}</pre></details>` : ''}
+      ${generation.note ? `<p class="hint">${escapeHtml(generation.note)}</p>` : ''}
+      <p class="hint">${escapeHtml(generation.comparison?.note || '代际只在同定位、同 i+j、同星级内比较；跨条件不比较。')}</p>
+
+      ${advisoryPanels(character)}
+
+      <h3>技能简评</h3>
+      ${skillTable(skills, character.modeLabel)}
+
+      ${character.growth ? `<h3>权阶 / 专武</h3>${growthPanels(character)}` : ''}
+      ${options.footer ? `<p class="hint">${escapeHtml(options.footer)}</p>` : ''}
+    </div>`
+
+  for (const canvas of $$('.score-3d', host)) initScorePlot(canvas, scores)
+}
+
+/* ------------------------------------------------------------------ */
+/* 模式 / LLM                                                          */
+/* ------------------------------------------------------------------ */
+
+const EFFORT_LEVELS = ['off', 'low', 'high', 'max']
+const EFFORT_LABELS = { off: 'Off', low: 'Low', high: 'High', max: 'Max' }
+const EFFORT_MODELS = new Set(['deepseek-flash', 'deepseek-v4-pro'])
+const MODEL_CONTEXT = { 'deepseek-chat': 128000, 'deepseek-flash': 1000000, 'deepseek-v4-pro': 1000000 }
+
+function supportsEffort(model) {
+  return EFFORT_MODELS.has(String(model || ''))
+}
+
+function updateEffortUI() {
+  const model = $('#llm-model')?.value || state.llm.model
+  const field = $('#llm-effort-field')
+  if (field) field.classList.toggle('hidden', !supportsEffort(model))
+  const slider = $('#llm-effort')
+  if (slider) {
+    const index = Math.max(0, EFFORT_LEVELS.indexOf(state.llm.effort))
+    slider.value = String(index)
+    const label = $('#llm-effort-label')
+    if (label) label.textContent = EFFORT_LABELS[EFFORT_LEVELS[index]] || 'High'
+  }
+  state.chat.contextWindow = MODEL_CONTEXT[model] || 128000
+}
+
+function syncWebSearchUI() {
+  const enabled = state.webSearch === true
+  if ($('#llm-websearch')) $('#llm-websearch').checked = enabled
+  if ($('#chat-websearch')) $('#chat-websearch').checked = enabled
+}
+
+function setWebSearch(enabled) {
+  state.webSearch = enabled === true
+  storeSet('balance.llm.webSearch', state.webSearch ? '1' : '0')
+  syncWebSearchUI()
+  const frame = $('#rolechat-frame')
+  if (frame?.getAttribute('src')) {
+    try { frame.contentWindow.postMessage({ type: 'dsch:rolechat:websearch', enabled: state.webSearch }, '*') } catch {}
+  }
+}
+
+function getLLM() {
+  const model = $('#llm-model')?.value || state.llm.model
+  const slider = $('#llm-effort')
+  const effort = supportsEffort(model)
+    ? (EFFORT_LEVELS[Number(slider?.value ?? 2)] || state.llm.effort || 'high')
+    : ''
+  return {
+    baseUrl: $('#llm-base')?.value.trim() || state.llm.baseUrl,
+    model,
+    apiKey: $('#llm-key')?.value.trim() || state.llm.apiKey,
+    effort,
+    webSearch: state.webSearch === true,
+  }
+}
+
+function setLLMStatus(text, kind = '') {
+  const el = $('#llm-status')
+  if (!el) return
+  el.textContent = text
+  el.style.color = kind === 'error' ? 'var(--red)' : kind === 'ok' ? 'var(--green)' : ''
+}
+
+function rolechatSharedKey() {
+  return state.llm.apiKey || storeGet('balance.llm.apiKey') || ''
+}
+
+function syncRolechatKeyUI() {
+  const select = $('#rolechat-key-mode')
+  if (select) select.value = state.rolechatKeyMode
+  const hint = $('#rolechat-key-hint')
+  if (hint) {
+    hint.textContent = state.rolechatKeyMode === 'shared'
+      ? '共用：角色对话直接读取上面的 Harness API Key；在角色对话里保存 Key 也会更新这里。'
+      : '独立：角色对话使用自己的 API Key；请在角色对话右上角“设置”里填写，与 Harness 的 Key 互不覆盖。'
+  }
+  storeSet('balance.rolechat.keyMode', state.rolechatKeyMode)
+  try { localStorage.setItem('dsch.rolechat.keyMode', state.rolechatKeyMode) } catch {}
+}
+
+function replyRolechat(target, type, requestId, payload = {}) {
+  try { target.postMessage({ type, requestId, ...payload }, '*') } catch {}
+}
+
+function reloadRolechatFrame() {
+  state.rolechatReady = false
+  const frame = $('#rolechat-frame')
+  if (frame?.getAttribute('src')) {
+    try { frame.contentWindow.location.reload() } catch {}
+  }
+}
+
+const ROLE_STATE_LS = 'dsch.rolechat.state.v1'
+const ROLE_STATE_SAFE_LS = 'dsch.rolechat.state.v2'
+let roleStateDbPromise = null
+
+function roleStateDb() {
+  if (roleStateDbPromise) return roleStateDbPromise
+  roleStateDbPromise = new Promise((resolve, reject) => {
+    if (typeof indexedDB === 'undefined') { reject(new Error('IndexedDB unavailable')); return }
+    const request = indexedDB.open('dsch-rolechat', 1)
+    request.onupgradeneeded = () => {
+      if (!request.result.objectStoreNames.contains('state')) request.result.createObjectStore('state')
+    }
+    request.onsuccess = () => resolve(request.result)
+    request.onerror = () => reject(request.error || new Error('IndexedDB open failed'))
+  })
+  return roleStateDbPromise
+}
+
+async function loadRoleChatState() {
+  try {
+    if (window.WOAndroid && typeof window.WOAndroid.loadRoleChatState === 'function') {
+      const value = window.WOAndroid.loadRoleChatState()
+      if (value) return String(value)
+    }
+  } catch { /* fall through */ }
+  try {
+    const db = await roleStateDb()
+    const value = await new Promise((resolve, reject) => {
+      const tx = db.transaction('state', 'readonly')
+      const request = tx.objectStore('state').get('main')
+      request.onsuccess = () => resolve(request.result || '')
+      request.onerror = () => reject(request.error)
+    })
+    if (value) return String(value)
+  } catch { /* fall through */ }
+  try { return localStorage.getItem(ROLE_STATE_SAFE_LS) || localStorage.getItem(ROLE_STATE_LS) || '' } catch { return '' }
+}
+
+async function saveRoleChatState(json) {
+  const value = String(json || '')
+  try {
+    if (window.WOAndroid && typeof window.WOAndroid.saveRoleChatState === 'function') {
+      if (window.WOAndroid.saveRoleChatState(value)) {
+        try { localStorage.removeItem(ROLE_STATE_LS) } catch {}
+        return true
+      }
+    }
+  } catch { /* fall through */ }
+  try {
+    const db = await roleStateDb()
+    await new Promise((resolve, reject) => {
+      const tx = db.transaction('state', 'readwrite')
+      tx.objectStore('state').put(value, 'main')
+      tx.oncomplete = () => resolve()
+      tx.onerror = () => reject(tx.error)
+    })
+    try { localStorage.removeItem(ROLE_STATE_LS) } catch {}
+    return true
+  } catch { /* fall through */ }
+  try {
+    localStorage.setItem(ROLE_STATE_SAFE_LS, value)
+    try { localStorage.removeItem(ROLE_STATE_LS) } catch {}
+    return true
+  } catch {
+    return false
+  }
+}
+
+function syncRolechatPlayerUI() {  const player = state.rolechatPlayer || {}
+  const name = $('#rolechat-player-name')
+  const gender = $('#rolechat-player-gender')
+  const persona = $('#rolechat-player-persona')
+  if (name) name.value = player.name || ''
+  if (gender) gender.value = player.gender || ''
+  if (persona) persona.value = player.persona || ''
+}
+
+function saveRolechatPlayer() {
+  state.rolechatPlayer = {
+    name: ($('#rolechat-player-name')?.value || '').trim().slice(0, 60),
+    gender: ($('#rolechat-player-gender')?.value || '').trim().slice(0, 32),
+    persona: ($('#rolechat-player-persona')?.value || '').slice(0, 4096),
+  }
+  storeSet('balance.rolechat.player', JSON.stringify(state.rolechatPlayer))
+  syncRolechatPlayerUI()
+  reloadRolechatFrame()
+}
+
+function postRoleChatCommand(command, payload = {}) {
+  const frame = $('#rolechat-frame')
+  if (!frame) return
+  if (!frame.getAttribute('src')) {
+    frame.onload = () => {
+      try { frame.contentWindow.postMessage({ type: 'dsch:rolechat:' + command, ...payload }, '*') } catch {}
+      frame.onload = null
+    }
+    activateTab('rolechat')
+    return
+  }
+  try { frame.contentWindow.postMessage({ type: 'dsch:rolechat:' + command, ...payload }, '*') } catch {}
+}
+
+function deliverPendingRoleCard() {
+  if (!state.pendingRoleCard || !state.rolechatReady) return
+  const frame = $('#rolechat-frame')
+  if (!frame) return
+  try {
+    frame.contentWindow.postMessage({ type: 'dsch:rolechat:import-card', card: state.pendingRoleCard }, '*')
+    state.pendingRoleCard = null
+  } catch {}
+}
+
+window.addEventListener('message', event => {
+  const frame = $('#rolechat-frame')
+  if (!frame || event.source !== frame.contentWindow) return
+  const data = event.data
+  if (!data || typeof data !== 'object') return
+  if (data.type === 'dsch:rolechat:load-state') {
+    loadRoleChatState().then(json => {
+      replyRolechat(event.source, 'dsch:rolechat:state-loaded', data.requestId, { json: json || null })
+    }).catch(() => {
+      replyRolechat(event.source, 'dsch:rolechat:state-loaded', data.requestId, { json: null })
+    })
+  } else if (data.type === 'dsch:rolechat:save-state') {
+    saveRoleChatState(data.json).then(ok => {
+      replyRolechat(event.source, 'dsch:rolechat:state-saved', data.requestId, {
+        ok,
+        error: ok ? '' : '角色对话存档写入失败',
+      })
+    })
+  } else if (data.type === 'dsch:rolechat:get-config') {
+    const key = state.rolechatKeyMode === 'shared'
+      ? rolechatSharedKey()
+      : (storeGet('dsch.rolechat.key.' + String(data.provider || 'deepseek')) || '')
+    replyRolechat(event.source, 'dsch:rolechat:config', data.requestId, {
+      mode: state.rolechatKeyMode,
+      apiKey: key,
+      model: state.llm.model || 'deepseek-chat',
+      thinking: getLLM().effort || 'off',
+      endpoint: state.llm.baseUrl || 'https://api.deepseek.com/v1',
+      webSearch: state.webSearch === true,
+      temperature: 0.9,
+      maxTokens: 1600,
+      player: state.rolechatPlayer,
+      theme: document.documentElement.dataset.theme || 'light',
+      embedded: true,
+    })
+  } else if (data.type === 'dsch:rolechat:edit-card') {
+    openCardInWorkspace(data.card?.character || data.card || {})
+  } else if (data.type === 'dsch:rolechat:share-card') {
+    shareRoleCardFromRoleChat(data.card?.character || data.card || {})
+  } else if (data.type === 'dsch:rolechat:state') {
+    const name = String(data.name || '').trim()
+    const node = $('#rolechat-active-name')
+    if (node) node.textContent = name || '角色对话'
+  } else if (data.type === 'dsch:rolechat:ready') {
+    state.rolechatReady = true
+    deliverPendingRoleCard()
+  } else if (data.type === 'dsch:rolechat:set-key') {
+    const key = String(data.key || '')
+    if (state.rolechatKeyMode === 'shared') {
+      state.llm.apiKey = key
+      storeSet('balance.llm.apiKey', key)
+      const input = $('#llm-key')
+      if (input) input.value = key
+    } else {
+      storeSet('dsch.rolechat.key.' + String(data.provider || 'deepseek'), key)
+    }
+    replyRolechat(event.source, 'dsch:rolechat:saved', data.requestId, { ok: true })
+  } else if (data.type === 'dsch:rolechat:clear-key') {
+    if (state.rolechatKeyMode === 'shared') {
+      state.llm.apiKey = ''
+      state.llmValidated = false
+      storeRemove('balance.llm.apiKey')
+      storeRemove('balance.llm.validated')
+      const input = $('#llm-key')
+      if (input) input.value = ''
+    } else {
+      storeRemove('dsch.rolechat.key.' + String(data.provider || 'deepseek'))
+    }
+    replyRolechat(event.source, 'dsch:rolechat:saved', data.requestId, { ok: true })
+  }
+})
+
+function updateModeAvailability() {
+  const selects = ['#mode-select', '#mode-select-settings', '#mode-select-mobile']
+    .map(selector => $(selector))
+    .filter(Boolean)
+  if (!selects.length) return
+  const canCompatible = Boolean(getLLM().apiKey && state.llmValidated)
+  if (!canCompatible && state.mode === 'compatible') state.mode = 'quick'
+  for (const select of selects) {
+    const compatible = $('option[value="compatible"]', select)
+    if (compatible) compatible.disabled = !canCompatible
+    select.value = state.mode
+  }
+  const hint = $('#mode-mobile-hint')
+  if (hint) hint.textContent = canCompatible ? '可切换' : '兼容需先验证 Key'
+  storeSet('balance.mode', state.mode)
+}
+
+function setMode(value) {
+  const next = value === 'compatible' && getLLM().apiKey && state.llmValidated ? 'compatible' : 'quick'
+  state.mode = next
+  updateModeAvailability()
+}
+
+function bindModeSelect(select) {
+  if (!select) return
+  select.addEventListener('change', () => setMode(select.value))
+}
+
+function loadLLMFields() {
+  $('#llm-base').value = state.llm.baseUrl
+  const modelSelect = $('#llm-model')
+  if (modelSelect) {
+    const exists = [...modelSelect.options].some(option => option.value === state.llm.model)
+    modelSelect.value = exists ? state.llm.model : 'deepseek-chat'
+  }
+  if (!EFFORT_LEVELS.includes(state.llm.effort)) state.llm.effort = 'high'
+  const effortSlider = $('#llm-effort')
+  if (effortSlider) effortSlider.value = String(Math.max(0, EFFORT_LEVELS.indexOf(state.llm.effort)))
+  $('#llm-key').value = state.llm.apiKey
+  updateEffortUI()
+  if (state.llmValidated && state.llm.apiKey) {
+    setLLMStatus('API Key 已验证并长期保存；兼容模式可选。', 'ok')
+  } else {
+    setLLMStatus('未配置有效 API Key：兼容模式不可选；快速模式始终可用。')
+  }
+  updateModeAvailability()
+}
+
+async function validateLLM() {
+  const button = $('#llm-validate')
+  const config = getLLM()
+  if (!config.apiKey) {
+    setLLMStatus('请先填写 API Key。', 'error')
+    return
+  }
+  button.disabled = true
+  button.textContent = '验证中…'
+  setLLMStatus('正在连接兼容接口…')
+  try {
+    const result = await api('/api/llm/validate', {
+      method: 'POST',
+      body: JSON.stringify(config),
+    })
+    if (!result.ok) throw new Error('接口返回 ok=false')
+    state.llm = config
+    state.llmValidated = true
+    storeSet('balance.llm.baseUrl', config.baseUrl)
+    storeSet('balance.llm.model', config.model)
+    storeSet('balance.llm.effort', config.effort || '')
+    storeSet('balance.llm.apiKey', config.apiKey)
+    storeSet('balance.llm.validated', '1')
+    setLLMStatus(`连接成功：${result.model || config.model}；兼容模式已启用。Key 已长期保存。`, 'ok')
+    state.mode = 'compatible'
+    updateModeAvailability()
+    reloadRolechatFrame()
+  } catch (error) {
+    state.llmValidated = false
+    storeRemove('balance.llm.validated')
+    setLLMStatus(`验证失败：${error.message}`, 'error')
+    updateModeAvailability()
+  } finally {
+    button.disabled = false
+    button.textContent = '验证并启用'
+  }
+}
+
+function clearLLM() {
+  const model = $('#llm-model').value || 'deepseek-chat'
+  const effort = supportsEffort(model) ? (EFFORT_LEVELS[Number($('#llm-effort').value)] || 'high') : ''
+  state.llm = { baseUrl: $('#llm-base').value.trim() || 'https://api.deepseek.com/v1', model, apiKey: '', effort }
+  state.llmValidated = false
+  storeRemove('balance.llm.apiKey')
+  storeRemove('balance.llm.validated')
+  storeSet('balance.llm.baseUrl', state.llm.baseUrl)
+  storeSet('balance.llm.model', state.llm.model)
+  storeSet('balance.llm.effort', effort)
+  $('#llm-key').value = ''
+  state.mode = 'quick'
+  setLLMStatus('已清除 API Key；兼容模式不可选。')
+  updateModeAvailability()
+  reloadRolechatFrame()
+}
+
+/* ------------------------------------------------------------------ */
+/* 角色查询                                                            */
+/* ------------------------------------------------------------------ */
+
+function populateBuildSelect() {
+  const select = $('#character-build')
+  if (!select) return
+  fillSelect(select, buildOptions().map(item => item.value))
+  select.value = '6+5'
+  select.onchange = () => {
+    if ($('#character-select').value) {
+      loadCharacter($('#character-select').value, $('#character-mode')?.value || '', $('#character-generation')?.value || '')
+    }
+  }
+}
+
+function populateCharacterSelect() {
+  const select = $('#character-select')
+  select.innerHTML = ''
+  for (const character of state.characters) {
+    select.insertAdjacentHTML('beforeend', option(character.id, `${character.name} · ${character.role} · ${character.scores.grade}`))
+  }
+  select.value = state.characters[0]?.id || ''
+  select.onchange = () => loadCharacter(select.value)
+}
+function populateModeSelect(character) {
+  const select = $('#character-mode')
+  if (!select) return
+  const modes = Array.isArray(character.modes) ? character.modes : []
+  select.innerHTML = ''
+  for (const mode of modes) {
+    const suffix = [mode.role, mode.generation].filter(Boolean).join(' · ')
+    select.insertAdjacentHTML('beforeend', option(mode.id, suffix ? `${mode.label || mode.id} · ${suffix}` : (mode.label || mode.id)))
+  }
+  if (!modes.length) select.insertAdjacentHTML('beforeend', option('', '默认'))
+  select.value = character.mode || modes[0]?.id || ''
+  select.disabled = modes.length <= 1
+  select.onchange = () => {
+    if (character.id) loadCharacter(character.id, select.value, '')
+  }
+}
+
+async function loadCharacter(id, mode = '', generation = '') {
+  const host = $('#character-detail')
+  host.className = 'empty'
+  host.textContent = '加载角色…'
+  try {
+    const build = parseBuild($('#character-build')?.value || '6+5')
+    const query = new URLSearchParams({
+      id,
+      eidolon: String(build.eidolon),
+      weapon: String(build.weapon),
+    })
+    if (mode) query.set('mode', mode)
+    if (generation) query.set('generation', generation)
+    const result = await api(`/api/character?${query.toString()}`)
+    populateModeSelect(result.character)
+    state.lastCharacter = result.character
+    const exportButton = $('#export-character')
+    if (exportButton) exportButton.disabled = false
+    const exportStatus = $('#export-character-status')
+    if (exportStatus) exportStatus.textContent = ''
+    const generationSelect = $('#character-generation')
+    if (generationSelect) {
+      generationSelect.value = result.character.generation?.overridden
+        ? result.character.generation.declared
+        : ''
+      generationSelect.onchange = () => {
+        if (result.character.id) {
+          loadCharacter(result.character.id, $('#character-mode')?.value || '', generationSelect.value)
+        }
+      }
+    }
+    renderCharacter(result.character)
+  } catch (error) {
+    host.className = 'empty'
+    host.textContent = `加载失败：${error.message}`
+  }
+}
+
+function filterCharacterSelect() {
+  const query = $('#character-search').value.trim().toLowerCase()
+  const select = $('#character-select')
+  const current = select.value
+  select.innerHTML = ''
+  const rows = state.characters.filter(c => !query
+    || c.name.toLowerCase().includes(query)
+    || c.id.toLowerCase().includes(query)
+    || c.role.toLowerCase().includes(query))
+  for (const character of rows) {
+    select.insertAdjacentHTML('beforeend', option(character.id, `${character.name} · ${character.role} · ${character.scores.grade}`))
+  }
+  if (rows.some(c => c.id === current)) select.value = current
+  else if (rows[0]) {
+    select.value = rows[0].id
+    loadCharacter(rows[0].id)
+  }
+}
+
+/* ------------------------------------------------------------------ */
+/* 新建 / 导入                                                         */
+/* ------------------------------------------------------------------ */
+
+function customElementOptions() {
+  return (state.presets?.elements || []).filter(item => !['liye', 'aria'].includes(item.id))
+}
+
+function setCustomElement(value) {
+  const select = $('#custom-element')
+  const custom = $('#custom-element-custom')
+  if (!select) return
+  const known = customElementOptions().some(item => item.id === value)
+  if (known) {
+    select.value = value
+    if (custom) {
+      custom.value = ''
+      custom.classList.add('hidden')
+    }
+    return
+  }
+  const labels = { liye: '离谒', aria: '咏叹' }
+  select.value = '__custom__'
+  if (custom) {
+    custom.value = labels[value] || value || ''
+    custom.classList.remove('hidden')
+  }
+}
+
+function syncCustomElementInput() {
+  const select = $('#custom-element')
+  const custom = $('#custom-element-custom')
+  if (!select || !custom) return
+  const isCustom = select.value === '__custom__'
+  custom.classList.toggle('hidden', !isCustom)
+  if (!isCustom) custom.value = ''
+}
+
+function fillPresetSelects() {
+  const p = state.presets
+  fillSelect($('#custom-role'), p.roles)
+  fillSelect($('#custom-element'), customElementOptions(), { valueKey: 'id', labelKey: 'label' })
+  const elementSelect = $('#custom-element')
+  if (elementSelect) elementSelect.insertAdjacentHTML('beforeend', option('__custom__', '自定义 / 特殊异化…'))
+  fillSelect($('#custom-weapon'), p.weaponTypes)
+}
+
+function createSkillRow({ slot = '普攻', type = '单攻', mode = '', name = '', details = '', energyGain = 0, energyCost = 0, fixed = false } = {}) {
+  const template = $('#skill-template')
+  const node = template.content.firstElementChild.cloneNode(true)
+  if (fixed) node.classList.add('fixed')
+  $('[data-key="name"]', node).value = name
+  const modeInput = $('[data-key="mode"]', node)
+  modeInput.value = mode
+  modeInput.addEventListener('change', refreshCustomModesFromRows)
+  const detailsInput = $('[data-key="details"]', node)
+  detailsInput.value = details
+  detailsInput.addEventListener('input', () => autoGrow(detailsInput))
+  $('[data-key="energyGain"]', node).value = Number(energyGain) || 0
+  $('[data-key="energyCost"]', node).value = Number(energyCost) || 0
+  const typeSelect = $('[data-key="type"]', node)
+  const slotSelect = $('[data-key="slot"]', node)
+  fillSelect(typeSelect, state.presets.skillTypes)
+  fillSelect(slotSelect, state.presets.skillSlots)
+  typeSelect.value = state.presets.skillTypes.includes(type) ? type : '其他'
+  slotSelect.value = state.presets.skillSlots.includes(slot) ? slot : '普攻'
+  if (fixed) {
+    $('.remove', node).remove()
+  } else {
+    $('.remove', node).addEventListener('click', () => node.remove())
+  }
+  return node
+}
+
+function createRankRow(rank, name = '', effect = '', kind = 'eidolon') {
+  const row = document.createElement('div')
+  row.className = 'rank-edit-row'
+  row.dataset.rank = String(rank)
+  row.dataset.kind = kind
+  row.innerHTML = `<div class="rank">${kind === 'eidolon' ? `${rank}权` : `覆写${rank}`}</div>
+    <input data-field="name" placeholder="${kind === 'eidolon' ? '权阶名' : '名称'}" value="${escapeHtml(name)}">
+    <textarea data-field="effect" rows="1" placeholder="${kind === 'eidolon' ? '该权阶效果 / 相对上一阶提升' : '该阶覆写效果 / 相对上一阶提升'}">${escapeHtml(effect)}</textarea>`
+  if (kind === 'weapon') {
+    $('[data-field="name"]', row).classList.add('hidden')
+    row.style.gridTemplateColumns = '52px 1fr'
+  }
+  return row
+}
+
+function initGrowthEditor() {
+  const eidolons = $('#eidolons')
+  const overrides = $('#weapon-overrides')
+  if (!eidolons || !overrides) return
+  eidolons.innerHTML = ''
+  overrides.innerHTML = ''
+  for (let rank = 1; rank <= 6; rank += 1) eidolons.append(createRankRow(rank, '', '', 'eidolon'))
+  for (let rank = 1; rank <= 5; rank += 1) overrides.append(createRankRow(rank, '', '', 'weapon'))
+  $('#weapon-name').value = ''
+  $('#weapon-main').value = ''
+  $('#weapon-sub').value = ''
+}
+
+function readGrowthEditor() {
+  const eidolons = $$('#eidolons .rank-edit-row').map(row => ({
+    rank: Number(row.dataset.rank),
+    name: $('[data-field="name"]', row).value.trim(),
+    effect: $('[data-field="effect"]', row).value.trim(),
+  })).filter(item => item.name || item.effect)
+  const overrides = $$('#weapon-overrides .rank-edit-row').map(row => ({
+    rank: Number(row.dataset.rank),
+    effect: $('[data-field="effect"]', row).value.trim(),
+  })).filter(item => item.effect)
+  return {
+    eidolons,
+    weapon: {
+      name: $('#weapon-name').value.trim(),
+      mainStat: $('#weapon-main').value.trim(),
+      subStat: $('#weapon-sub').value.trim(),
+      overrides,
+    },
+  }
+}
+
+function fillGrowthEditor(growth = {}) {
+  initGrowthEditor()
+  const eidolons = Array.isArray(growth.eidolons) ? growth.eidolons : []
+  for (const item of eidolons) {
+    const row = $(`#eidolons .rank-edit-row[data-rank="${item.rank}"]`)
+    if (!row) continue
+    $('[data-field="name"]', row).value = item.name || ''
+    $('[data-field="effect"]', row).value = item.effect || ''
+  }
+  const weapon = growth.weapon || {}
+  $('#weapon-name').value = weapon.name || ''
+  $('#weapon-main').value = weapon.mainStat || ''
+  $('#weapon-sub').value = weapon.subStat || ''
+  for (const item of weapon.overrides || []) {
+    const row = $(`#weapon-overrides .rank-edit-row[data-rank="${item.rank}"]`)
+    if (row) $('[data-field="effect"]', row).value = item.effect || ''
+  }
+}
+
+const customModeRoles = new Map()
+let customActiveMode = ''
+
+function currentCustomModes() {
+  return [...new Set([...$$('#custom-mode option')]
+    .map(option => option.value)
+    .filter(Boolean))]
+}
+
+function saveCurrentCustomRole() {
+  if (!customActiveMode) return
+  const role = $('#custom-role')?.value
+  if (role) customModeRoles.set(customActiveMode, role)
+}
+
+function applyCustomModeVisibility() {
+  const active = $('#custom-mode')?.value || ''
+  for (const row of $$('#skills .skill-row, #inherents .skill-row')) {
+    const mode = $('[data-key="mode"]', row)?.value.trim() || ''
+    row.classList.toggle('mode-hidden', Boolean(active && mode && mode !== active))
+  }
+  syncAutoGrow($('#skills'))
+  syncAutoGrow($('#inherents'))
+}
+
+function renderModeRoleEditor() {
+  const host = $('#mode-role-editor')
+  if (!host) return
+  const modes = currentCustomModes()
+  host.innerHTML = ''
+  if (!modes.length) {
+    host.innerHTML = '<p class="hint">当前未设置模态；填写技能卡“模态”后，可在这里为每个模态指定战位。</p>'
+    return
+  }
+  for (const mode of modes) {
+    if (!customModeRoles.has(mode)) customModeRoles.set(mode, $('#custom-role')?.value || state.presets.roles[0] || '主C')
+    const row = document.createElement('div')
+    row.className = 'mode-role-row'
+    row.innerHTML = `<span class="mode-name" title="${escapeHtml(mode)}">${escapeHtml(mode)}</span><select data-mode-role="${escapeHtml(mode)}"></select>`
+    const select = $('select', row)
+    fillSelect(select, state.presets.roles)
+    select.value = customModeRoles.get(mode) || '主C'
+    select.addEventListener('change', () => {
+      customModeRoles.set(mode, select.value)
+      if (customActiveMode === mode) $('#custom-role').value = select.value
+    })
+    host.append(row)
+  }
+}
+
+function setCustomActiveMode(mode, applyRole = true) {
+  const select = $('#custom-mode')
+  if (!select) return
+  saveCurrentCustomRole()
+  customActiveMode = mode || ''
+  select.value = customActiveMode
+  if (applyRole && customActiveMode && customModeRoles.has(customActiveMode)) {
+    $('#custom-role').value = customModeRoles.get(customActiveMode)
+  }
+  applyCustomModeVisibility()
+  renderModeRoleEditor()
+}
+
+function populateCustomModes(modes = [], selected = '', options = {}) {
+  const select = $('#custom-mode')
+  if (!select) return
+  const unique = [...new Set(modes.filter(Boolean))]
+  if (options.reset) {
+    customModeRoles.clear()
+    customActiveMode = ''
+  }
+  const fallbackRole = options.role || $('#custom-role')?.value || '主C'
+  for (const mode of unique) {
+    if (!customModeRoles.has(mode)) customModeRoles.set(mode, fallbackRole)
+  }
+  select.innerHTML = ''
+  select.insertAdjacentHTML('beforeend', option('', unique.length ? '全部模态' : '默认'))
+  for (const mode of unique) select.insertAdjacentHTML('beforeend', option(mode, mode))
+  const next = selected && unique.includes(selected) ? selected : (unique[0] || '')
+  setCustomActiveMode(next, true)
+}
+
+function refreshCustomModesFromRows() {
+  const select = $('#custom-mode')
+  const previous = select?.value || ''
+  const modes = [...new Set($$('#skills .skill-row, #inherents .skill-row')
+    .map(row => $('[data-key="mode"]', row)?.value.trim() || '')
+    .filter(Boolean))]
+  populateCustomModes(modes, previous)
+  applyCustomModeVisibility()
+}
+
+function initCustomForm() {
+  const skills = $('#skills')
+  const inherents = $('#inherents')
+  skills.innerHTML = ''
+  inherents.innerHTML = ''
+  initGrowthEditor()
+  populateCustomModes([], '', { reset: true })
+  fillIdentityForm({})
+  fillCharacterTags([])
+  syncCustomElementInput()
+  const generation = $('#custom-generation')
+  if (generation) generation.value = ''
+  skills.append(
+    createSkillRow({ slot: '普攻', type: '单攻' }),
+    createSkillRow({ slot: '元素共鸣', type: '群攻' }),
+    createSkillRow({ slot: '终结技', type: '群攻' }),
+  )
+  for (let index = 1; index <= 3; index += 1) {
+    inherents.append(createSkillRow({ slot: `战斗固有${index}`, type: '其他', name: '', fixed: true }))
+  }
+  setNoEnergyUI(false)
+  syncAutoGrow($('#skills'))
+  syncAutoGrow($('#inherents'))
+}
+
+function setNoEnergyUI(noEnergy) {
+  const checkbox = $('#no-energy')
+  if (!checkbox) return
+  checkbox.checked = Boolean(noEnergy)
+  for (const id of ['energy-max', 'energy-cost', 'energy-regen', 'energy-onhit']) {
+    const el = $(`#${id}`)
+    if (el) el.disabled = Boolean(noEnergy)
+  }
+  if (noEnergy) {
+    for (const id of ['energy-max', 'energy-cost', 'energy-onhit']) {
+      const el = $(`#${id}`)
+      if (el) el.value = 0
+    }
+  }
+}
+
+const CHARACTER_TAGS = [
+  { id: '承伤', description: '该角色拥有极强的承伤能力' },
+  { id: '嘲讽', description: '该角色可将指定角色的仇恨值提升' },
+  { id: '拆垒特攻', description: '当该角色在场时，全队对护盾造成额外伤害' },
+  { id: '反击伤害较高', description: '该角色受击反击的伤害较高' },
+  { id: '终结技伤害较高', description: '该角色终结技伤害较高' },
+  { id: '主力输出', description: '该角色拥有较强输出能力' },
+  { id: '异常特攻', description: '当敌方单位类型为异常时我方全队对该敌方单位造成的最终伤害提高10%' },
+  { id: '风蚀', description: '可高效运用风蚀异常' },
+  { id: '击破', description: '该角色具有较快速为敌方施加「脆弱」与「畏缩」的能力' },
+  { id: '可燃', description: '可高效运用可燃异常' },
+  { id: '引雷', description: '可高效运用引雷异常' },
+  { id: '异常精通', description: '该角色可使特定异常效果获得增强' },
+  { id: '绽放响应', description: '当队内任意其他角色释放元素绽放时，该角色将响应绽放，进行追加攻击或为自身提供增益' },
+  { id: '伤害加深', description: '该角色可使特定目标伤害加深' },
+  { id: '行动提前', description: '该角色可使特定目标行动提前' },
+  { id: '团结一致', description: '该角色在场的队伍编满4人时我方全队造成的全属性伤害提高10%' },
+  { id: '协同攻击', description: '该角色可指定特定我方目标进行协同攻击' },
+  { id: '孤胆英雄', description: '有该角色在场的队伍最多编入2人' },
+  { id: '附加伤害', description: '该角色可造成附加伤害' },
+  { id: '特殊异化', description: '该角色使用特殊异化属性' },
+]
+
+function renderCharacterTags(selected = []) {
+  const host = $('#character-tags')
+  if (!host) return
+  const checked = new Set(selected)
+  host.innerHTML = CHARACTER_TAGS.map(tag => `<label class="tag-choice" title="${escapeHtml(tag.description)}">
+    <input type="checkbox" value="${escapeHtml(tag.id)}"${checked.has(tag.id) ? ' checked' : ''}>
+    <span class="tag-copy"><strong>${escapeHtml(tag.id)}</strong><small>${escapeHtml(tag.description)}</small></span>
+  </label>`).join('')
+}
+
+function readCharacterTags() {
+  return $$('#character-tags input[type="checkbox"]:checked').map(input => input.value)
+}
+
+function fillCharacterTags(tags = []) {
+  renderCharacterTags(Array.isArray(tags) ? tags : [])
+}
+
+
+function readIdentityForm() {
+  return {
+    title: $('#custom-title').value.trim(),
+    faction: $('#custom-faction').value.trim(),
+    gender: $('#custom-gender').value.trim(),
+    height: $('#custom-height').value.trim(),
+    weight: $('#custom-weight').value.trim(),
+    clothing: $('#custom-clothing').value.trim(),
+    agePhysical: $('#custom-age-physical').value.trim(),
+    ageAppearance: $('#custom-age-appearance').value.trim(),
+    ageReal: $('#custom-age-real').value.trim(),
+    hairColor: $('#custom-hair').value.trim(),
+    eyeColor: $('#custom-eyes').value.trim(),
+    quote: $('#custom-quote').value.trim(),
+    narrativeSkills: $('#custom-narrative-skills').value.split(/[、,，]/).map(item => item.trim()).filter(Boolean),
+    story: $('#custom-story').value.trim(),
+    personality: $('#custom-personality').value.trim(),
+    secrets: $('#custom-secrets').value.trim(),
+    speechStyle: $('#custom-speech').value.trim(),
+    gear: {
+      name: $('#gear-name').value.trim(),
+      twoPiece: $('#gear-2').value.trim(),
+      fourPiece: $('#gear-4').value.trim(),
+    },
+  }
+}
+
+function fillIdentityForm(data = {}) {
+  $('#custom-title').value = data.title || ''
+  $('#custom-faction').value = data.faction || ''
+  $('#custom-gender').value = data.gender || ''
+  $('#custom-height').value = data.height || ''
+  $('#custom-weight').value = data.weight || ''
+  $('#custom-clothing').value = data.clothing || ''
+  $('#custom-age-physical').value = data.agePhysical || ''
+  $('#custom-age-appearance').value = data.ageAppearance || ''
+  $('#custom-age-real').value = data.ageReal || ''
+  $('#custom-hair').value = data.hairColor || ''
+  $('#custom-eyes').value = data.eyeColor || ''
+  $('#custom-quote').value = data.quote || ''
+  $('#custom-narrative-skills').value = Array.isArray(data.narrativeSkills) ? data.narrativeSkills.join('、') : (data.narrativeSkills || '')
+  $('#custom-story').value = data.story || ''
+  $('#custom-personality').value = data.personality || ''
+  $('#custom-secrets').value = data.secrets || ''
+  $('#custom-speech').value = data.speechStyle || ''
+  $('#gear-name').value = data.gear?.name || ''
+  $('#gear-2').value = data.gear?.twoPiece || ''
+  $('#gear-4').value = data.gear?.fourPiece || ''
+  syncAutoGrow($('#tab-custom'))
+}
+
+function safeMarkdownUrl(raw) {
+  const value = String(raw || '').trim()
+  if (/^(https?:\/\/|mailto:|#|\/(?!\/))/i.test(value)) return escapeHtml(value)
+  return '#'
+}
+
+function inlineMarkdown(text) {
+  let value = escapeHtml(String(text || ''))
+  const codes = []
+  value = value.replace(/`([^`\n]+)`/g, (_, code) => {
+    const token = `\u0001C${codes.length}\u0001`
+    codes.push(`<code>${code}</code>`)
+    return token
+  })
+  value = value.replace(/\[([^\]]+)\]\(([^)\s]+)(?:\s+"[^"]*")?\)/g, (_, label, url) => (
+    `<a href="${safeMarkdownUrl(url)}" target="_blank" rel="noreferrer noopener">${label}</a>`
+  ))
+  value = value.replace(/\*\*([^*]+)\*\*/g, '<strong>$1</strong>')
+  value = value.replace(/__([^_]+)__/g, '<strong>$1</strong>')
+  value = value.replace(/~~([^~]+)~~/g, '<del>$1</del>')
+  value = value.replace(/\*([^*\n]+)\*/g, '<em>$1</em>')
+  value = value.replace(/_([^_\n]+)_/g, '<em>$1</em>')
+  value = value.replace(/\u0001C(\d+)\u0001/g, (_, index) => codes[Number(index)] || '')
+  return value
+}
+
+function markdownTableRow(line) {
+  let value = line.trim()
+  if (value.startsWith('|')) value = value.slice(1)
+  if (value.endsWith('|')) value = value.slice(0, -1)
+  return value.split('|').map(cell => cell.trim())
+}
+
+function renderMarkdown(source) {
+  const codeBlocks = []
+  let text = String(source || '').replace(/\r\n?/g, '\n')
+  text = text.replace(/```([^\n`]*)\n?([\s\S]*?)```/g, (_, lang, code) => {
+    const index = codeBlocks.length
+    const safeLang = String(lang || '').trim().replace(/[^a-zA-Z0-9_-]/g, '')
+    codeBlocks.push(`<pre><code${safeLang ? ` class="language-${safeLang}"` : ''}>${escapeHtml(code.replace(/\n$/, ''))}</code></pre>`)
+    return `\u0000CODE${index}\u0000`
+  })
+  const lines = text.split('\n')
+  const out = []
+  let index = 0
+  const isSpecial = line => (
+    !line.trim()
+    || /^\s*#{1,6}\s+/.test(line)
+    || /^\s*>\s?/.test(line)
+    || /^\s*([-*+]|\d+\.)\s+/.test(line)
+    || /^\s*(---|\*\*\*|___)\s*$/.test(line)
+    || /^\u0000CODE\d+\u0000$/.test(line.trim())
+    || /^\s*\|.*\|\s*$/.test(line)
+  )
+  while (index < lines.length) {
+    const line = lines[index]
+    if (!line.trim()) {
+      index += 1
+      continue
+    }
+    const codeMatch = line.trim().match(/^\u0000CODE(\d+)\u0000$/)
+    if (codeMatch) {
+      out.push(codeBlocks[Number(codeMatch[1])] || '')
+      index += 1
+      continue
+    }
+    const heading = line.match(/^\s*(#{1,6})\s+(.*)$/)
+    if (heading) {
+      const level = heading[1].length
+      out.push(`<h${level}>${inlineMarkdown(heading[2])}</h${level}>`)
+      index += 1
+      continue
+    }
+    if (/^\s*(---|\*\*\*|___)\s*$/.test(line)) {
+      out.push('<hr>')
+      index += 1
+      continue
+    }
+    if (/^\s*>\s?/.test(line)) {
+      const quoted = []
+      while (index < lines.length && /^\s*>\s?/.test(lines[index])) {
+        quoted.push(lines[index].replace(/^\s*>\s?/, ''))
+        index += 1
+      }
+      out.push(`<blockquote>${inlineMarkdown(quoted.join('\n')).replace(/\n/g, '<br>')}</blockquote>`)
+      continue
+    }
+    if (line.includes('|') && index + 1 < lines.length && /^\s*\|?\s*:?-{2,}:?\s*(\|\s*:?-{2,}:?\s*)+\|?\s*$/.test(lines[index + 1])) {
+      const headers = markdownTableRow(line)
+      index += 2
+      const rows = []
+      while (index < lines.length && lines[index].includes('|') && lines[index].trim()) {
+        rows.push(markdownTableRow(lines[index]))
+        index += 1
+      }
+      out.push(`<table><thead><tr>${headers.map(cell => `<th>${inlineMarkdown(cell)}</th>`).join('')}</tr></thead><tbody>${rows.map(row => `<tr>${headers.map((_, cellIndex) => `<td>${inlineMarkdown(row[cellIndex] || '')}</td>`).join('')}</tr>`).join('')}</tbody></table>`)
+      continue
+    }
+    const listMatch = line.match(/^\s*([-*+]|\d+\.)\s+(.*)$/)
+    if (listMatch) {
+      const ordered = /^\d+\.$/.test(listMatch[1])
+      const tag = ordered ? 'ol' : 'ul'
+      const items = []
+      const start = ordered ? Number(listMatch[1].slice(0, -1)) : 1
+      while (index < lines.length) {
+        const item = lines[index].match(/^\s*([-*+]|\d+\.)\s+(.*)$/)
+        if (!item || /^\d+\.$/.test(item[1]) !== ordered) break
+        let content = item[2]
+        const task = content.match(/^\[([ xX])\]\s+(.*)$/)
+        if (task) {
+          content = `<input type="checkbox" disabled${task[1].toLowerCase() === 'x' ? ' checked' : ''}> ${task[2]}`
+        } else {
+          content = inlineMarkdown(content)
+        }
+        items.push(`<li>${content}</li>`)
+        index += 1
+      }
+      out.push(`<${tag}${ordered && start !== 1 ? ` start="${start}"` : ''}>${items.join('')}</${tag}>`)
+      continue
+    }
+    const paragraph = []
+    while (index < lines.length && !isSpecial(lines[index])) {
+      paragraph.push(lines[index])
+      index += 1
+    }
+    if (paragraph.length) {
+      out.push(`<p>${inlineMarkdown(paragraph.join('\n')).replace(/\n/g, '<br>')}</p>`)
+    } else {
+      index += 1
+    }
+  }
+  return out.join('')
+}
+
+function addChatUi(role, text, who = '', reasoning = '', extra = {}) {
+  const item = {
+    role,
+    text,
+    who,
+    reasoning,
+    reasoningOpen: Boolean(reasoning && !text),
+    bodyStarted: Boolean(text),
+    streaming: false,
+    ...extra,
+  }
+  state.chat.ui.push(item)
+  renderChat()
+  return item
+}
+
+function removeChatUi(item) {
+  const index = state.chat.ui.indexOf(item)
+  if (index >= 0) state.chat.ui.splice(index, 1)
+  scheduleChatRender()
+}
+
+let chatRenderTimer = null
+function scheduleChatRender() {
+  if (chatRenderTimer !== null) return
+  chatRenderTimer = setTimeout(() => {
+    chatRenderTimer = null
+    renderChat()
+  }, 32)
+}
+
+function renderChat() {
+  const log = $('#chat-log')
+  if (!log) return
+  if (!state.chat.ui.length) {
+    log.innerHTML = state.workspaceMode === 'card'
+      ? '<div class="empty">用对话描述你想创作的角色卡。LLM 可读写角色卡草稿；是否载入世界观由下方开关决定。</div>'
+      : '<div class="empty">开始一段新角色创作对话。LLM 只会在你明确要求时调用正式评审工具。</div>'
+    return
+  }
+  log.innerHTML = state.chat.ui.map(item => {
+    const who = item.who || (item.role === 'user' ? '你' : item.role === 'tool' ? '工具' : 'LLM')
+    const reasoningOpen = item.reasoningOpen === true
+      || (item.streaming === true && item.bodyStarted !== true && Boolean(item.reasoning))
+    const reasoningLabel = item.streaming === true && item.bodyStarted !== true
+      ? '思考中…（中文）'
+      : item.reasoning
+        ? reasoningOpen
+          ? '思考过程（中文）'
+          : '思考过程（中文，已折叠）'
+        : ''
+    const reasoning = item.reasoning
+      ? `<details class="chat-reasoning${reasoningOpen ? ' is-open' : ''}"${reasoningOpen ? ' open' : ''}><summary>${escapeHtml(reasoningLabel)}</summary><pre>${escapeHtml(item.reasoning)}</pre></details>`
+      : ''
+    const body = item.text
+      ? item.role === 'assistant'
+        ? `<div class="chat-md">${renderMarkdown(item.text)}</div>`
+        : escapeHtml(item.text)
+      : (item.streaming && item.bodyStarted
+        ? '<div class="chat-stream-placeholder">正在生成正文…</div>'
+        : item.streaming && !item.reasoning && !item.text
+          ? '<div class="chat-stream-placeholder">正在等待模型响应…</div>'
+          : '')
+    const cursor = item.streaming && item.text
+      ? '<span class="chat-stream-cursor" aria-hidden="true"></span>'
+      : ''
+    const whoHtml = item.role === 'user' ? '' : `<span class="who">${escapeHtml(who)}</span>`
+    return `<div class="chat-msg ${escapeHtml(item.role)}${item.streaming ? ' streaming' : ''}">${whoHtml}${reasoning}${body}${cursor}</div>`
+  }).join('')
+  log.scrollTop = log.scrollHeight
+}
+
+async function loadWorkspaceContext() {
+  if (state.chat.context) return state.chat.context
+  try {
+    const context = await api(`/api/workspace/context?world=${encodeURIComponent(state.world.id)}`)
+    state.chat.context = context
+    const detail = $('#chat-context-detail')
+    if (detail) detail.textContent = `已注入：${context.summary || '世界观 / 组织 / 旧角色'}`
+    return context
+  } catch (error) {
+    addChatUi('tool', `上下文注入失败：${error.message}`, '系统')
+    return null
+  }
+}
+
+function setHomeWorldName() {
+  const world = state.world.worlds.find(item => item.id === state.world.id)
+  const node = $('#home-world-name')
+  if (node) node.textContent = world?.name || '未尽之誓'
+}
+
+function changeWorld(id) {
+  if (!id) return
+  state.world.id = id
+  state.chat.context = null
+  storeSet('balance.world.id', state.world.id)
+  for (const selector of ['#world-select', '#world-select-settings']) {
+    const select = $(selector)
+    if (select) select.value = state.world.id
+  }
+  setHomeWorldName()
+  updateWorldCharacterButton()
+  const detail = $('#chat-context-detail')
+  if (detail) detail.textContent = '世界观已切换；下一次发送会重新注入'
+}
+
+async function loadWorlds() {
+  try {
+    const data = await api('/api/worlds')
+    state.world.worlds = Array.isArray(data.worlds) ? data.worlds : []
+    if (!state.world.worlds.some(item => item.id === state.world.id)) state.world.id = 'wanyingoath'
+    for (const selector of ['#world-select', '#world-select-settings']) {
+      const select = $(selector)
+      if (!select) continue
+      select.innerHTML = state.world.worlds
+        .map(world => `<option value="${escapeHtml(world.id)}">${escapeHtml(world.name)}</option>`)
+        .join('')
+      select.value = state.world.id
+    }
+    storeSet('balance.world.id', state.world.id)
+    setHomeWorldName()
+  } catch (error) {
+    console.warn('worlds load failed', error)
+  }
+}
+
+async function importWorldFile(file) {
+  if (!file) return
+  try {
+    const content = await file.text()
+    const name = file.name.replace(/\.(md|txt|json)$/i, '') || '自定义世界观'
+    const data = await api('/api/worlds/import', {
+      method: 'POST',
+      body: JSON.stringify({ name, content, description: `导入自 ${file.name}` }),
+    })
+    await loadWorlds()
+    state.world.id = data.world.id
+    state.chat.context = null
+    storeSet('balance.world.id', state.world.id)
+    for (const selector of ['#world-select', '#world-select-settings']) {
+      const select = $(selector)
+      if (select) select.value = state.world.id
+    }
+    setHomeWorldName()
+    const status = $('#workdir-status')
+    if (status) status.textContent = `已导入世界观「${data.world.name}」`
+  } catch (error) {
+    const status = $('#workdir-status')
+    if (status) status.textContent = `世界观导入失败：${error.message}`
+  }
+}
+
+function renderWorkdir() {
+  const pathNode = $('#workdir-path')
+  const status = $('#workdir-status')
+  const permission = $('#workdir-permission')
+  if (pathNode) pathNode.textContent = state.workdir.root || '—'
+  if (permission) permission.value = state.workdir.permission
+  if (status) {
+    status.textContent = state.workdir.root
+      ? `${state.workdir.permission === 'workspaceWrite' ? '工作区内修改' : '仅查看'} · ${state.workdir.status || '已就绪'}`
+      : '未选择目录；模型不能读写本地文件或执行 pwsh'
+  }
+}
+
+async function refreshWorkdir() {
+  renderWorkdir()
+  try {
+    if (state.workdir.root) {
+      const status = await api('/api/workdir/select', {
+        method: 'POST',
+        body: JSON.stringify({ root: state.workdir.root, permission: state.workdir.permission }),
+      })
+      state.workdir.status = status.canWrite ? '可读写' : '只读'
+    } else {
+      const status = await api('/api/workdir/status')
+      state.workdir.root = status.root || ''
+      state.workdir.permission = status.permission || 'readOnly'
+    }
+    state.workdir.status = state.workdir.root
+      ? (state.workdir.permission === 'workspaceWrite' ? '可读写' : '只读')
+      : ''
+  } catch (error) {
+    state.workdir.status = `错误：${error.message}`
+  }
+  renderWorkdir()
+}
+
+async function pickWorkdir() {
+  if (!window.woDesktop?.pickDirectory) {
+    state.workdir.status = '目录选择仅桌面版可用'
+    renderWorkdir()
+    return
+  }
+  const result = await window.woDesktop.pickDirectory()
+  if (!result?.ok) return
+  try {
+    const status = await api('/api/workdir/select', {
+      method: 'POST',
+      body: JSON.stringify({ root: result.path, permission: state.workdir.permission }),
+    })
+    state.workdir.root = status.root
+    state.workdir.permission = status.permission
+    state.workdir.status = status.canWrite ? '可读写' : '只读'
+    storeSet('balance.workdir.root', state.workdir.root)
+    storeSet('balance.workdir.permission', state.workdir.permission)
+  } catch (error) {
+    state.workdir.status = `选择失败：${error.message}`
+  }
+  renderWorkdir()
+}
+
+async function changeWorkdirPermission(permission) {
+  state.workdir.permission = permission === 'workspaceWrite' ? 'workspaceWrite' : 'readOnly'
+  storeSet('balance.workdir.permission', state.workdir.permission)
+  if (!state.workdir.root) { renderWorkdir(); return }
+  try {
+    const status = await api('/api/workdir/permission', {
+      method: 'POST',
+      body: JSON.stringify({ permission: state.workdir.permission }),
+    })
+    state.workdir.permission = status.permission
+    state.workdir.status = status.canWrite ? '可读写' : '只读'
+  } catch (error) {
+    state.workdir.status = `权限设置失败：${error.message}`
+  }
+  renderWorkdir()
+}
+
+function askUserTool(args = {}) {
+  const overlay = $('#ask-overlay')
+  const question = $('#ask-question')
+  const optionsHost = $('#ask-options')
+  const custom = $('#ask-custom-text')
+  if (!overlay || !question || !optionsHost) {
+    return Promise.resolve({ ok: false, error: '客户端没有 ask 对话框' })
+  }
+  const options = Array.isArray(args.options) ? args.options.map(String).filter(Boolean) : []
+  const multiple = args.multiple === true
+  question.textContent = String(args.question || '模型需要你的选择')
+  optionsHost.innerHTML = options.map((option, index) => `
+    <label class="ask-option">
+      <input type="${multiple ? 'checkbox' : 'radio'}" name="ask-option" value="${escapeHtml(option)}" data-index="${index}">
+      <span>${escapeHtml(option)}</span>
+    </label>`).join('') || '<div class="hint">模型没有提供选项，请在下方人工输入。</div>'
+  custom.value = ''
+  overlay.classList.remove('hidden')
+  return new Promise(resolve => {
+    const cleanup = () => {
+      overlay.classList.add('hidden')
+      $('#ask-submit').removeEventListener('click', submit)
+      $('#ask-cancel').removeEventListener('click', cancel)
+    }
+    const submit = () => {
+      const checked = [...optionsHost.querySelectorAll('input:checked')].map(input => input.value)
+      const text = custom.value.trim()
+      if (!checked.length && !text) {
+        custom.focus()
+        return
+      }
+      cleanup()
+      resolve({ ok: true, selected: checked, custom: text, answer: checked.length ? checked.join('；') : text })
+    }
+    const cancel = () => {
+      cleanup()
+      resolve({ ok: false, error: '用户取消了提问' })
+    }
+    $('#ask-submit').addEventListener('click', submit)
+    $('#ask-cancel').addEventListener('click', cancel)
+    setTimeout(() => custom.focus(), 20)
+  })
+}
+
+function readRoleCardCreator() {
+  return {
+    name: ($('#card-name')?.value || '').trim().slice(0, 60),
+    gender: ($('#card-gender')?.value || '').trim().slice(0, 32),
+    persona: ($('#card-persona')?.value || '').slice(0, 10000),
+    intro: ($('#card-intro')?.value || '').slice(0, 10000),
+    opening: ($('#card-opening')?.value || '').slice(0, 10000),
+    useGlobalPlayerPersona: $('#card-use-global-persona')?.checked !== false,
+    readGlobalPersona: $('#card-read-global-persona')?.checked !== false,
+    allowLlmPersona: $('#card-allow-llm-persona')?.checked !== false,
+    playerPersonaName: ($('#card-player-persona-name')?.value || '').trim().slice(0, 60),
+    playerPersonaGender: ($('#card-player-persona-gender')?.value || '').trim().slice(0, 32),
+    playerPersona: ($('#card-player-persona')?.value || '').slice(0, 4096),
+    image: state.roleCardImage || '',
+    musicName: state.roleCardMusicName || '',
+  }
+}
+
+function syncCardPersonaUI() {
+  const useGlobal = $('#card-use-global-persona')?.checked !== false
+  const dedicated = $('#card-dedicated-persona')
+  if (dedicated) dedicated.classList.toggle('disabled', useGlobal)
+  for (const id of ['#card-player-persona-name', '#card-player-persona-gender', '#card-player-persona']) {
+    const node = $(id)
+    if (node) node.disabled = useGlobal
+  }
+  const allow = $('#card-allow-llm-persona')
+  if (allow) {
+    allow.disabled = useGlobal
+    allow.closest('label')?.classList.toggle('disabled', useGlobal)
+  }
+}
+
+function fillRoleCardCreator(card = {}) {
+  state.roleCardImage = String(card.image || '')
+  state.roleCardMusicName = String(card.musicName || '')
+  for (const [id, key] of [['card-name', 'name'], ['card-gender', 'gender'], ['card-persona', 'persona'], ['card-intro', 'intro'], ['card-opening', 'opening'], ['card-player-persona-name', 'playerPersonaName'], ['card-player-persona-gender', 'playerPersonaGender'], ['card-player-persona', 'playerPersona']]) {
+    const node = $(`#${id}`)
+    if (node) node.value = String(card[key] || '')
+  }
+  if ($('#card-use-global-persona')) $('#card-use-global-persona').checked = card.useGlobalPlayerPersona !== false
+  if ($('#card-read-global-persona')) $('#card-read-global-persona').checked = card.readGlobalPersona !== false
+  if ($('#card-allow-llm-persona')) $('#card-allow-llm-persona').checked = card.allowLlmPersona !== false
+  syncCardPersonaUI()
+}
+
+function clearRoleCardCreator() {
+  fillRoleCardCreator({})
+  const status = $('#card-status')
+  if (status) status.textContent = ''
+}
+
+function openCardInWorkspace(card = {}) {
+  const targetMode = 'card'
+  if (state.workspaceMode !== targetMode) setWorkspaceMode(targetMode)
+  else setWorkspaceMode(targetMode, false)
+  fillRoleCardCreator(card)
+  const status = $('#card-status')
+  if (status) status.textContent = `正在编辑来自角色对话的角色卡：${card.name || '未命名'}。保存后重新注入会按同名规则处理。`
+  activateTab('custom')
+  setTimeout(() => {
+    $('#card-draft-card')?.scrollIntoView({ behavior: 'smooth', block: 'start' })
+  }, 60)
+}
+
+async function shareRoleCardFromRoleChat(card = {}) {
+  const name = String(card.name || '未命名角色').trim().slice(0, 60)
+  const payload = {
+    format: 'rolechat-character',
+    version: 1,
+    exportedAt: new Date().toISOString(),
+    musicIncluded: false,
+    character: {
+      name,
+      gender: String(card.gender || ''),
+      persona: String(card.persona || ''),
+      intro: String(card.intro || ''),
+      opening: String(card.opening || ''),
+      image: String(card.image || ''),
+      musicName: String(card.musicName || ''),
+      useGlobalPlayerPersona: card.useGlobalPlayerPersona !== false,
+      playerPersonaName: String(card.playerPersonaName || ''),
+      playerPersonaGender: String(card.playerPersonaGender || ''),
+      playerPersona: String(card.playerPersona || ''),
+    },
+  }
+  const json = JSON.stringify(payload, null, 2)
+  const fileName = `${name.replace(/[\\/:*?"<>|]/g, '_').slice(0, 40) || 'character'}.rolechat.json`
+  try {
+    if (window.WOAndroid && typeof window.WOAndroid.shareJson === 'function') {
+      const ok = window.WOAndroid.shareJson(fileName, json)
+      if (ok) return
+    }
+    if (navigator.share && json.length < 80000) {
+      await navigator.share({ title: `${name} · 角色卡`, text: json })
+      return
+    }
+    const blob = new Blob([json], { type: 'application/json' })
+    const url = URL.createObjectURL(blob)
+    const a = document.createElement('a')
+    a.href = url
+    a.download = fileName
+    a.click()
+    setTimeout(() => URL.revokeObjectURL(url), 1000)
+  } catch (error) {
+    console.error('share role card failed', error)
+  }
+}
+
+
+function injectRoleChatCard() {
+  const status = $('#card-status')
+  const card = readRoleCardCreator()
+  if (!card.name) {
+    if (status) status.textContent = '角色还没有姓名，无法注入。'
+    return
+  }
+  const payload = {
+    format: 'rolechat-character',
+    version: 1,
+    musicIncluded: false,
+    character: { ...card, image: card.image || state.roleCardImage || '', musicName: card.musicName || state.roleCardMusicName || '' },
+  }
+  const frame = $('#rolechat-frame')
+  if (!frame) return
+  const send = () => {
+    try {
+      frame.contentWindow.postMessage({ type: 'dsch:rolechat:import-card', card: payload }, '*')
+      if (status) status.textContent = `已发送角色卡：${card.name}；若同名请在角色对话中选择覆盖/另起/重编辑。`
+    } catch (error) {
+      if (status) status.textContent = `注入失败：${error.message}`
+    }
+  }
+  state.pendingRoleCard = payload
+  if (!frame.getAttribute('src')) {
+    activateTab('rolechat')
+  } else {
+    activateTab('rolechat')
+    if (state.rolechatReady) {
+      state.pendingRoleCard = null
+      send()
+    }
+  }
+}
+
+async function saveWorldCharacter() {
+  if (!state.world.id || state.world.id === 'wanyingoath') {
+    addChatUi('tool', '内置“未尽之誓”角色由游戏数据管理；请先选择或导入一个独立世界观。', '系统')
+    return
+  }
+  const draft = readCustomForm()
+  if (!draft.name?.trim()) {
+    addChatUi('tool', '角色还没有名称，无法加入世界观角色库。', '系统')
+    return
+  }
+  try {
+    await api('/api/worlds/character', {
+      method: 'POST',
+      body: JSON.stringify({ worldId: state.world.id, character: draft }),
+    })
+    const status = $('#export-custom-status')
+    if (status) status.textContent = `已加入「${state.world.worlds.find(w => w.id === state.world.id)?.name || '当前世界观'}」角色库；天梯榜切换该世界观即可查看。`
+    if ($('#filter-world')) $('#filter-world').value = state.world.id
+  } catch (error) {
+    addChatUi('tool', `加入世界观角色库失败：${error.message}`, '系统')
+  }
+}
+
+function updateWorldCharacterButton() {
+  const button = $('#save-world-character')
+  if (button) button.disabled = !state.world.id || state.world.id === 'wanyingoath'
+}
+
+async function workdirToolCall(path, body) {
+  return api(path, { method: 'POST', body: JSON.stringify(body) })
+}
+
+async function loadWorldDraft() {
+  const name = $('#world-name')
+  const draft = $('#world-draft')
+  const status = $('#world-editor-status')
+  try {
+    const data = await api(`/api/worlds/draft?id=${encodeURIComponent(state.world.id)}`)
+    state.world.draftId = data.draft?.id || ''
+    state.world.draftName = data.draft?.name || ''
+    if (name) name.value = state.world.draftName
+    if (draft) draft.value = state.world.draft?.content || ''
+    if (status) {
+      status.textContent = data.builtin
+        ? '内置“未尽之誓”只读；新建或导入独立世界观后可以编辑。'
+        : '草稿已载入；发布前不会进入角色创作上下文。'
+    }
+    syncAutoGrow(draft)
+  } catch (error) {
+    if (status) status.textContent = `草稿加载失败：${error.message}`
+  }
+}
+
+async function saveWorldDraft() {
+  const name = $('#world-name')?.value.trim() || '未命名世界观'
+  const content = $('#world-draft')?.value || ''
+  const status = $('#world-editor-status')
+  try {
+    const data = await api('/api/worlds/draft', {
+      method: 'POST',
+      body: JSON.stringify({ id: state.world.draftId, name, content }),
+    })
+    state.world.draftId = data.draft.id
+    state.world.draftName = data.draft.name
+    if (status) status.textContent = '草稿已保存；它不会进入角色创作上下文。'
+  } catch (error) {
+    if (status) status.textContent = `草稿保存失败：${error.message}`
+  }
+}
+
+async function publishWorldDraft() {
+  const name = $('#world-name')?.value.trim() || '未命名世界观'
+  const content = $('#world-draft')?.value || ''
+  const status = $('#world-editor-status')
+  if (!content.trim()) {
+    if (status) status.textContent = '世界观草稿为空，不能发布。'
+    return
+  }
+  try {
+    const data = await api('/api/worlds/publish', {
+      method: 'POST',
+      body: JSON.stringify({ id: state.world.draftId, name, content }),
+    })
+    state.world.draftId = ''
+    await loadWorlds()
+    state.world.id = data.world.id
+    state.chat.context = null
+    storeSet('balance.world.id', state.world.id)
+    for (const selector of ['#world-select', '#world-select-settings']) {
+      const select = $(selector)
+      if (select) select.value = state.world.id
+    }
+    setHomeWorldName()
+    updateWorldCharacterButton()
+    if (status) status.textContent = `已发布「${data.world.name}」；角色创作现在只使用该世界观的正式内容与已有角色。`
+  } catch (error) {
+    if (status) status.textContent = `发布失败：${error.message}`
+  }
+}
+
+function addWorldChatUi(role, text, who = '', reasoning = '', extra = {}) {
+  const item = { role, text, who, reasoning, reasoningOpen: Boolean(reasoning && !text), bodyStarted: Boolean(text), streaming: false, ...extra }
+  state.world.chat.ui.push(item)
+  renderWorldChat()
+  return item
+}
+
+function renderWorldChat() {
+  const log = $('#world-chat-log')
+  if (!log) return
+  if (!state.world.chat.ui.length) {
+    log.innerHTML = '<div class="empty">描述你想创造的世界，助手只处理世界设定。</div>'
+    return
+  }
+  log.innerHTML = state.world.chat.ui.map(item => {
+    const who = item.who || (item.role === 'user' ? '你' : item.role === 'tool' ? '工具' : '世界观助手')
+    const open = item.reasoningOpen === true || (item.streaming && !item.bodyStarted && item.reasoning)
+    const reasoning = item.reasoning
+      ? `<details class="chat-reasoning"${open ? ' open' : ''}><summary>${item.streaming && !item.bodyStarted ? '思考中…（中文）' : '思考过程（中文）'}</summary><pre>${escapeHtml(item.reasoning)}</pre></details>`
+      : ''
+    const body = item.text
+      ? item.role === 'assistant' ? `<div class="chat-md">${renderMarkdown(item.text)}</div>` : escapeHtml(item.text)
+      : item.streaming ? '<div class="chat-stream-placeholder">正在生成…</div>' : ''
+    const whoHtml = item.role === 'user' ? '' : `<span class="who">${escapeHtml(who)}</span>`
+    return `<div class="chat-msg ${escapeHtml(item.role)}${item.streaming ? ' streaming' : ''}">${whoHtml}${reasoning}${body}</div>`
+  }).join('')
+  log.scrollTop = log.scrollHeight
+}
+
+async function sendWorldChat() {
+  const input = $('#world-chat-input')
+  const text = input?.value.trim()
+  if (!text || state.world.chat.busy) return
+  if (state.mode !== 'compatible' || !(getLLM().apiKey && state.llmValidated)) {
+    addWorldChatUi('tool', '世界观创作需要兼容模式 + 已验证 API Key。', '系统')
+    return
+  }
+  input.value = ''
+  state.world.chat.busy = true
+  state.world.chat.messages.push({ role: 'user', content: text })
+  addWorldChatUi('user', text, '你')
+  try {
+    for (let round = 0; round < 3; round += 1) {
+      const item = addWorldChatUi('assistant', '', '世界观助手', '', { streaming: true, reasoningOpen: true, bodyStarted: false })
+      let content = ''
+      let reasoning = ''
+      let toolCalls = []
+      const onEvent = event => {
+        if (event.type === 'reasoning') {
+          reasoning += event.text || ''
+          item.reasoning = reasoning
+          if (!item.bodyStarted) item.reasoningOpen = true
+        } else if (event.type === 'content') {
+          content += event.text || ''
+          if (!item.bodyStarted) { item.bodyStarted = true; item.reasoningOpen = false }
+          item.text = content
+        } else if (event.type === 'done') {
+          if (!content && event.message?.content) content = String(event.message.content)
+          if (!reasoning && event.reasoningContent) reasoning = String(event.reasoningContent)
+          toolCalls = Array.isArray(event.message?.tool_calls) ? event.message.tool_calls : []
+          item.reasoning = reasoning
+          item.text = content
+          item.bodyStarted = Boolean(content)
+          item.reasoningOpen = Boolean(reasoning && !content)
+        }
+        renderWorldChat()
+      }
+      await streamWorkspaceChat({
+        mode: 'world',
+        worldDraft: $('#world-draft')?.value || '',
+        messages: state.world.chat.messages,
+        llm: getLLM(),
+      }, onEvent)
+      item.streaming = false
+      renderWorldChat()
+      if (content || toolCalls.length) {
+        state.world.chat.messages.push({
+          role: 'assistant',
+          content: content || null,
+          ...(toolCalls.length ? { tool_calls: toolCalls } : {}),
+        })
+      }
+      if (!toolCalls.length) break
+      for (const call of toolCalls) {
+        const name = call.function?.name || ''
+        let args = {}
+        try { args = JSON.parse(call.function?.arguments || '{}') } catch { args = {} }
+        let toolResult
+        if (name === 'ask_user') {
+          toolResult = await askUserTool(args)
+          addWorldChatUi('tool', toolResult.ok ? `用户回答：${toolResult.answer || '（空）'}` : `用户未回答：${toolResult.error || '取消'}`, '工具 · ask_user')
+        } else {
+          toolResult = { ok: false, error: `世界观创作不允许工具 ${name}` }
+          addWorldChatUi('tool', toolResult.error, '工具')
+        }
+        state.world.chat.messages.push({
+          role: 'tool',
+          tool_call_id: call.id,
+          name,
+          content: JSON.stringify(toolResult),
+        })
+      }
+    }
+  } catch (error) {
+    addWorldChatUi('tool', `世界观对话失败：${error.message}`, '系统')
+  } finally {
+    state.world.chat.busy = false
+  }
+}
+
+function resetChat() {
+  state.chat.messages = []
+  state.chat.ui = []
+  state.chat.reviewContext = null
+  state.chat.usage = { prompt: 0, completion: 0, cached: 0, totalCached: 0, totalPrompt: 0, calls: 0 }
+  const cache = $('#chat-cache')
+  const context = $('#chat-context')
+  const detail = $('#chat-context-detail')
+  if (cache) cache.textContent = '—'
+  if (context) context.textContent = '—'
+  if (detail) detail.textContent = '新对话；上下文将在首次发送时注入'
+  renderChat()
+}
+
+function setWorkspaceMode(mode, reset = true) {
+  if (state.chat.busy && reset) return
+  state.workspaceMode = mode === 'card' ? 'card' : 'character'
+  storeSet('balance.workspace.mode', state.workspaceMode)
+  const cardMode = state.workspaceMode === 'card'
+  $('#tab-custom')?.classList.toggle('card-mode', cardMode)
+  $('#character-draft-card')?.classList.toggle('hidden', cardMode)
+  $('#card-draft-card')?.classList.toggle('hidden', !cardMode)
+  $('#custom-result-card')?.classList.toggle('hidden', cardMode)
+  $('#workspace-mode-character')?.classList.toggle('active', !cardMode)
+  $('#workspace-mode-card')?.classList.toggle('active', cardMode)
+  const description = $('#workspace-description')
+  if (description) description.textContent = cardMode
+    ? '与 LLM 对话创作角色卡。LLM 可读写下方角色卡草稿；可选择是否载入当前世界观与旧角色背景。完成后可一键注入角色对话。'
+    : '与 LLM 对话创作新角色。新建对话时自动注入世界观、组织阵营与旧角色技能 / Lore；LLM 可读写下方草稿，但无法操作本地文件。思考与正文逐 token 输出；思考时展开，开始写正文后自动折叠；工具执行后必须有中文收尾。'
+  const hint = $('#workspace-mode-hint')
+  if (hint) hint.textContent = cardMode ? '角色卡草稿：姓名、人设、简介与开场白' : '角色数值草稿：技能、权阶、专武与评估'
+  const input = $('#chat-input')
+  if (input) input.placeholder = cardMode
+    ? '例如：设计一个表面温柔、实际把所有人当棋子的医疗官，并写入角色卡草稿。'
+    : '例如：帮我设计一个 CCRF 的冰属性副C，机制围绕冻结与追击……（Ctrl+Enter 发送）'
+  if (reset) resetChat()
+  else renderChat()
+}
+
+function applyCardDraftPatch(patch = {}) {
+  if (Object.prototype.hasOwnProperty.call(patch, 'useGlobalPlayerPersona')) {
+    const node = $('#card-use-global-persona')
+    if (node) node.checked = patch.useGlobalPlayerPersona !== false
+  }
+  if (Object.prototype.hasOwnProperty.call(patch, 'readGlobalPersona')) {
+    const node = $('#card-read-global-persona')
+    if (node) node.checked = patch.readGlobalPersona !== false
+  }
+  if (Object.prototype.hasOwnProperty.call(patch, 'allowLlmPersona')) {
+    const node = $('#card-allow-llm-persona')
+    if (node) node.checked = patch.allowLlmPersona !== false
+  }
+  const fields = ['name', 'gender', 'persona', 'intro', 'opening']
+  for (const key of fields) {
+    if (!Object.prototype.hasOwnProperty.call(patch, key)) continue
+    const node = $('#card-' + key)
+    if (node) node.value = String(patch[key] ?? '').slice(0, 10000)
+  }
+  const useGlobal = $('#card-use-global-persona')?.checked !== false
+  const allowPersona = $('#card-allow-llm-persona')?.checked !== false
+  if (!useGlobal && allowPersona) {
+    for (const [id, key, max] of [['card-player-persona-name', 'playerPersonaName', 60], ['card-player-persona-gender', 'playerPersonaGender', 32], ['card-player-persona', 'playerPersona', 4096]]) {
+      if (!Object.prototype.hasOwnProperty.call(patch, key)) continue
+      const node = $(`#${id}`)
+      if (node) node.value = String(patch[key] ?? '').slice(0, max)
+    }
+  }
+  syncCardPersonaUI()
+  return readRoleCardCreator()
+}
+
+function applyDraftPatch(patch = {}) {
+  const scalar = {
+    name: '#custom-name', title: '#custom-title', role: '#custom-role',
+    element: '#custom-element', weaponType: '#custom-weapon', generation: '#custom-generation',
+    faction: '#custom-faction', gender: '#custom-gender', height: '#custom-height',
+    weight: '#custom-weight', clothing: '#custom-clothing', agePhysical: '#custom-age-physical',
+    ageAppearance: '#custom-age-appearance', ageReal: '#custom-age-real',
+    hairColor: '#custom-hair', eyeColor: '#custom-eyes', story: '#custom-story',
+    personality: '#custom-personality', secrets: '#custom-secrets', speechStyle: '#custom-speech',
+    quote: '#custom-quote',
+  }
+  for (const [key, selector] of Object.entries(scalar)) {
+    if (key === 'element') continue
+    if (patch[key] !== undefined && $(selector)) $(selector).value = String(patch[key] ?? '')
+  }
+  if (patch.element !== undefined) setCustomElement(String(patch.element || ''))
+  if (Array.isArray(patch.tags)) fillCharacterTags(patch.tags)
+  if (Array.isArray(patch.narrativeSkills)) $('#custom-narrative-skills').value = patch.narrativeSkills.join('、')
+  if (patch.gear && typeof patch.gear === 'object') {
+    if (patch.gear.name !== undefined) $('#gear-name').value = patch.gear.name
+    if (patch.gear.twoPiece !== undefined) $('#gear-2').value = patch.gear.twoPiece
+    if (patch.gear.fourPiece !== undefined) $('#gear-4').value = patch.gear.fourPiece
+  }
+  if (patch.lore && typeof patch.lore === 'object') {
+    if (patch.lore.story !== undefined) $('#custom-story').value = patch.lore.story
+    if (patch.lore.personality !== undefined) $('#custom-personality').value = patch.lore.personality
+    if (patch.lore.secrets !== undefined) $('#custom-secrets').value = patch.lore.secrets
+    if (patch.lore.speechStyle !== undefined) $('#custom-speech').value = patch.lore.speechStyle
+    if (patch.lore.quote !== undefined) $('#custom-quote').value = patch.lore.quote
+  }
+  if (patch.modeRoles && typeof patch.modeRoles === 'object') {
+    for (const [mode, role] of Object.entries(patch.modeRoles)) {
+      if (state.presets.roles.includes(role)) customModeRoles.set(mode, role)
+    }
+    renderModeRoleEditor()
+  }
+  if (Array.isArray(patch.skills)) {
+    const activeMode = $('#custom-mode').value
+    const existingRows = [...$$('#skills .skill-row, #inherents .skill-row')].map(row => ({
+      name: $('[data-key="name"]', row).value.trim(),
+      type: $('[data-key="type"]', row).value,
+      slot: $('[data-key="slot"]', row).value,
+      mode: $('[data-key="mode"]', row).value.trim(),
+      details: $('[data-key="details"]', row).value.trim(),
+      energyGain: Number($('[data-key="energyGain"]', row).value) || 0,
+      energyCost: Number($('[data-key="energyCost"]', row).value) || 0,
+    }))
+    const incomingHasOtherMode = patch.skills.some(skill => skill.mode && activeMode && skill.mode !== activeMode)
+    const preserved = incomingHasOtherMode
+      ? []
+      : existingRows.filter(skill => skill.mode && activeMode && skill.mode !== activeMode)
+    const mergedSkills = [...patch.skills, ...preserved]
+    const inherent = mergedSkills.filter(skill => /^战斗固有|^剧情叙事/.test(skill.slot || ''))
+    const regular = mergedSkills.filter(skill => !/^战斗固有|^剧情叙事/.test(skill.slot || ''))
+    $('#skills').innerHTML = ''
+    $('#inherents').innerHTML = ''
+    for (const skill of regular) $('#skills').append(createSkillRow(skill))
+    for (let index = 1; index <= 3; index += 1) {
+      const match = inherent.find(skill => skill.slot === `战斗固有${index}`)
+      $('#inherents').append(createSkillRow({
+        ...(match || {}),
+        slot: `战斗固有${index}`,
+        type: match?.type || '其他',
+        fixed: true,
+      }))
+    }
+    for (const skill of inherent.filter(skill => !/^战斗固有[123]$/.test(skill.slot || ''))) {
+      $('#inherents').append(createSkillRow(skill))
+    }
+    const modes = [...new Set(mergedSkills.map(skill => String(skill.mode || '').trim()).filter(Boolean))]
+    populateCustomModes(modes, patch.activeMode || activeMode || modes[0] || '', { reset: true, role: $('#custom-role').value })
+    applyCustomModeVisibility()
+    syncAutoGrow($('#skills'))
+    syncAutoGrow($('#inherents'))
+  } else if (patch.activeMode !== undefined) {
+    setCustomActiveMode(String(patch.activeMode || ''), true)
+  }
+  if (Array.isArray(patch.eidolons) || patch.weapon) {
+    const current = readGrowthEditor()
+    fillGrowthEditor({
+      eidolons: Array.isArray(patch.eidolons) ? patch.eidolons : current.eidolons,
+      weapon: patch.weapon && typeof patch.weapon === 'object'
+        ? { ...current.weapon, ...patch.weapon }
+        : current.weapon,
+    })
+  }
+  syncAutoGrow($('#tab-custom'))
+  refreshCustomModesFromRows()
+  return readCustomForm()
+}
+
+function reviewLLM() {
+  return { ...getLLM(), model: 'deepseek-chat', effort: '' }
+}
+
+function injectReviewContext(result, source = 'manual') {
+  const context = {
+    source,
+    build: result.build?.label || '',
+    referenceLevel: result.generation?.referenceLevel || '',
+    mode: result.modeLabel || result.mode || '',
+    scores: result.scores,
+    generation: {
+      declared: result.generation?.declared || '',
+      suggested: result.generation?.suggested || '',
+      comparison: result.generation?.comparison?.scope || '',
+    },
+    summary: result.summary || '',
+    highlights: result.highlights || [],
+    painPoints: result.painPoints || [],
+    suggestions: result.suggestions || [],
+  }
+  state.chat.reviewContext = context
+  addChatUi(
+    'tool',
+    `评审快照已注入对话上下文：i+j ${context.build || '—'}；输出 ${context.scores?.output ?? '—'} / 辅助 ${context.scores?.support ?? '—'} / 生存 ${context.scores?.survival ?? '—'} / 综合 ${context.scores?.composite ?? '—'}。`,
+    source === 'tool' ? '工具 · review_snapshot' : '评审 · review_snapshot',
+  )
+  return context
+}
+
+async function reviewDraftFromTool() {
+  const payload = readCustomForm()
+  payload.mode = state.mode
+  const matrix = await loadCustomMatrix(payload)
+  const selected = $('#custom-build-select')?.value || '0+1'
+  const reviewPayload = payloadForBuild(payload, selected)
+  reviewPayload.mode = state.mode
+  reviewPayload.llm = reviewLLM()
+  const result = await api('/api/evaluate', { method: 'POST', body: JSON.stringify(reviewPayload) })
+  const merged = { ...reviewPayload, ...result, buildLabel: selected }
+  const rows = matrix.map(row => {
+    const label = row.buildLabel || row.build?.label || row.build
+    return label === selected ? merged : row
+  })
+  setCustomMatrix(rows, payload, selected)
+  const exportButton = $('#export-custom')
+  if (exportButton) exportButton.disabled = false
+  injectReviewContext(state.lastCustom, 'tool')
+  return {
+    ok: true,
+    build: selected,
+    scores: merged.scores,
+    generation: merged.generation,
+    summary: merged.summary,
+    highlights: merged.highlights || [],
+    painPoints: merged.painPoints || [],
+    suggestions: merged.suggestions || [],
+    reasoning: merged.reasoning || '',
+    buildMatrix: rows.map(row => {
+      const label = row.buildLabel || row.build?.label || row.build
+      return {
+        build: label,
+        output: row.scores?.output,
+        support: row.scores?.support,
+        survival: row.scores?.survival,
+        composite: row.scores?.composite,
+        suggestedGeneration: row.generation?.suggested,
+      }
+    }),
+    standardBuild: '0+1',
+  }
+}
+
+function updateChatUsage(usage = {}) {
+  const chat = state.chat
+  chat.usage.calls += 1
+  chat.usage.prompt = Number(usage.promptTokens) || 0
+  chat.usage.completion = Number(usage.completionTokens) || 0
+  chat.usage.cached = Number(usage.cachedTokens) || 0
+  chat.usage.totalPrompt += chat.usage.prompt
+  chat.usage.totalCached += chat.usage.cached
+  const rate = chat.usage.prompt > 0 ? chat.usage.cached / chat.usage.prompt * 100 : 0
+  const totalRate = chat.usage.totalPrompt > 0 ? chat.usage.totalCached / chat.usage.totalPrompt * 100 : 0
+  const occupancy = chat.usage.prompt / chat.contextWindow * 100
+  const cache = $('#chat-cache')
+  const context = $('#chat-context')
+  const detail = $('#chat-context-detail')
+  if (cache) cache.textContent = `${rate.toFixed(1)}%（${chat.usage.cached}/${chat.usage.prompt}）`
+  if (context) context.textContent = `${chat.usage.prompt} / ${(chat.contextWindow / 1000).toFixed(0)}k（${occupancy.toFixed(1)}%）`
+  if (detail) detail.textContent = `输出 ${chat.usage.completion} · 累计缓存 ${totalRate.toFixed(1)}% · ${chat.usage.calls} 次请求`
+}
+
+function cleanChatMessages(messages) {  return (Array.isArray(messages) ? messages : []).filter(message => {
+    if (!message || typeof message !== 'object') return false
+    if (message.role !== 'assistant') return true
+    const content = typeof message.content === 'string'
+      ? message.content.trim()
+      : Array.isArray(message.content) ? message.content.length : message.content
+    const toolCalls = Array.isArray(message.tool_calls) ? message.tool_calls : []
+    return Boolean(content) || toolCalls.length > 0
+  })
+}
+
+async function streamWorkspaceChat(payload, onEvent) {
+  const response = await fetch('/api/workspace/chat', {
+    method: 'POST',
+    headers: { 'content-type': 'application/json' },
+    body: JSON.stringify({ ...payload, stream: true }),
+  })
+  const contentType = String(response.headers?.get?.('content-type') || '')
+  if (!response.ok) {
+    const detail = await response.text().catch(() => '')
+    let message = `HTTP ${response.status}`
+    try { message = JSON.parse(detail).error || message } catch { if (detail) message = detail.slice(0, 300) }
+    throw new Error(message)
+  }
+  // Compatible fallback: an endpoint (or test shim) that does not implement SSE
+  // still returns the normal workspace JSON. Treat it as one final token burst.
+  if (!response.body || !contentType.includes('text/event-stream')) {
+    const value = await response.json()
+    onEvent({ type: 'done', ...value })
+    return value
+  }
+
+  const reader = response.body.getReader()
+  const decoder = new TextDecoder()
+  let buffer = ''
+  let final = null
+  let streamError = null
+  const handleBlock = block => {
+    for (const line of block.split(/\r?\n/)) {
+      if (!line.startsWith('data:')) continue
+      const raw = line.slice(5).trim()
+      if (!raw) continue
+      let event
+      try { event = JSON.parse(raw) } catch { continue }
+      if (event.type === 'error') {
+        streamError = new Error(event.error || 'LLM 流式输出失败')
+        continue
+      }
+      if (event.type === 'done') final = event
+      onEvent(event)
+    }
+  }
+  while (true) {
+    const { value, done } = await reader.read()
+    if (done) break
+    buffer += decoder.decode(value, { stream: true })
+    buffer = buffer.replace(/\r\n/g, '\n')
+    let boundary = buffer.indexOf('\n\n')
+    while (boundary >= 0) {
+      handleBlock(buffer.slice(0, boundary))
+      buffer = buffer.slice(boundary + 2)
+      boundary = buffer.indexOf('\n\n')
+    }
+  }
+  if (buffer.trim()) handleBlock(buffer)
+  if (streamError) throw streamError
+  if (!final) throw new Error('LLM 流式输出没有返回 done 事件')
+  return final
+}
+
+async function executeWorkspaceTool(call) {
+  const name = call.function?.name || ''
+  let args = {}
+  try { args = JSON.parse(call.function?.arguments || '{}') } catch { args = {} }
+  let toolResult
+  try {
+    if (name === 'web_search') {
+      const query = String(args.query || '').trim()
+      if (!query) throw new Error('web_search 缺少 query')
+      const search = await api('/api/websearch', {
+        method: 'POST',
+        body: JSON.stringify({ llm: getLLM(), query, preferNative: true }),
+      })
+      toolResult = search?.ok
+        ? { ok: true, provider: search.provider, text: search.text, sources: search.sources || [] }
+        : { ok: false, error: search?.error || '联网搜索失败' }
+      addChatUi('tool', search?.ok
+        ? `联网搜索：${search.providerLabel || search.provider}${search.sources?.length ? `，${search.sources.length} 条来源` : ''}。`
+        : `联网搜索失败：${search?.error || '未知错误'}`, '工具 · web_search')
+    } else if (name === 'read_draft') {
+      toolResult = readCustomForm()
+      addChatUi('tool', '已读取当前草稿。', '工具 · read_draft')
+    } else if (name === 'update_draft') {
+      toolResult = applyDraftPatch(args)
+      addChatUi('tool', '已将创作内容写回草稿。', '工具 · update_draft')
+    } else if (name === 'read_card_draft') {
+      toolResult = readRoleCardCreator()
+      addChatUi('tool', '已读取当前角色卡草稿。', '工具 · read_card_draft')
+    } else if (name === 'update_card_draft') {
+      toolResult = applyCardDraftPatch(args)
+      addChatUi('tool', '已将角色卡内容写回草稿。', '工具 · update_card_draft')
+    } else if (name === 'review_draft') {
+      toolResult = await reviewDraftFromTool()
+      addChatUi('tool', `已按你的明确要求执行评审：综合 ${toolResult.scores?.composite ?? '—'}。`, '工具 · review_draft')
+    } else if (name === 'read_file') {
+      toolResult = await workdirToolCall('/api/workdir/read', { path: args.path || '' })
+      addChatUi('tool', `已读取 ${toolResult.path || args.path}。`, '工具 · read_file')
+    } else if (name === 'write_file') {
+      toolResult = await workdirToolCall('/api/workdir/write', {
+        path: args.path || '',
+        content: args.content || '',
+        append: args.append === true,
+      })
+      addChatUi('tool', `已写入 ${toolResult.path || args.path}。`, '工具 · write_file')
+    } else if (name === 'list_files') {
+      toolResult = await workdirToolCall('/api/workdir/list', { path: args.path || '' })
+      addChatUi('tool', `已列出 ${toolResult.entries?.length || 0} 项。`, '工具 · list_files')
+    } else if (name === 'pwsh') {
+      toolResult = await workdirToolCall('/api/workdir/pwsh', { command: args.command || '' })
+      addChatUi('tool', toolResult.ok ? 'pwsh 执行完成。' : `pwsh 失败：${toolResult.error || '见结果'}`, '工具 · pwsh')
+    } else if (name === 'ask_user') {
+      toolResult = await askUserTool(args)
+      addChatUi('tool', toolResult.ok
+        ? `用户回答：${toolResult.answer || '（空）'}`
+        : `用户未回答：${toolResult.error || '取消'}`, '工具 · ask_user')
+    } else {
+      toolResult = { ok: false, error: `未知工具 ${name}` }
+      addChatUi('tool', `未知工具：${name}`, '工具')
+    }
+  } catch (error) {
+    toolResult = { ok: false, error: error.message }
+    addChatUi('tool', `工具失败：${error.message}`, '工具')
+  }
+  state.chat.messages.push({
+    role: 'tool',
+    tool_call_id: call.id,
+    name,
+    content: JSON.stringify(toolResult),
+  })
+}
+
+async function sendChat() {
+  const input = $('#chat-input')
+  const button = $('#chat-send')
+  const text = input?.value.trim()
+  if (!text || state.chat.busy) return
+  if (state.mode !== 'compatible' || !(getLLM().apiKey && state.llmValidated)) {
+    addChatUi('tool', '工作区对话需要兼容模式 + 已验证 API Key。请在“设置 → 接口与运行”中配置。', '系统')
+    return
+  }
+  const cardMode = state.workspaceMode === 'card'
+  const cardUseContext = $('#card-use-context')?.checked === true
+  if (!cardMode || cardUseContext) await loadWorkspaceContext()
+  input.value = ''
+  state.chat.busy = true
+  if (button) button.disabled = true
+  addChatUi('user', text, '你')
+  state.chat.messages.push({ role: 'user', content: text })
+  let hasClosing = false
+  let lastRoundHadTools = false
+  try {
+    for (let round = 0; round < 10; round += 1) {
+      state.chat.messages = cleanChatMessages(state.chat.messages)
+      const item = addChatUi('assistant', '', 'LLM', '', {
+        streaming: true,
+        reasoningOpen: true,
+        bodyStarted: false,
+      })
+      let content = ''
+      let reasoning = ''
+      let toolCalls = []
+      let result
+      const onEvent = event => {
+        if (event.type === 'reasoning') {
+          reasoning += event.text || ''
+          item.reasoning = reasoning
+          if (!item.bodyStarted) item.reasoningOpen = true
+          scheduleChatRender()
+        } else if (event.type === 'content') {
+          content += event.text || ''
+          if (!item.bodyStarted) {
+            item.bodyStarted = true
+            item.reasoningOpen = false
+          }
+          item.text = content
+          scheduleChatRender()
+        } else if (event.type === 'done') {
+          result = event
+          if (event.reasoningContent && !reasoning) reasoning = event.reasoningContent
+          if (!content && event.message?.content) content = String(event.message.content)
+          toolCalls = Array.isArray(event.message?.tool_calls) ? event.message.tool_calls : []
+          item.reasoning = reasoning
+          item.text = content
+          item.bodyStarted = Boolean(content)
+          item.reasoningOpen = Boolean(reasoning && !content)
+          item.streaming = false
+          item.toolCalls = toolCalls
+          if (event.usage) updateChatUsage(event.usage)
+          scheduleChatRender()
+        }
+      }
+      result = await streamWorkspaceChat({
+        messages: state.chat.messages,
+        draft: cardMode ? {} : readCustomForm(),
+        ...(cardMode ? {
+          mode: 'card',
+          cardDraft: readRoleCardCreator(),
+          globalPersona: state.rolechatPlayer,
+          useContext: cardUseContext,
+        } : {}),
+        reviewContext: state.chat.reviewContext,
+        webSearch: state.webSearch === true,
+        llm: getLLM(),
+        worldId: state.world.id,
+        workspace: { root: state.workdir.root, permission: state.workdir.permission },
+      }, onEvent)
+      item.streaming = false
+      if (!content && !reasoning && !toolCalls.length) {
+        removeChatUi(item)
+      }
+      if (content || reasoning) {
+        item.reasoning = reasoning
+        item.text = content
+        item.bodyStarted = Boolean(content)
+        item.reasoningOpen = Boolean(reasoning && !content)
+      }
+      if (content || toolCalls.length) {
+        state.chat.messages.push({
+          role: 'assistant',
+          content: content ? content : null,
+          ...(toolCalls.length ? { tool_calls: toolCalls } : {}),
+        })
+      }
+      if (!toolCalls.length) {
+        hasClosing = Boolean(content.trim())
+        lastRoundHadTools = false
+        break
+      }
+      lastRoundHadTools = true
+      for (const call of toolCalls) await executeWorkspaceTool(call)
+    }
+
+    // Tool calls must never be the last thing the user sees. If the last model
+    // turn only called tools (or hit the loop cap), ask once more with tools
+    // disabled and a hard “中文收尾” instruction.
+    if (!hasClosing || lastRoundHadTools) {
+      const item = addChatUi('assistant', '', 'LLM', '', {
+        streaming: true,
+        reasoningOpen: true,
+        bodyStarted: false,
+      })
+      let content = ''
+      let reasoning = ''
+      const onEvent = event => {
+        if (event.type === 'reasoning') {
+          reasoning += event.text || ''
+          item.reasoning = reasoning
+          if (!item.bodyStarted) item.reasoningOpen = true
+          scheduleChatRender()
+        } else if (event.type === 'content') {
+          content += event.text || ''
+          if (!item.bodyStarted) {
+            item.bodyStarted = true
+            item.reasoningOpen = false
+          }
+          item.text = content
+          scheduleChatRender()
+        } else if (event.type === 'done') {
+          if (event.reasoningContent && !reasoning) reasoning = event.reasoningContent
+          if (!content && event.message?.content) content = String(event.message.content)
+          item.reasoning = reasoning
+          item.text = content
+          item.bodyStarted = Boolean(content)
+          item.reasoningOpen = Boolean(reasoning && !content)
+          item.streaming = false
+          if (event.usage) updateChatUsage(event.usage)
+          scheduleChatRender()
+        }
+      }
+      await streamWorkspaceChat({
+        messages: state.chat.messages,
+        draft: cardMode ? {} : readCustomForm(),
+        ...(cardMode ? {
+          mode: 'card',
+          cardDraft: readRoleCardCreator(),
+          globalPersona: state.rolechatPlayer,
+          useContext: cardUseContext,
+        } : {}),
+        reviewContext: state.chat.reviewContext,
+        webSearch: state.webSearch === true,
+        llm: getLLM(),
+        worldId: state.world.id,
+        workspace: { root: state.workdir.root, permission: state.workdir.permission },
+        finalize: true,
+      }, onEvent)
+      item.streaming = false
+      if (content) {
+        state.chat.messages.push({ role: 'assistant', content })
+        hasClosing = true
+      } else {
+        removeChatUi(item)
+        addChatUi('tool', '模型没有返回收尾正文。工具结果已经保留；请再发一句“继续收尾”，或检查模型/API。', '系统')
+      }
+    }
+  } catch (error) {
+    for (const item of state.chat.ui) {
+      if (item.streaming) item.streaming = false
+    }
+    addChatUi('tool', `对话失败：${error.message}`, '系统')
+  } finally {
+    state.chat.busy = false
+    if (button) button.disabled = false
+    renderChat()
+  }
+}
+
+
+function readCustomForm() {
+  const rows = [...$$('#skills .skill-row, #inherents .skill-row')]
+  const skills = rows.map(row => ({
+    name: $('[data-key="name"]', row).value.trim(),
+    type: $('[data-key="type"]', row).value,
+    slot: $('[data-key="slot"]', row).value,
+    mode: $('[data-key="mode"]', row).value.trim(),
+    details: $('[data-key="details"]', row).value.trim(),
+    energyGain: Number($('[data-key="energyGain"]', row).value) || 0,
+    energyCost: Number($('[data-key="energyCost"]', row).value) || 0,
+    fixed: row.classList.contains('fixed'),
+  })).filter(skill => skill.details || skill.name || (!skill.fixed && (skill.energyGain || skill.energyCost)))
+  const activeMode = $('#custom-mode').value
+  const visibleSkills = activeMode
+    ? skills.filter(skill => !skill.mode || skill.mode === activeMode)
+    : skills
+  return {
+    name: $('#custom-name').value.trim(),
+    role: $('#custom-role').value,
+    element: $('#custom-element').value === '__custom__'
+      ? $('#custom-element-custom').value.trim()
+      : $('#custom-element').value,
+    weaponType: $('#custom-weapon').value,
+    generation: $('#custom-generation').value,
+    tags: readCharacterTags(),
+    noEnergy: $('#no-energy').checked,
+    activeMode,
+    modeRoles: Object.fromEntries(customModeRoles.entries()),
+    ...readIdentityForm(),
+    ...readGrowthEditor(),
+    skills: visibleSkills,
+    energy: {
+      energyMax: Number($('#energy-max').value),
+      ultimateCost: Number($('#energy-cost').value),
+      energyRegen: Number($('#energy-regen').value),
+      energyOnHit: Number($('#energy-onhit').value),
+    },
+  }
+}
+
+function resetCustomForm() {
+  $('#custom-name').value = ''
+  $('#custom-role').value = state.presets.roles[0]
+  setCustomElement(customElementOptions()[0]?.id || 'wind')
+  $('#custom-weapon').value = state.presets.weaponTypes[0]
+  $('#energy-max').value = 100
+  $('#energy-cost').value = 100
+  $('#energy-regen').value = 0
+  $('#energy-onhit').value = 0
+  $('#no-energy').checked = false
+  initCustomForm()
+  hideCustomMatrix()
+  $('#import-status').textContent = '支持单个角色档案；整份角色表会要求选择章节。'
+  $('#import-picker').classList.add('hidden')
+  $('#custom-result').className = 'empty'
+  $('#custom-result').textContent = '填写技能后，这里会显示技能简评、三轴分、团队依赖、参考等级与建议代际。'
+  state.lastCustom = null
+  state.customSource = null
+  state.chat.reviewContext = null
+  updateCustomSourceUI()
+  const exportButton = $('#export-custom')
+  if (exportButton) exportButton.disabled = true
+  const exportStatus = $('#export-custom-status')
+  if (exportStatus) exportStatus.textContent = ''
+  const profileStatus = $('#export-profile-status')
+  if (profileStatus) profileStatus.textContent = ''
+  const skillsStatus = $('#export-skills-status')
+  if (skillsStatus) skillsStatus.textContent = ''
+}
+
+function payloadForBuild(payload, label) {
+  const [i, j] = String(label || '0+1').split('+').map(Number)
+  return {
+    ...payload,
+    eidolons: (payload.eidolons || []).slice(0, Math.max(0, i)),
+    weapon: {
+      ...(payload.weapon || {}),
+      overrides: (payload.weapon?.overrides || []).slice(0, Math.max(0, j)),
+    },
+  }
+}
+
+function fillCustomBuildSelect(selected = '0+1') {
+  const select = $('#custom-build-select')
+  if (!select) return
+  select.innerHTML = buildOptions().map(item => `<option value="${item.value}">${item.label}</option>`).join('')
+  select.value = buildOptions().some(item => item.value === selected) ? selected : '0+1'
+}
+
+function renderCustomBuild(label) {
+  const row = state.customMatrix?.find(item => (item.buildLabel || item.build?.label || item.build) === label)
+  if (!row) return
+  const merged = { ...(state.customBase || {}), ...row, buildLabel: label }
+  state.lastCustom = merged
+  const exportButton = $('#export-custom')
+  if (exportButton) exportButton.disabled = false
+  renderCharacter(merged, '#custom-result', {
+    footer: row.source === 'llm'
+      ? '兼容模式：当前 i+j 由 LLM 最终评分（DeepSeek-Chat）；其余 i+j 为本地矩阵分数。建议代际按 0+1 标准。'
+      : '本地评分矩阵；建议代际按 0+1 标准。',
+  })
+  const meta = $('#custom-result-meta')
+  if (meta) meta.textContent = `42 个 i+j 已计算 · 当前 ${label} · 建议代际按 0+1`
+  const select = $('#custom-build-select')
+  if (select && select.value !== label) select.value = label
+}
+
+function setCustomMatrix(matrix, base, selected = '0+1') {
+  state.customMatrix = Array.isArray(matrix) ? matrix : []
+  state.customBase = base
+  fillCustomBuildSelect(selected)
+  $('#custom-result-head')?.classList.remove('hidden')
+  renderCustomBuild(selected)
+}
+
+function hideCustomMatrix() {
+  state.customMatrix = null
+  state.customBase = null
+  $('#custom-result-head')?.classList.add('hidden')
+}
+
+async function loadCustomMatrix(payload) {
+  const response = await api('/api/evaluate-matrix', {
+    method: 'POST',
+    body: JSON.stringify(payload),
+  })
+  return Array.isArray(response.rows) ? response.rows : []
+}
+
+
+async function evaluateCustom() {
+  const button = $('#evaluate-custom')
+  if (state.mode === 'compatible' && !(getLLM().apiKey && state.llmValidated)) {
+    $('#custom-result').className = 'empty'
+    $('#custom-result').textContent = '兼容模式需要先验证 API Key。'
+    return
+  }
+  button.disabled = true
+  button.textContent = '计算全部 i+j…'
+  try {
+    const payload = readCustomForm()
+    payload.mode = state.mode
+    const matrix = await loadCustomMatrix(payload)
+    const selected = $('#custom-build-select')?.value || '0+1'
+    const reviewPayload = payloadForBuild(payload, selected)
+    reviewPayload.mode = state.mode
+    reviewPayload.llm = reviewLLM()
+    const result = await api('/api/evaluate', { method: 'POST', body: JSON.stringify(reviewPayload) })
+    const merged = { ...reviewPayload, ...result, buildLabel: selected }
+    const rows = matrix.map(row => {
+      const label = row.buildLabel || row.build?.label || row.build
+      return label === selected ? merged : row
+    })
+    setCustomMatrix(rows, payload, selected)
+    injectReviewContext(state.lastCustom, 'manual')
+    const customExport = $('#export-custom')
+    if (customExport) customExport.disabled = false
+    const customExportStatus = $('#export-custom-status')
+    if (customExportStatus) customExportStatus.textContent = ''
+  } catch (error) {
+    $('#custom-result').className = 'empty'
+    $('#custom-result').textContent = `评分失败：${error.message}`
+  } finally {
+    button.disabled = false
+    button.textContent = '生成技能简评与角色评分'
+  }
+}
+
+const SOURCE_SLOT = {
+  basic: '普攻', resonance: '元素共鸣', ultimate: '终结技', bloom: '元素绽放',
+  enhanced_basic: '强化普攻', enhanced_resonance: '强化共鸣', enhanced_ultimate: '强化共鸣',
+  talent: '天赋', inherent1: '战斗固有1', inherent2: '战斗固有2', inherent3: '战斗固有3',
+}
+const SOURCE_PATH_ROLE = { dps: '主C', subdps: '副C', support: '辅助', sustain: '生存/治疗', healer: '生存/治疗' }
+const SOURCE_WEAPON = { dao: '单刀', gun: '配枪', sword: '长剑', caster: '施术仪' }
+
+function sourceEffectText(effect) {
+  if (!effect || typeof effect !== 'object') return ''
+  if (effect._note) return String(effect._note)
+  if (effect.type === 'modifyStat') {
+    return `${effect.stat || '属性'} ${effect.value > 0 ? '+' : ''}${effect.value ?? ''}${effect.cap ? `（上限 ${effect.cap}）` : ''}`
+  }
+  if (effect.type === 'changeEnergyCost') return `能量消耗 ${effect.delta ?? effect.setTo ?? ''}`
+  if (effect.type === 'heal') return `治疗 ${effect.pctMaxHp ? `${effect.pctMaxHp * 100}%生命上限` : effect.multiplier ? `${effect.multiplier * 100}%` : ''}`
+  if (effect.type === 'shield') return `护盾 ${effect.pctMaxHp ? `${effect.pctMaxHp * 100}%生命上限` : ''}`
+  if (effect.type === 'gainResonance') return `回复 ${effect.amount || 1} 共鸣指数`
+  if (effect.type === 'applyAnomaly' || effect.type === 'applyAnomalyStack') return `施加 ${effect.element || ''} 异常 ${effect.stacks || 1} 层`
+  return effect.type || ''
+}
+
+function sourceStatText(stat) {
+  if (!stat) return ''
+  if (typeof stat === 'string') return stat
+  const kind = stat.kind || ''
+  const value = stat.value
+  const op = stat.op === 'Pct' ? '%' : ''
+  return value == null ? kind : `${kind} ${value}${op}`.trim()
+}
+
+function sourceWeaponTierText(tier = {}) {
+  const parts = Object.entries(tier)
+    .filter(([key]) => key !== 'rank')
+    .map(([key, value]) => `${key}=${typeof value === 'object' ? JSON.stringify(value) : value}`)
+  return parts.join('；') || '无说明'
+}
+
+function sourceToDraft(source = {}) {
+  const character = source.character || {}
+  const modesMeta = Array.isArray(source.modes) ? source.modes : []
+  const modeMap = character.modes && typeof character.modes === 'object'
+    ? Object.entries(character.modes).filter(([, value]) => value && typeof value === 'object' && value.skills)
+    : []
+  const modeBlocks = modeMap.length
+    ? modeMap.map(([id, value]) => {
+      const meta = modesMeta.find(item => item.id === id) || {}
+      return {
+        id,
+        label: meta.label || value.name || id,
+        role: meta.role || SOURCE_PATH_ROLE[character.path] || '主C',
+        generation: meta.generation || '',
+        skills: value.skills,
+        default: Boolean(meta.default) || value.default || id === character.modes.default,
+      }
+    })
+    : [{
+      id: 'default',
+      label: '默认',
+      role: modesMeta[0]?.role || SOURCE_PATH_ROLE[character.path] || '主C',
+      generation: modesMeta[0]?.generation || '',
+      skills: character.skills || {},
+      default: true,
+    }]
+  const defaultMode = modeBlocks.find(mode => mode.default) || modeBlocks[0]
+  const skills = []
+  const modeRoles = {}
+  for (const mode of modeBlocks) {
+    modeRoles[mode.label] = mode.role
+    for (const skill of Object.values(mode.skills)) {
+      const description = skill.description || skill.rawText || ''
+      const type = (() => {
+        if (/治疗|回复.*生命|恢复.*生命/.test(description)) return '治疗'
+        if (/护盾/.test(description)) return '护盾'
+        if (/领域/.test(description)) return '领域'
+        if (/减益|易伤|减防|减抗|脆弱/.test(description)) return '减益'
+        const target = skill.targetType
+        if (target === 'aoe') return '群攻'
+        if (target === 'blast') return '扩散'
+        if (target === 'bounce') return '弹射'
+        if (target === 'partyAll') return '辅助'
+        return '单攻'
+      })()
+      skills.push({
+        name: skill.name || '未命名技能',
+        slot: SOURCE_SLOT[skill.kind] || '天赋',
+        type,
+        mode: mode.label,
+        details: description,
+        energyGain: Number(skill.gain?.energy) || 0,
+        energyCost: Number(skill.cost?.energy) || 0,
+        fixed: /^战斗固有/.test(SOURCE_SLOT[skill.kind] || ''),
+      })
+    }
+  }
+  for (const narrative of character.lore?.narrativeSkills || []) {
+    if (!narrative || skills.some(skill => skill.name === narrative)) continue
+    skills.push({
+      name: narrative,
+      slot: '剧情叙事',
+      type: '其他',
+      mode: defaultMode.label,
+      details: '剧情 / 叙事技能；不计入战斗评分。',
+      energyGain: 0,
+      energyCost: 0,
+    })
+  }
+  const weapon = source.weapon || {}
+  const gear = source.gear || {}
+  const gearTiers = Array.isArray(gear.tiers) ? gear.tiers : []
+  return {
+    name: character.name || '',
+    role: defaultMode.role || '主C',
+    element: character.element || character.elements?.[0] || '',
+    weaponType: SOURCE_WEAPON[character.weaponType] || character.weaponType || '',
+    generation: defaultMode.generation || '',
+    activeMode: defaultMode.label,
+    modeRoles,
+    skills,
+    title: character.title || '',
+    faction: Array.isArray(character.faction) ? character.faction.join(' / ') : (character.faction || ''),
+    quote: character.lore?.quote || '',
+    speechStyle: character.lore?.speechStyle || '',
+    secrets: Array.isArray(character.lore?.secrets) ? character.lore.secrets.join('；') : (character.lore?.secrets || ''),
+    narrativeSkills: character.lore?.narrativeSkills || [],
+    story: character.lore?.story || '',
+    personality: character.lore?.personality || '',
+    tags: Array.isArray(character.tags) ? character.tags : [],
+    eidolons: (character.eidolons || []).map(eidolon => ({
+      rank: eidolon.rank,
+      name: eidolon.name || '',
+      effect: (eidolon.effects || []).map(sourceEffectText).filter(Boolean).join('；'),
+    })),
+    weapon: {
+      name: weapon.name || '',
+      mainStat: sourceStatText(weapon.mainStat),
+      subStat: sourceStatText(weapon.subStat),
+      overrides: (weapon.effect?.tiers || []).map(tier => ({
+        rank: tier.rank,
+        effect: sourceWeaponTierText(tier),
+      })),
+    },
+    gear: {
+      name: gear.name || '',
+      twoPiece: gearTiers.find(tier => tier.pieces === 2)?.description || '',
+      fourPiece: gearTiers.find(tier => tier.pieces === 4)?.description || '',
+    },
+  }
+}
+
+
+function applyImport(data, source = null) {
+  if (!data) return
+  $('#custom-name').value = data.name || ''
+  $('#custom-role').value = state.presets.roles.includes(data.role) ? data.role : '主C'
+  setCustomElement(data.element || '')
+  $('#custom-weapon').value = state.presets.weaponTypes.includes(data.weaponType) ? data.weaponType : ''
+  const generation = $('#custom-generation')
+  if (generation) generation.value = ['G1', 'G2', 'G3'].includes(data.generation) ? data.generation : ''
+  const skills = Array.isArray(data.skills) ? data.skills : []
+  const modes = [...new Set(skills.map(skill => String(skill.mode || '').trim()).filter(Boolean))]
+  populateCustomModes(modes, modes[0] || '', { reset: true, role: data.role })
+  if (data.modeRoles && typeof data.modeRoles === 'object') {
+    for (const [mode, role] of Object.entries(data.modeRoles)) {
+      if (modes.includes(mode) && state.presets.roles.includes(role)) customModeRoles.set(mode, role)
+    }
+  }
+  if (modes[0] && customModeRoles.has(modes[0])) $('#custom-role').value = customModeRoles.get(modes[0])
+  const inherent = skills.filter(skill => /^战斗固有|^剧情叙事/.test(skill.slot || ''))
+  const regular = skills.filter(skill => !/^战斗固有|^剧情叙事/.test(skill.slot || ''))
+  const skillsHost = $('#skills')
+  const inherentHost = $('#inherents')
+  skillsHost.innerHTML = ''
+  inherentHost.innerHTML = ''
+  for (const skill of regular) skillsHost.append(createSkillRow(skill))
+  if (!regular.length) {
+    skillsHost.append(
+      createSkillRow({ slot: '普攻', type: '单攻' }),
+      createSkillRow({ slot: '元素共鸣', type: '群攻' }),
+      createSkillRow({ slot: '终结技', type: '群攻' }),
+    )
+  }
+  for (let index = 1; index <= 3; index += 1) {
+    const match = inherent.find(skill => skill.slot === `战斗固有${index}`)
+    inherentHost.append(createSkillRow({
+      ...(match || {}),
+      slot: `战斗固有${index}`,
+      type: match?.type || '其他',
+      fixed: true,
+    }))
+  }
+  for (const skill of inherent.filter(skill => !/^战斗固有[123]$/.test(skill.slot || ''))) {
+    inherentHost.append(createSkillRow(skill))
+  }
+  fillGrowthEditor({ eidolons: data.eidolons || [], weapon: data.weapon || {} })
+  if (data.gear && typeof data.gear === 'object') {
+    $('#gear-name').value = data.gear.name || ''
+    $('#gear-2').value = data.gear.twoPiece || ''
+    $('#gear-4').value = data.gear.fourPiece || ''
+  }
+  if (data.energy && typeof data.energy === 'object') {
+    if (Number(data.energy.energyMax) > 0) $('#energy-max').value = Number(data.energy.energyMax)
+    if (Number(data.energy.ultimateCost) >= 0) $('#energy-cost').value = Number(data.energy.ultimateCost)
+    if (Number.isFinite(Number(data.energy.energyRegen))) $('#energy-regen').value = Number(data.energy.energyRegen)
+    if (Number.isFinite(Number(data.energy.energyOnHit))) $('#energy-onhit').value = Number(data.energy.energyOnHit)
+  }
+  fillIdentityForm(data)
+  fillCharacterTags(data.tags || [])
+  setCustomActiveMode($('#custom-mode').value, true)
+  syncAutoGrow($('#skills'))
+  syncAutoGrow($('#inherents'))
+  setNoEnergyUI(Boolean(data.noEnergy))
+  if (data.noEnergy) {
+    $('#energy-max').value = 0
+    $('#energy-cost').value = 0
+  }
+  const warnings = data.warnings || []
+  $('#import-status').textContent = `已识别 ${data.name || '未命名角色'} · ${skills.length} 个技能${warnings.length ? ` · ${warnings.length} 条核对提示` : ''}；请核对后生成评分。`
+  if (warnings.length) {
+    $('#import-picker').classList.remove('hidden')
+    $('#import-picker').innerHTML = `<div class="hint">${warnings.map(w => `· ${escapeHtml(w)}`).join('<br>')}</div>`
+  } else {
+    $('#import-picker').classList.add('hidden')
+  }
+  state.customSource = source
+  updateCustomSourceUI()
+  if (source) {
+    $('#existing-import-status').textContent = `已导入「${source.name}」副本；原角色不会被覆盖。`
+    $('#import-status').textContent = `已从已有角色导入 ${data.name || ''} · ${skills.length} 个技能；这是副本，导出只能另存。`
+  }
+}
+
+function updateCustomSourceUI() {
+  const source = state.customSource
+  const banner = $('#custom-source-banner')
+  const exportButton = $('#export-custom')
+  const profileButton = $('#export-profile')
+  const skillsButton = $('#export-skills')
+  if (!banner) return
+  if (!source) {
+    banner.classList.add('hidden')
+    banner.innerHTML = ''
+    if (exportButton) exportButton.textContent = '导出 Markdown'
+    if (profileButton) profileButton.textContent = '仅导出角色档案'
+    if (skillsButton) skillsButton.textContent = '仅导出技能组'
+    return
+  }
+  banner.classList.remove('hidden')
+  banner.innerHTML = `<strong>已有角色副本：${escapeHtml(source.name)}</strong> · 原位置 <code>${escapeHtml(source.sourceFile)}</code>。此处编辑不会写回原角色，导出只允许“另存”，文件名会带时间戳。`
+  if (exportButton) exportButton.textContent = '另存 Markdown…'
+  if (profileButton) profileButton.textContent = '仅导出角色档案（另存）'
+  if (skillsButton) skillsButton.textContent = '仅导出技能组（另存）'
+}
+
+async function loadExistingCharacterOptions() {
+  const select = $('#existing-character-select')
+  if (!select || select.dataset.loaded === '1') return
+  try {
+    const data = await api('/api/characters')
+    const rows = Array.isArray(data.characters) ? data.characters : []
+    select.innerHTML = '<option value="">选择已有角色…</option>' + rows
+      .map(row => `<option value="${escapeHtml(row.id)}">${escapeHtml(row.name)} · ${escapeHtml(row.role || '')}</option>`)
+      .join('')
+    select.dataset.loaded = '1'
+  } catch (error) {
+    $('#existing-import-status').textContent = `已有角色列表加载失败：${error.message}`
+  }
+}
+
+async function importExistingCharacter() {
+  const select = $('#existing-character-select')
+  const status = $('#existing-import-status')
+  const button = $('#import-existing')
+  const id = select?.value
+  if (!id) {
+    if (status) status.textContent = '请先选择一个已有角色。'
+    return
+  }
+  if (state.world.id !== 'wanyingoath') {
+    if (status) status.textContent = '独立世界观与“未尽之誓”角色库隔离，不能导入旧角色；请在该世界观内新建角色。'
+    return
+  }
+  if (button) button.disabled = true
+  if (status) status.textContent = '正在导入已有角色…'
+  try {
+    const source = await api(`/api/character-source?id=${encodeURIComponent(id)}`)
+    const draft = sourceToDraft(source)
+    applyImport(draft, {
+      type: 'existing',
+      id: source.character?.id || id,
+      name: source.character?.name || draft.name,
+      sourceFile: `data/characters/${source.character?.id || id}.json`,
+      importedAt: new Date().toISOString(),
+    })
+    if (status) status.textContent = `已导入「${draft.name}」副本；原角色只读。`
+  } catch (error) {
+    if (status) status.textContent = `导入失败：${error.message}`
+  } finally {
+    if (button) button.disabled = false
+  }
+}
+
+
+function showImportPicker(characters) {
+  const host = $('#import-picker')
+  host.classList.remove('hidden')
+  host.innerHTML = `<div class="hint" style="margin-bottom:8px">文件里检测到 ${characters.length} 个角色章节，请选择要填入的一个：</div>
+    <div class="row">${characters.map((character, index) => `<button type="button" data-import-index="${index}">${escapeHtml(character.name)} · ${character.skills.length} 技能</button>`).join('')}</div>`
+  for (const button of $$('#import-picker button[data-import-index]')) {
+    button.addEventListener('click', () => {
+      applyImport(characters[Number(button.dataset.importIndex)])
+      host.classList.add('hidden')
+    })
+  }
+}
+
+function showImportWarning(text, kind = 'warn') {
+  const node = $('#import-warning')
+  if (!node) return
+  node.classList.toggle('error-box', kind === 'error')
+  if (!text) {
+    node.classList.add('hidden')
+    node.textContent = ''
+    return
+  }
+  node.classList.remove('hidden')
+  node.textContent = text
+}
+
+async function importFile(file) {
+  if (!file) return
+  const status = $('#import-status')
+  const isTxt = /\.txt$/i.test(file.name)
+  const hasLLM = Boolean(getLLM().apiKey && state.llmValidated)
+  showImportWarning('')
+  if (isTxt && (!hasLLM || state.mode !== 'compatible')) {
+    status.textContent = 'TXT 导入需要兼容模式与有效 API Key。'
+    showImportWarning('TXT 没有表格结构，快速模式无法可靠分栏；请先在 API 设置中验证 Key，再切换到兼容模式导入。')
+    return
+  }
+  status.textContent = `读取 ${file.name}…`
+  try {
+    const buffer = await file.arrayBuffer()
+    let text
+    try {
+      text = new TextDecoder('utf-8', { fatal: true }).decode(buffer)
+    } catch {
+      text = new TextDecoder('gb18030').decode(buffer)
+    }
+    if (!text.trim()) throw new Error('文件内容为空')
+    let result = await api('/api/import', {
+      method: 'POST',
+      body: JSON.stringify({
+        fileName: file.name,
+        text,
+        mode: state.mode,
+        llm: getLLM(),
+      }),
+    })
+    if (result.multi && result.characters?.length) {
+      status.textContent = `检测到 ${result.characters.length} 个角色章节；请选择。`
+      showImportPicker(result.characters)
+      return
+    }
+
+    const incomplete = !result.skills?.length
+      || result.warnings?.some(warning => /没有识别到表格形态的技能行|未识别到属性|未识别到武器|未识别到权阶|未识别到专武/.test(warning))
+    if (state.mode !== 'compatible' && incomplete && hasLLM) {
+      showImportWarning('大模型介入导入：本地筛选没有读全技能/属性，正在用兼容模式补全，请核对后保存草稿。')
+      status.textContent = '本地读取不完整，正在请求 LLM…'
+      try {
+        const fallback = await api('/api/import', {
+          method: 'POST',
+          body: JSON.stringify({
+            fileName: file.name,
+            text,
+            mode: 'compatible',
+            llm: getLLM(),
+          }),
+        })
+        result = { ...fallback, llmIntervened: true }
+        if (!result.skills?.length) {
+          showImportWarning('无效的导入文件，请尝试更换文件或手动输入', 'error')
+          status.textContent = 'LLM 也未能识别出技能组。'
+          return
+        }
+        showImportWarning('大模型介入导入：已用 LLM 补全并填入表单；请逐项核对，尤其是技能位置、回能和权阶。')
+      } catch (error) {
+        showImportWarning('无效的导入文件，请尝试更换文件或手动输入', 'error')
+        status.textContent = `大模型介入失败：${error.message}`
+        return
+      }
+    } else if (incomplete && !hasLLM) {
+      showImportWarning('本地读取不完整，且没有有效 API Key；TXT/非表格档案需要兼容模式 LLM 才能可靠导入。')
+    }
+    applyImport(result)
+  } catch (error) {
+    status.textContent = `导入失败：${error.message}`
+  } finally {
+    const input = $('#import-file')
+    if (input) input.value = ''
+  }
+}
+
+/* ------------------------------------------------------------------ */
+/* 天梯榜                                                              */
+/* ------------------------------------------------------------------ */
+
+function populateBoardFilters() {
+  const worldOptions = state.world.worlds.map(world => ({ value: world.id, label: world.name + (world.builtin ? '（默认）' : '') }))
+  fillSelect($('#filter-world'), worldOptions.length ? worldOptions : [{ value: 'wanyingoath', label: '未尽之誓' }], { valueKey: 'value', labelKey: 'label' })
+  const selectedWorld = state.board?.worldId || $('#filter-world')?.value || 'wanyingoath'
+  $('#filter-world').value = selectedWorld
+  $('#filter-world').onchange = () => refreshBoard()
+  fillSelect($('#filter-build'), [{ value: '全部', label: '全部 i+j' }, ...buildOptions()], { valueKey: 'value', labelKey: 'label' })
+  fillSelect($('#filter-role'), ['全部', '主C', '副C', '辅助', '生存/治疗'])
+  const modeOptions = [...new Map((state.board?.entries || []).map(entry => [
+    entry.mode || 'default',
+    entry.modeLabel || entry.mode || '默认',
+  ])).entries()]
+  fillSelect($('#filter-mode'), [{ value: '全部', label: '全部模态' }, ...modeOptions.map(([value, label]) => ({ value, label }))], { valueKey: 'value', labelKey: 'label' })
+  fillSelect($('#filter-generation'), ['全部', 'G1', 'G2', 'G3'])
+  fillSelect($('#filter-rarity'), ['全部', '5★', '4★'])
+  $('#filter-build').value = state.filters.build
+  $('#filter-role').value = state.filters.role
+  $('#filter-mode').value = state.filters.mode
+  $('#filter-generation').value = state.filters.generation
+  $('#filter-rarity').value = state.filters.rarity
+  for (const [id, key] of [['filter-build', 'build'], ['filter-role', 'role'], ['filter-mode', 'mode'], ['filter-generation', 'generation'], ['filter-rarity', 'rarity']]) {
+    $(`#${id}`).onchange = () => {
+      state.filters[key] = $(`#${id}`).value
+      renderBoard()
+    }
+  }
+}
+
+function filteredBoardEntries() {
+  const entries = state.board?.entries || []
+  return entries.filter(entry => {
+    const build = entry.buildLabel || '0+0'
+    const declared = entry.declaredGeneration || entry.generation?.declared || '—'
+    const rarity = entry.cost || (entry.rarity ? `${entry.rarity}★` : '—')
+    const mode = entry.mode || 'default'
+    return (state.filters.build === '全部' || build === state.filters.build)
+      && (state.filters.role === '全部' || entry.role === state.filters.role)
+      && (state.filters.mode === '全部' || mode === state.filters.mode)
+      && (state.filters.generation === '全部' || declared === state.filters.generation)
+      && (state.filters.rarity === '全部' || rarity === state.filters.rarity)
+  })
+}
+
+function renderBoard() {
+  const board = state.board
+  const body = $('#board-body')
+  if (!board?.entries?.length) {
+    body.innerHTML = '<tr><td colspan="13">天梯榜暂无数据。</td></tr>'
+    return
+  }
+  const generationSelect = $('#filter-generation')
+  const locked = state.filters.build !== '全部'
+    && state.filters.role !== '全部'
+    && state.filters.mode !== '全部'
+    && state.filters.rarity !== '全部'
+  if (!locked) {
+    state.filters.generation = '全部'
+    if (generationSelect) generationSelect.value = '全部'
+  }
+  if (generationSelect) {
+    generationSelect.disabled = !locked
+    generationSelect.title = locked
+      ? '同一模态、同一定位、同一 i+j、同一星级内比较代际'
+      : '请先锁定同一模态、同一定位、同一 i+j、同一星级'
+  }
+  const compareNote = $('#compare-note')
+  const modeLabel = $('#filter-mode')?.selectedOptions?.[0]?.textContent || state.filters.mode
+  if (compareNote) {
+    compareNote.textContent = locked
+      ? `代际对比口径：同一模态（${modeLabel}）· 同一 i+j（${state.filters.build}）· 同一战位（${state.filters.role}）· 同一星级（${state.filters.rarity}）内才成立。`
+      : '代际对比未成立：请先锁定同一模态、同一战位、同一 i+j、同一星级；当前代际列只作索引，跨条件不比较。'
+    compareNote.classList.toggle('warn', !locked)
+  }
+  const entries = filteredBoardEntries()
+  $('#board-meta').textContent = `${board.referenceLevel || '80级 / 0权 / 10级技能'} · 生成于 ${new Date(board.generatedAt).toLocaleString('zh-CN')} · ${board.modelVersion || ''}`
+  $('#filter-readout').textContent = `筛选 ${entries.length} / ${board.entries.length} 条 · i=权阶 · j=专武覆写 · 双模态分列`
+  body.innerHTML = entries.map((entry, index) => {
+    const scores = entry.scores || {}
+    const declared = entry.declaredGeneration || entry.generation?.declared || '—'
+    const suggested = entry.suggestedGeneration || entry.generation?.suggested || '—'
+    const team = entry.team || {}
+    const charge = entry.charge || {}
+    const build = entry.buildLabel || '0+0'
+    const mode = entry.mode || 'default'
+    const modeLabel = entry.modeLabel || '默认'
+    return `<tr data-id="${escapeHtml(entry.id)}" data-build="${escapeHtml(build)}" data-mode="${escapeHtml(mode)}" style="--i:${Math.min(index, 20)}">
+      <td class="rank">${index + 1}</td>
+      <td>${escapeHtml(entry.name)}</td>
+      <td><strong>${escapeHtml(build)}</strong></td>
+      <td>${escapeHtml(modeLabel)}</td>
+      <td>${escapeHtml(entry.role)}</td>
+      <td>${escapeHtml(entry.cost || `${entry.rarity}★`)}</td>
+      <td>${generationTag(declared)}</td>
+      <td>${generationTag(suggested)}</td>
+      <td>${escapeHtml(entry.referenceLevel || board.referenceLevel || '80级 / 0权 / 10级技能')}</td>
+      <td>${Number(scores.composite ?? 0).toFixed(1)}</td>
+      <td>${escapeHtml(scores.grade || '—')}</td>
+      <td>${Number(team.dependency ?? scores.teamDependency ?? 0).toFixed(1)}</td>
+      <td>${escapeHtml(charge.label || '—')}</td>
+    </tr>`
+  }).join('')
+  for (const row of $$('#board-body tr[data-id]')) {
+    row.addEventListener('click', () => {
+      if ((state.board?.worldId || 'wanyingoath') !== 'wanyingoath') return
+      activateTab('query')
+      $('#character-select').value = row.dataset.id
+      if ($('#character-build')) $('#character-build').value = row.dataset.build || '6+5'
+      loadCharacter(row.dataset.id, row.dataset.mode || '', '')
+    })
+  }
+}
+
+async function refreshBoard() {
+  try {
+    const world = $('#filter-world')?.value || 'wanyingoath'
+    state.board = await api(`/api/leaderboard?world=${encodeURIComponent(world)}`)
+    populateBoardFilters()
+    renderBoard()
+    const meta = $('#board-meta')
+    if (meta) {
+      meta.textContent = `${state.board.worldName || '未尽之誓'} · 本世界观独立天梯；没有跨世界观总榜。`
+    }
+  } catch (error) {
+    $('#board-meta').textContent = `天梯榜加载失败：${error.message}`
+  }
+}
+
+async function rebuildBoard() {
+  const button = $('#rebuild-board')
+  button.disabled = true
+  button.textContent = '重算中…'
+  try {
+    state.board = await api('/api/leaderboard/rebuild', { method: 'POST', body: '{}' })
+    populateBoardFilters()
+    renderBoard()
+  } catch (error) {
+    $('#board-meta').textContent = `重算失败：${error.message}`
+  } finally {
+    button.disabled = false
+    button.textContent = '重算天梯榜'
+  }
+}
+
+/* ------------------------------------------------------------------ */
+/* 说明 / 初始化                                                       */
+/* ------------------------------------------------------------------ */
+
+function renderModelInfo() {
+  const model = state.presets?.model
+  if (!model) return
+  const hosts = [$('#model-info'), $('#settings-model-info')].filter(Boolean)
+  if (!hosts.length) return
+  const html = `
+    <div class="model-block">
+      <h2>${escapeHtml(model.name)} <span class="muted">v${escapeHtml(model.version)}</span></h2>
+      <p class="sub">${escapeHtml(model.scale)}</p>
+    </div>
+    <div class="model-block">
+      <h3>三轴</h3>
+      <ul>${Object.entries(model.axes).map(([key, value]) => `<li><strong>${escapeHtml(key)}</strong>：${escapeHtml(value)}</li>`).join('')}</ul>
+    </div>
+    <div class="model-block">
+      <h3>综合与团队</h3>
+      <p>${escapeHtml(model.composite)}</p>
+      <p class="sub">${escapeHtml(model.teamDependency)}</p>
+      <p class="sub">${escapeHtml(model.charge || '')}</p>
+      <p class="sub">${escapeHtml(model.generation || '')}</p>
+    </div>
+    <div class="model-block">
+      <h3>等级</h3>
+      <p>S ≥ 90 · A ≥ 70 · B ≥ 50 · C ≥ 28 · D &lt; 28</p>
+    </div>
+    <div class="model-block">
+      <h3>边界</h3>
+      <ul>${(model.caveats || []).map(text => `<li>${escapeHtml(text)}</li>`).join('')}</ul>
+    </div>
+    <div class="summary-box">快速模式：本地 Node 筛选模型，无需 Key。兼容模式：OpenAI-compatible LLM，需要有效 API Key；未验证 Key 时选项禁用。导入与新建草稿不写入游戏数据。</div>`
+  for (const host of hosts) host.innerHTML = html
+}
+
+function safeFileName(name) {
+  return String(name || '未命名角色').replace(/[\\/:*?"<>|]/g, '·').replace(/\s+/g, ' ').trim() || '未命名角色'
+}
+
+function mdCell(value) {
+  return String(value ?? '').replace(/\|/g, '\\|').replace(/\r?\n/g, ' ').trim() || '—'
+}
+
+function mdBlock(value) {
+  return String(value ?? '').replace(/\r\n/g, '\n').trim() || '—'
+}
+
+function buildEvaluationMarkdown(character) {
+  const scores = character.scores || {}
+  const team = character.team || {}
+  const generation = character.generation || {}
+  const comparison = generation.comparison || {}
+  const build = character.build || {}
+  const growth = character.growth || {}
+  const charge = character.charge || {}
+  const skills = Array.isArray(character.skills) ? character.skills : []
+  const lines = []
+  lines.push(`# ${character.name || '未命名角色'} · 数值评估`)
+  lines.push('')
+  lines.push(`> 导出时间：${new Date().toLocaleString('zh-CN')}  `)
+  lines.push(`> 数据 ID：\`${character.id || '—'}\`  `)
+  if (state.customSource) {
+    lines.push(`> 来源：已有角色副本「${state.customSource.name}」（原位置 \`${state.customSource.sourceFile}\`）；本文件为另存草稿，不覆盖原角色。  `)
+  }
+  lines.push(`> 评估来源：DeepSeek Character Creation Harness${character.source === 'llm' ? '（兼容模式 / LLM）' : '（快速模式 / 本地模型）'}`)
+  lines.push('')
+  lines.push('## 结论')
+  lines.push('')
+  lines.push(mdBlock(character.summary || '—'))
+  lines.push('')
+  if (character.reasoning) {
+    lines.push('## LLM 思考过程')
+    lines.push('')
+    lines.push('> 模型返回的 reasoning / reasoning_content，仅供参考。')
+    lines.push('')
+    for (const line of String(character.reasoning).split(/\r?\n/)) lines.push(`> ${line || ' '}`)
+    lines.push('')
+  }
+  lines.push('## 三轴评分')
+  lines.push('')
+  lines.push('| 轴 | 分数 |')
+  lines.push('| --- | ---: |')
+  lines.push(`| 输出 | ${scores.output ?? '—'} |`)
+  lines.push(`| 辅助 | ${scores.support ?? '—'} |`)
+  lines.push(`| 生存 | ${scores.survival ?? '—'} |`)
+  lines.push(`| 综合 | ${scores.composite ?? '—'}（${scores.grade ?? '—'}） |`)
+  lines.push(`| 最强轴 | ${mdCell(scores.bestAxis)} |`)
+  lines.push(`| 团队依赖 | ${scores.teamDependency ?? team.dependency ?? '—'} / 100 |`)
+  lines.push('')
+  lines.push('## 构建与模态')
+  lines.push('')
+  lines.push('| 项目 | 内容 |')
+  lines.push('| --- | --- |')
+  lines.push(`| 定位 | ${mdCell(character.role)} |`)
+  lines.push(`| 星级 / 属性 | ${mdCell(character.rarity ? `${character.rarity}★` : '—')} / ${mdCell(character.element)} |`)
+  lines.push(`| 武器类型 | ${mdCell(character.weaponType)} |`)
+  lines.push(`| 构建 i+j | ${mdCell(build.label || '—')} |`)
+  lines.push(`| 技能等级 | ${character.skillLevel ?? 10} 级${character.skillLevelMultiplier ? `（×${character.skillLevelMultiplier}）` : ''} |`)
+  lines.push(`| 模态 | ${mdCell(character.modeLabel || character.mode || '默认')} |`)
+  lines.push(`| 参考等级 | ${mdCell(generation.referenceLevel || '—')} |`)
+  lines.push('')
+  if (character.tags?.length) {
+    lines.push('## 角色标签')
+    lines.push('')
+    for (const tagId of character.tags) {
+      const meta = CHARACTER_TAGS.find(tag => tag.id === tagId)
+      lines.push(`- **${mdBlock(tagId)}**：${mdBlock(meta?.description || '')}`)
+    }
+    lines.push('')
+  }
+  const hasLore = ['title', 'faction', 'gender', 'height', 'weight', 'clothing', 'agePhysical', 'ageAppearance', 'ageReal', 'hairColor', 'eyeColor', 'story', 'personality', 'secrets', 'speechStyle', 'quote'].some(key => character[key])
+  if (hasLore) {
+    lines.push('## 身份与剧情')
+    lines.push('')
+    lines.push('| 项目 | 内容 |')
+    lines.push('| --- | --- |')
+    for (const [label, key] of [
+      ['称号', 'title'], ['所属阵营', 'faction'], ['性别', 'gender'], ['身高', 'height'], ['体重', 'weight'],
+      ['服装', 'clothing'], ['年龄（生理）', 'agePhysical'], ['年龄（外貌）', 'ageAppearance'], ['年龄（真实）', 'ageReal'],
+      ['发色', 'hairColor'], ['瞳色', 'eyeColor'], ['代表台词', 'quote'], ['性格 / 行为逻辑', 'personality'],
+      ['秘密 / 关系', 'secrets'], ['说话风格', 'speechStyle'], ['背景故事', 'story'],
+    ]) {
+      if (character[key]) lines.push(`| ${label} | ${mdCell(character[key])} |`)
+    }
+    if (character.narrativeSkills?.length) lines.push(`| 剧情技能 | ${mdCell(character.narrativeSkills.join('、'))} |`)
+    lines.push('')
+  }
+  if (character.gear?.name || character.gear?.twoPiece || character.gear?.fourPiece) {
+    lines.push('## 专属装备')
+    lines.push('')
+    lines.push('| 项目 | 内容 |')
+    lines.push('| --- | --- |')
+    lines.push(`| 套装 | ${mdCell(character.gear.name)} |`)
+    lines.push(`| 2 件套 | ${mdCell(character.gear.twoPiece)} |`)
+    lines.push(`| 4 件套 | ${mdCell(character.gear.fourPiece)} |`)
+    lines.push('')
+  }
+  lines.push('## 设计代际')
+  lines.push('')
+  lines.push('| 项目 | 内容 |')
+  lines.push('| --- | --- |')
+  lines.push(`| 设计代际 | ${mdCell(generation.declared || '—')} |`)
+  lines.push(`| 设计战位 | ${mdCell(generation.declaredRole || '—')} |`)
+  lines.push(`| 模型建议 | ${mdCell(generation.suggested || '—')} |`)
+  lines.push(`| 比较口径 | ${mdCell(comparison.scope || '同一模态 · 同定位 · 同 i+j · 同星级')} |`)
+  lines.push(`| 比较键 | \`${mdCell(comparison.key || '—')}\` |`)
+  lines.push('')
+  if (comparison.note || generation.note) {
+    lines.push(`> ${mdBlock(comparison.note || generation.note)}`)
+    lines.push('')
+  }
+  const highlights = Array.isArray(character.highlights) ? character.highlights : []
+  const painPoints = Array.isArray(character.painPoints) ? character.painPoints : []
+  const suggestions = Array.isArray(character.suggestions) ? character.suggestions : []
+  if (highlights.length || painPoints.length || suggestions.length) {
+    lines.push('## LLM 点评')
+    lines.push('')
+    lines.push('> 仅为 LLM 文字建议；评估台不会自动修改角色、数据或文件。')
+    lines.push('')
+    if (highlights.length) {
+      lines.push('### 亮点 / 优势')
+      lines.push('')
+      for (const item of highlights) lines.push(`- ${mdBlock(item)}`)
+      lines.push('')
+    }
+    if (painPoints.length) {
+      lines.push('### 毒点 / 风险')
+      lines.push('')
+      for (const item of painPoints) lines.push(`- ${mdBlock(item)}`)
+      lines.push('')
+    }
+    if (suggestions.length) {
+      lines.push('### 改进建议')
+      lines.push('')
+      for (const item of suggestions) lines.push(`- ${mdBlock(item)}`)
+      lines.push('')
+    }
+  }
+  lines.push('## 充能')
+  lines.push('')
+  lines.push('| 项目 | 数值 |')
+  lines.push('| --- | ---: |')
+  lines.push(`| 能量上限 | ${charge.energyMax ?? '—'} |`)
+  lines.push(`| 终结技消耗 | ${charge.ultimateCost ?? '—'} |`)
+  lines.push(`| 平均每动作回能 | ${charge.avgGainPerAction ?? '—'} |`)
+  lines.push(`| 每大招行动数 | ${charge.actionsPerUltimate ?? '—'} |`)
+  lines.push(`| 充能评分 | ${charge.score ?? '—'} |`)
+  lines.push(`| 状态 | ${mdCell(charge.label || '—')} |`)
+  lines.push('')
+  if (skills.length) {
+    lines.push('## 技能简表')
+    lines.push('')
+    lines.push('| 模态 | 位置 | 类型 | 技能 | 回能 | 耗能 | 简评 |')
+    lines.push('| --- | --- | --- | --- | ---: | ---: | --- |')
+    for (const skill of skills) {
+      lines.push(`| ${mdCell(skill.mode || character.modeLabel || '默认')} | ${mdCell(skill.slot)} | ${mdCell(skill.type)} | ${mdCell(skill.name)} | ${skill.energyGain ?? 0} | ${skill.energyCost ?? 0} | ${mdCell(skill.summary)} |`)
+    }
+    lines.push('')
+    lines.push('## 技能详情')
+    lines.push('')
+    for (const skill of skills) {
+      lines.push(`### ${mdBlock(skill.name || '未命名技能')}`)
+      lines.push('')
+      lines.push(`- 模态：${mdBlock(skill.mode || character.modeLabel || '默认')}`)
+      lines.push(`- 位置 / 类型：${mdBlock(skill.slot)} / ${mdBlock(skill.type)}`)
+      lines.push(`- 回能 / 耗能：${skill.energyGain ?? 0} / ${skill.energyCost ?? 0}`)
+      lines.push(`- 描述：${mdBlock(skill.rawText || skill.details || skill.summary || '—')}`)
+      lines.push('')
+    }
+  }
+  const eidolons = growth.eidolons || []
+  if (eidolons.length) {
+    lines.push('## 权阶')
+    lines.push('')
+    lines.push('| 权阶 | 名称 | 效果 |')
+    lines.push('| ---: | --- | --- |')
+    for (const eidolon of eidolons) {
+      lines.push(`| ${eidolon.rank ?? '—'} | ${mdCell(eidolon.name)} | ${mdCell(eidolon.summary)} |`)
+    }
+    lines.push('')
+  }
+  if (growth.weapon) {
+    const weapon = growth.weapon
+    lines.push('## 专属武器')
+    lines.push('')
+    lines.push('| 项目 | 内容 |')
+    lines.push('| --- | --- |')
+    lines.push(`| 名称 | ${mdCell(weapon.name)} |`)
+    lines.push(`| 主属性 | ${mdCell(weapon.mainStat)} |`)
+    lines.push(`| 副属性 | ${mdCell(weapon.subStat)} |`)
+    lines.push(`| 当前覆写 | ${mdCell(weapon.currentTier)} |`)
+    lines.push('')
+    const tiers = weapon.tiers || []
+    if (tiers.length) {
+      lines.push('| 覆写阶 | 效果 |')
+      lines.push('| ---: | --- |')
+      for (const tier of tiers) lines.push(`| ${tier.rank ?? '—'} | ${mdCell(tier.summary)} |`)
+      lines.push('')
+    }
+  }
+  lines.push('---')
+  lines.push('')
+  lines.push('> 由DeepSeek Character Creation Harness导出；快速模型仅作筛选参考，正式数值以 Sim 复核为准。')
+  lines.push('')
+  return lines.join('\n')
+}
+
+function buildSkillSetMarkdown(draft) {
+  const skills = Array.isArray(draft.skills) ? draft.skills : []
+  if (!skills.length) throw new Error('当前草稿没有可导出的技能')
+  const lines = []
+  lines.push(`# ${draft.name || '未命名角色'} · 技能组`)
+  lines.push('')
+  lines.push(`> 导出时间：${new Date().toLocaleString('zh-CN')}  `)
+  lines.push('> 来源：DeepSeek Character Creation Harness · 草稿技能组（纯技能数据）')
+  lines.push('')
+  lines.push('| 项目 | 内容 |')
+  lines.push('| --- | --- |')
+  lines.push(`| 角色 | ${mdCell(draft.name || '未命名角色')} |`)
+  lines.push(`| 定位 | ${mdCell(draft.role || '—')} |`)
+  lines.push(`| 属性 | ${mdCell(draft.element || '—')} |`)
+  lines.push(`| 武器类型 | ${mdCell(draft.weaponType || '—')} |`)
+  lines.push(`| 评估模态 | ${mdCell(draft.activeMode || '全部')} |`)
+  lines.push(`| 技能数量 | ${skills.length} |`)
+  lines.push('')
+  lines.push('## 技能组')
+  lines.push('')
+  lines.push('| 模态 | 位置 | 类型 | 技能 | 回能 | 耗能 |')
+  lines.push('| --- | --- | --- | --- | ---: | ---: |')
+  for (const skill of skills) {
+    lines.push(`| ${mdCell(skill.mode || draft.activeMode || '默认')} | ${mdCell(skill.slot)} | ${mdCell(skill.type)} | ${mdCell(skill.name)} | ${skill.energyGain ?? 0} | ${skill.energyCost ?? 0} |`)
+  }
+  lines.push('')
+  lines.push('## 技能描述')
+  lines.push('')
+  for (const skill of skills) {
+    lines.push(`### ${mdBlock(skill.name || '未命名技能')}`)
+    lines.push('')
+    lines.push(`- 模态：${mdBlock(skill.mode || draft.activeMode || '默认')}`)
+    lines.push(`- 位置 / 类型：${mdBlock(skill.slot)} / ${mdBlock(skill.type)}`)
+    lines.push(`- 回能 / 耗能：${skill.energyGain ?? 0} / ${skill.energyCost ?? 0}`)
+    lines.push(`- 描述：${mdBlock(skill.details || '—')}`)
+    lines.push('')
+  }
+  lines.push('---')
+  lines.push('')
+  lines.push('> 本文仅导出草稿技能组，不包含评价、数值评级或成长评估。')
+  lines.push('')
+  return lines.join('\n')
+}
+
+function readAllDraftSkills() {
+  return [...$$('#skills .skill-row, #inherents .skill-row')].map(row => ({
+    name: $('[data-key="name"]', row).value.trim(),
+    type: $('[data-key="type"]', row).value,
+    slot: $('[data-key="slot"]', row).value,
+    mode: $('[data-key="mode"]', row).value.trim(),
+    details: $('[data-key="details"]', row).value.trim(),
+    energyGain: Number($('[data-key="energyGain"]', row).value) || 0,
+    energyCost: Number($('[data-key="energyCost"]', row).value) || 0,
+    fixed: row.classList.contains('fixed'),
+  })).filter(skill => skill.details || skill.name || (!skill.fixed && (skill.energyGain || skill.energyCost)))
+}
+
+function buildCharacterProfileMarkdown(draft) {
+  const skills = readAllDraftSkills()
+  const lines = []
+  lines.push(`# ${draft.name || '未命名角色'} · 角色档案`)
+  lines.push('')
+  lines.push(`> 导出时间：${new Date().toLocaleString('zh-CN')}  `)
+  if (state.customSource) {
+    lines.push(`> 来源：已有角色副本「${state.customSource.name}」；仅另存，不覆盖原角色。  `)
+  }
+  lines.push('')
+  lines.push('## 基础档案')
+  lines.push('')
+  lines.push('| 项目 | 内容 |')
+  lines.push('| --- | --- |')
+  for (const [label, value] of [
+    ['角色名称', draft.name], ['称号', draft.title], ['所属阵营', draft.faction],
+    ['定位', draft.role], ['属性', draft.element], ['武器类型', draft.weaponType],
+    ['性别', draft.gender], ['身高', draft.height], ['体重', draft.weight], ['服装', draft.clothing],
+    ['年龄（生理）', draft.agePhysical], ['年龄（外貌）', draft.ageAppearance], ['年龄（真实）', draft.ageReal],
+    ['发色', draft.hairColor], ['瞳色', draft.eyeColor], ['设计代际', draft.generation],
+  ]) {
+    if (value) lines.push(`| ${label} | ${mdCell(value)} |`)
+  }
+  lines.push('')
+  if (draft.tags?.length) {
+    lines.push('## 角色标签')
+    lines.push('')
+    for (const tagId of draft.tags) {
+      const meta = CHARACTER_TAGS.find(tag => tag.id === tagId)
+      lines.push(`- **${mdBlock(tagId)}**：${mdBlock(meta?.description || '')}`)
+    }
+    lines.push('')
+  }
+  if (draft.quote || draft.story || draft.personality || draft.secrets || draft.speechStyle || draft.narrativeSkills?.length) {
+    lines.push('## 剧情人设')
+    lines.push('')
+    if (draft.quote) lines.push(`- 代表台词：${mdBlock(draft.quote)}`)
+    if (draft.narrativeSkills?.length) lines.push(`- 剧情技能：${draft.narrativeSkills.join('、')}`)
+    if (draft.personality) lines.push(`- 性格 / 行为逻辑：${mdBlock(draft.personality)}`)
+    if (draft.secrets) lines.push(`- 秘密 / 关系：${mdBlock(draft.secrets)}`)
+    if (draft.speechStyle) lines.push(`- 说话风格：${mdBlock(draft.speechStyle)}`)
+    if (draft.story) lines.push(`- 背景故事：${mdBlock(draft.story)}`)
+    lines.push('')
+  }
+  lines.push('## 技能组')
+  lines.push('')
+  lines.push('| 模态 | 位置 | 类型 | 技能 | 回能 | 耗能 |')
+  lines.push('| --- | --- | --- | --- | ---: | ---: |')
+  for (const skill of skills) {
+    lines.push(`| ${mdCell(skill.mode || draft.activeMode || '默认')} | ${mdCell(skill.slot)} | ${mdCell(skill.type)} | ${mdCell(skill.name)} | ${skill.energyGain} | ${skill.energyCost} |`)
+  }
+  lines.push('')
+  for (const skill of skills) {
+    lines.push(`### ${mdBlock(skill.name || '未命名技能')}`)
+    lines.push('')
+    lines.push(`- 模态：${mdBlock(skill.mode || draft.activeMode || '默认')}`)
+    lines.push(`- 位置 / 类型：${mdBlock(skill.slot)} / ${mdBlock(skill.type)}`)
+    lines.push(`- 回能 / 耗能：${skill.energyGain} / ${skill.energyCost}`)
+    lines.push(`- 描述：${mdBlock(skill.details || '—')}`)
+    lines.push('')
+  }
+  if (draft.eidolons?.length) {
+    lines.push('## 权阶')
+    lines.push('')
+    lines.push('| 权阶 | 名称 | 效果 |')
+    lines.push('| ---: | --- | --- |')
+    for (const eidolon of draft.eidolons) {
+      lines.push(`| ${eidolon.rank} | ${mdCell(eidolon.name)} | ${mdCell(eidolon.effect)} |`)
+    }
+    lines.push('')
+  }
+  if (draft.weapon?.name || draft.weapon?.overrides?.length) {
+    lines.push('## 专武')
+    lines.push('')
+    lines.push(`- 名称：${mdBlock(draft.weapon.name || '—')}`)
+    lines.push(`- 主属性：${mdBlock(draft.weapon.mainStat || '—')}`)
+    lines.push(`- 副属性：${mdBlock(draft.weapon.subStat || '—')}`)
+    for (const tier of draft.weapon.overrides || []) lines.push(`- ${tier.rank} 阶：${mdBlock(tier.effect || '—')}`)
+    lines.push('')
+  }
+  if (draft.gear?.name || draft.gear?.twoPiece || draft.gear?.fourPiece) {
+    lines.push('## 专属装备')
+    lines.push('')
+    lines.push(`- 套装：${mdBlock(draft.gear.name || '—')}`)
+    lines.push(`- 2 件套：${mdBlock(draft.gear.twoPiece || '—')}`)
+    lines.push(`- 4 件套：${mdBlock(draft.gear.fourPiece || '—')}`)
+    lines.push('')
+  }
+  lines.push('## 充能参数')
+  lines.push('')
+  lines.push(`- 能量上限：${draft.energy?.energyMax ?? '—'}`)
+  lines.push(`- 终结技消耗：${draft.energy?.ultimateCost ?? '—'}`)
+  lines.push(`- 能量恢复效率：${draft.energy?.energyRegen ?? 0}%`)
+  lines.push(`- 命中额外回能：${draft.energy?.energyOnHit ?? 0}`)
+  lines.push('')
+  lines.push('> 本文仅导出角色档案，不包含评分、评审结论、LLM 点评或天梯数据。')
+  lines.push('')
+  return lines.join('\n')
+}
+
+
+function customSaveStamp() {
+  return new Date().toISOString().slice(0, 16).replace(/[-:T]/g, '')
+}
+
+async function exportCharacterProfile() {
+  const button = $('#export-profile')
+  const status = $('#export-profile-status')
+  try {
+    const draft = readCustomForm()
+    const skills = readAllDraftSkills()
+    if (!draft.name && !skills.length) {
+      if (status) status.textContent = '当前草稿没有可导出的角色档案。'
+      return
+    }
+    if (button) button.disabled = true
+    if (status) status.textContent = '正在选择保存位置…'
+    const content = buildCharacterProfileMarkdown(draft)
+    const imported = Boolean(state.customSource)
+    const stamp = customSaveStamp()
+    const fileName = imported
+      ? `${safeFileName(draft.name)}-另存-${stamp}-角色档案.md`
+      : `${safeFileName(draft.name)}-角色档案.md`
+    const result = await saveMarkdownFile(fileName, content, { source: state.customSource })
+    const canceled = result.canceled || (!result.ok && result.path === '已取消')
+    if (status) {
+      status.textContent = canceled
+        ? '已取消导出'
+        : (result.ok ? `${imported ? '已另存角色档案（原角色未覆盖）' : '已导出角色档案'}：${result.path || fileName}` : `导出失败：${result.path || '未知错误'}`)
+    }
+  } catch (error) {
+    if (status) status.textContent = `导出失败：${error.message}`
+  } finally {
+    if (button) button.disabled = false
+  }
+}
+
+async function exportSkillSet() {
+  const button = $('#export-skills')
+  const status = $('#export-skills-status')
+  try {
+    const draft = readCustomForm()
+    if (!draft.skills?.length) {
+      if (status) status.textContent = '当前模态没有技能；请先填写技能或切换模态。'
+      return
+    }
+    if (button) button.disabled = true
+    if (status) status.textContent = '正在选择保存位置…'
+    const content = buildSkillSetMarkdown(draft)
+    const mode = draft.activeMode || '全部模态'
+    const imported = Boolean(state.customSource)
+    const stamp = customSaveStamp()
+    const fileName = imported
+      ? `${safeFileName(draft.name)}-另存-${stamp}-技能组-${safeFileName(mode)}.md`
+      : `${safeFileName(draft.name)}-技能组-${safeFileName(mode)}.md`
+    const result = await saveMarkdownFile(fileName, content, { source: state.customSource })
+    const canceled = result.canceled || (!result.ok && result.path === '已取消')
+    if (status) {
+      status.textContent = canceled
+        ? '已取消导出'
+        : (result.ok ? `${imported ? '已另存技能组（原角色未覆盖）' : '已导出技能组'}：${result.path || fileName}` : `导出失败：${result.path || '未知错误'}`)
+    }
+  } catch (error) {
+    if (status) status.textContent = `导出失败：${error.message}`
+  } finally {
+    if (button) button.disabled = false
+  }
+}
+
+const exportPending = new Map()
+window.__WO_EXPORT_RESULT__ = (id, ok, message) => {
+  const pending = exportPending.get(id)
+  if (!pending) return
+  clearTimeout(pending.timer)
+  exportPending.delete(id)
+  pending.resolve({ ok: Boolean(ok), path: String(message || '') })
+}
+
+async function saveMarkdownFile(fileName, content, options = {}) {
+  if (window.woDesktop?.saveMarkdown) {
+    return window.woDesktop.saveMarkdown(fileName, content, options)
+  }
+  if (window.WOAndroid?.exportMarkdown) {
+    return new Promise((resolve, reject) => {
+      const id = `export-${Date.now()}-${Math.random().toString(16).slice(2)}`
+      const timer = setTimeout(() => {
+        exportPending.delete(id)
+        reject(new Error('导出超时'))
+      }, 120_000)
+      exportPending.set(id, { resolve, reject, timer })
+      window.WOAndroid.exportMarkdown(id, fileName, content)
+    })
+  }
+  if (window.showSaveFilePicker) {
+    try {
+      const handle = await window.showSaveFilePicker({
+        suggestedName: fileName,
+        types: [{ description: 'Markdown', accept: { 'text/markdown': ['.md'] } }],
+      })
+      const writable = await handle.createWritable()
+      await writable.write(content)
+      await writable.close()
+      return { ok: true, path: handle.name }
+    } catch (error) {
+      if (error?.name === 'AbortError') return { ok: false, canceled: true }
+      // File System Access can be unavailable in embedded/older Chromium.
+      // Fall through to a normal Blob download instead of failing the export.
+    }
+  }
+  const blob = new Blob([content], { type: 'text/markdown;charset=utf-8' })
+  const link = document.createElement('a')
+  link.href = URL.createObjectURL(blob)
+  link.download = fileName
+  document.body.appendChild(link)
+  link.click()
+  link.remove()
+  setTimeout(() => URL.revokeObjectURL(link.href), 5000)
+  return { ok: true, path: '浏览器下载目录' }
+}
+
+async function exportEvaluation(kind) {
+  const character = kind === 'custom' ? state.lastCustom : state.lastCharacter
+  const button = kind === 'custom' ? $('#export-custom') : $('#export-character')
+  const status = kind === 'custom' ? $('#export-custom-status') : $('#export-character-status')
+  if (!character) {
+    if (status) status.textContent = '请先生成一次评估。'
+    return
+  }
+  if (button) button.disabled = true
+  if (status) status.textContent = '正在选择保存位置…'
+  try {
+    const content = buildEvaluationMarkdown(character)
+    const imported = kind === 'custom' && Boolean(state.customSource)
+    const stamp = customSaveStamp()
+    const fileName = imported
+      ? `${safeFileName(character.name)}-另存-${stamp}-评估-${character.build?.label || '自定义'}.md`
+      : `${safeFileName(character.name)}-评估-${character.build?.label || '自定义'}.md`
+    const result = await saveMarkdownFile(fileName, content, {
+      source: kind === 'custom' ? state.customSource : null,
+    })
+    const canceled = result.canceled || (!result.ok && result.path === '已取消')
+    if (status) {
+      status.textContent = canceled
+        ? '已取消导出'
+        : (result.ok ? `${imported ? '已另存（原角色未覆盖）' : '已导出'}：${result.path || fileName}` : `导出失败：${result.path || '未知错误'}`)
+    }
+  } catch (error) {
+    if (status) status.textContent = `导出失败：${error.message}`
+  } finally {
+    if (button) button.disabled = false
+  }
+}
+
+function renderHome() {
+  const log = window.WO_CHANGELOG || {}
+  const version = log.appVersion || '1.8.4'
+  const versionEl = $('#home-app-version')
+  if (versionEl) versionEl.textContent = version
+  const logVersion = $('#changelog-version')
+  if (logVersion) logVersion.textContent = version
+  const note = $('#changelog-note')
+  if (note) note.textContent = log.versioning || ''
+}
+
+function renderChangelog() {
+  const log = window.WO_CHANGELOG || { entries: [] }
+  const body = $('#changelog-body')
+  if (!body) return
+  const entries = Array.isArray(log.entries) ? log.entries : []
+  body.innerHTML = `${log.lost ? `<div class="changelog-loss">${escapeHtml(log.lost)}</div>` : ''}${entries.map(entry => `
+    <section class="changelog-entry">
+      <div class="changelog-entry-head">
+        <span class="changelog-entry-version">v${escapeHtml(entry.version)}</span>
+        <span class="changelog-entry-title">${escapeHtml(entry.title || '')}</span>
+        <span class="changelog-entry-date">${escapeHtml(entry.date || '')}</span>
+      </div>
+      <ul>${(entry.items || []).map(item => `<li>${escapeHtml(item)}</li>`).join('')}</ul>
+    </section>`).join('')}`
+  const note = $('#changelog-note')
+  if (note) note.textContent = log.versioning || ''
+}
+
+function openChangelog() {
+  renderChangelog()
+  $('#changelog-overlay')?.classList.remove('hidden')
+}
+
+function closeChangelog() {
+  $('#changelog-overlay')?.classList.add('hidden')
+}
+
+
+function activateTab(name) {
+  for (const tab of $$('.tab')) tab.classList.toggle('active', tab.dataset.tab === name)
+  for (const tab of $$('[data-mobile-tab]')) tab.classList.toggle('active', tab.dataset.mobileTab === name)
+  for (const panel of $$('.panel')) panel.classList.toggle('active', panel.id === `tab-${name}`)
+  if (name === 'board') refreshBoard()
+  if (name === 'settings') {
+    renderModelInfo()
+    syncRolechatPlayerUI()
+    const first = $('[data-settings-section="api"]')
+    for (const item of $$('[data-settings-section]')) item.classList.toggle('active', item === first)
+  }
+  if (name === 'custom') {
+    syncAutoGrow($('#tab-custom'))
+    loadWorkspaceContext()
+  }
+  if (name === 'rolechat') {
+    const frame = $('#rolechat-frame')
+    if (frame && !frame.getAttribute('src')) frame.setAttribute('src', 'rolechat/index.html')
+  }
+  if (name === 'world' && !state.world.draftId && !$('#world-draft')?.value) loadWorldDraft()
+  drawAllScorePlots()
+}
+
+async function init() {
+  try {
+    const initialParams = new URLSearchParams(location.search)
+    if (initialParams.get('theme') === 'dark') document.documentElement.dataset.theme = 'dark'
+    if (initialParams.get('theme') === 'light') delete document.documentElement.dataset.theme
+    state.presets = await api('/api/presets')
+    fillPresetSelects()
+    populateBuildSelect()
+    initCustomForm()
+    const settingsHost = $('#settings-llm-host')
+    const settingsPanel = $('#llm-settings')
+    if (settingsHost && settingsPanel) {
+      settingsHost.appendChild(settingsPanel)
+      settingsPanel.classList.remove('hidden')
+    }
+    loadLLMFields()
+    syncRolechatPlayerUI()
+
+    const characters = await api('/api/characters')
+    state.characters = characters.characters || []
+    populateCharacterSelect()
+    if (state.characters[0]) loadCharacter(state.characters[0].id)
+
+    for (const tab of $$('.tab')) tab.addEventListener('click', () => activateTab(tab.dataset.tab))
+    for (const button of $$('[data-mobile-tab]')) button.addEventListener('click', () => activateTab(button.dataset.mobileTab))
+    for (const button of $$('[data-home-tab]')) button.addEventListener('click', () => activateTab(button.dataset.homeTab))
+    $('#changelog-open').addEventListener('click', openChangelog)
+    $('#changelog-close').addEventListener('click', closeChangelog)
+    $('#changelog-overlay').addEventListener('click', event => {
+      if (event.target === $('#changelog-overlay')) closeChangelog()
+    })
+    for (const button of $$('[data-settings-section]')) {
+      button.addEventListener('click', () => {
+        for (const item of $$('[data-settings-section]')) item.classList.toggle('active', item === button)
+        document.getElementById('settings-' + button.dataset.settingsSection)?.scrollIntoView({ behavior: 'smooth', block: 'start' })
+      })
+    }
+    $('#world-select-settings').addEventListener('change', event => changeWorld(event.target.value))
+    $('#world-import-settings').addEventListener('click', () => $('#world-import-file').click())
+    $('#rolechat-player-save').addEventListener('click', saveRolechatPlayer)
+    $('#workspace-mode-character').addEventListener('click', () => setWorkspaceMode('character'))
+    $('#workspace-mode-card').addEventListener('click', () => setWorkspaceMode('card'))
+    $('#card-inject').addEventListener('click', injectRoleChatCard)
+    $('#card-clear').addEventListener('click', clearRoleCardCreator)
+    $('#rolechat-toggle-sidebar').addEventListener('click', () => postRoleChatCommand('toggle-sidebar'))
+    $('#rolechat-open-sessions').addEventListener('click', () => postRoleChatCommand('open-sessions'))
+    $('#rolechat-new-chat').addEventListener('click', () => postRoleChatCommand('new-chat'))
+    $('#world-import-file').addEventListener('change', event => {
+      importWorldFile(event.target.files?.[0])
+      event.target.value = ''
+    })
+    $('#save-world-character').addEventListener('click', saveWorldCharacter)
+    $('#world-new').addEventListener('click', () => {
+      state.world.draftId = ''
+      state.world.draftName = ''
+      $('#world-name').value = ''
+      $('#world-draft').value = ''
+      const status = $('#world-editor-status')
+      if (status) status.textContent = '新世界观草稿；保存或发布后才会进入世界观列表。'
+    })
+    $('#world-load').addEventListener('click', loadWorldDraft)
+    $('#world-save-draft').addEventListener('click', saveWorldDraft)
+    $('#world-publish').addEventListener('click', publishWorldDraft)
+    $('#world-import-draft').addEventListener('click', () => $('#world-draft-file').click())
+    $('#world-draft-file').addEventListener('change', async event => {
+      const file = event.target.files?.[0]
+      event.target.value = ''
+      if (!file) return
+      $('#world-name').value = file.name.replace(/\.(md|txt|json)$/i, '')
+      $('#world-draft').value = await file.text()
+      const status = $('#world-editor-status')
+      if (status) status.textContent = '文档已载入草稿；点击“发布世界观”后才会成为正式内容。'
+    })
+    $('#world-chat-send').addEventListener('click', sendWorldChat)
+    $('#world-chat-input').addEventListener('keydown', event => {
+      if (event.key === 'Enter' && (event.ctrlKey || event.metaKey)) {
+        event.preventDefault()
+        sendWorldChat()
+      }
+    })
+    $('#world-chat-new').addEventListener('click', () => {
+      state.world.chat = { messages: [], ui: [], busy: false }
+      renderWorldChat()
+    })
+    $('#workdir-pick').addEventListener('click', pickWorkdir)
+    $('#workdir-permission').addEventListener('change', event => changeWorkdirPermission(event.target.value))
+    await loadWorlds()
+    updateWorldCharacterButton()
+    await refreshWorkdir()
+    document.addEventListener('keydown', event => {
+      if (event.key === 'Escape') closeChangelog()
+    })
+    renderHome()
+    setWorkspaceMode(state.workspaceMode, false)
+    $('#character-search').addEventListener('input', filterCharacterSelect)
+    $('#add-skill').addEventListener('click', () => {
+      $('#skills').append(createSkillRow({ slot: '元素绽放', type: '群攻' }))
+      syncAutoGrow($('#skills'))
+    })
+    $('#add-inherent-skill').addEventListener('click', () => {
+      $('#inherents').append(createSkillRow({ slot: '剧情叙事', type: '其他' }))
+      syncAutoGrow($('#inherents'))
+    })
+    $('#custom-element').addEventListener('change', syncCustomElementInput)
+    $('#evaluate-custom').addEventListener('click', evaluateCustom)
+    $('#custom-build-select').addEventListener('change', () => renderCustomBuild($('#custom-build-select').value))
+    $('#export-character').addEventListener('click', () => exportEvaluation('character'))
+    $('#export-custom').addEventListener('click', () => exportEvaluation('custom'))
+    $('#export-profile').addEventListener('click', exportCharacterProfile)
+    $('#export-skills').addEventListener('click', exportSkillSet)
+    $('#reset-custom').addEventListener('click', resetCustomForm)
+    $('#import-existing').addEventListener('click', importExistingCharacter)
+    loadExistingCharacterOptions()
+    $('#custom-mode').addEventListener('change', () => setCustomActiveMode($('#custom-mode').value, true))
+    $('#custom-role').addEventListener('change', () => {
+      saveCurrentCustomRole()
+      renderModeRoleEditor()
+    })
+    $('#chat-send').addEventListener('click', sendChat)
+    $('#chat-new').addEventListener('click', resetChat)
+    $('#chat-input').addEventListener('input', () => autoGrow($('#chat-input')))
+    $('#chat-input').addEventListener('keydown', event => {
+      if (event.key === 'Enter' && (event.ctrlKey || event.metaKey)) {
+        event.preventDefault()
+        sendChat()
+      }
+    })
+    $('#refresh-board').addEventListener('click', refreshBoard)
+    $('#rebuild-board').addEventListener('click', rebuildBoard)
+    $('#llm-validate').addEventListener('click', validateLLM)
+    $('#llm-clear').addEventListener('click', clearLLM)
+    $('#rolechat-key-mode').addEventListener('change', event => {
+      state.rolechatKeyMode = event.target.value === 'separate' ? 'separate' : 'shared'
+      syncRolechatKeyUI()
+      const frame = $('#rolechat-frame')
+      if (frame?.contentWindow) {
+        try { frame.contentWindow.postMessage({ type: 'dsch:rolechat:config-changed' }, '*') } catch {}
+      }
+      reloadRolechatFrame()
+    })
+    syncRolechatKeyUI()
+    $('#card-use-global-persona').addEventListener('change', syncCardPersonaUI)
+    syncCardPersonaUI()
+    $('#llm-websearch').addEventListener('change', () => setWebSearch($('#llm-websearch').checked))
+    $('#chat-websearch').addEventListener('change', () => setWebSearch($('#chat-websearch').checked))
+    syncWebSearchUI()
+    $('#llm-model').addEventListener('change', () => {
+      state.llm.model = $('#llm-model').value
+      state.llmValidated = false
+      storeSet('balance.llm.model', state.llm.model)
+      updateEffortUI()
+      reloadRolechatFrame()
+    })
+    $('#llm-effort').addEventListener('input', () => {
+      const level = EFFORT_LEVELS[Number($('#llm-effort').value)] || 'high'
+      state.llm.effort = level
+      const label = $('#llm-effort-label')
+      if (label) label.textContent = EFFORT_LABELS[level]
+      storeSet('balance.llm.effort', level)
+    })
+    $('#llm-effort').addEventListener('change', reloadRolechatFrame)
+    $('#no-energy').addEventListener('change', () => setNoEnergyUI($('#no-energy').checked))
+    $('#import-file').addEventListener('change', event => importFile(event.target.files?.[0]))
+    $('#mode-select-settings').addEventListener('change', () => {
+      setMode($('#mode-select-settings').value)
+    })
+
+    await refreshBoard()
+    window.addEventListener('resize', () => {
+      syncAutoGrow(document)
+      drawAllScorePlots()
+    })
+    const initialTab = new URLSearchParams(location.search).get('tab')
+    if (['home', 'query', 'custom', 'rolechat', 'board', 'settings'].includes(initialTab)) activateTab(initialTab)
+  } catch (error) {
+    $('#character-detail').className = 'empty'
+    $('#character-detail').textContent = `无法连接本地服务：${error.message}`
+  }
+}
+
+init()

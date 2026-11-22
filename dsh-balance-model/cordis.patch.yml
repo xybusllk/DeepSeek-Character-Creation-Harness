@@ -1,0 +1,4 @@
+# dsh-balance-model bundle patch
+- insert:
+    - id: dsh-balance-model
+      name: dsh-balance-model

@@ -1,0 +1,144 @@
+import fs from 'node:fs'
+import path from 'node:path'
+import { fileURLToPath, pathToFileURL } from 'node:url'
+import { spawnSync } from 'node:child_process'
+
+const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)))
+const GAME = path.resolve(ROOT, '..')
+const MD_VIEWER = process.env.MD_VIEWER_ROOT || path.join(GAME, '.tools', 'md-viewer')
+const ANDROID_TOOLCHAIN = process.env.ANDROID_TOOLCHAIN || path.join(MD_VIEWER, '.toolchain')
+const ANDROID_KEYSTORE = process.env.ANDROID_KEYSTORE || path.join(ANDROID_TOOLCHAIN, 'release.keystore')
+const KS_ALIAS = process.env.ANDROID_KS_ALIAS || ''
+const KS_PASS = process.env.ANDROID_KS_PASS || ''
+const KEY_PASS = process.env.ANDROID_KEY_PASS || ''
+if (!fs.existsSync(MD_VIEWER)) throw new Error('缺少外部构建工具：请设置 MD_VIEWER_ROOT 指向包含 Electron 与 Android 工具链的目录')
+if (!ANDROID_KEYSTORE || !fs.existsSync(ANDROID_KEYSTORE)) throw new Error('缺少 Android 签名文件：请设置 ANDROID_KEYSTORE')
+if (!KS_ALIAS || !KS_PASS || !KEY_PASS) throw new Error('缺少 Android 签名配置：请设置 ANDROID_KS_ALIAS / ANDROID_KS_PASS / ANDROID_KEY_PASS')
+const ANDROID = path.join(ROOT, 'android')
+const SRC = path.join(ANDROID, 'app', 'src', 'main')
+const ASSETS = path.join(SRC, 'assets')
+const STAGE = path.join(ANDROID, 'build', 'stage')
+const RELEASE = path.join(ROOT, 'release')
+const VERSION = JSON.parse(fs.readFileSync(path.join(ANDROID, 'app', 'version.json'), 'utf8').replace(/^\uFEFF/, '')).version
+
+function readJson(file) {
+  return JSON.parse(fs.readFileSync(file, 'utf8').replace(/^\uFEFF/, ''))
+}
+
+function read(dir) {
+  const base = path.join(GAME, 'data', dir)
+  const out = []
+  const walk = current => {
+    for (const entry of fs.readdirSync(current, { withFileTypes: true })) {
+      const full = path.join(current, entry.name)
+      if (entry.isDirectory()) walk(full)
+      else if (entry.name.endsWith('.json')) out.push(readJson(full))
+    }
+  }
+  walk(base)
+  return out
+}
+
+function copyDir(from, to) {
+  fs.mkdirSync(to, { recursive: true })
+  for (const entry of fs.readdirSync(from, { withFileTypes: true })) {
+    const s = path.join(from, entry.name)
+    const d = path.join(to, entry.name)
+    if (entry.isDirectory()) copyDir(s, d)
+    else fs.copyFileSync(s, d)
+  }
+}
+
+function prepareAssets() {
+  fs.rmSync(ASSETS, { recursive: true, force: true })
+  fs.mkdirSync(ASSETS, { recursive: true })
+
+  const data = {
+    characters: read('characters'),
+    effects: read('effects'),
+    weapons: read('weapons'),
+    gears: read('gears'),
+    tiers: readJson(path.join(GAME, 'data', 'tables', 'tiers.json')),
+  }
+  fs.writeFileSync(
+    path.join(ASSETS, 'offline-data.js'),
+    `window.__WO_DATA__ = ${JSON.stringify(data)};\n`,
+    'utf8',
+  )
+  const leaderboard = readJson(path.join(ROOT, 'leaderboard.json'))
+  fs.writeFileSync(
+    path.join(ASSETS, 'offline-leaderboard.js'),
+    `window.__WO_LEADERBOARD__ = ${JSON.stringify(leaderboard)};\n`,
+    'utf8',
+  )
+  const workspaceContext = readJson(path.join(ROOT, 'workspace-context.json'))
+  fs.writeFileSync(
+    path.join(ASSETS, 'workspace-context.js'),
+    `window.__WO_WORKSPACE_CONTEXT__ = ${JSON.stringify(workspaceContext)};\n`,
+    'utf8',
+  )
+
+  copyDir(path.join(ROOT, 'public'), ASSETS)
+  const html = fs.readFileSync(path.join(ASSETS, 'index.html'), 'utf8')
+    .replace('href="/style.css"', 'href="style.css"')
+    .replace(
+      '<script src="/app.js"></script>',
+      '<script src="offline-data.js"></script>\n  <script src="offline-leaderboard.js"></script>\n  <script src="workspace-context.js"></script>\n  <script src="offline-app.js"></script>\n  <script src="app.js"></script>',
+    )
+  fs.writeFileSync(path.join(ASSETS, 'index.html'), html, 'utf8')
+  return data
+}
+
+async function bundleOffline() {
+  const esbuild = await import(pathToFileURL(path.join(MD_VIEWER, 'node_modules', 'esbuild', 'lib', 'main.js')).href)
+  await esbuild.build({
+    entryPoints: [path.join(ANDROID, 'offline-entry.mjs')],
+    bundle: true,
+    format: 'iife',
+    platform: 'browser',
+    target: ['chrome100'],
+    outfile: path.join(ASSETS, 'offline-app.js'),
+    logLevel: 'info',
+    legalComments: 'none',
+  })
+}
+
+function stageProject() {
+  fs.rmSync(STAGE, { recursive: true, force: true })
+  fs.mkdirSync(STAGE, { recursive: true })
+  fs.copyFileSync(path.join(SRC, 'AndroidManifest.xml'), path.join(STAGE, 'AndroidManifest.xml'))
+  copyDir(path.join(SRC, 'res'), path.join(STAGE, 'res'))
+  copyDir(path.join(SRC, 'assets'), path.join(STAGE, 'assets'))
+  copyDir(path.join(SRC, 'java'), path.join(STAGE, 'src'))
+}
+
+function buildApk() {
+  const outName = `DeepSeekCharacterCreationHarness-${VERSION}-android.apk`
+  fs.mkdirSync(RELEASE, { recursive: true })
+  const args = [
+    '-NoProfile', '-ExecutionPolicy', 'Bypass',
+    '-File', path.join(MD_VIEWER, 'tools', 'build-apk.ps1'),
+    '-ProjectDir', STAGE,
+    '-OutApk', outName,
+    '-Toolchain', ANDROID_TOOLCHAIN,
+    '-Keystore', ANDROID_KEYSTORE,
+    '-KsAlias', KS_ALIAS,
+    '-KsPass', KS_PASS,
+    '-KeyPass', KEY_PASS,
+    '-MinSdk', '24',
+    '-TargetSdk', '34',
+  ]
+  const result = spawnSync('powershell.exe', args, { cwd: ROOT, stdio: 'inherit' })
+  if (result.status !== 0) throw new Error(`APK build failed: ${result.status}`)
+  const built = path.join(STAGE, outName)
+  if (!fs.existsSync(built)) throw new Error(`APK not found: ${built}`)
+  const final = path.join(RELEASE, outName)
+  fs.copyFileSync(built, final)
+  console.log(`APK: ${final} (${(fs.statSync(final).size / 1048576).toFixed(2)} MB)`)
+}
+
+const data = prepareAssets()
+console.log(`data: ${data.characters.length} characters, ${data.effects.length} effects`)
+await bundleOffline()
+stageProject()
+buildApk()

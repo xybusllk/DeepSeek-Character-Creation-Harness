@@ -1,0 +1,579 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>DeepSeek Character Creation Harness</title>
+  <link rel="stylesheet" href="/style.css">
+</head>
+<body>
+  <div class="shell">
+    <header class="topbar">
+      <div class="brand">
+        <div class="brand-logo">DC</div>
+        <div>
+          <div class="brand-name">DeepSeek Character Creation Harness</div>
+          <div class="brand-sub">角色评估 / 工作区工具 / 世界观 / 角色对话</div>
+        </div>
+      </div>
+      <div class="topbar-spacer"></div>
+    </header>
+
+
+    <div id="llm-settings" class="settings-panel hidden">
+      <div class="settings-grid">
+        <label class="field"><span>兼容接口 Base URL</span><input id="llm-base" placeholder="https://api.deepseek.com/v1"></label>
+        <label class="field"><span>模型</span><select id="llm-model">
+          <option value="deepseek-chat">DeepSeek-Chat</option>
+          <option value="deepseek-flash">DeepSeek V4.1 Flash 1017</option>
+          <option value="deepseek-v4-pro">DeepSeek V4 Pro</option>
+        </select></label>
+        <label class="field"><span>运行模式</span><select id="mode-select-settings" title="快速模式为本地筛选；兼容模式需要已验证 API Key">
+          <option value="quick">快速模式</option>
+          <option value="compatible" disabled>兼容模式（LLM）</option>
+        </select></label>
+        <label class="field"><span>API Key <em>长期保存</em></span><input id="llm-key" type="password" autocomplete="off" placeholder="sk-..."></label>
+        <label class="field"><span>角色对话 API Key</span>
+          <select id="rolechat-key-mode">
+            <option value="shared">与 Harness 共用同一个 Key</option>
+            <option value="separate">角色对话单独使用一个 Key</option>
+          </select>
+        </label>
+        <div id="rolechat-key-hint" class="hint span-2">共用时，角色对话直接读取 Harness 的 API Key；独立时可单独填写。</div>
+        <div id="llm-effort-field" class="field effort-field hidden span-2">
+          <span>思考等级 <em id="llm-effort-label">High</em></span>
+          <input id="llm-effort" type="range" min="0" max="3" step="1" value="2" aria-label="思考等级">
+          <div class="effort-ticks"><span>Off</span><span>Low</span><span>High</span><span>Max</span></div>
+        </div>
+        <label class="check span-2"><input id="llm-websearch" type="checkbox"> 联网搜索 <span class="muted">优先使用模型自带搜索；不支持时用 Bing 兜底</span></label>
+        <div class="field settings-actions">
+          <span>&nbsp;</span>
+          <div class="row">
+            <button id="llm-validate" class="btn primary small" type="button">验证并启用</button>
+            <button id="llm-clear" class="btn ghost small" type="button">清除</button>
+          </div>
+        </div>
+      </div>
+      <div class="workdir-panel">
+        <div class="workdir-head">
+          <div>
+            <strong>角色创作工作目录</strong>
+            <span id="workdir-status">未选择目录；模型不能读写本地文件或执行 pwsh</span>
+          </div>
+          <button id="workdir-pick" class="btn primary small" type="button">选择目录</button>
+        </div>
+        <div class="workdir-row">
+          <code id="workdir-path">—</code>
+          <label class="field compact-field">
+            <span>权限</span>
+            <select id="workdir-permission">
+              <option value="readOnly">仅查看（只能读取工作区文件）</option>
+              <option value="workspaceWrite">工作区内修改（读写文件 / 新建 / pwsh）</option>
+            </select>
+          </label>
+        </div>
+        <p class="hint">不提供完全权限。pwsh 只会在工作目录内执行，且仅在“工作区内修改”权限下可用。</p>
+      </div>
+      <div class="settings-note">
+        <span id="llm-status">未配置 API Key：兼容模式不可选；快速模式始终可用。</span>
+        <span>Key 保存在本机客户端 localStorage，不写入游戏文件或日志。</span>
+      </div>
+    </div>
+
+    <nav class="tabs">
+      <button class="tab active" data-tab="home">开始</button>
+      <button class="tab" data-tab="query">查询角色</button>
+      <button class="tab" data-tab="custom">创作工作区</button>
+      <button class="tab" data-tab="world">世界创作</button>
+      <button class="tab" data-tab="rolechat">角色对话</button>
+      <button class="tab" data-tab="board">天梯榜</button>
+      <button class="tab" data-tab="settings">设置</button>
+    </nav>
+
+    <nav class="mobile-nav" aria-label="移动端导航">
+      <button type="button" data-mobile-tab="home" class="active"><span>⌂</span>开始</button>
+      <button type="button" data-mobile-tab="query"><span>⌕</span>查询</button>
+      <button type="button" data-mobile-tab="custom"><span>✦</span>创作</button>
+      <button type="button" data-mobile-tab="world"><span>◎</span>世界</button>
+      <button type="button" data-mobile-tab="rolechat"><span>◈</span>对话</button>
+      <button type="button" data-mobile-tab="board"><span>≡</span>天梯</button>
+      <button type="button" data-mobile-tab="settings"><span>⚙</span>设置</button>
+    </nav>
+
+    <main>
+      <section id="tab-home" class="panel active">
+        <div class="home-hero">
+          <div class="home-kicker">DeepSeek Character Creation Harness · <span id="home-world-name">未尽之誓</span></div>
+          <h1>从角色建立到角色对话</h1>
+          <p>本地评估、LLM 共创、工作区文件工具、世界观选择、角色卡与沉浸式对话。</p>
+          <div class="home-version-row">
+            <span class="version-pill">Harness <strong id="home-app-version">2.4.0</strong></span>
+            <span class="version-note">版本号按数字分段递增，不强制 1.9.9 → 2.0</span>
+          </div>
+          <div class="home-actions">
+            <button class="btn primary" type="button" data-home-tab="custom">开始创作</button>
+            <button class="btn ghost" type="button" data-home-tab="query">查询角色</button>
+            <button class="btn ghost" type="button" id="changelog-open">查看更新日志</button>
+          </div>
+        </div>
+        <div class="home-grid">
+          <button class="home-nav-card" type="button" data-home-tab="query">
+            <span class="home-nav-icon">⌕</span>
+            <strong>查询角色</strong>
+            <small>查看已有角色的评分、i+j、代际、技能与专武。</small>
+          </button>
+          <button class="home-nav-card" type="button" data-home-tab="custom">
+            <span class="home-nav-icon">✦</span>
+            <strong>创作工作区</strong>
+            <small>与 LLM 共创角色或角色卡，编辑草稿并调用正式评审。</small>
+          </button>
+          <button class="home-nav-card" type="button" data-home-tab="world">
+            <span class="home-nav-icon">◎</span>
+            <strong>世界创作</strong>
+            <small>只创作世界观与势力；草稿与角色创作上下文隔离。</small>
+          </button>
+          <button class="home-nav-card" type="button" data-home-tab="rolechat">
+            <span class="home-nav-icon">◈</span>
+            <strong>角色对话</strong>
+            <small>角色卡、主控人设、多会话、灵感回复、参考图与背景音乐。</small>
+          </button>
+          <button class="home-nav-card" type="button" data-home-tab="board">
+            <span class="home-nav-icon">≡</span>
+            <strong>天梯榜</strong>
+            <small>630 条构建排名，按角色、模态与 i+j 筛选。</small>
+          </button>
+          <button class="home-nav-card" type="button" data-home-tab="settings">
+            <span class="home-nav-icon">⚙</span>
+            <strong>设置</strong>
+            <small>模型说明、API Key、世界观与角色对话设置。</small>
+          </button>
+        </div>
+      </section>
+
+      <section id="tab-query" class="panel">
+        <div class="toolbar">
+          <label class="field grow">
+            <span>搜索 / 选择已有角色</span>
+            <select id="character-select"></select>
+          </label>
+          <label class="field">
+            <span>评估构建 i+j</span>
+            <select id="character-build"></select>
+          </label>
+          <label class="field">
+            <span>评估模态</span>
+            <select id="character-mode"></select>
+          </label>
+          <label class="field">
+            <span>设计代际</span>
+            <select id="character-generation">
+              <option value="">按数据</option>
+              <option value="G1">G1</option>
+              <option value="G2">G2</option>
+              <option value="G3">G3</option>
+            </select>
+          </label>
+          <input id="character-search" class="search" placeholder="输入角色名过滤…">
+        </div>
+        <div id="character-detail" class="empty">选择角色后显示评分、代际、技能简评与充能。</div>
+        <div class="actions export-actions">
+          <button id="export-character" class="btn ghost" type="button" disabled>导出 Markdown</button>
+          <span id="export-character-status" class="hint"></span>
+        </div>
+      </section>
+
+      <section id="tab-custom" class="panel">
+        <div class="card chat-card">
+          <div class="card-head">
+            <div>
+              <h2>LLM 创作工作区</h2>
+              <p id="workspace-description">与 LLM 对话创作新角色。新建对话时自动注入世界观、组织阵营与旧角色技能 / Lore；LLM 可读写下方草稿，但无法操作本地文件。思考与正文逐 token 输出；思考时展开，开始写正文后自动折叠；工具执行后必须有中文收尾。</p>
+            </div>
+            <label class="check chat-websearch"><input id="chat-websearch" type="checkbox">联网搜索</label>
+            <button id="chat-new" class="btn ghost" type="button">新对话</button>
+          </div>
+          <div id="chat-log" class="chat-log">
+            <div class="empty">开始一段新角色创作对话。LLM 只会在你明确要求时调用正式评审工具。</div>
+          </div>
+          <div class="chat-input-row">
+            <textarea id="chat-input" rows="2" placeholder="例如：帮我设计一个 CCRF 的冰属性副C，机制围绕冻结与追击……（Ctrl+Enter 发送）"></textarea>
+            <button id="chat-send" class="btn primary" type="button">发送</button>
+          </div>
+          <div class="chat-usage">
+            <span>缓存命中 <strong id="chat-cache">—</strong></span>
+            <span>上下文 <strong id="chat-context">—</strong></span>
+            <span id="chat-context-detail" class="muted">等待首次对话</span>
+          </div>
+        </div>
+        <div class="workspace-modebar">
+          <span>草稿类型</span>
+          <button id="workspace-mode-character" class="active" type="button">角色草稿</button>
+          <button id="workspace-mode-card" type="button">角色卡草稿</button>
+          <small id="workspace-mode-hint">角色数值草稿：技能、权阶、专武与评估</small>
+        </div>
+        <div class="split">
+          <div id="character-draft-card" class="card form-card">
+            <div class="card-head">
+              <div>
+                <h2>角色草稿</h2>
+                <p>导入只生成临时草稿，不写入 <code>data/characters</code>；所有技能可人工修改。</p>
+              </div>
+              <button id="add-skill" class="btn ghost" type="button">＋ 添加技能</button>
+            </div>
+
+            <div class="existing-import">
+              <label class="field"><span>已有角色快速导入</span>
+                <select id="existing-character-select"><option value="">选择已有角色…</option></select>
+              </label>
+              <button id="import-existing" class="btn ghost" type="button">导入到草稿区</button>
+              <span id="existing-import-status" class="muted">导入后只编辑副本，原角色不会被覆盖。</span>
+            </div>
+            <div id="custom-source-banner" class="source-banner hidden"></div>
+
+            <div class="import-bar">
+              <label class="file-button">
+                <input id="import-file" type="file" accept=".md,.markdown,.txt">
+                <span>从 MD / TXT 导入档案</span>
+              </label>
+              <span id="import-status" class="muted">支持单个角色档案；整份角色表会要求选择章节。TXT 导入需要兼容模式。</span>
+            </div>
+            <div id="import-warning" class="warning-box hidden"></div>
+            <div id="import-picker" class="import-picker hidden"></div>
+
+            <div class="grid-4">
+              <label class="field"><span>角色名称</span><input id="custom-name" placeholder="例如：新角色"></label>
+              <label class="field"><span>角色定位</span><select id="custom-role"></select></label>
+              <label class="field"><span>角色属性</span>
+                <div class="element-combo">
+                  <select id="custom-element"></select>
+                  <input id="custom-element-custom" class="hidden" placeholder="输入特殊异化属性">
+                </div>
+              </label>
+              <label class="field"><span>武器类型</span><select id="custom-weapon"></select></label>
+              <label class="field"><span>评估模态</span><select id="custom-mode"></select></label>
+              <label class="field"><span>设计代际</span><select id="custom-generation">
+                <option value="">未指定</option>
+                <option value="G1">G1</option>
+                <option value="G2">G2</option>
+                <option value="G3">G3</option>
+              </select></label>
+            </div>
+
+            <div class="section-label">身份 / 外貌 <span class="muted">LLM 会随草稿读写这些设定</span></div>
+            <div class="grid-4">
+              <label class="field"><span>称号</span><input id="custom-title" placeholder="例如：无名的守望者"></label>
+              <label class="field"><span>所属阵营</span><input id="custom-faction" placeholder="自由输入，例如 CCRF·Site-14 / UNEG / 暴风眼"></label>
+              <label class="field"><span>性别</span><input id="custom-gender" placeholder="例如：女 / 男 / 双形态"></label>
+              <label class="field"><span>身高</span><input id="custom-height" placeholder="例如：168cm"></label>
+              <label class="field"><span>体重</span><input id="custom-weight" placeholder="例如：52kg / 保密"></label>
+              <label class="field"><span>年龄（生理）</span><input id="custom-age-physical" placeholder="例如：24"></label>
+              <label class="field"><span>年龄（外貌）</span><input id="custom-age-appearance" placeholder="例如：20"></label>
+              <label class="field"><span>年龄（真实）</span><input id="custom-age-real" placeholder="例如：未知 / 300"></label>
+              <label class="field"><span>发色</span><input id="custom-hair" placeholder="例如：银白"></label>
+              <label class="field"><span>瞳色</span><input id="custom-eyes" placeholder="例如：琥珀金"></label>
+              <label class="field span-2"><span>服装</span><input id="custom-clothing" placeholder="例如：CCRF 制式长风衣、黑色战术靴"></label>
+            </div>
+
+            <div class="section-label">剧情人设</div>
+            <div class="grid-2">
+              <label class="field"><span>代表台词</span><input id="custom-quote" placeholder="一句能立住角色的台词"></label>
+              <label class="field"><span>剧情技能</span><input id="custom-narrative-skills" placeholder="用、分隔，例如：断线、溯忆"></label>
+            </div>
+            <label class="field"><span>背景故事</span><textarea id="custom-story" class="auto-grow" rows="2" placeholder="出身、经历、与世界观事件的连接……"></textarea></label>
+            <label class="field"><span>性格 / 行为逻辑</span><textarea id="custom-personality" class="auto-grow" rows="2" placeholder="性格、动机、底线、反差……"></textarea></label>
+            <label class="field"><span>秘密 / 关系</span><textarea id="custom-secrets" class="auto-grow" rows="2" placeholder="不能公开的秘密、组织关系、人物关系……"></textarea></label>
+            <label class="field"><span>说话风格</span><textarea id="custom-speech" class="auto-grow" rows="2" placeholder="句长、口癖、称呼方式……"></textarea></label>
+
+            <div class="section-label">角色标签 <span class="muted">可多选，不限数量</span></div>
+            <div id="character-tags" class="tag-grid"></div>
+
+            <div class="section-label">模态定位 <span class="muted">每个模态可以独立指定战位</span></div>
+            <div id="mode-role-editor" class="mode-role-editor"></div>
+
+            <div class="section-label">常规技能 <span class="muted">回能 / 耗能写在技能卡内</span></div>
+            <div id="skills" class="skill-list"></div>
+
+            <div class="section-label">剧情叙事技能 / 战斗固有技能
+              <span class="muted">技能位置可选「剧情叙事」或「战斗固有」；剧情叙事不计入战斗评分</span>
+              <button id="add-inherent-skill" class="btn ghost small inline-add" type="button">＋ 添加</button>
+            </div>
+            <div id="inherents" class="skill-list"></div>
+
+            <div class="section-label">权阶 <span class="muted">1~6 权，逐阶效果 / 提升</span></div>
+            <div id="eidolons" class="growth-editor"></div>
+
+            <div class="section-label">专武 <span class="muted">名称、主副词条、覆写 1~5 阶</span></div>
+            <div class="weapon-editor">
+              <div class="grid-3">
+                <label class="field"><span>专武名称</span><input id="weapon-name" placeholder="例如：长夏余生"></label>
+                <label class="field"><span>主属性</span><input id="weapon-main" placeholder="例如：能量恢复效率 15%"></label>
+                <label class="field"><span>副属性</span><input id="weapon-sub" placeholder="例如：攻击力 +520"></label>
+              </div>
+              <div id="weapon-overrides" class="growth-editor"></div>
+            </div>
+
+            <div class="section-label">专属装备套装 <span class="muted">套装名 / 2 件 / 4 件效果</span></div>
+            <div class="grid-3">
+              <label class="field"><span>套装名称</span><input id="gear-name" placeholder="例如：长夏余烬"></label>
+              <label class="field"><span>2 件套</span><input id="gear-2" placeholder="2 件套效果"></label>
+              <label class="field"><span>4 件套</span><input id="gear-4" placeholder="4 件套效果"></label>
+            </div>
+
+            <div class="section-label">充能参数</div>
+            <div class="energy-row">
+              <label class="check"><input id="no-energy" type="checkbox"> 无能量系统</label>
+              <label class="field"><span>能量上限</span><input id="energy-max" type="number" value="100" min="0"></label>
+              <label class="field"><span>终结技消耗</span><input id="energy-cost" type="number" value="100" min="0"></label>
+              <label class="field"><span>能量恢复效率 %</span><input id="energy-regen" type="number" value="0" min="0" step="1"></label>
+              <label class="field"><span>命中额外回能</span><input id="energy-onhit" type="number" value="0" min="0" step="0.1"></label>
+            </div>
+            <p class="hint">每个技能的实际回能填在对应技能卡；模型按各动作回能估算循环，不再用全局平均。勾选“无能量系统”后，能量字段清零并禁用。</p>
+            <p class="hint">设计代际用于设计对照：只有同定位、同 i+j、同星级之间比较代际才有意义；跨条件不比较。</p>
+
+            <div class="actions">
+              <button id="evaluate-custom" class="btn primary" type="button">生成技能简评与角色评分</button>
+              <button id="export-custom" class="btn ghost" type="button" disabled>导出 Markdown</button>
+              <button id="export-profile" class="btn ghost" type="button">仅导出角色档案</button>
+              <button id="export-skills" class="btn ghost" type="button">仅导出技能组</button>
+              <button id="save-world-character" class="btn ghost" type="button" disabled>加入当前世界观角色库</button>
+              <button id="reset-custom" class="btn ghost" type="button">清空草稿</button>
+            </div>
+            <p class="hint" id="export-custom-status"></p>
+            <p class="hint" id="export-profile-status"></p>
+            <p class="hint" id="export-skills-status"></p>
+            <p class="hint">正式评审固定使用 DeepSeek-Chat；工作区对话才使用所选模型。兼容模式由 LLM 最终评分，本地模型提供基线，客户端负责综合分重算与角色生存上限。</p>
+            <p class="hint">草稿只在当前页面内存中；关闭客户端即丢弃，不会进入游戏数据。</p>
+          </div>
+
+          <div id="card-draft-card" class="card form-card hidden">
+            <div class="card-head">
+              <div>
+                <h2>角色卡草稿</h2>
+                <p>供角色对话使用。LLM 通过对话读写这份草稿；可选择是否载入当前世界观与旧角色背景。</p>
+              </div>
+              <button id="card-inject" class="btn primary" type="button">注入角色对话</button>
+            </div>
+            <label class="check card-context-check">
+              <input id="card-use-context" type="checkbox">
+              载入当前世界观与旧角色背景作为对话上下文
+            </label>
+            <p class="hint">不勾选时，对话完全不注入世界观、组织、旧角色或角色库；勾选后才载入。</p>
+            <div class="card-persona-options">
+              <label class="check"><input id="card-use-global-persona" type="checkbox" checked> 使用设置中的全局主控人设</label>
+              <label class="check"><input id="card-read-global-persona" type="checkbox" checked> 允许 LLM 读取全局主控人设（只读，不可修改）</label>
+              <label class="check"><input id="card-allow-llm-persona" type="checkbox" checked> 允许 LLM 读取/修改本卡专用主控人设</label>
+            </div>
+            <div id="card-dedicated-persona" class="dedicated-persona disabled">
+              <div class="grid-2">
+                <label class="field"><span>专用主控姓名</span><input id="card-player-persona-name" maxlength="60" placeholder="故事里别人怎么称呼你"></label>
+                <label class="field"><span>专用主控性别</span><input id="card-player-persona-gender" maxlength="32" placeholder="男 / 女 / 非二元"></label>
+              </div>
+              <label class="field"><span>专用主控人设</span><textarea id="card-player-persona" rows="4" maxlength="4096" placeholder="这张角色卡专用的玩家身份、外貌、性格、与角色的关系……"></textarea></label>
+            </div>
+            <div class="grid-2">
+              <label class="field"><span>姓名</span><input id="card-name" maxlength="60" placeholder="角色姓名"></label>
+              <label class="field"><span>性别</span><input id="card-gender" maxlength="32" placeholder="女 / 男 / 非二元"></label>
+            </div>
+            <label class="field"><span>角色人设（给 LLM 看）</span><textarea id="card-persona" rows="6" maxlength="10000" placeholder="性格、经历、说话方式、关系、禁忌……"></textarea></label>
+            <label class="field"><span>对外简介</span><textarea id="card-intro" rows="2" maxlength="10000" placeholder="展示在角色对话里的简介"></textarea></label>
+            <label class="field"><span>开场白</span><textarea id="card-opening" rows="2" maxlength="10000" placeholder="（动作）说话内容"></textarea></label>
+            <div class="actions">
+              <button id="card-clear" class="btn ghost" type="button">清空角色卡草稿</button>
+            </div>
+            <p id="card-status" class="hint"></p>
+          </div>
+
+          <div id="custom-result-card" class="card result-card">
+            <div id="custom-result-head" class="result-head hidden">
+              <div>
+                <h3>评审结果</h3>
+                <span id="custom-result-meta" class="muted">全部 i+j 已计算；建议代际固定按 0+1。</span>
+              </div>
+              <label class="field compact-field"><span>查看 i+j</span>
+                <select id="custom-build-select"></select>
+              </label>
+            </div>
+            <div id="custom-result" class="empty">填写技能后，这里会显示技能简评、三轴分、团队依赖、参考等级与建议代际。</div>
+          </div>
+        </div>
+      </section>
+
+      <section id="tab-board" class="panel">
+        <div class="card">
+          <div class="card-head">
+            <div>
+              <h2>天梯榜 · 已归档角色</h2>
+              <p id="board-meta">重置后的参考榜；代际仅作内部参考，不是玩家属性。</p>
+            </div>
+            <div class="actions" style="margin:0">
+              <button id="rebuild-board" class="btn primary" type="button">重算天梯榜</button>
+              <button id="refresh-board" class="btn ghost" type="button">刷新</button>
+            </div>
+          </div>
+          <div class="filter-bar">
+            <label class="field"><span>世界观</span><select id="filter-world"></select></label>
+            <label class="field"><span>构建 i+j</span><select id="filter-build"></select></label>
+            <label class="field"><span>战位 / 定位</span><select id="filter-role"></select></label>
+            <label class="field"><span>模态</span><select id="filter-mode"></select></label>
+            <label class="field"><span>代际</span><select id="filter-generation"></select></label>
+            <label class="field"><span>星级 / 造价</span><select id="filter-rarity"></select></label>
+            <div class="filter-readout" id="filter-readout"></div>
+          </div>
+          <div id="compare-note" class="hint compare-note"></div>
+          <div class="table-wrap">
+            <table class="board">
+              <thead>
+                <tr><th>#</th><th>角色</th><th>i+j</th><th>模态</th><th>定位</th><th>星级</th><th>设计代际</th><th>建议代际</th><th>参考等级</th><th>综合</th><th>等级</th><th>团队依赖</th><th>充能</th></tr>
+              </thead>
+              <tbody id="board-body"></tbody>
+            </table>
+          </div>
+        </div>
+      </section>
+
+      <section id="tab-world" class="panel">
+        <div class="split">
+          <div class="card form-card">
+            <div class="card-head">
+              <div>
+                <h2>世界观创作</h2>
+                <p>只创作世界、势力、地理、历史与规则；本区不注入任何角色信息。草稿不会进入角色创作上下文，只有“发布”后才成为该世界观的正式内容。</p>
+              </div>
+              <button id="world-new" class="btn ghost" type="button">新建</button>
+            </div>
+            <div class="world-editor">
+              <label class="field"><span>世界观名称</span><input id="world-name" placeholder="例如：灰烬群岛"></label>
+              <label class="field"><span>世界观草稿</span><textarea id="world-draft" class="auto-grow" rows="12" placeholder="从这里开始写世界…"></textarea></label>
+              <div class="row">
+                <button id="world-load" class="btn ghost" type="button">载入当前世界观草稿</button>
+                <button id="world-import-draft" class="btn ghost" type="button">导入文档</button>
+                <input id="world-draft-file" type="file" accept=".md,.txt,.json,text/plain,application/json" hidden>
+                <button id="world-save-draft" class="btn" type="button">保存草稿</button>
+                <button id="world-publish" class="btn primary" type="button">发布世界观</button>
+              </div>
+              <p id="world-editor-status" class="hint">内置“未尽之誓”为默认世界观；新建或导入后才会出现在世界观选择器中。</p>
+            </div>
+          </div>
+          <div class="card chat-card">
+            <div class="card-head">
+              <div><h2>世界观创作助手</h2><p>不注入角色、角色卡、技能或天梯数据。</p></div>
+              <button id="world-chat-new" class="btn ghost" type="button">清空对话</button>
+            </div>
+            <div id="world-chat-log" class="chat-log"><div class="empty">描述你想创造的世界，助手只处理世界设定。</div></div>
+            <div class="chat-input-row">
+              <textarea id="world-chat-input" rows="2" placeholder="例如：设计一个被永夜覆盖的群岛世界……（Ctrl+Enter 发送）"></textarea>
+              <button id="world-chat-send" class="btn primary" type="button">发送</button>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <section id="tab-rolechat" class="panel rolechat-panel">
+        <div class="rolechat-toolbar">
+          <button id="rolechat-toggle-sidebar" class="btn ghost small" type="button">角色卡</button>
+          <button id="rolechat-open-sessions" class="btn ghost small" type="button">记录</button>
+          <span id="rolechat-active-name">角色对话</span>
+          <button id="rolechat-new-chat" class="btn ghost small" type="button">新对话</button>
+        </div>
+        <iframe id="rolechat-frame" class="rolechat-frame" title="角色对话" loading="lazy"></iframe>
+      </section>
+
+      <section id="tab-settings" class="panel settings-page">
+        <div class="settings-layout">
+          <aside class="settings-nav">
+            <div class="settings-nav-title">设置</div>
+            <button type="button" data-settings-section="api">接口与运行</button>
+            <button type="button" data-settings-section="world">世界观</button>
+            <button type="button" data-settings-section="rolechat">角色对话</button>
+            <button type="button" data-settings-section="model">模型说明</button>
+          </aside>
+          <div class="settings-main">
+            <section id="settings-api" class="settings-section">
+              <div class="settings-section-head"><h2>接口与运行</h2><p>模型、API Key、推理等级与快速/兼容模式。</p></div>
+              <div id="settings-llm-host"></div>
+            </section>
+            <section id="settings-world" class="settings-section">
+              <div class="settings-section-head"><h2>世界观</h2><p>角色创作与角色对话使用的世界观；导入后独立保存。</p></div>
+              <div class="settings-row">
+                <label class="field"><span>当前世界观</span><select id="world-select-settings"></select></label>
+                <button id="world-import-settings" class="btn ghost" type="button">导入世界观</button>
+                <input id="world-import-file" type="file" accept=".md,.txt,.json,text/plain,application/json" hidden>
+              </div>
+              <p id="settings-world-hint" class="hint">默认使用“未尽之誓”；导入的世界观与内置世界观、角色库完全隔离。</p>
+            </section>
+            <section id="settings-rolechat" class="settings-section">
+              <div class="settings-section-head"><h2>角色对话</h2><p>角色对话是 DCCH 的一个分支，共用全局模型、Key 与推理等级。</p></div>
+              <div class="settings-grid">
+                <label class="field"><span>主控姓名</span><input id="rolechat-player-name" maxlength="60" placeholder="故事里别人怎么称呼你"></label>
+                <label class="field"><span>主控性别</span><input id="rolechat-player-gender" maxlength="32" placeholder="男 / 女 / 非二元"></label>
+                <label class="field span-2"><span>主控人设</span><textarea id="rolechat-player-persona" rows="4" maxlength="4096" placeholder="你在故事里的身份、性格、关系与已知信息"></textarea></label>
+              </div>
+              <div class="actions">
+                <button id="rolechat-player-save" class="btn primary small" type="button">保存并应用到角色对话</button>
+              </div>
+              <p class="hint">角色对话不再单独设置模型、API Key、推理等级与主控人设；这些都在本页统一管理。</p>
+            </section>
+            <section id="settings-model" class="settings-section">
+              <div class="settings-section-head"><h2>模型说明</h2><p>评估模型、综合公式与边界。</p></div>
+              <div id="settings-model-info" class="card"></div>
+            </section>
+          </div>
+        </div>
+      </section>
+    </main>
+  </div>
+
+  <div id="ask-overlay" class="ask-overlay hidden">
+    <div class="ask-dialog" role="dialog" aria-modal="true" aria-label="模型提问">
+      <div class="ask-head">
+        <div class="ask-kicker">模型需要你的决定</div>
+        <h2 id="ask-question">请选择</h2>
+      </div>
+      <div id="ask-options" class="ask-options"></div>
+      <label class="ask-custom">
+        <span>人工输入 / 补充（始终保留）</span>
+        <textarea id="ask-custom-text" rows="2" placeholder="如果上面的选项都不合适，直接写在这里…"></textarea>
+      </label>
+      <div class="ask-actions">
+        <button id="ask-cancel" class="btn ghost" type="button">取消</button>
+        <button id="ask-submit" class="btn primary" type="button">提交回答</button>
+      </div>
+    </div>
+  </div>
+
+  <div id="changelog-overlay" class="changelog-overlay hidden">
+    <div class="changelog-dialog" role="dialog" aria-modal="true" aria-label="更新日志">
+      <div class="changelog-head">
+        <div>
+          <div class="changelog-kicker">评估台更新日志</div>
+          <h2>版本记录</h2>
+        </div>
+        <div class="changelog-actions">
+          <span id="changelog-version" class="version-pill">1.8.4</span>
+          <button id="changelog-close" class="btn ghost small" type="button">关闭</button>
+        </div>
+      </div>
+      <div id="changelog-body" class="changelog-body"></div>
+      <div class="changelog-foot" id="changelog-note"></div>
+    </div>
+  </div>
+
+  <template id="skill-template">
+    <div class="skill-row">
+      <div class="skill-top">
+        <label class="field grow"><span>技能名</span><input data-key="name" placeholder="技能名"></label>
+        <label class="field"><span>技能类型</span><select data-key="type"></select></label>
+        <label class="field"><span>技能位置</span><select data-key="slot"></select></label>
+        <label class="field mini"><span>模态</span><input data-key="mode" placeholder="默认"></label>
+        <label class="field mini"><span>回能</span><input data-key="energyGain" type="number" step="0.1" value="0"></label>
+        <label class="field mini"><span>耗能</span><input data-key="energyCost" type="number" step="0.1" value="0"></label>
+        <button class="icon-btn remove" type="button" title="移除">×</button>
+      </div>
+      <label class="field"><span>技能详情</span><textarea data-key="details" class="auto-grow" rows="2" placeholder="例如：对敌方全体造成 240% 攻击力风伤，附加 2 层风蚀；+20 能量。"></textarea></label>
+    </div>
+  </template>
+
+  <script src="changelog.js"></script>
+  <script src="/app.js"></script>
+</body>
+</html>

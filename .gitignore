@@ -1,0 +1,44 @@
+# 构建产物
+release/
+dsh-balance-client/release/
+dsh-balance-client/electron/runtime/
+dsh-balance-client/electron/app/runtime/
+dsh-balance-client/android/build/
+
+# Android 生成物（由 build-android.mjs 重建）
+dsh-balance-client/android/app/src/main/assets/
+dsh-balance-client/android/app/build/
+
+# 本地运行时数据
+dsh-balance-client/worlds/
+dsh-balance-client/server.log
+*.log
+*.tmp
+*.pid
+
+# 密钥与本地环境
+.env
+.env.*
+*.keystore
+*.jks
+*.pem
+*.key
+*.p12
+
+# 依赖与缓存
+node_modules/
+.pnpm-store/
+.npm/
+.cache/
+.tmp/
+
+# 系统与编辑器
+.DS_Store
+Thumbs.db
+desktop.ini
+.vscode/
+.idea/
+
+# 本地世界/玩家数据
+players/
+data/game/

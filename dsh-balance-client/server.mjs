@@ -1,0 +1,654 @@
+import http from 'node:http'
+import fs from 'node:fs'
+import path from 'node:path'
+import { execFileSync } from 'node:child_process'
+import { fileURLToPath } from 'node:url'
+import { loadGame, listCharacters, findCharacter } from '../dsh-balance-model/lib/data.js'
+import { evaluateAll, evaluateCharacter, availableModes, MODEL_INFO, REFERENCE_LEVEL } from '../dsh-balance-model/lib/model.js'
+import {
+  evaluateCustom,
+  ROLES,
+  ELEMENTS,
+  WEAPON_TYPES,
+  SKILL_TYPES,
+  SKILL_SLOTS,
+} from '../dsh-balance-model/lib/custom.js'
+import { parseCharacterText } from '../dsh-balance-model/lib/importer.js'
+import { llmConfig, validateLLM, llmParseCharacter, llmEvaluate, llmWorkspace } from './lib/llm.mjs'
+import { llmWorkspaceStream } from './lib/workspace-stream.mjs'
+import { roleChat, roleChatWithWebSearch } from './lib/rolechat.mjs'
+import { buildWebSearchContext, supportsNativeWebSearch } from './lib/websearch.mjs'
+import * as workdir from './lib/workdir.mjs'
+import { configureWorlds, listWorlds, getWorld, importWorld, listCharacters as listWorldCharacters, getDraft, saveDraft, publishDraft, addCharacter } from './lib/worlds.mjs'
+
+const HERE = path.dirname(fileURLToPath(import.meta.url))
+const PUBLIC = path.join(HERE, 'public')
+const PORT = Number(process.env.BALANCE_CLIENT_PORT || 8788)
+const game = loadGame(process.env.DSH_BALANCE_DATA_ROOT)
+configureWorlds(process.env.WORLDS_DIR || path.join(HERE, 'worlds'))
+const WORKSPACE_CONTEXT = (() => {
+  try {
+    return JSON.parse(fs.readFileSync(path.join(HERE, 'workspace-context.json'), 'utf8'))
+  } catch {
+    return { version: '0', summary: '未找到 workspace-context.json', world: '', organizations: '', characters: '' }
+  }
+})()
+
+async function contextForWorld(worldId) {
+  if (!worldId || worldId === 'wanyingoath') return WORKSPACE_CONTEXT
+  const world = await getWorld(worldId)
+  if (!world) return { version: '1', summary: '世界观不存在', world: '', organizations: '', characters: '' }
+  const characters = await listWorldCharacters(worldId)
+  return {
+    version: '1',
+    summary: `自定义世界观：${world.name}`,
+    world: `# ${world.name}\n\n${world.content}`,
+    organizations: '',
+    characters: characters.length
+      ? `# ${world.name} · 已有角色\n${characters.map(c => `- ${c.name || '未命名'}（${c.role || '—'} / ${c.element || '—'}）：${String(c.summary || c.personality || c.story || '').slice(0, 300)}`).join('\n')}`
+      : '',
+  }
+}
+
+async function buildWorldBoard(worldId) {
+  const world = await getWorld(worldId)
+  if (!world) throw new Error('世界观不存在')
+  const characters = await listWorldCharacters(worldId)
+  const rows = []
+  for (const character of characters) {
+    const eidolons = Array.isArray(character.eidolons) ? character.eidolons : []
+    const weapon = character.weapon && typeof character.weapon === 'object' ? character.weapon : {}
+    const overrides = Array.isArray(weapon.overrides) ? weapon.overrides : []
+    for (let i = 0; i <= 6; i += 1) {
+      for (let j = 0; j <= 5; j += 1) {
+        const result = evaluateCustom({
+          ...character,
+          eidolons: eidolons.slice(0, i),
+          weapon: { ...weapon, overrides: overrides.slice(0, j) },
+        })
+        rows.push({
+          id: character.id,
+          name: character.name,
+          role: result.role,
+          rarity: result.rarity || 5,
+          element: result.element,
+          weaponType: result.weaponType,
+          mode: result.activeMode || 'default',
+          modeLabel: result.activeMode || '默认',
+          modeRole: result.role,
+          modeGeneration: result.generation?.declared || '',
+          eidolonRank: i,
+          weaponRank: j,
+          skillLevel: result.skillLevel,
+          skillLevelMultiplier: result.skillLevelMultiplier,
+          buildLabel: `${i}+${j}`,
+          cost: `${result.rarity || 5}★`,
+          declaredGeneration: result.generation?.declared || '',
+          suggestedGeneration: result.generation?.suggested || '',
+          comparisonKey: result.generation?.comparison?.key || '',
+          comparisonScope: result.generation?.comparison?.scope || '',
+          referenceLevel: result.generation?.referenceLevel || '',
+          scores: result.scores,
+          team: result.team,
+          charge: result.charge,
+        })
+      }
+    }
+  }
+  rows.sort((a, b) => b.scores.composite - a.scores.composite
+    || a.name.localeCompare(b.name, 'zh-CN')
+    || a.eidolonRank - b.eidolonRank
+    || a.weaponRank - b.weaponRank)
+  return {
+    title: `DeepSeek Character Creation Harness · ${world.name}`,
+    subtitle: '该世界观独立天梯；不与其他世界观合并',
+    worldId,
+    worldName: world.name,
+    modelVersion: MODEL_INFO.version,
+    generatedAt: new Date().toISOString(),
+    referenceLevel: REFERENCE_LEVEL,
+    note: '仅本世界观角色；跨世界观不比较、不存在总天梯榜。',
+    entries: rows.map((row, index) => ({ rank: index + 1, ...row })),
+  }
+}
+
+const MIME = {
+  '.html': 'text/html; charset=utf-8',
+  '.js': 'text/javascript; charset=utf-8',
+  '.css': 'text/css; charset=utf-8',
+  '.json': 'application/json; charset=utf-8',
+  '.svg': 'image/svg+xml',
+  '.png': 'image/png',
+}
+
+function json(res, code, value) {
+  const body = JSON.stringify(value, null, 2)
+  res.writeHead(code, {
+    'content-type': 'application/json; charset=utf-8',
+    'content-length': Buffer.byteLength(body),
+    'cache-control': 'no-store',
+  })
+  res.end(body)
+}
+
+function mainSkills(character, mode = '') {
+  if (character.skills && Object.keys(character.skills).length > 0) {
+    return Object.values(character.skills)
+  }
+  const modes = character.modes
+  if (!modes || typeof modes !== 'object') return []
+  const entries = modes.entries && typeof modes.entries === 'object'
+    ? modes.entries
+    : Object.fromEntries(Object.entries(modes).filter(([, value]) => value && typeof value === 'object' && value.skills))
+  const selected = mode && entries[mode]?.skills ? mode : modes.default
+  const chosen = entries[selected]?.skills
+    || Object.values(entries).find(value => value?.skills)?.skills
+  return chosen ? Object.values(chosen) : []
+}
+
+function skillSlot(kind) {
+  const map = {
+    basic: '普攻',
+    resonance: '元素共鸣',
+    ultimate: '终结技',
+    enhanced_ultimate: '二段终结技',
+    bloom: '元素绽放',
+    enhanced_basic: '强化普攻',
+    enhanced_resonance: '强化共鸣',
+    talent: '天赋',
+  }
+  return map[kind] || kind || '其他'
+}
+
+function skillType(skill) {
+  const text = `${skill.description || ''} ${skill.rawText || ''}`
+  const target = String(skill.targetType || '')
+  const directDamage = /(对[^。]{0,30}造成|造成[^。]{0,30}伤害)/.test(text) && /%/.test(text)
+  if (target === 'bounce' || /弹射|弹跳/.test(text)) return '弹射'
+  if (directDamage && (target === 'aoe' || target === 'all')) return '群攻'
+  if (directDamage && (target === 'blast' || target === 'adjacent')) return '扩散'
+  if (directDamage && target === 'single') return '单攻'
+  if (/治疗|回复生命|生命恢复/.test(text)) return '治疗'
+  if (/护盾/.test(text)) return '护盾'
+  if (/召唤|共生灵|静止镜像/.test(text)) return '召唤'
+  if (/减益|脆弱|易伤|减防|减抗|伤害加深/.test(text)) return '减益'
+  if (/防御|减伤|嘲讽|承伤/.test(text)) return '防御'
+  if (/充能|回能|能量恢复/.test(text)) return '充能'
+  if (/领域/.test(text)) return '领域'
+  if (/光环/.test(text)) return '光环'
+  if (/追击|追加|协同/.test(text)) return '追击'
+  if (/反击|受击/.test(text)) return '反击'
+  if (/DOT|持续伤害|风蚀|可燃|灼烧|中毒|流血|裂伤|异常/.test(text)) return 'DOT'
+  if (target === 'aoe' || target === 'all') return '群攻'
+  if (target === 'blast' || target === 'adjacent') return '扩散'
+  if (target === 'support' || target === 'ally') return '辅助'
+  return '单攻'
+}
+
+function skillSummary(skill) {
+  const description = String(skill.description || skill.rawText || '')
+    .replace(/\*\*/g, '')
+    .replace(/\s+/g, ' ')
+    .trim()
+  const first = description.split(/[。；]/)[0]
+  return first.length > 0 ? `${first}。` : '暂无技能说明。'
+}
+
+function characterSkills(character, mode = '') {
+  return mainSkills(character, mode).map(skill => ({
+    name: skill.name || '未命名技能',
+    slot: skillSlot(skill.kind),
+    type: skillType(skill),
+    energyGain: Number(skill.gain?.energy) || 0,
+    energyCost: Number(skill.cost?.energy) || 0,
+    summary: skillSummary(skill),
+    rawText: skill.rawText || '',
+  }))
+}
+
+function characterEidolons(character) {
+  return (character.eidolons || []).map((eidolon, index) => ({
+    rank: eidolon.rank ?? index + 1,
+    name: eidolon.name || `权阶 ${index + 1}`,
+    summary: String(eidolon.description || '').replace(/\*\*/g, '').slice(0, 160),
+  }))
+}
+
+function characterPayload(character, options = {}) {
+  const model = evaluateCharacter(game, character, options)
+  return {
+    ...model,
+    skills: characterSkills(character, model.mode),
+    eidolons: characterEidolons(character),
+  }
+}
+
+function readLeaderboard() {
+  const file = path.join(HERE, 'leaderboard.json')
+  if (!fs.existsSync(file)) return null
+  try {
+    return JSON.parse(fs.readFileSync(file, 'utf8'))
+  } catch {
+    return null
+  }
+}
+
+function serveStatic(req, res) {
+  const url = new URL(req.url, 'http://localhost')
+  const clean = decodeURIComponent(url.pathname === '/' ? '/index.html' : url.pathname)
+  const target = path.resolve(PUBLIC, `.${clean}`)
+  if (!target.startsWith(PUBLIC)) {
+    res.writeHead(403)
+    res.end('forbidden')
+    return
+  }
+  if (!fs.existsSync(target) || !fs.statSync(target).isFile()) {
+    res.writeHead(404)
+    res.end('not found')
+    return
+  }
+  const ext = path.extname(target).toLowerCase()
+  const body = fs.readFileSync(target)
+  res.writeHead(200, {
+    'content-type': MIME[ext] || 'application/octet-stream',
+    'content-length': body.length,
+    'cache-control': 'no-store',
+  })
+  res.end(body)
+}
+
+async function readBody(req) {
+  const chunks = []
+  for await (const chunk of req) chunks.push(chunk)
+  const text = Buffer.concat(chunks).toString('utf8')
+  return text ? JSON.parse(text) : {}
+}
+
+const server = http.createServer(async (req, res) => {
+  try {
+    const url = new URL(req.url, 'http://localhost')
+    if (req.method === 'GET' && url.pathname === '/api/health') {
+      return json(res, 200, { ok: true, model: MODEL_INFO, dataRoot: game.root })
+    }
+    if (req.method === 'GET' && url.pathname === '/api/presets') {
+      return json(res, 200, {
+        model: MODEL_INFO,
+        referenceLevel: REFERENCE_LEVEL,
+        roles: ROLES,
+        elements: ELEMENTS,
+        weaponTypes: WEAPON_TYPES,
+        skillTypes: SKILL_TYPES,
+        skillSlots: SKILL_SLOTS,
+      })
+    }
+    if (req.method === 'GET' && url.pathname === '/api/characters') {
+      const rows = evaluateAll(game)
+      return json(res, 200, {
+        model: MODEL_INFO,
+        referenceLevel: REFERENCE_LEVEL,
+        characters: rows.map(row => ({
+          id: row.id,
+          name: row.name,
+          role: row.role,
+          element: row.element,
+          weaponType: row.weaponType,
+          scores: row.scores,
+          generation: row.generation,
+          team: row.team,
+          charge: row.charge,
+        })),
+      })
+    }
+    if (req.method === 'GET' && url.pathname === '/api/character-source') {
+      const key = url.searchParams.get('id') || url.searchParams.get('name') || ''
+      const character = findCharacter(game, key)
+      if (!character) return json(res, 404, { ok: false, error: `找不到角色：${key}` })
+      return json(res, 200, {
+        ok: true,
+        character,
+        weapon: game.weapon(character.signatureWeapon),
+        gear: game.gear(character.gearSet),
+        modes: availableModes(character),
+      })
+    }
+    if (req.method === 'GET' && url.pathname === '/api/character') {
+      const key = url.searchParams.get('id') || url.searchParams.get('name') || ''
+      const character = findCharacter(game, key)
+      if (!character) return json(res, 404, { ok: false, error: `找不到角色：${key}` })
+      const rawEidolon = Number(url.searchParams.get('eidolon') ?? 6)
+      const rawWeapon = Number(url.searchParams.get('weapon') ?? 5)
+      const eidolonRank = Number.isFinite(rawEidolon) ? Math.max(0, Math.min(6, rawEidolon)) : 6
+      const weaponRank = Number.isFinite(rawWeapon) ? Math.max(0, Math.min(5, rawWeapon)) : 5
+      const mode = url.searchParams.get('mode') || ''
+      const generation = url.searchParams.get('generation') || ''
+      return json(res, 200, {
+        ok: true,
+        model: MODEL_INFO,
+        character: {
+          ...characterPayload(character, { eidolonRank, weaponRank, mode, generation }),
+        },
+      })
+    }
+    if (req.method === 'GET' && url.pathname === '/api/leaderboard') {
+      const worldId = url.searchParams.get('world') || ''
+      try {
+        if (worldId && worldId !== 'wanyingoath') {
+          return json(res, 200, { ok: true, ...(await buildWorldBoard(worldId)) })
+        }
+        const board = readLeaderboard()
+        if (!board) return json(res, 503, { ok: false, error: '天体榜尚未生成，请先运行 build-leaderboard.mjs' })
+        return json(res, 200, { ok: true, ...board, worldId: 'wanyingoath', worldName: '未尽之誓' })
+      } catch (error) {
+        return json(res, 400, { ok: false, error: String(error?.message || error) })
+      }
+    }
+    if (req.method === 'GET' && url.pathname === '/api/worlds/characters') {
+      return json(res, 200, { ok: true, characters: await listWorldCharacters(url.searchParams.get('id') || '') })
+    }
+    if (req.method === 'POST' && url.pathname === '/api/worlds/character') {
+      try {
+        const body = await readBody(req)
+        const character = await addCharacter(body.worldId || '', body.character || {})
+        return json(res, 200, { ok: true, character })
+      } catch (error) {
+        return json(res, 400, { ok: false, error: String(error?.message || error) })
+      }
+    }
+    if (req.method === 'POST' && url.pathname === '/api/leaderboard/rebuild') {
+      execFileSync(process.execPath, [path.join(HERE, 'build-leaderboard.mjs')], {
+        cwd: HERE,
+        env: { ...process.env, DSH_BALANCE_DATA_ROOT: process.env.DSH_BALANCE_DATA_ROOT || game.root },
+        stdio: 'ignore',
+      })
+      const board = readLeaderboard()
+      if (!board) return json(res, 500, { ok: false, error: '天体榜重算后仍未生成' })
+      return json(res, 200, { ok: true, rebuilt: true, ...board })
+    }
+    if (req.method === 'GET' && url.pathname === '/api/workspace/context') {
+      const context = await contextForWorld(url.searchParams.get('world') || '')
+      return json(res, 200, { ok: true, ...context })
+    }
+    if (req.method === 'POST' && url.pathname === '/api/websearch') {
+      try {
+        const body = await readBody(req)
+        const result = await buildWebSearchContext({
+          llm: body.llm || {},
+          query: body.query || '',
+          preferNative: body.preferNative === true,
+        })
+        return json(res, 200, result)
+      } catch (error) {
+        return json(res, 400, { ok: false, provider: 'none', text: '', sources: [], error: String(error?.message || error) })
+      }
+    }
+    if (req.method === 'POST' && url.pathname === '/api/workspace/chat') {
+      try {
+        const body = await readBody(req)
+        const worldMode = body.mode === 'world'
+        const cardMode = body.mode === 'card'
+        const context = worldMode
+          ? { version: '1', summary: '世界观创作草稿', world: String(body.worldDraft || ''), organizations: '', characters: '' }
+          : cardMode
+            ? (body.useContext === true
+              ? await contextForWorld(body.worldId || '')
+              : { version: '1', summary: '未载入世界观与旧角色上下文', world: '', organizations: '', characters: '' })
+            : await contextForWorld(body.worldId || '')
+        if (body.stream !== false) {
+          res.writeHead(200, {
+            'content-type': 'text/event-stream; charset=utf-8',
+            'cache-control': 'no-cache, no-store',
+            'connection': 'keep-alive',
+            'x-accel-buffering': 'no',
+          })
+          res.flushHeaders?.()
+          const send = event => {
+            if (!res.writableEnded) res.write(`data: ${JSON.stringify(event)}\n\n`)
+          }
+          try {
+            await llmWorkspaceStream(body.llm || {}, {
+              messages: body.messages || [],
+              draft: body.draft || {},
+              cardDraft: body.cardDraft || {},
+              globalPersona: body.globalPersona || null,
+              context,
+              searchContext: body.searchContext || '',
+              webSearch: body.webSearch === true,
+              reviewContext: body.reviewContext || null,
+              workspace: body.workspace || {},
+              mode: body.mode || '',
+              worldDraft: body.worldDraft || '',
+              useContext: body.useContext === true,
+              finalize: body.finalize === true,
+            }, send)
+          } catch (error) {
+            send({ type: 'error', error: String(error?.message || error) })
+          }
+          res.end()
+          return
+        }
+        const result = await llmWorkspace(body.llm || {}, {
+          messages: body.messages || [],
+          draft: body.draft || {},
+          context,
+          reviewContext: body.reviewContext || null,
+        })
+        return json(res, 200, result)
+      } catch (error) {
+        return json(res, 400, { ok: false, error: String(error?.message || error) })
+      }
+    }
+    if (req.method === 'GET' && url.pathname === '/api/workdir/status') {
+      return json(res, 200, { ok: true, ...workdir.status() })
+    }
+    if (req.method === 'POST' && url.pathname === '/api/workdir/select') {
+      try {
+        const body = await readBody(req)
+        const status = await workdir.configure(body.root || '', body.permission || 'readOnly')
+        return json(res, 200, { ok: true, ...status })
+      } catch (error) {
+        return json(res, 400, { ok: false, error: String(error?.message || error) })
+      }
+    }
+    if (req.method === 'POST' && url.pathname === '/api/workdir/permission') {
+      const body = await readBody(req)
+      return json(res, 200, { ok: true, ...workdir.setPermission(body.permission) })
+    }
+    if (req.method === 'POST' && url.pathname === '/api/workdir/list') {
+      try {
+        const body = await readBody(req)
+        return json(res, 200, { ok: true, ...(await workdir.list(body.path || '')) })
+      } catch (error) {
+        return json(res, 400, { ok: false, error: String(error?.message || error) })
+      }
+    }
+    if (req.method === 'POST' && url.pathname === '/api/workdir/read') {
+      try {
+        const body = await readBody(req)
+        return json(res, 200, { ok: true, ...(await workdir.read(body.path || '')) })
+      } catch (error) {
+        return json(res, 400, { ok: false, error: String(error?.message || error) })
+      }
+    }
+    if (req.method === 'POST' && url.pathname === '/api/workdir/write') {
+      try {
+        const body = await readBody(req)
+        return json(res, 200, await workdir.write(body.path || '', body.content || '', { append: body.append === true }))
+      } catch (error) {
+        return json(res, 400, { ok: false, error: String(error?.message || error) })
+      }
+    }
+    if (req.method === 'POST' && url.pathname === '/api/workdir/pwsh') {
+      try {
+        const body = await readBody(req)
+        return json(res, 200, await workdir.pwsh(body.command || ''))
+      } catch (error) {
+        return json(res, 400, { ok: false, error: String(error?.message || error) })
+      }
+    }
+    if (req.method === 'GET' && url.pathname === '/api/worlds') {
+      return json(res, 200, { ok: true, worlds: await listWorlds() })
+    }
+    if (req.method === 'GET' && url.pathname === '/api/worlds/draft') {
+      const id = url.searchParams.get('id') || ''
+      if (!id || id === 'wanyingoath') {
+        return json(res, 200, { ok: true, builtin: true, draft: { id: '', name: '', content: '' } })
+      }
+      const draft = await getDraft(id)
+      if (draft) return json(res, 200, { ok: true, builtin: false, draft })
+      const world = await getWorld(id)
+      if (!world) return json(res, 404, { ok: false, error: '世界观不存在' })
+      return json(res, 200, { ok: true, builtin: false, draft: { id: world.id, name: world.name, content: world.content } })
+    }
+    if (req.method === 'POST' && url.pathname === '/api/worlds/draft') {
+      try {
+        const body = await readBody(req)
+        const draft = await saveDraft(body.id || '', body.name, body.content)
+        return json(res, 200, { ok: true, draft })
+      } catch (error) {
+        return json(res, 400, { ok: false, error: String(error?.message || error) })
+      }
+    }
+    if (req.method === 'POST' && url.pathname === '/api/worlds/publish') {
+      try {
+        const body = await readBody(req)
+        const draft = await saveDraft(body.id || '', body.name, body.content)
+        const world = await publishDraft(draft.id)
+        return json(res, 200, { ok: true, world: { id: world.id, name: world.name, description: world.description, builtin: false } })
+      } catch (error) {
+        return json(res, 400, { ok: false, error: String(error?.message || error) })
+      }
+    }
+    if (req.method === 'POST' && url.pathname === '/api/worlds/import') {
+      try {
+        const body = await readBody(req)
+        const record = await importWorld(body.name, body.content, body.description)
+        return json(res, 200, { ok: true, world: { id: record.id, name: record.name, description: record.description, builtin: false } })
+      } catch (error) {
+        return json(res, 400, { ok: false, error: String(error?.message || error) })
+      }
+    }
+    if (req.method === 'POST' && url.pathname === '/api/rolechat/chat') {
+      try {
+        const body = await readBody(req)
+        const useToolLoop = body.webSearch === true && !supportsNativeWebSearch(body.model)
+        const searchFn = query => buildWebSearchContext({
+          llm: {
+            baseUrl: body.endpoint || 'https://api.deepseek.com/v1',
+            apiKey: body.apiKey || '',
+            model: body.model || 'deepseek-flash',
+          },
+          query,
+        })
+        if (body.stream === true) {
+          res.writeHead(200, {
+            'content-type': 'text/event-stream; charset=utf-8',
+            'cache-control': 'no-cache, no-store',
+            'connection': 'keep-alive',
+            'x-accel-buffering': 'no',
+          })
+          res.flushHeaders?.()
+          const send = event => {
+            if (!res.writableEnded) res.write(`data: ${JSON.stringify(event)}\n\n`)
+          }
+          try {
+            if (useToolLoop) await roleChatWithWebSearch(body, send, searchFn)
+            else await roleChat(body, send)
+          } catch (error) {
+            send({ type: 'error', error: String(error?.message || error) })
+          }
+          res.end()
+          return
+        }
+        if (useToolLoop) return json(res, 200, await roleChatWithWebSearch(body, () => {}, searchFn))
+        return json(res, 200, await roleChat(body))
+      } catch (error) {
+        return json(res, 400, { ok: false, error: String(error?.message || error) })
+      }
+    }
+    if (req.method === 'POST' && url.pathname === '/api/llm/validate') {
+      try {
+        const body = await readBody(req)
+        return json(res, 200, await validateLLM(body))
+      } catch (error) {
+        return json(res, 400, { ok: false, error: String(error?.message || error) })
+      }
+    }
+    if (req.method === 'POST' && url.pathname === '/api/import') {
+      try {
+        const body = await readBody(req)
+        const text = String(body.text || '')
+        if (!text.trim()) return json(res, 400, { ok: false, error: '文件内容为空' })
+        if (/\.txt$/i.test(String(body.fileName || '')) && body.mode !== 'compatible') {
+          return json(res, 400, {
+            ok: false,
+            error: 'TXT 没有表格结构，需要兼容模式（LLM）导入；请先验证 API Key，或改用 MD 表格。',
+          })
+        }
+        if (body.mode === 'compatible') {
+          return json(res, 200, await llmParseCharacter(body.llm || {}, text, body.fileName || ''))
+        }
+        return json(res, 200, parseCharacterText(text, body.fileName || ''))
+      } catch (error) {
+        return json(res, 400, { ok: false, error: String(error?.message || error) })
+      }
+    }
+    if (req.method === 'POST' && url.pathname === '/api/evaluate-matrix') {
+      try {
+        const body = await readBody(req)
+        const eidolons = Array.isArray(body.eidolons) ? body.eidolons : []
+        const weapon = body.weapon && typeof body.weapon === 'object' ? body.weapon : {}
+        const overrides = Array.isArray(weapon.overrides) ? weapon.overrides : []
+        const rows = []
+        for (let i = 0; i <= 6; i += 1) {
+          for (let j = 0; j <= 5; j += 1) {
+            const result = evaluateCustom({
+              ...body,
+              eidolons: eidolons.slice(0, i),
+              weapon: { ...weapon, overrides: overrides.slice(0, j) },
+            })
+            rows.push({ ...result, buildLabel: `${i}+${j}`, eidolonRank: i, weaponRank: j })
+          }
+        }
+        return json(res, 200, { ok: true, standardBuild: '0+1', rows })
+      } catch (error) {
+        return json(res, 400, { ok: false, error: String(error?.message || error) })
+      }
+    }
+    if (req.method === 'POST' && url.pathname === '/api/evaluate') {
+      const body = await readBody(req)
+      const quick = evaluateCustom(body)
+      if (body.mode !== 'compatible') return json(res, 200, quick)
+      try {
+        // All formal reviews use DeepSeek-Chat, regardless of the model chosen
+        // for the creative workspace. This keeps review JSON stable and avoids
+        // spending V4 reasoning tokens on a deterministic score summary.
+        const reviewLlm = { ...(body.llm || {}), model: 'deepseek-chat', effort: '' }
+        return json(res, 200, await llmEvaluate(reviewLlm, body, quick))
+      } catch (error) {
+        return json(res, 400, {
+          ok: false,
+          error: String(error?.message || error),
+          fallback: quick,
+        })
+      }
+    }
+    if (req.method === 'GET') return serveStatic(req, res)
+    return json(res, 405, { ok: false, error: 'method not allowed' })
+  } catch (error) {
+    return json(res, 500, { ok: false, error: String(error?.message || error) })
+  }
+})
+
+server.listen(PORT, '127.0.0.1', () => {
+  console.log(`balance client: http://127.0.0.1:${PORT}`)
+  console.log(`data: ${game.root}`)
+})
+
+server.on('error', error => {
+  if (error.code === 'EADDRINUSE') {
+    console.error(`端口 ${PORT} 已被占用；可能客户端已经在运行：http://127.0.0.1:${PORT}`)
+    process.exit(0)
+  }
+  console.error(error)
+  process.exit(1)
+})
