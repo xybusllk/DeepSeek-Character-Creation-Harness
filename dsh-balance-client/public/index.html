@@ -526,8 +526,11 @@
   <div id="ask-overlay" class="ask-overlay hidden">
     <div class="ask-dialog" role="dialog" aria-modal="true" aria-label="模型提问">
       <div class="ask-head">
-        <div class="ask-kicker">模型需要你的决定</div>
-        <h2 id="ask-question">请选择</h2>
+        <div class="ask-head-main">
+          <div class="ask-kicker">模型需要你的决定</div>
+          <h2 id="ask-question">请选择</h2>
+        </div>
+        <button id="ask-minimize" class="ask-minimize" type="button" title="收起对话框，先看模型回答；右下角可以再打开">收起</button>
       </div>
       <div id="ask-options" class="ask-options"></div>
       <label class="ask-custom">
@@ -540,6 +543,11 @@
       </div>
     </div>
   </div>
+
+  <button id="ask-restore" class="ask-restore hidden" type="button" title="展开模型提问">
+    <span class="ask-restore-kicker">模型在等你的回答</span>
+    <span class="ask-restore-text">点此展开</span>
+  </button>
 
   <div id="changelog-overlay" class="changelog-overlay hidden">
     <div class="changelog-dialog" role="dialog" aria-modal="true" aria-label="更新日志">

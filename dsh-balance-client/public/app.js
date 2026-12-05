@@ -1583,16 +1583,80 @@ function scheduleChatRender() {
   }, 32)
 }
 
+// ── 聊天滚动：跟随最新，但用户一旦上滑就停手 ──────────────────
+//
+// 原来的做法是每次渲染都 scrollTop = scrollHeight，流式输出时等于把读者
+// 按在最底下 —— 人眼跟不上 token 速度，反而看不清。现在：
+//   * 默认跟随（stick=1）
+//   * 用户把日志往上滚出底部阈值后 stick=0，渲染不再动滚动条
+//   * 滚回底部自动恢复跟随；不在跟随时显示「回到最新」按钮
+const LOG_STICK_THRESHOLD = 56
+
+function logAtBottom(log) {
+  return log.scrollHeight - log.scrollTop - log.clientHeight <= LOG_STICK_THRESHOLD
+}
+
+function bindLogScroll(log) {
+  if (!log || log.dataset.scrollBound === '1') return
+  log.dataset.scrollBound = '1'
+  log.addEventListener('scroll', () => {
+    log.dataset.stick = logAtBottom(log) ? '1' : '0'
+    refreshJumpButton(log)
+  }, { passive: true })
+}
+
+function logShouldStick(log) {
+  return log.dataset.stick !== '0'
+}
+
+function refreshJumpButton(log) {
+  const existing = log.querySelector(':scope > .chat-jump')
+  if (logShouldStick(log)) {
+    if (existing) existing.remove()
+    return
+  }
+  if (existing) return
+  const button = document.createElement('button')
+  button.type = 'button'
+  button.className = 'chat-jump'
+  button.textContent = '↓ 回到最新'
+  button.addEventListener('click', () => {
+    log.dataset.stick = '1'
+    log.scrollTop = log.scrollHeight
+    refreshJumpButton(log)
+  })
+  log.append(button)
+}
+
+function paintChatLog(log, html) {
+  if (!log) return
+  bindLogScroll(log)
+  const stick = logShouldStick(log)
+  const keepTop = log.scrollTop
+  log.innerHTML = html
+  if (stick) log.scrollTop = log.scrollHeight
+  else log.scrollTop = keepTop
+  refreshJumpButton(log)
+}
+
+/** 发送自己的消息时强制回到底部（这是用户主动行为，不算打断阅读）。 */
+function forceStickLog(log) {
+  if (!log) return
+  bindLogScroll(log)
+  log.dataset.stick = '1'
+  log.scrollTop = log.scrollHeight
+}
+
 function renderChat() {
   const log = $('#chat-log')
   if (!log) return
   if (!state.chat.ui.length) {
-    log.innerHTML = state.workspaceMode === 'card'
+    paintChatLog(log, state.workspaceMode === 'card'
       ? '<div class="empty">用对话描述你想创作的角色卡。LLM 可读写角色卡草稿；是否载入世界观由下方开关决定。</div>'
-      : '<div class="empty">开始一段新角色创作对话。LLM 只会在你明确要求时调用正式评审工具。</div>'
+      : '<div class="empty">开始一段新角色创作对话。LLM 只会在你明确要求时调用正式评审工具。</div>')
     return
   }
-  log.innerHTML = state.chat.ui.map(item => {
+  const html = state.chat.ui.map(item => {
     const who = item.who || (item.role === 'user' ? '你' : item.role === 'tool' ? '工具' : 'LLM')
     const reasoningOpen = item.reasoningOpen === true
       || (item.streaming === true && item.bodyStarted !== true && Boolean(item.reasoning))
@@ -1621,7 +1685,7 @@ function renderChat() {
     const whoHtml = item.role === 'user' ? '' : `<span class="who">${escapeHtml(who)}</span>`
     return `<div class="chat-msg ${escapeHtml(item.role)}${item.streaming ? ' streaming' : ''}">${whoHtml}${reasoning}${body}${cursor}</div>`
   }).join('')
-  log.scrollTop = log.scrollHeight
+  paintChatLog(log, html)
 }
 
 async function loadWorkspaceContext() {
@@ -1787,6 +1851,8 @@ function askUserTool(args = {}) {
   const question = $('#ask-question')
   const optionsHost = $('#ask-options')
   const custom = $('#ask-custom-text')
+  const minimize = $('#ask-minimize')
+  const restore = $('#ask-restore')
   if (!overlay || !question || !optionsHost) {
     return Promise.resolve({ ok: false, error: '客户端没有 ask 对话框' })
   }
@@ -1800,11 +1866,32 @@ function askUserTool(args = {}) {
     </label>`).join('') || '<div class="hint">模型没有提供选项，请在下方人工输入。</div>'
   custom.value = ''
   overlay.classList.remove('hidden')
+  restore?.classList.add('hidden')
+  const restoreText = restore?.querySelector('.ask-restore-text')
+  if (restoreText) restoreText.textContent = String(args.question || '模型需要你的决定').slice(0, 48)
+
+  // 最小化：把对话框收成右下角的气泡，作者可以先读 LLM 的回答，再点回来作答。
+  const collapse = () => {
+    overlay.classList.add('hidden')
+    restore?.classList.remove('hidden')
+  }
+  const expand = () => {
+    overlay.classList.remove('hidden')
+    restore?.classList.add('hidden')
+    setTimeout(() => {
+      const checked = optionsHost.querySelector('input:checked')
+      ;(checked || custom)?.focus?.()
+    }, 20)
+  }
+
   return new Promise(resolve => {
     const cleanup = () => {
       overlay.classList.add('hidden')
+      restore?.classList.add('hidden')
       $('#ask-submit').removeEventListener('click', submit)
       $('#ask-cancel').removeEventListener('click', cancel)
+      minimize?.removeEventListener('click', collapse)
+      restore?.removeEventListener('click', expand)
     }
     const submit = () => {
       const checked = [...optionsHost.querySelectorAll('input:checked')].map(input => input.value)
@@ -1822,6 +1909,8 @@ function askUserTool(args = {}) {
     }
     $('#ask-submit').addEventListener('click', submit)
     $('#ask-cancel').addEventListener('click', cancel)
+    minimize?.addEventListener('click', collapse)
+    restore?.addEventListener('click', expand)
     setTimeout(() => custom.focus(), 20)
   })
 }
@@ -2082,10 +2171,10 @@ function renderWorldChat() {
   const log = $('#world-chat-log')
   if (!log) return
   if (!state.world.chat.ui.length) {
-    log.innerHTML = '<div class="empty">描述你想创造的世界，助手只处理世界设定。</div>'
+    paintChatLog(log, '<div class="empty">描述你想创造的世界，助手只处理世界设定。</div>')
     return
   }
-  log.innerHTML = state.world.chat.ui.map(item => {
+  const html = state.world.chat.ui.map(item => {
     const who = item.who || (item.role === 'user' ? '你' : item.role === 'tool' ? '工具' : '世界观助手')
     const open = item.reasoningOpen === true || (item.streaming && !item.bodyStarted && item.reasoning)
     const reasoning = item.reasoning
@@ -2097,7 +2186,7 @@ function renderWorldChat() {
     const whoHtml = item.role === 'user' ? '' : `<span class="who">${escapeHtml(who)}</span>`
     return `<div class="chat-msg ${escapeHtml(item.role)}${item.streaming ? ' streaming' : ''}">${whoHtml}${reasoning}${body}</div>`
   }).join('')
-  log.scrollTop = log.scrollHeight
+  paintChatLog(log, html)
 }
 
 async function sendWorldChat() {
@@ -2111,6 +2200,7 @@ async function sendWorldChat() {
   input.value = ''
   state.world.chat.busy = true
   state.world.chat.messages.push({ role: 'user', content: text })
+  forceStickLog($('#world-chat-log'))
   addWorldChatUi('user', text, '你')
   try {
     for (let round = 0; round < 3; round += 1) {
@@ -2599,6 +2689,7 @@ async function sendChat() {
   input.value = ''
   state.chat.busy = true
   if (button) button.disabled = true
+  forceStickLog($('#chat-log'))
   addChatUi('user', text, '你')
   state.chat.messages.push({ role: 'user', content: text })
   let hasClosing = false
