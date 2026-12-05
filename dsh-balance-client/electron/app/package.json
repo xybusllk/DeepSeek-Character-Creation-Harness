@@ -1,7 +1,7 @@
 {
   "name": "deepseek-character-creation-harness",
   "productName": "DeepSeek Character Creation Harness",
-  "version": "2.4.0",
+  "version": "2.4.1",
   "description": "DeepSeek 角色创作工作台：角色评估、工作区文件工具、pwsh、ask 交互、世界观与角色对话",
   "main": "main.js",
   "type": "module",

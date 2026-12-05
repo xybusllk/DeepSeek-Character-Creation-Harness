@@ -32,6 +32,27 @@ function rewriteImports(source) {
   return source
     .replaceAll("from '../dsh-balance-model/", "from './dsh-balance-model/")
     .replaceAll('from "../dsh-balance-model/', 'from "./dsh-balance-model/')
+    // 包内布局是 runtime/lib/* 与 runtime/dsh-balance-model/lib/*：
+    // 源码里从 lib/ 往上一级不够（要再过一层 dsh-balance-client/），打包后反而多跳了一级。
+    .replaceAll("from '../../dsh-balance-model/", "from '../dsh-balance-model/")
+    .replaceAll('from "../../dsh-balance-model/', 'from "../dsh-balance-model/')
+}
+
+// lib/ 里的模块也会 import dsh-balance-model（例如 tags.js），
+// 所以不能原样 cpSync，必须逐个重写导入路径 —— 否则打包后的 exe 一启动就 MODULE_NOT_FOUND。
+function copyLibRewritten(from, to) {
+  fs.mkdirSync(to, { recursive: true })
+  for (const entry of fs.readdirSync(from, { withFileTypes: true })) {
+    const src = path.join(from, entry.name)
+    const dst = path.join(to, entry.name)
+    if (entry.isDirectory()) {
+      copyLibRewritten(src, dst)
+    } else if (/\.(mjs|js)$/.test(entry.name)) {
+      fs.writeFileSync(dst, rewriteImports(fs.readFileSync(src, 'utf8')), 'utf8')
+    } else {
+      fs.copyFileSync(src, dst)
+    }
+  }
 }
 
 function buildRuntime() {
@@ -48,7 +69,7 @@ function buildRuntime() {
       'utf8',
     )
   }
-  copy(path.join(ROOT, 'lib'), path.join(RUNTIME, 'lib'))
+  copyLibRewritten(path.join(ROOT, 'lib'), path.join(RUNTIME, 'lib'))
   copy(path.join(ROOT, 'public'), path.join(RUNTIME, 'public'))
   copy(path.join(ROOT, 'leaderboard.json'), path.join(RUNTIME, 'leaderboard.json'))
   copy(path.join(ROOT, 'workspace-context.json'), path.join(RUNTIME, 'workspace-context.json'))
