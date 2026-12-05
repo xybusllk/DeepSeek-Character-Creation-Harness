@@ -1115,23 +1115,58 @@ function readGrowthEditor() {
   }
 }
 
+// 权阶 / 专武的写入容错。
+//
+// LLM 与导入器给的形状并不总是 {rank, name, effect}：常见的是不给 rank（按数组顺序）、
+// 或用 desc / description / text 当效果字段、或把 rank 写成 "1"。以前这里只认
+// data-rank 精确匹配，于是 rank 缺失时整批被静默丢弃 —— 表现就是"权阶/专武写不进去"。
+function growthRank(item, index, max) {
+  const raw = Number(item?.rank ?? item?.level ?? item?.tier ?? item?.index)
+  if (Number.isFinite(raw) && raw >= 1 && raw <= max) return Math.round(raw)
+  return Math.min(index + 1, max)
+}
+
+function growthText(item, keys) {
+  for (const key of keys) {
+    const value = item?.[key]
+    if (typeof value === 'string' && value.trim()) return value.trim()
+  }
+  return ''
+}
+
+function growthList(value) {
+  if (Array.isArray(value)) return value
+  if (value && typeof value === 'object') {
+    return Object.entries(value)
+      .map(([rank, item]) => (item && typeof item === 'object' ? { rank, ...item } : { rank, effect: item }))
+  }
+  return []
+}
+
 function fillGrowthEditor(growth = {}) {
   initGrowthEditor()
-  const eidolons = Array.isArray(growth.eidolons) ? growth.eidolons : []
-  for (const item of eidolons) {
-    const row = $(`#eidolons .rank-edit-row[data-rank="${item.rank}"]`)
-    if (!row) continue
-    $('[data-field="name"]', row).value = item.name || ''
-    $('[data-field="effect"]', row).value = item.effect || ''
-  }
-  const weapon = growth.weapon || {}
-  $('#weapon-name').value = weapon.name || ''
-  $('#weapon-main').value = weapon.mainStat || ''
-  $('#weapon-sub').value = weapon.subStat || ''
-  for (const item of weapon.overrides || []) {
-    const row = $(`#weapon-overrides .rank-edit-row[data-rank="${item.rank}"]`)
-    if (row) $('[data-field="effect"]', row).value = item.effect || ''
-  }
+
+  const eidolons = growthList(growth.eidolons)
+  eidolons.forEach((item, index) => {
+    const rank = growthRank(item, index, 6)
+    const row = $(`#eidolons .rank-edit-row[data-rank="${rank}"]`)
+    if (!row) return
+    $('[data-field="name"]', row).value = String(item?.name ?? item?.title ?? '').trim()
+    $('[data-field="effect"]', row).value = growthText(item, ['effect', 'desc', 'description', 'text', 'detail'])
+  })
+
+  const weapon = growth.weapon && typeof growth.weapon === 'object' ? growth.weapon : {}
+  $('#weapon-name').value = String(weapon.name ?? weapon.title ?? '').trim()
+  $('#weapon-main').value = String(weapon.mainStat ?? weapon.main ?? weapon.main_stat ?? '').trim()
+  $('#weapon-sub').value = String(weapon.subStat ?? weapon.sub ?? weapon.sub_stat ?? '').trim()
+
+  const overrides = growthList(weapon.overrides ?? weapon.refinements ?? weapon.ranks)
+  overrides.forEach((item, index) => {
+    const rank = growthRank(item, index, 5)
+    const row = $(`#weapon-overrides .rank-edit-row[data-rank="${rank}"]`)
+    if (!row) return
+    $('[data-field="effect"]', row).value = growthText(item, ['effect', 'desc', 'description', 'text', 'detail'])
+  })
 }
 
 const customModeRoles = new Map()
@@ -1273,13 +1308,16 @@ const CHARACTER_TAGS = [
   { id: '拆垒特攻', description: '当该角色在场时，全队对护盾造成额外伤害' },
   { id: '反击伤害较高', description: '该角色受击反击的伤害较高' },
   { id: '终结技伤害较高', description: '该角色终结技伤害较高' },
+  { id: '元素绽放伤害较高', description: '该角色的元素绽放伤害较高' },
+  { id: '元素共鸣伤害较高', description: '该角色的元素共鸣伤害较高' },
   { id: '主力输出', description: '该角色拥有较强输出能力' },
   { id: '异常特攻', description: '当敌方单位类型为异常时我方全队对该敌方单位造成的最终伤害提高10%' },
   { id: '风蚀', description: '可高效运用风蚀异常' },
   { id: '击破', description: '该角色具有较快速为敌方施加「脆弱」与「畏缩」的能力' },
   { id: '可燃', description: '可高效运用可燃异常' },
   { id: '引雷', description: '可高效运用引雷异常' },
-  { id: '异常精通', description: '该角色可使特定异常效果获得增强' },
+  { id: '复伤', description: '可高效运用复伤异常' },
+  { id: '异常精通', description: '该角色可使特定异常效果获得增强或该角色能使特定我方目标增加异常积蓄效率' },
   { id: '绽放响应', description: '当队内任意其他角色释放元素绽放时，该角色将响应绽放，进行追加攻击或为自身提供增益' },
   { id: '伤害加深', description: '该角色可使特定目标伤害加深' },
   { id: '行动提前', description: '该角色可使特定目标行动提前' },
@@ -1290,13 +1328,33 @@ const CHARACTER_TAGS = [
   { id: '特殊异化', description: '该角色使用特殊异化属性' },
 ]
 
+// 标签的规范化：LLM / 导入器可能给字符串，也可能给 {id, description}。
+function normalizeTagList(list = []) {
+  const ids = []
+  for (const item of Array.isArray(list) ? list : []) {
+    const id = typeof item === 'string'
+      ? item
+      : String(item?.id ?? item?.tag ?? item?.name ?? '').trim()
+    if (id && !ids.includes(id)) ids.push(id)
+  }
+  return ids
+}
+
 function renderCharacterTags(selected = []) {
   const host = $('#character-tags')
   if (!host) return
-  const checked = new Set(selected)
+  const ids = normalizeTagList(selected)
+  const checked = new Set(ids)
+  const known = new Set(CHARACTER_TAGS.map(tag => tag.id))
+  // 未登记的标签不要静默丢掉：LLM 给出新标签时把它补在最后并默认勾选，
+  // 否则作者会看到"模型说改了、界面里却没有"。
+  const extra = ids.filter(id => !known.has(id))
   host.innerHTML = CHARACTER_TAGS.map(tag => `<label class="tag-choice" title="${escapeHtml(tag.description)}">
     <input type="checkbox" value="${escapeHtml(tag.id)}"${checked.has(tag.id) ? ' checked' : ''}>
     <span class="tag-copy"><strong>${escapeHtml(tag.id)}</strong><small>${escapeHtml(tag.description)}</small></span>
+  </label>`).join('') + extra.map(id => `<label class="tag-choice" title="未登记的标签（可保留或删掉）">
+    <input type="checkbox" value="${escapeHtml(id)}" checked>
+    <span class="tag-copy"><strong>${escapeHtml(id)}</strong><small>未登记的标签</small></span>
   </label>`).join('')
 }
 
@@ -2210,7 +2268,7 @@ function applyDraftPatch(patch = {}) {
     if (patch[key] !== undefined && $(selector)) $(selector).value = String(patch[key] ?? '')
   }
   if (patch.element !== undefined) setCustomElement(String(patch.element || ''))
-  if (Array.isArray(patch.tags)) fillCharacterTags(patch.tags)
+  if (patch.tags !== undefined && patch.tags !== null) fillCharacterTags(patch.tags)
   if (Array.isArray(patch.narrativeSkills)) $('#custom-narrative-skills').value = patch.narrativeSkills.join('、')
   if (patch.gear && typeof patch.gear === 'object') {
     if (patch.gear.name !== undefined) $('#gear-name').value = patch.gear.name
@@ -2271,12 +2329,16 @@ function applyDraftPatch(patch = {}) {
   } else if (patch.activeMode !== undefined) {
     setCustomActiveMode(String(patch.activeMode || ''), true)
   }
-  if (Array.isArray(patch.eidolons) || patch.weapon) {
+  // 权阶 / 专武：有的模型会包一层 growth；两种形状都在这里落地。
+  const growthPatch = patch.growth && typeof patch.growth === 'object' ? patch.growth : {}
+  const eidolonPatch = patch.eidolons !== undefined ? patch.eidolons : growthPatch.eidolons
+  const weaponPatch = patch.weapon !== undefined ? patch.weapon : growthPatch.weapon
+  if (eidolonPatch !== undefined || (weaponPatch && typeof weaponPatch === 'object')) {
     const current = readGrowthEditor()
     fillGrowthEditor({
-      eidolons: Array.isArray(patch.eidolons) ? patch.eidolons : current.eidolons,
-      weapon: patch.weapon && typeof patch.weapon === 'object'
-        ? { ...current.weapon, ...patch.weapon }
+      eidolons: eidolonPatch !== undefined ? eidolonPatch : current.eidolons,
+      weapon: weaponPatch && typeof weaponPatch === 'object'
+        ? { ...current.weapon, ...weaponPatch }
         : current.weapon,
     })
   }
@@ -2467,7 +2529,11 @@ async function executeWorkspaceTool(call) {
         ? `联网搜索：${search.providerLabel || search.provider}${search.sources?.length ? `，${search.sources.length} 条来源` : ''}。`
         : `联网搜索失败：${search?.error || '未知错误'}`, '工具 · web_search')
     } else if (name === 'read_draft') {
-      toolResult = readCustomForm()
+      // 带上可用标签清单：模型不需要猜标签 id，也就不会写出一堆未登记标签。
+      toolResult = {
+        ...readCustomForm(),
+        availableTags: CHARACTER_TAGS.map(tag => ({ id: tag.id, description: tag.description })),
+      }
       addChatUi('tool', '已读取当前草稿。', '工具 · read_draft')
     } else if (name === 'update_draft') {
       toolResult = applyDraftPatch(args)

@@ -4,7 +4,7 @@ import { evaluateAll, evaluateCharacter, availableModes, MODEL_INFO } from '../l
 
 const game = loadGame(process.env.DSH_BALANCE_DATA_ROOT)
 const rows = evaluateAll(game)
-assert.equal(rows.length, 12, 'roster should contain 12 archived characters')
+assert.equal(rows.length, 13, 'roster should contain 13 archived characters')
 assert.ok(MODEL_INFO.version.startsWith('1.'), 'model version present')
 
 for (const id of ['char-shouyueren', 'char-lin-jingyuan']) {

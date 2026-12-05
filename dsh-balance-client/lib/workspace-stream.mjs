@@ -3,6 +3,7 @@ import {
   reasoningFields,
   cleanWorkspaceMessages,
 } from './llm.mjs'
+import { tagCatalogText } from '../../dsh-balance-model/lib/tags.js'
 
 const WORKSPACE_TOOLS = [
   {
@@ -29,10 +30,45 @@ const WORKSPACE_TOOLS = [
           ageReal: { type: 'string' }, hairColor: { type: 'string' }, eyeColor: { type: 'string' },
           story: { type: 'string' }, personality: { type: 'string' }, secrets: { type: 'string' },
           speechStyle: { type: 'string' }, quote: { type: 'string' },
-          tags: { type: 'array', items: { type: 'string' } },
+          tags: {
+            type: 'array',
+            description: '角色标签 id 整组（替换而非追加）；id 取自系统提示的【可用角色标签】',
+            items: { type: 'string' },
+          },
           skills: { type: 'array', items: { type: 'object', additionalProperties: true } },
-          eidolons: { type: 'array', items: { type: 'object', additionalProperties: true } },
-          weapon: { type: 'object', additionalProperties: true },
+          eidolons: {
+            type: 'array',
+            description: '权阶整组（替换）；每项 {rank:1-6, name, effect}，rank 必填',
+            items: {
+              type: 'object',
+              properties: {
+                rank: { type: 'integer', minimum: 1, maximum: 6, description: '第几权阶，必填' },
+                name: { type: 'string' },
+                effect: { type: 'string', description: '该权阶效果 / 相对上一阶的提升' },
+              },
+              required: ['rank'],
+            },
+          },
+          weapon: {
+            type: 'object',
+            description: '专武：{name, mainStat, subStat, overrides:[{rank:1-5, effect}]}',
+            properties: {
+              name: { type: 'string' },
+              mainStat: { type: 'string' },
+              subStat: { type: 'string' },
+              overrides: {
+                type: 'array',
+                items: {
+                  type: 'object',
+                  properties: {
+                    rank: { type: 'integer', minimum: 1, maximum: 5, description: '第几阶覆写，必填' },
+                    effect: { type: 'string' },
+                  },
+                  required: ['rank'],
+                },
+              },
+            },
+          },
           gear: { type: 'object', additionalProperties: true },
           lore: { type: 'object', additionalProperties: true },
         },
@@ -260,6 +296,11 @@ ${workspaceLine}
 工具规则：
 - read_draft：读取当前草稿；需要核对字段时使用。
 - update_draft：把创作结果写回草稿；只写客户端内存草稿。修改后简明说明改了哪些字段。
+- update_draft 的写入形状（照这个形状写，不要自创字段名）：
+  · tags：字符串数组，id 必须从下面的【可用角色标签】里取；整组给全（会整组替换，不是追加）。
+  · eidolons：[{ "rank": 1~6, "name": "该权阶名", "effect": "该权阶效果 / 相对上一阶提升" }]，rank 必填。
+  · weapon：{ "name": "专武名", "mainStat": "主词条", "subStat": "副词条", "overrides": [{ "rank": 1~5, "effect": "该阶覆写效果" }] }。
+  · gear / lore / skills 沿用原字段名；只提交要改的字段，没提到的数组不要清空。
 - review_draft：调用正式评审工具，返回三轴分/代际/简评/亮点/毒点/建议。只有用户明确说“评审/打分/评估/给分数/评价”时才调用；普通聊天、头脑风暴、只写设定时不要调用。
 - read_file / write_file / list_files：只能使用工作目录内的相对路径。read_file 在“仅查看”与“工作区内修改”下都可用；write_file 只在“工作区内修改”下可用。
 - pwsh：只在“工作区内修改”下可用；命令在工作目录内执行，30 秒超时。不要用它绕过工作目录。
@@ -269,6 +310,8 @@ ${workspaceLine}
 - 不要直接输出 JSON 补丁给用户看；用工具修改草稿，再用自然语言总结。
 ${ending}
 ${workspaceSearchToolText(input, finalize)}
+【可用角色标签】（tags 只能取这些 id；read_draft 也会一并返回）
+${tagCatalogText()}
 【世界观与组织】
 ${context}
 ${workspaceSearchText(input)}

@@ -9,8 +9,10 @@
  * the client loads into the temporary custom form for review and editing.
  */
 
-const ROLE_ALIASES = [
-  ['生存/治疗', /生存|治疗|奶|生存位/],
+// 标签总表在 ./tags.js；客户端 UI 还有一份副本，改标签时两处都要动。
+import { KNOWN_TAGS } from './tags.js'
+
+const ROLE_ALIASES = [  ['生存/治疗', /生存|治疗|奶|生存位/],
   ['辅助', /辅助|增益|减益位/],
   ['副C', /副C|副c|副输出|击破副C/],
   ['主C', /主C|主c|主力输出|主输出/],
@@ -127,12 +129,6 @@ function sectionText(text, headings) {
   }
   return lines.slice(start, end).join('\n')
 }
-
-const KNOWN_TAGS = [
-  '承伤', '嘲讽', '拆垒特攻', '反击伤害较高', '终结技伤害较高', '主力输出', '异常特攻',
-  '风蚀', '击破', '可燃', '引雷', '异常精通', '绽放响应', '伤害加深', '行动提前',
-  '团结一致', '协同攻击', '孤胆英雄', '附加伤害', '特殊异化',
-]
 
 function parseTags(text) {
   const section = sectionText(text, ['角色标签', '标签'])

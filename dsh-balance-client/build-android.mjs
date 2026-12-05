@@ -19,7 +19,12 @@ const SRC = path.join(ANDROID, 'app', 'src', 'main')
 const ASSETS = path.join(SRC, 'assets')
 const STAGE = path.join(ANDROID, 'build', 'stage')
 const RELEASE = path.join(ROOT, 'release')
-const VERSION = JSON.parse(fs.readFileSync(path.join(ANDROID, 'app', 'version.json'), 'utf8').replace(/^\uFEFF/, '')).version
+const VERSION_INFO = JSON.parse(fs.readFileSync(path.join(ANDROID, 'app', 'version.json'), 'utf8').replace(/^\uFEFF/, ''))
+const VERSION = VERSION_INFO.version
+// versionCode 必须单调递增，否则同版本号的 APK 装不上去（Android 会当成"已安装"）。
+// 旧实现在 AndroidManifest.xml 里写死 versionCode/versionName，版本号改了 APK 里还是旧的；
+// 这里改成从 version.json 盖章进 staged manifest。
+const VERSION_CODE = Number(VERSION_INFO.versionCode) || 1
 
 function readJson(file) {
   return JSON.parse(fs.readFileSync(file, 'utf8').replace(/^\uFEFF/, ''))
@@ -106,7 +111,11 @@ async function bundleOffline() {
 function stageProject() {
   fs.rmSync(STAGE, { recursive: true, force: true })
   fs.mkdirSync(STAGE, { recursive: true })
-  fs.copyFileSync(path.join(SRC, 'AndroidManifest.xml'), path.join(STAGE, 'AndroidManifest.xml'))
+  // 版本号以 version.json 为准，盖进 manifest（别让 APK 里还是旧版本号）。
+  const manifest = fs.readFileSync(path.join(SRC, 'AndroidManifest.xml'), 'utf8')
+    .replace(/android:versionCode="[^"]*"/, `android:versionCode="${VERSION_CODE}"`)
+    .replace(/android:versionName="[^"]*"/, `android:versionName="${VERSION}"`)
+  fs.writeFileSync(path.join(STAGE, 'AndroidManifest.xml'), manifest, 'utf8')
   copyDir(path.join(SRC, 'res'), path.join(STAGE, 'res'))
   copyDir(path.join(SRC, 'assets'), path.join(STAGE, 'assets'))
   copyDir(path.join(SRC, 'java'), path.join(STAGE, 'src'))
