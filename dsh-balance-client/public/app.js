@@ -59,6 +59,13 @@ const state = {
   lastCustom: null,
   customSource: null,
   customMatrix: null,
+  // 纯聊天页：不读草稿、不碰工作目录、不注入世界观。
+  plainChat: {
+    messages: [],
+    ui: [],
+    busy: false,
+    webSearch: false,
+  },
   chat: {
     messages: [],
     ui: [],
@@ -1302,6 +1309,60 @@ function setNoEnergyUI(noEnergy) {
   }
 }
 
+const FALLBACK_SKILL_SLOTS = [
+  '普攻', '元素共鸣', '终结技', '二段终结技', '元素绽放',
+  '强化普攻', '强化共鸣', '天赋', '战斗固有', '战斗固有1', '战斗固有2', '战斗固有3',
+  '剧情叙事', '权阶',
+]
+
+const INHERENT_SLOTS = ['战斗固有1', '战斗固有2', '战斗固有3', '剧情叙事']
+
+function currentSkillSlots() {
+  const fromServer = state?.presets?.skillSlots
+  return Array.isArray(fromServer) && fromServer.length ? fromServer : FALLBACK_SKILL_SLOTS
+}
+
+function normalizeRarity(value) {
+  const n = Number(String(value ?? '').replace(/[^0-9]/g, ''))
+  return [3, 4, 5, 6].includes(n) ? n : 5
+}
+
+// 固有技能的路由。
+//
+// LLM 经常把"战斗固有技能"写成 slot=普攻（因为提示词只说了正式技能位），
+// 于是内容落到正式技能区。这里把常见别名收敛到固有区：
+//   * 战斗固有 / 固有 / 固有技能 / 被动 → 战斗固有1..3（顺次占用，不覆盖已有编号）
+//   * 剧情叙事 / 叙事技能            → 剧情叙事
+//   * 名字里写明"战斗固有"/"剧情叙事"但 slot 还是普攻 → 按名字改路由
+function normalizeSkillSlots(list = []) {
+  const used = new Set()
+  const nextInherent = () => {
+    for (let i = 1; i <= 3; i += 1) {
+      if (!used.has(`战斗固有${i}`)) return `战斗固有${i}`
+    }
+    return '战斗固有3'
+  }
+  return (Array.isArray(list) ? list : []).map(skill => {
+    const source = skill && typeof skill === 'object' ? { ...skill } : {}
+    const slot = String(source.slot || '').trim()
+    if (/^战斗固有[123]$/.test(slot)) { used.add(slot); return { ...source, slot } }
+    if (/^剧情叙事[123]?$/.test(slot)) return { ...source, slot: '剧情叙事' }
+    if (/^(战斗固有|固有|固有技能|被动|被动技能)$/.test(slot)) {
+      const next = nextInherent()
+      used.add(next)
+      return { ...source, slot: next }
+    }
+    const name = String(source.name || '')
+    if (/剧情叙事/.test(name)) return { ...source, slot: '剧情叙事' }
+    if (/^(战斗固有|固有技能)/.test(name)) {
+      const next = nextInherent()
+      used.add(next)
+      return { ...source, slot: next }
+    }
+    return source
+  })
+}
+
 const CHARACTER_TAGS = [
   { id: '承伤', description: '该角色拥有极强的承伤能力' },
   { id: '嘲讽', description: '该角色可将指定角色的仇恨值提升' },
@@ -2346,6 +2407,7 @@ function applyDraftPatch(patch = {}) {
   const scalar = {
     name: '#custom-name', title: '#custom-title', role: '#custom-role',
     element: '#custom-element', weaponType: '#custom-weapon', generation: '#custom-generation',
+    rarity: '#custom-rarity',
     faction: '#custom-faction', gender: '#custom-gender', height: '#custom-height',
     weight: '#custom-weight', clothing: '#custom-clothing', agePhysical: '#custom-age-physical',
     ageAppearance: '#custom-age-appearance', ageReal: '#custom-age-real',
@@ -2379,6 +2441,7 @@ function applyDraftPatch(patch = {}) {
     renderModeRoleEditor()
   }
   if (Array.isArray(patch.skills)) {
+    const incomingSkills = normalizeSkillSlots(patch.skills)
     const activeMode = $('#custom-mode').value
     const existingRows = [...$$('#skills .skill-row, #inherents .skill-row')].map(row => ({
       name: $('[data-key="name"]', row).value.trim(),
@@ -2389,11 +2452,11 @@ function applyDraftPatch(patch = {}) {
       energyGain: Number($('[data-key="energyGain"]', row).value) || 0,
       energyCost: Number($('[data-key="energyCost"]', row).value) || 0,
     }))
-    const incomingHasOtherMode = patch.skills.some(skill => skill.mode && activeMode && skill.mode !== activeMode)
+    const incomingHasOtherMode = incomingSkills.some(skill => skill.mode && activeMode && skill.mode !== activeMode)
     const preserved = incomingHasOtherMode
       ? []
       : existingRows.filter(skill => skill.mode && activeMode && skill.mode !== activeMode)
-    const mergedSkills = [...patch.skills, ...preserved]
+    const mergedSkills = [...incomingSkills, ...preserved]
     const inherent = mergedSkills.filter(skill => /^战斗固有|^剧情叙事/.test(skill.slot || ''))
     const regular = mergedSkills.filter(skill => !/^战斗固有|^剧情叙事/.test(skill.slot || ''))
     $('#skills').innerHTML = ''
@@ -2623,6 +2686,9 @@ async function executeWorkspaceTool(call) {
       toolResult = {
         ...readCustomForm(),
         availableTags: CHARACTER_TAGS.map(tag => ({ id: tag.id, description: tag.description })),
+        availableSkillSlots: currentSkillSlots(),
+        inherentSkillSlots: INHERENT_SLOTS,
+        availableRarities: [5, 4, 3],
       }
       addChatUi('tool', '已读取当前草稿。', '工具 · read_draft')
     } else if (name === 'update_draft') {
@@ -2875,6 +2941,7 @@ function readCustomForm() {
       : $('#custom-element').value,
     weaponType: $('#custom-weapon').value,
     generation: $('#custom-generation').value,
+    rarity: normalizeRarity($('#custom-rarity')?.value),
     tags: readCharacterTags(),
     noEnergy: $('#no-energy').checked,
     activeMode,
@@ -2896,6 +2963,7 @@ function resetCustomForm() {
   $('#custom-role').value = state.presets.roles[0]
   setCustomElement(customElementOptions()[0]?.id || 'wind')
   $('#custom-weapon').value = state.presets.weaponTypes[0]
+  if ($('#custom-rarity')) $('#custom-rarity').value = '5'
   $('#energy-max').value = 100
   $('#energy-cost').value = 100
   $('#energy-regen').value = 0
@@ -3178,7 +3246,8 @@ function applyImport(data, source = null) {
   $('#custom-weapon').value = state.presets.weaponTypes.includes(data.weaponType) ? data.weaponType : ''
   const generation = $('#custom-generation')
   if (generation) generation.value = ['G1', 'G2', 'G3'].includes(data.generation) ? data.generation : ''
-  const skills = Array.isArray(data.skills) ? data.skills : []
+  if ($('#custom-rarity')) $('#custom-rarity').value = String(normalizeRarity(data.rarity))
+  const skills = normalizeSkillSlots(Array.isArray(data.skills) ? data.skills : [])
   const modes = [...new Set(skills.map(skill => String(skill.mode || '').trim()).filter(Boolean))]
   populateCustomModes(modes, modes[0] || '', { reset: true, role: data.role })
   if (data.modeRoles && typeof data.modeRoles === 'object') {
@@ -3668,6 +3737,7 @@ function buildEvaluationMarkdown(character) {
   lines.push(`| 定位 | ${mdCell(character.role)} |`)
   lines.push(`| 星级 / 属性 | ${mdCell(character.rarity ? `${character.rarity}★` : '—')} / ${mdCell(character.element)} |`)
   lines.push(`| 武器类型 | ${mdCell(character.weaponType)} |`)
+  if (character.rarity) lines.push(`| 星级 | ${mdCell(`${character.rarity}★`)} |`)
   lines.push(`| 构建 i+j | ${mdCell(build.label || '—')} |`)
   lines.push(`| 技能等级 | ${character.skillLevel ?? 10} 级${character.skillLevelMultiplier ? `（×${character.skillLevelMultiplier}）` : ''} |`)
   lines.push(`| 模态 | ${mdCell(character.modeLabel || character.mode || '默认')} |`)
@@ -3892,7 +3962,7 @@ function buildCharacterProfileMarkdown(draft) {
   lines.push('| --- | --- |')
   for (const [label, value] of [
     ['角色名称', draft.name], ['称号', draft.title], ['所属阵营', draft.faction],
-    ['定位', draft.role], ['属性', draft.element], ['武器类型', draft.weaponType],
+    ['定位', draft.role], ['属性', draft.element], ['武器类型', draft.weaponType], ['星级', draft.rarity ? `${draft.rarity}★` : ''],
     ['性别', draft.gender], ['身高', draft.height], ['体重', draft.weight], ['服装', draft.clothing],
     ['年龄（生理）', draft.agePhysical], ['年龄（外貌）', draft.ageAppearance], ['年龄（真实）', draft.ageReal],
     ['发色', draft.hairColor], ['瞳色', draft.eyeColor], ['设计代际', draft.generation],
@@ -4129,6 +4199,136 @@ async function exportEvaluation(kind) {
   }
 }
 
+// ── 纯聊天页 ────────────────────────────────────────────────
+// 这个页面只有"模型 + 你"：不注入世界观、不读角色草稿、不挂文件/pwsh 工具。
+// 联网搜索走与其他页面相同的规则：DeepSeek 用模型自带搜索，其它模型用 Bing 工具循环。
+
+function addPlainChatUi(role, text, who = '', extra = {}) {
+  const item = { role, text, who, streaming: false, ...extra }
+  state.plainChat.ui.push(item)
+  renderPlainChat()
+  return item
+}
+
+function renderPlainChat() {
+  const log = $('#plain-chat-log')
+  if (!log) return
+  if (!state.plainChat.ui.length) {
+    paintChatLog(log, '<div class="empty">直接开始聊。需要最新信息时勾上「联网搜索」：模型自带搜索优先，没有就走必应。</div>')
+    return
+  }
+  const html = state.plainChat.ui.map(item => {
+    const whoHtml = item.role === 'user' ? '' : `<span class="who">${escapeHtml(item.who || 'LLM')}</span>`
+    const body = item.text
+      ? (item.role === 'assistant' ? `<div class="chat-md">${renderMarkdown(item.text)}</div>` : escapeHtml(item.text))
+      : (item.streaming ? '<div class="chat-stream-placeholder">正在生成…</div>' : '')
+    const cursor = item.streaming && item.text
+      ? '<span class="chat-stream-cursor" aria-hidden="true"></span>'
+      : ''
+    return `<div class="chat-msg ${escapeHtml(item.role)}${item.streaming ? ' streaming' : ''}">${whoHtml}${body}${cursor}</div>`
+  }).join('')
+  paintChatLog(log, html)
+}
+
+async function streamPlainChat(payload, onEvent) {
+  const response = await fetch('/api/llm/plain', {
+    method: 'POST',
+    headers: { 'content-type': 'application/json' },
+    body: JSON.stringify({ ...payload, stream: true }),
+  })
+  const contentType = String(response.headers?.get?.('content-type') || '')
+  if (!response.ok) {
+    const detail = await response.text().catch(() => '')
+    let message = `HTTP ${response.status}`
+    try { message = JSON.parse(detail).error || message } catch { if (detail) message = detail.slice(0, 300) }
+    throw new Error(message)
+  }
+  if (!response.body || !contentType.includes('text/event-stream')) {
+    const value = await response.json()
+    onEvent({ type: 'done', ...value })
+    return value
+  }
+  const reader = response.body.getReader()
+  const decoder = new TextDecoder()
+  let buffer = ''
+  let final = null
+  while (true) {
+    const { value, done } = await reader.read()
+    if (done) break
+    buffer += decoder.decode(value, { stream: true })
+    buffer = buffer.replace(/\r\n/g, '\n')
+    let boundary = buffer.indexOf('\n\n')
+    while (boundary >= 0) {
+      const chunk = buffer.slice(0, boundary)
+      buffer = buffer.slice(boundary + 2)
+      boundary = buffer.indexOf('\n\n')
+      for (const line of chunk.split(/\r?\n/)) {
+        if (!line.startsWith('data:')) continue
+        const raw = line.slice(5).trim()
+        if (!raw) continue
+        let event
+        try { event = JSON.parse(raw) } catch { continue }
+        if (event.type === 'done') final = event
+        onEvent(event)
+      }
+    }
+  }
+  if (!final) throw new Error('流式响应没有返回 done 事件')
+  return final
+}
+
+async function sendPlainChat() {
+  const input = $('#plain-chat-input')
+  const text = input?.value.trim()
+  if (!text || state.plainChat.busy) return
+  if (state.mode !== 'compatible' || !(getLLM().apiKey && state.llmValidated)) {
+    addPlainChatUi('tool', '纯聊天需要兼容模式 + 已验证 API Key；请在设置里配置后再试。', '系统')
+    return
+  }
+  input.value = ''
+  state.plainChat.busy = true
+  const sendButton = $('#plain-chat-send')
+  if (sendButton) sendButton.disabled = true
+  forceStickLog($('#plain-chat-log'))
+  addPlainChatUi('user', text, '你')
+  state.plainChat.messages.push({ role: 'user', content: text })
+  const item = addPlainChatUi('assistant', '', 'LLM', { streaming: true })
+  let content = ''
+  let failed = null
+  try {
+    await streamPlainChat({
+      llm: getLLM(),
+      messages: state.plainChat.messages,
+      webSearch: $('#plain-websearch')?.checked === true,
+    }, event => {
+      if (event.type === 'delta') {
+        if (event.reasoning) item.reasoning = (item.reasoning || '') + event.reasoning
+        if (event.content) {
+          content += event.content
+          item.text = content
+          renderPlainChat()
+        }
+      } else if (event.type === 'tool') {
+        addPlainChatUi('tool', `联网搜索：${event.query || ''}${event.provider ? `（${event.provider}）` : ''}`, '工具 · web_search')
+      } else if (event.type === 'error') {
+        failed = new Error(event.error || '未知错误')
+      }
+    })
+    if (failed) throw failed
+    item.streaming = false
+    item.text = content || '（模型没有返回内容）'
+    state.plainChat.messages.push({ role: 'assistant', content })
+    renderPlainChat()
+  } catch (error) {
+    item.streaming = false
+    item.text = `请求失败：${error.message}`
+    renderPlainChat()
+  } finally {
+    state.plainChat.busy = false
+    if (sendButton) sendButton.disabled = false
+  }
+}
+
 function renderHome() {
   const log = window.WO_CHANGELOG || {}
   const version = log.appVersion || '1.8.4'
@@ -4274,6 +4474,17 @@ async function init() {
     $('#world-chat-new').addEventListener('click', () => {
       state.world.chat = { messages: [], ui: [], busy: false }
       renderWorldChat()
+    })
+    $('#plain-chat-send')?.addEventListener('click', sendPlainChat)
+    $('#plain-chat-input')?.addEventListener('keydown', event => {
+      if (event.key === 'Enter' && (event.ctrlKey || event.metaKey)) {
+        event.preventDefault()
+        sendPlainChat()
+      }
+    })
+    $('#plain-chat-new')?.addEventListener('click', () => {
+      state.plainChat = { messages: [], ui: [], busy: false, webSearch: false }
+      renderPlainChat()
     })
     $('#workdir-pick').addEventListener('click', pickWorkdir)
     $('#workdir-permission').addEventListener('change', event => changeWorkdirPermission(event.target.value))

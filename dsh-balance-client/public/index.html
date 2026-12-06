@@ -86,6 +86,7 @@
       <button class="tab" data-tab="custom">创作工作区</button>
       <button class="tab" data-tab="world">世界创作</button>
       <button class="tab" data-tab="rolechat">角色对话</button>
+      <button class="tab" data-tab="plain">闲聊</button>
       <button class="tab" data-tab="board">天梯榜</button>
       <button class="tab" data-tab="settings">设置</button>
     </nav>
@@ -242,6 +243,11 @@
 
             <div class="grid-4">
               <label class="field"><span>角色名称</span><input id="custom-name" placeholder="例如：新角色"></label>
+              <label class="field"><span>星级</span><select id="custom-rarity">
+                <option value="5">5★</option>
+                <option value="4">4★</option>
+                <option value="3">3★</option>
+              </select></label>
               <label class="field"><span>角色定位</span><select id="custom-role"></select></label>
               <label class="field"><span>角色属性</span>
                 <div class="element-combo">
@@ -395,6 +401,29 @@
             </div>
             <div id="custom-result" class="empty">填写技能后，这里会显示技能简评、三轴分、团队依赖、参考等级与建议代际。</div>
           </div>
+        </div>
+      </section>
+
+      <section id="tab-plain" class="panel">
+        <div class="card">
+          <div class="card-head">
+            <div>
+              <h2>闲聊</h2>
+              <p>只有你和模型：不读取角色草稿、不使用工作目录里的文件、不注入任何世界观/组织/角色信息。</p>
+            </div>
+            <div class="actions" style="margin:0">
+              <label class="check chat-websearch"><input id="plain-websearch" type="checkbox">联网搜索</label>
+              <button id="plain-chat-new" class="btn ghost" type="button">新对话</button>
+            </div>
+          </div>
+          <div id="plain-chat-log" class="chat-log">
+            <div class="empty">直接开始聊。需要最新信息时勾上「联网搜索」：模型自带搜索优先，没有就走必应。</div>
+          </div>
+          <div class="chat-input-row">
+            <textarea id="plain-chat-input" rows="2" placeholder="随便问点什么……（Ctrl+Enter 发送）"></textarea>
+            <button id="plain-chat-send" class="btn primary" type="button">发送</button>
+          </div>
+          <p class="hint" id="plain-chat-hint">需要兼容模式 + 已验证 API Key；本页不注入世界观，也不读写草稿与本地文件。</p>
         </div>
       </section>
 

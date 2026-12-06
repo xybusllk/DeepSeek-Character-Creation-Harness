@@ -32,6 +32,12 @@ export const SKILL_SLOTS = [
 
 const CALIBRATION = { output: 500, support: 50, survival: 55 }
 
+/** 星级：4★ / 5★ 是当前数据里的两档，3★ 与 6★ 先留着做前瞻。 */
+function normalizeRarity(value) {
+  const n = Number(String(value ?? '').replace(/[^0-9]/g, ''))
+  return [3, 4, 5, 6].includes(n) ? n : 5
+}
+
 function n(value, fallback = 0) {
   const x = Number(value)
   return Number.isFinite(x) ? x : fallback
@@ -247,6 +253,7 @@ function summarizeSkill(skill) {
 
 export function evaluateCustom(input = {}) {
   const role = ROLES.includes(input.role) ? input.role : '主C'
+  const rarity = normalizeRarity(input.rarity)
   const allSkills = Array.isArray(input.skills) ? input.skills.filter(s => s && (s.name || s.details)) : []
   const activeMode = String(input.activeMode || '').trim()
   const skills = activeMode
@@ -443,7 +450,7 @@ export function evaluateCustom(input = {}) {
   if (skills.length) {
     lines.push(`已录入 ${skills.length} 个战斗技能（不含叙事技能）${activeMode ? `；当前模态 ${activeMode}` : ''}。`)
   }
-  lines.push(`定位 ${role}，综合 ${Math.round(composite * 10) / 10}（${grade}），最强轴 ${bestAxis}。`)
+  lines.push(`定位 ${role} · ${rarity}★，综合 ${Math.round(composite * 10) / 10}（${grade}），最强轴 ${bestAxis}。`)
   lines.push(`团队依赖 ${Math.round(dependency * 10) / 10}/100${dependency >= 55 ? '，高度吃队友' : dependency >= 30 ? '，中等依赖' : '，偏自洽'}。`)
   lines.push(`权阶：${eidolonSummary}。`)
   lines.push(`专武：${weaponSummary}。`)
@@ -454,6 +461,8 @@ export function evaluateCustom(input = {}) {
     model: MODEL_INFO,
     name: String(input.name || '未命名角色').trim() || '未命名角色',
     role,
+    rarity,
+    rarityLabel: `${rarity}★`,
     element: input.element || '',
     weaponType: input.weaponType || '',
     mode: activeMode,
@@ -493,9 +502,9 @@ export function evaluateCustom(input = {}) {
         modeLabel: activeMode || '默认',
         role,
         build: `${growth.eidolons.length}+${growth.weapon.overrides.length}`,
-        rarity: '临时草稿',
-        key: `${activeMode || 'default'}|${role}|${growth.eidolons.length}+${growth.weapon.overrides.length}|临时草稿`,
-        note: '代际只在同一模态、同定位、同 i+j、同星级内比较；自定义草稿不参与正式跨代比较。',
+        rarity: `${rarity}★`,
+        key: `${activeMode || 'default'}|${role}|${growth.eidolons.length}+${growth.weapon.overrides.length}|${rarity}★`,
+        note: '代际只在同一模态、同定位、同 i+j、同星级内比较；星级由作者在表单里选择。',
       },
       referenceLevel: `80级 / ${growth.eidolons.length}权 / 10级技能 / ${growth.weapon.overrides.length === 0 ? '仅本体' : `专武${growth.weapon.overrides.length}阶`}`,
       mismatch: generationMismatch,

@@ -565,6 +565,52 @@ const server = http.createServer(async (req, res) => {
         return json(res, 400, { ok: false, error: String(error?.message || error) })
       }
     }
+    // 纯聊天：只转发 messages 给模型，不注入世界观、不挂草稿/文件工具。
+    // 联网搜索规则与其它页面一致：DeepSeek 用模型自带搜索，其余模型走 Bing 工具循环。
+    if (req.method === 'POST' && url.pathname === '/api/llm/plain') {
+      try {
+        const body = await readBody(req)
+        const llm = body.llm && typeof body.llm === 'object' ? body.llm : {}
+        const payload = {
+          endpoint: llm.baseUrl || 'https://api.deepseek.com/v1',
+          apiKey: llm.apiKey || '',
+          model: llm.model || 'deepseek-flash',
+          messages: Array.isArray(body.messages) ? body.messages : [],
+          webSearch: body.webSearch === true,
+          ...(['low', 'high', 'max'].includes(String(llm.effort || '')) ? { reasoning_effort: llm.effort } : {}),
+        }
+        if (!String(payload.apiKey).trim()) return json(res, 400, { ok: false, error: '缺少 API Key' })
+        const useToolLoop = payload.webSearch === true && !supportsNativeWebSearch(payload.model)
+        const searchFn = query => buildWebSearchContext({
+          llm: { baseUrl: payload.endpoint, apiKey: payload.apiKey, model: payload.model },
+          query,
+        })
+        if (body.stream === true) {
+          res.writeHead(200, {
+            'content-type': 'text/event-stream; charset=utf-8',
+            'cache-control': 'no-cache, no-store',
+            'connection': 'keep-alive',
+            'x-accel-buffering': 'no',
+          })
+          res.flushHeaders?.()
+          const send = event => {
+            if (!res.writableEnded) res.write(`data: ${JSON.stringify(event)}\n\n`)
+          }
+          try {
+            if (useToolLoop) await roleChatWithWebSearch({ ...payload, stream: true }, send, searchFn)
+            else await roleChat({ ...payload, stream: true }, send)
+          } catch (error) {
+            send({ type: 'error', error: String(error?.message || error) })
+          }
+          res.end()
+          return
+        }
+        if (useToolLoop) return json(res, 200, await roleChatWithWebSearch(payload, () => {}, searchFn))
+        return json(res, 200, await roleChat(payload))
+      } catch (error) {
+        return json(res, 400, { ok: false, error: String(error?.message || error) })
+      }
+    }
     if (req.method === 'POST' && url.pathname === '/api/llm/validate') {
       try {
         const body = await readBody(req)

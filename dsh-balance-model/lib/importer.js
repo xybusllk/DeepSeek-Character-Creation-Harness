@@ -130,6 +130,21 @@ function sectionText(text, headings) {
   return lines.slice(start, end).join('\n')
 }
 
+/**
+ * 星级：支持「星级：5★」「稀有度 4 星」「| 星级 | 5★ |」三种写法。
+ * 识别不到时返回 0，由客户端回退到默认 5★。
+ */
+function parseRarity(text) {
+  const source = String(text || '')
+  const byKey = String(findValue(source, ['星级', '稀有度']) || '')
+  const fromKey = byKey.match(/([3-6])\s*[★星]/) || byKey.match(/^\s*([3-6])\s*$/)
+  if (fromKey) return Number(fromKey[1])
+  const fromTable = source.match(/\|\s*(?:星级|稀有度)\s*\|\s*([3-6])\s*[★星]?\s*\|/)
+  if (fromTable) return Number(fromTable[1])
+  const fromText = source.match(/([3-6])\s*[★星]\s*(?:角色|稀有度)?/)
+  return fromText ? Number(fromText[1]) : 0
+}
+
 function parseTags(text) {
   const section = sectionText(text, ['角色标签', '标签'])
   if (!section) return []
@@ -437,6 +452,7 @@ function parseSingle(text, fileName = '', nameOverride = '') {
     title: clean(findValue(source, ['称号'])),
     faction: clean(findValue(source, ['所属阵营', '阵营'])),
     role: parseRole(source),
+    rarity: parseRarity(source),
     element: parseElement(source),
     weaponType: parseWeapon(source),
     generation: ['G1', 'G2', 'G3'].includes(findValue(source, ['设计代际']).toUpperCase())

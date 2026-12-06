@@ -407,6 +407,30 @@ async function handleApi(url, init) {
         : await roleChat({ ...body, stream: false })
       return body.stream === true ? sseRoleChat(result) : response(result)
     }
+    // 纯聊天页在安卓上是走这个离线入口的：只转发 messages，不注入世界观、不挂草稿工具。
+    if (url.pathname === '/api/llm/plain') {
+      const body = await bodyOf(init)
+      const llm = body.llm && typeof body.llm === 'object' ? body.llm : {}
+      const payload = {
+        endpoint: llm.baseUrl || 'https://api.deepseek.com/v1',
+        apiKey: llm.apiKey || '',
+        model: llm.model || 'deepseek-flash',
+        messages: Array.isArray(body.messages) ? body.messages : [],
+        webSearch: body.webSearch === true,
+        ...(['low', 'high', 'max'].includes(String(llm.effort || '')) ? { reasoning_effort: llm.effort } : {}),
+      }
+      if (!String(payload.apiKey).trim()) return response({ ok: false, error: '缺少 API Key' }, 400)
+      const useToolLoop = payload.webSearch === true && !supportsNativeWebSearch(payload.model)
+      const searchFn = query => buildWebSearchContext({
+        llm: { baseUrl: payload.endpoint, apiKey: payload.apiKey, model: payload.model },
+        query,
+        fetchImpl: searchFetch,
+      })
+      const result = useToolLoop
+        ? await roleChatWithWebSearch(payload, () => {}, searchFn)
+        : await roleChat({ ...payload, stream: false })
+      return body.stream === true ? sseRoleChat(result) : response(result)
+    }
     if (url.pathname === '/api/llm/validate') {
       const body = await bodyOf(init)
       return response(await validateLLM(body.llm || body))

@@ -99,7 +99,8 @@ async function pack() {
     out: RELEASE,
     platform: 'win32',
     arch: 'x64',
-    name: 'DeepSeekCharacterCreationHarness',
+    // 输出目录带版本号：旧版本可能正被运行，同名目录会锁住（EBUSY）。
+    name: `DeepSeekCharacterCreationHarness-${appVersion}`,
     executableName: 'DeepSeekCharacterCreationHarness',
     appVersion,
     buildVersion: appVersion,

@@ -405,7 +405,23 @@ export async function llmWorkspace(raw = {}, input = {}) {
               description: '角色标签 id 整组（替换而非追加）；id 取自系统提示的【可用角色标签】',
               items: { type: 'string' },
             },
-            skills: { type: 'array', items: { type: 'object', additionalProperties: true } },
+            skills: {
+            type: 'array',
+            description: '技能整组（替换）。slot 取 普攻/元素共鸣/终结技/二段终结技/元素绽放/强化普攻/强化共鸣/天赋/权阶；固有区用 战斗固有1~3 或 剧情叙事（除非作者明确要求，不要写固有区）',
+            items: {
+              type: 'object',
+              properties: {
+                name: { type: 'string' },
+                type: { type: 'string' },
+                slot: { type: 'string', description: '技能位；固有区必须写 战斗固有1~3 / 剧情叙事' },
+                mode: { type: 'string' },
+                details: { type: 'string' },
+                energyGain: { type: 'number' },
+                energyCost: { type: 'number' },
+              },
+            },
+          },
+          rarity: { type: 'integer', minimum: 3, maximum: 6, description: '星级，默认 5' },
             eidolons: {
               type: 'array',
               description: '权阶整组（替换）；每项 {rank:1-6, name, effect}，rank 必填',
@@ -505,7 +521,14 @@ ${searchBlock}
   · tags：字符串数组，id 必须从下面的【可用角色标签】里取；要加就整组给全（会整组替换，不是追加）。
   · eidolons：[{ "rank": 1~6, "name": "该权阶名", "effect": "该权阶效果 / 相对上一阶提升" }]，rank 必填。
   · weapon：{ "name": "专武名", "mainStat": "主词条", "subStat": "副词条", "overrides": [{ "rank": 1~5, "effect": "该阶覆写效果" }] }。
-  · gear / lore / skills 保持原有字段名；只提交要改的字段，没提到的数组不要动。
+  · skills：数组，每项 { "name", "type", "slot", "mode", "details", "energyGain", "energyCost" }。
+    slot 只能是：普攻 / 元素共鸣 / 终结技 / 二段终结技 / 元素绽放 / 强化普攻 / 强化共鸣 / 天赋 / 权阶，
+    以及固有区的 战斗固有1 / 战斗固有2 / 战斗固有3 / 剧情叙事。
+  · rarity：整数星级（3/4/5/6，默认 5）。
+  · gear / lore 沿用原字段名；只提交要改的字段，没提到的数组不要清空。
+- **叙事技能（slot=剧情叙事）与战斗固有技能（slot=战斗固有1~3）是独立的固定区域**：
+  它们不是普攻/元素共鸣/终结技这类正式技能位。除非作者明确要求，不要主动填写这两块；
+  作者要求时，slot 必须写成 战斗固有1 / 战斗固有2 / 战斗固有3 / 剧情叙事，否则内容会落进正式技能区。
 - review_draft：调用正式评审工具，返回三轴分/代际/简评/亮点/毒点/建议。只有用户明确说“评审/打分/评估/给分数/评价”时才调用；普通聊天、头脑风暴、只写设定时不要调用。
 - 不要替用户做未经确认的大改；涉及核心设定冲突时先提问。
 - 新角色必须尊重以下世界观、组织、旧角色技能和 Lore；可以借鉴结构，但不要复制旧角色的独特机制。
