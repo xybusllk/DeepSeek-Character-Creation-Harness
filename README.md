@@ -83,8 +83,8 @@ node dsh-balance-client/build-leaderboard.mjs
 
 查询区必须覆盖全部已知角色，不允许因为「还没实装」而漏人：
 
-- **正式覆盖（17 名）**：已实装 13 名 + 已有完整档案、尚未实装的 4 名（洛伦莎·维恩、霜序、卫暖、『K』）；这 17 名必须出现在「查询角色」区（未实装者显示只读占位）。
-- **创作中（不计入覆盖）**：作者还在写的半成品（当前：沈砚）放在查询区「创作中 · 半成品」只读区，只展示档案摘要并标注「数据不可用」；作者完成后由维护者升级进正式名单。
+- **正式覆盖（17 名）**：已实装 13 名 + 已有完整档案、尚未实装的 4 名（洛伦莎·维恩、霜序、卫暖、『K』）；这 17 名必须出现在「查询角色」区（未实装者显示只读设定卡，不参与评分与天梯）。
+- **创作中（不计入覆盖）**：作者还在写的半成品（当前：沈砚）放在查询区「创作中 · 半成品」只读区，只展示已给字段并标注「数据不可用」；作者完成后由维护者升级进正式名单。
 - **每次 DCCH 更新必须把新增角色纳入查询区**：实装角色进 `data/characters`，未实装/创作中角色登记进 `dsh-balance-client/character-coverage.json`。改完运行：
 
 ```powershell
@@ -92,6 +92,16 @@ npm run check:coverage
 ```
 
 自检会对比覆盖清单与 `data/characters`，缺失、重名、未登记新角色都会报错；页面「查询角色」区也会显示自检结果。
+
+查询区展示数据来源（均为快照，更新时整份替换，不要手改）：
+
+| 文件 | 来源 | 用途 |
+|---|---|---|
+| `dsh-balance-model/lib/zh-labels-data.js` | `策划案/111-dcch-zh-labels.json` | ascii 键 → 中文名/单位 |
+| `dsh-balance-client/character-personas.json` | `剧情策划案/13-角色人设补全卡.json` | 人设卡（基础档案/标签/剧情人设/关系/台词/风格/待确认） |
+| `dsh-balance-client/pending-characters.json` | `策划案/111-...md §5.2/§5.4` | 4 名未实装角色的字段级对照（技能/权阶/专武/套装登记摘要） |
+| `dsh-balance-client/missing-elems.json` | `策划案/111-dcch-missing-elems.json` | 4 处权阶缺 effects 的 display_only 展示补全 |
+| `dsh-balance-client/character-coverage.json` | 本仓库维护 | 17 正式 + 创作中名单与自检 |
 
 ## DSML 兼容
 
