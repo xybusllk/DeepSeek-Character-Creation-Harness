@@ -59,6 +59,8 @@ const state = {
   lastCustom: null,
   customSource: null,
   customMatrix: null,
+  labels: null,
+  coverage: null,
   // 纯聊天页：不读草稿、不碰工作目录、不注入世界观。
   plainChat: {
     messages: [],
@@ -162,6 +164,73 @@ function syncAutoGrow(root = document) {
 
 function option(value, label, selected = false) {
   return `<option value="${escapeHtml(value)}"${selected ? ' selected' : ''}>${escapeHtml(label)}</option>`
+}
+
+/* ------------------------------------------------------------------ */
+/* DSML 兼容 / 中译标签 / 角色覆盖（2.4.6）                            */
+/* ------------------------------------------------------------------ */
+const PENDING_ZH = '待补中文名'
+const zhMissingLogged = new Set()
+
+function dsmlNormalize(text, streaming = false) {
+  const api = window.DSML
+  if (!api || typeof text !== 'string') return String(text ?? '')
+  return api.normalize(text, { streaming })
+}
+
+function dsmlPlain(text) {
+  const api = window.DSML
+  return api ? api.toPlainText(String(text ?? '')) : String(text ?? '')
+}
+
+function zhEntry(kind, key) {
+  return state.labels?.[kind]?.[String(key)] || null
+}
+
+function zhLabel(kind, key) {
+  const entry = zhEntry(kind, key)
+  if (entry?.zh) return entry.zh
+  const id = `${kind}:${key}`
+  if (!zhMissingLogged.has(id)) {
+    zhMissingLogged.add(id)
+    console.warn(`[zh-labels] 缺少中文名映射：${id}`)
+  }
+  return PENDING_ZH
+}
+
+function formatByUnit(value, unit = 'none') {
+  const num = Number(value)
+  const units = String(unit || 'none').split('|').map(item => item.trim()).filter(Boolean)
+  let chosen = units[0] || 'none'
+  if (units.length > 1) {
+    chosen = Math.abs(num) < 1 && num !== 0 && units.includes('pct')
+      ? 'pct'
+      : (units.find(item => item !== 'pct') || 'pct')
+  }
+  if (!Number.isFinite(num)) return String(value ?? '')
+  const sign = num > 0 ? '+' : ''
+  const rounded = Math.round(num * 100) / 100
+  switch (chosen) {
+    case 'pct': return `${sign}${Math.round(num * 1000) / 10}%`
+    case 'flat': return `${sign}${rounded}`
+    case 'stack': return `${sign}${rounded} 层`
+    case 'count': return `${sign}${rounded} 次`
+    case 'turn': return `${rounded} 回合`
+    case 'mult': return `${Math.round(num * 1000) / 10}% 倍率`
+    case 'level': return `${sign}${rounded} 级`
+    case 'flag': return num ? '启用' : '停用'
+    default: return String(value)
+  }
+}
+
+function zhFormat(kind, key, value) {
+  const entry = zhEntry(kind, key)
+  const label = entry?.zh || zhLabel(kind, key)
+  return `${label} ${formatByUnit(value, entry?.unit || 'none')}`.trim()
+}
+
+function missingText(label = '待补') {
+  return `<span class="muted">${escapeHtml(label)}</span>`
 }
 
 function fillSelect(select, values, { valueKey = null, labelKey = null, placeholder = '' } = {}) {
@@ -416,7 +485,7 @@ function growthPanels(character) {
   const eidolons = growth.eidolons || []
   const weapon = growth.weapon
   const eidolonRows = eidolons.length
-    ? eidolons.map(item => `<div class="growth-line ${item.enabled ? '' : 'disabled'}"><strong>${item.rank}权 · ${escapeHtml(item.name)}</strong>：${escapeHtml(item.summary)}</div>`).join('')
+    ? eidolons.map(item => `<div class="growth-line ${item.enabled ? '' : 'disabled'}"><strong>${item.rank}权 · ${escapeHtml(item.name)}</strong>：${item.summary ? escapeHtml(item.summary) : missingText('待补（角色组补全中）')}</div>`).join('')
     : '<div class="growth-line">无权阶数据</div>'
   const weaponRows = weapon
     ? [
@@ -436,7 +505,7 @@ function advisoryPanels(character) {
   const suggestions = Array.isArray(character.suggestions) ? character.suggestions : []
   if (!highlights.length && !painPoints.length && !suggestions.length) return ''
   const list = items => items.length
-    ? `<ul>${items.map(item => `<li>${escapeHtml(item)}</li>`).join('')}</ul>`
+    ? `<ul>${items.map(item => `<li>${escapeHtml(dsmlPlain(item))}</li>`).join('')}</ul>`
     : '<p class="muted">未给出条目。</p>'
   return `<h3>LLM 点评 <span class="hint">仅文字建议，未修改任何数据</span></h3>
     <div class="advisory-stack">
@@ -444,6 +513,62 @@ function advisoryPanels(character) {
       <section class="advisory-card pain"><h4>毒点 / 风险</h4>${list(painPoints)}</section>
       <section class="advisory-card suggestion"><h4>改进建议</h4>${list(suggestions)}</section>
     </div>`
+}
+
+/**
+ * 查询页人设区块：基础档案 / 角色标签 / 剧情人设 / 套装。
+ * 数据来自服务端 profile（只整理已有字段），缺的显示「待补」，不空白。
+ */
+function profileSections(character) {
+  const profile = character.profile
+  if (!profile) return ''
+  const basic = profile.basic || {}
+  const basicRows = [
+    ['称号', basic.title],
+    ['定位', basic.role],
+    ['属性', basic.element],
+    ['武器', basic.weaponType],
+    ['星级', basic.rarity ? `${basic.rarity}★` : ''],
+    ['阵营', basic.faction],
+    ['生日', basic.birthday],
+    ['性别形态', basic.genderVariant],
+  ].map(([label, value]) => `<div><span>${escapeHtml(label)}</span><span>${value ? escapeHtml(String(value)) : missingText()}</span></div>`).join('')
+  const tags = Array.isArray(profile.tags) ? profile.tags.filter(tag => tag && tag.id) : []
+  const tagHtml = tags.length
+    ? `<div class="tag-list">${tags.map(tag => `<span class="tag" title="${escapeHtml(tag.description || '')}">${escapeHtml(tag.id)}</span>`).join('')}</div>`
+    : missingText()
+  const lore = profile.lore && typeof profile.lore === 'object' ? profile.lore : {}
+  const loreText = value => Array.isArray(value) ? value.join('；') : (value == null ? '' : String(value))
+  const loreItems = [
+    ['代表台词', loreText(lore.quote)],
+    ['说话风格', loreText(lore.speechStyle)],
+    ['性格 / 行为逻辑', loreText(lore.personality) || loreText(lore.story)],
+    ['背景故事', loreText(lore.story)],
+    ['秘密与关系', loreText(lore.secrets) || (lore.relationships && Object.keys(lore.relationships).length ? '关系数据待整理' : '')],
+    ['剧情技能', loreText(lore.narrativeSkills)],
+    ['场外技能', loreText(lore.fieldSkills)],
+  ]
+  const loreHtml = loreItems.map(([label, value]) => `<div class="persona-line"><strong>${escapeHtml(label)}</strong>：${value ? escapeHtml(value) : missingText()}</div>`).join('')
+  return `
+    <h3>基础档案</h3>
+    <div class="kv profile-kv">${basicRows}</div>
+    <h3>角色标签</h3>
+    <div class="profile-block">${tagHtml}</div>
+    <h3>剧情人设</h3>
+    <div class="profile-block persona-block">${loreHtml}</div>`
+}
+
+function gearSection(character) {
+  const profile = character.profile
+  if (!profile) return ''
+  const gear = profile.gearSet
+  const rows = gear
+    ? [
+      `<div class="growth-line"><strong>${escapeHtml(gear.name || '专属套装')}</strong>${gear.rarity ? ` · ${gear.rarity}★` : ''}</div>`,
+      ...((gear.tiers || []).map(tier => `<div class="growth-line"><strong>${tier.pieces} 件套</strong>：${escapeHtml(tier.description || '待补')}</div>`)),
+    ].join('')
+    : missingText()
+  return `<h3>套装</h3><div class="growth-panel">${rows}</div>`
 }
 
 function renderCharacter(character, target = '#character-detail', options = {}) {
@@ -502,8 +627,9 @@ function renderCharacter(character, target = '#character-detail', options = {}) 
         <div><span>充能评分</span><span>${charge.score ?? '—'}</span></div>
       </div>
 
-      <div class="summary-box">${escapeHtml(narrative(character))}</div>
-      ${character.reasoning ? `<details class="llm-reasoning"><summary>LLM 思考过程</summary><pre>${escapeHtml(character.reasoning)}</pre></details>` : ''}
+      <div class="summary-box">${escapeHtml(dsmlPlain(narrative(character)))}</div>
+      ${profileSections(character)}
+      ${character.reasoning ? `<details class="llm-reasoning"><summary>LLM 思考过程</summary><pre>${escapeHtml(dsmlPlain(character.reasoning))}</pre></details>` : ''}
       ${generation.note ? `<p class="hint">${escapeHtml(generation.note)}</p>` : ''}
       <p class="hint">${escapeHtml(generation.comparison?.note || '代际只在同定位、同 i+j、同星级内比较；跨条件不比较。')}</p>
 
@@ -513,6 +639,7 @@ function renderCharacter(character, target = '#character-detail', options = {}) 
       ${skillTable(skills, character.modeLabel)}
 
       ${character.growth ? `<h3>权阶 / 专武</h3>${growthPanels(character)}` : ''}
+      ${gearSection(character)}
       ${options.footer ? `<p class="hint">${escapeHtml(options.footer)}</p>` : ''}
     </div>`
 
@@ -916,11 +1043,41 @@ function populateBuildSelect() {
   }
 }
 
+function pendingCharacterRows() {
+  const rows = Array.isArray(state.coverage?.unimplemented) ? state.coverage.unimplemented : []
+  return rows.filter(item => item && item.id && item.name)
+}
+
+function draftCharacterRows() {
+  const rows = Array.isArray(state.coverage?.drafts) ? state.coverage.drafts : []
+  return rows.filter(item => item && item.id && item.name)
+}
+
+function pendingCharacterById(id) {
+  return pendingCharacterRows().find(item => item.id === id) || null
+}
+
+function draftCharacterById(id) {
+  return draftCharacterRows().find(item => item.id === id) || null
+}
+
 function populateCharacterSelect() {
   const select = $('#character-select')
   select.innerHTML = ''
   for (const character of state.characters) {
     select.insertAdjacentHTML('beforeend', option(character.id, `${character.name} · ${character.role} · ${character.scores.grade}`))
+  }
+  const pending = pendingCharacterRows()
+  if (pending.length) {
+    select.insertAdjacentHTML('beforeend', '<optgroup label="未实装 · 仅设定（只读占位）"></optgroup>')
+    const group = select.querySelector('optgroup:last-of-type')
+    for (const item of pending) group.insertAdjacentHTML('beforeend', option(item.id, `${item.name} · ${item.status || '未实装'}`))
+  }
+  const drafts = draftCharacterRows()
+  if (drafts.length) {
+    select.insertAdjacentHTML('beforeend', '<optgroup label="创作中 · 半成品（数据不可用）"></optgroup>')
+    const group = select.querySelector('optgroup:last-of-type')
+    for (const item of drafts) group.insertAdjacentHTML('beforeend', option(item.id, `${item.name} · ${item.status || '创作中'}`))
   }
   select.value = state.characters[0]?.id || ''
   select.onchange = () => loadCharacter(select.value)
@@ -944,6 +1101,16 @@ function populateModeSelect(character) {
 
 async function loadCharacter(id, mode = '', generation = '') {
   const host = $('#character-detail')
+  const draft = draftCharacterById(id)
+  if (draft) {
+    renderUnimplementedCharacter(draft, { draft: true })
+    return
+  }
+  const pending = pendingCharacterById(id)
+  if (pending) {
+    renderUnimplementedCharacter(pending)
+    return
+  }
   host.className = 'empty'
   host.textContent = '加载角色…'
   try {
@@ -992,10 +1159,98 @@ function filterCharacterSelect() {
   for (const character of rows) {
     select.insertAdjacentHTML('beforeend', option(character.id, `${character.name} · ${character.role} · ${character.scores.grade}`))
   }
-  if (rows.some(c => c.id === current)) select.value = current
+  const pending = pendingCharacterRows().filter(item => !query
+    || item.name.toLowerCase().includes(query)
+    || item.id.toLowerCase().includes(query)
+    || String(item.status || '').toLowerCase().includes(query))
+  if (pending.length) {
+    select.insertAdjacentHTML('beforeend', '<optgroup label="未实装 · 仅设定（只读占位）"></optgroup>')
+    const group = select.querySelector('optgroup:last-of-type')
+    for (const item of pending) group.insertAdjacentHTML('beforeend', option(item.id, `${item.name} · ${item.status || '未实装'}`))
+  }
+  const drafts = draftCharacterRows().filter(item => !query
+    || item.name.toLowerCase().includes(query)
+    || item.id.toLowerCase().includes(query)
+    || String(item.status || '').toLowerCase().includes(query))
+  if (drafts.length) {
+    select.insertAdjacentHTML('beforeend', '<optgroup label="创作中 · 半成品（数据不可用）"></optgroup>')
+    const group = select.querySelector('optgroup:last-of-type')
+    for (const item of drafts) group.insertAdjacentHTML('beforeend', option(item.id, `${item.name} · ${item.status || '创作中'}`))
+  }
+  if ([...rows, ...pending, ...drafts].some(c => c.id === current)) select.value = current
   else if (rows[0]) {
     select.value = rows[0].id
     loadCharacter(rows[0].id)
+  } else if (pending[0]) {
+    select.value = pending[0].id
+    loadCharacter(pending[0].id)
+  } else if (drafts[0]) {
+    select.value = drafts[0].id
+    loadCharacter(drafts[0].id)
+  }
+}
+
+/**
+ * 未实装 / 创作中角色：只读占位卡。
+ * - 未实装：档案完整但没进 data/characters（正式覆盖名单内，只读占位）；
+ * - 创作中：作者还在写的半成品（不计入正式覆盖，数据不可用）。
+ */
+function renderUnimplementedCharacter(entry, options = {}) {
+  const host = $('#character-detail')
+  if (!host) return
+  host.className = ''
+  const isDraft = options.draft === true
+  const eyebrow = isDraft ? '创作中 · 半成品' : '未实装 · 只读占位'
+  const status = isDraft ? '半成品 · 作者创作中，数据不可用' : (entry.status || '未实装')
+  const blocks = [
+    ['基础档案', isDraft ? '待补全' : '待补'],
+    ['角色标签', '待补'],
+    ['剧情人设', isDraft ? '待补全' : '待补'],
+    ['技能组', isDraft ? '待补全' : '待补'],
+    ['权阶', isDraft ? '待补全' : '待补'],
+    ['专武', isDraft ? '待补全' : '待补'],
+    ['套装', '待补'],
+  ]
+  const rows = blocks.map(([label, value]) => `<div><span>${escapeHtml(label)}</span><span>${missingText(value)}</span></div>`).join('')
+  host.innerHTML = `<div class="card unimplemented-card${isDraft ? ' draft-card' : ''}">
+    <div class="hero">
+      <div>
+        <div class="eyebrow">${escapeHtml(eyebrow)}</div>
+        <h2>${escapeHtml(entry.name)}</h2>
+        <div class="meta">${escapeHtml(status)}</div>
+      </div>
+      <div class="badges"><span class="badge">${escapeHtml(entry.id)}</span></div>
+    </div>
+    <div class="summary-box">${escapeHtml(entry.note || (isDraft ? '作者创作中的半成品，先展示档案摘要，数据不可用。' : '已有档案，尚未进入 data/characters；查询区先只读占位。'))}</div>
+    <p class="hint">${entry.source ? `档案来源：${escapeHtml(entry.source)}。` : ''}${isDraft ? '该角色不计入正式覆盖名单，作者完成后升级进正式区；当前不提供评估与导出。' : '数据接入后这里会自动显示评分、人设与技能组；当前不提供评估与导出。'}</p>
+    <div class="kv profile-kv">${rows}</div>
+  </div>`
+}
+
+async function loadLabelsAndCoverage() {
+  try {
+    const [labels, coverage] = await Promise.all([
+      api('/api/labels').catch(() => null),
+      api('/api/coverage').catch(() => null),
+    ])
+    state.labels = labels && labels.ok !== false ? labels : null
+    state.coverage = coverage || null
+    const hint = $('#coverage-hint')
+    if (hint) {
+      if (!coverage) {
+        hint.textContent = '角色覆盖自检：读取失败（/api/coverage）'
+      } else if (coverage.ok) {
+        const drafts = Array.isArray(coverage.drafts) ? coverage.drafts.length : 0
+        hint.textContent = `角色覆盖自检 PASS：${coverage.implemented.length} 实装 + ${coverage.unimplemented.length} 未实装 = ${coverage.total} 名正式覆盖${drafts ? `（另有 ${drafts} 名创作中草稿，不计入）` : ''}${coverage.updatedAt ? ` · ${coverage.updatedAt}` : ''}`
+      } else {
+        hint.textContent = `角色覆盖自检 FAIL（${coverage.errors.length} 项）：${coverage.errors.join('；')}`
+      }
+    }
+    if (state.labels?.meta) {
+      console.info(`[zh-labels] ${state.labels.meta.entryCount || '?'} 条中译映射已载入`)
+    }
+  } catch (error) {
+    console.warn('[labels] 载入失败', error)
   }
 }
 
@@ -1512,9 +1767,11 @@ function markdownTableRow(line) {
   return value.split('|').map(cell => cell.trim())
 }
 
-function renderMarkdown(source) {
+function renderMarkdown(source, options = {}) {
+  // 2.4.6：先过 DSML 兼容层（解析渲染 + 清洗兜底），再走 Markdown 渲染。
+  const normalized = dsmlNormalize(String(source ?? ''), options.streaming === true)
   const codeBlocks = []
-  let text = String(source || '').replace(/\r\n?/g, '\n')
+  let text = normalized.replace(/\r\n?/g, '\n')
   text = text.replace(/```([^\n`]*)\n?([\s\S]*?)```/g, (_, lang, code) => {
     const index = codeBlocks.length
     const safeLang = String(lang || '').trim().replace(/[^a-zA-Z0-9_-]/g, '')
@@ -1733,7 +1990,7 @@ function renderChat() {
       : ''
     const body = item.text
       ? item.role === 'assistant'
-        ? `<div class="chat-md">${renderMarkdown(item.text)}</div>`
+        ? `<div class="chat-md">${renderMarkdown(item.text, { streaming: item.streaming === true })}</div>`
         : escapeHtml(item.text)
       : (item.streaming && item.bodyStarted
         ? '<div class="chat-stream-placeholder">正在生成正文…</div>'
@@ -2242,7 +2499,7 @@ function renderWorldChat() {
       ? `<details class="chat-reasoning"${open ? ' open' : ''}><summary>${item.streaming && !item.bodyStarted ? '思考中…（中文）' : '思考过程（中文）'}</summary><pre>${escapeHtml(item.reasoning)}</pre></details>`
       : ''
     const body = item.text
-      ? item.role === 'assistant' ? `<div class="chat-md">${renderMarkdown(item.text)}</div>` : escapeHtml(item.text)
+      ? item.role === 'assistant' ? `<div class="chat-md">${renderMarkdown(item.text, { streaming: item.streaming === true })}</div>` : escapeHtml(item.text)
       : item.streaming ? '<div class="chat-stream-placeholder">正在生成…</div>' : ''
     const whoHtml = item.role === 'user' ? '' : `<span class="who">${escapeHtml(who)}</span>`
     return `<div class="chat-msg ${escapeHtml(item.role)}${item.streaming ? ' streaming' : ''}">${whoHtml}${reasoning}${body}</div>`
@@ -3099,14 +3356,17 @@ function sourceEffectText(effect) {
   if (!effect || typeof effect !== 'object') return ''
   if (effect._note) return String(effect._note)
   if (effect.type === 'modifyStat') {
-    return `${effect.stat || '属性'} ${effect.value > 0 ? '+' : ''}${effect.value ?? ''}${effect.cap ? `（上限 ${effect.cap}）` : ''}`
+    const cap = effect.cap ? `（上限 ${effect.cap}）` : ''
+    return `${zhFormat('stat', effect.stat, effect.value)}${cap}`
   }
   if (effect.type === 'changeEnergyCost') return `能量消耗 ${effect.delta ?? effect.setTo ?? ''}`
   if (effect.type === 'heal') return `治疗 ${effect.pctMaxHp ? `${effect.pctMaxHp * 100}%生命上限` : effect.multiplier ? `${effect.multiplier * 100}%` : ''}`
   if (effect.type === 'shield') return `护盾 ${effect.pctMaxHp ? `${effect.pctMaxHp * 100}%生命上限` : ''}`
   if (effect.type === 'gainResonance') return `回复 ${effect.amount || 1} 共鸣指数`
-  if (effect.type === 'applyAnomaly' || effect.type === 'applyAnomalyStack') return `施加 ${effect.element || ''} 异常 ${effect.stacks || 1} 层`
-  return effect.type || ''
+  if (effect.type === 'applyAnomaly' || effect.type === 'applyAnomalyStack') {
+    return `施加 ${effect.element ? zhLabel('element', effect.element) : ''} 异常 ${effect.stacks || 1} 层`
+  }
+  return zhLabel('effectType', effect.type)
 }
 
 function sourceStatText(stat) {
@@ -3114,14 +3374,16 @@ function sourceStatText(stat) {
   if (typeof stat === 'string') return stat
   const kind = stat.kind || ''
   const value = stat.value
-  const op = stat.op === 'Pct' ? '%' : ''
-  return value == null ? kind : `${kind} ${value}${op}`.trim()
+  if (!kind) return value == null ? '' : String(value)
+  return zhFormat('statKind', kind, value)
 }
 
 function sourceWeaponTierText(tier = {}) {
   const parts = Object.entries(tier)
     .filter(([key]) => key !== 'rank')
-    .map(([key, value]) => `${key}=${typeof value === 'object' ? JSON.stringify(value) : value}`)
+    .map(([key, value]) => (typeof value === 'number'
+      ? zhFormat('weaponTier', key, value)
+      : `${zhLabel('weaponTier', key)} ${typeof value === 'object' ? JSON.stringify(value) : value}`))
   return parts.join('；') || '无说明'
 }
 
@@ -4220,7 +4482,7 @@ function renderPlainChat() {
   const html = state.plainChat.ui.map(item => {
     const whoHtml = item.role === 'user' ? '' : `<span class="who">${escapeHtml(item.who || 'LLM')}</span>`
     const body = item.text
-      ? (item.role === 'assistant' ? `<div class="chat-md">${renderMarkdown(item.text)}</div>` : escapeHtml(item.text))
+      ? (item.role === 'assistant' ? `<div class="chat-md">${renderMarkdown(item.text, { streaming: item.streaming === true })}</div>` : escapeHtml(item.text))
       : (item.streaming ? '<div class="chat-stream-placeholder">正在生成…</div>' : '')
     const cursor = item.streaming && item.text
       ? '<span class="chat-stream-cursor" aria-hidden="true"></span>'
@@ -4409,6 +4671,7 @@ async function init() {
     loadLLMFields()
     syncRolechatPlayerUI()
 
+    await loadLabelsAndCoverage()
     const characters = await api('/api/characters')
     state.characters = characters.characters || []
     populateCharacterSelect()
@@ -4575,11 +4838,24 @@ async function init() {
       drawAllScorePlots()
     })
     const initialTab = new URLSearchParams(location.search).get('tab')
-    if (['home', 'query', 'custom', 'rolechat', 'board', 'settings'].includes(initialTab)) activateTab(initialTab)
+    if (['home', 'query', 'custom', 'rolechat', 'plain', 'board', 'settings'].includes(initialTab)) activateTab(initialTab)
   } catch (error) {
     $('#character-detail').className = 'empty'
     $('#character-detail').textContent = `无法连接本地服务：${error.message}`
   }
+}
+
+// 本地自动化验收钩子（截图/冒烟脚本用；不含任何密钥或用户数据）。
+window.__DCCH_TEST__ = {
+  state,
+  activateTab,
+  loadCharacter,
+  renderMarkdown,
+  renderChat,
+  renderWorldChat,
+  renderPlainChat,
+  dsmlNormalize,
+  dsmlPlain,
 }
 
 init()

@@ -9,6 +9,7 @@ import {
   evaluateCharacter,
   evaluateAll,
   availableModes,
+  describeEffects,
   MODEL_INFO,
   REFERENCE_LEVEL,
 } from '../../dsh-balance-model/lib/model.js'
@@ -21,12 +22,21 @@ import {
   SKILL_SLOTS,
 } from '../../dsh-balance-model/lib/custom.js'
 import { parseCharacterText } from '../../dsh-balance-model/lib/importer.js'
+import {
+  labelElement,
+  labelWeaponType,
+  labelTable,
+  missingLabels,
+} from '../../dsh-balance-model/lib/zh-labels.js'
+import { CHARACTER_TAGS } from '../../dsh-balance-model/lib/tags.js'
+import { buildCoverageReport } from '../lib/coverage.mjs'
 import { validateLLM, llmParseCharacter, llmEvaluate, llmWorkspace } from '../lib/llm.mjs'
 import { roleChat, roleChatWithWebSearch } from '../lib/rolechat.mjs'
 import { buildWebSearchContext, supportsNativeWebSearch } from '../lib/websearch.mjs'
 
 const data = window.__WO_DATA__ || {}
 const nativeFetch = globalThis.fetch.bind(globalThis)
+const coverageSpec = window.__DCCH_COVERAGE__ || null
 const workspaceContext = window.__WO_WORKSPACE_CONTEXT__ || { version: '0', summary: '未找到上下文包', world: '', organizations: '', characters: '' }
 
 function mapById(items) {
@@ -126,11 +136,62 @@ function characterSkills(character, mode = '') {
   }))
 }
 
+function characterEidolons(character) {
+  return (character.eidolons || []).map((eidolon, index) => {
+    const summary = String(eidolon.description || '').replace(/\*\*/g, '').trim()
+    return {
+      rank: eidolon.rank ?? index + 1,
+      name: eidolon.name || `权阶 ${index + 1}`,
+      summary: (summary || describeEffects(eidolon.effects)).slice(0, 200),
+    }
+  })
+}
+
+/** 与 server.mjs 的 characterProfile 对齐：查询页人设区块（Android 离线版）。 */
+function characterProfile(character, model) {
+  const gear = gears.get(character.gearSet) || null
+  const tagIds = Array.isArray(character.tags) ? character.tags : []
+  const tags = tagIds.map(id => {
+    const meta = CHARACTER_TAGS.find(item => item.id === id)
+    return { id: String(id), description: meta?.description || '' }
+  })
+  const lore = character.lore && typeof character.lore === 'object' ? character.lore : {}
+  return {
+    status: 'implemented',
+    basic: {
+      title: character.title || '',
+      rarity: character.rarity || 0,
+      element: labelElement(character.element || (character.elements || [])[0] || ''),
+      weaponType: labelWeaponType(character.weaponType || ''),
+      path: character.path || '',
+      role: model.role || '',
+      faction: Array.isArray(character.faction) ? character.faction.join(' / ') : String(character.faction || ''),
+      birthday: character.birthday || '',
+      genderVariant: character.genderVariant || '',
+    },
+    tags,
+    lore: { ...lore },
+    eidolons: characterEidolons(character),
+    weapon: model.growth?.weapon || null,
+    gearSet: gear
+      ? {
+        id: gear.id,
+        name: gear.name || '',
+        rarity: gear.rarity || 0,
+        description: gear.description || '',
+        tiers: (gear.tiers || []).map(tier => ({ pieces: tier.pieces, description: tier.description || '' })),
+      }
+      : null,
+  }
+}
+
 function characterPayload(character, options = {}) {
   const model = evaluateCharacter(game, character, options)
   return {
     ...model,
     skills: characterSkills(character, model.mode),
+    eidolons: characterEidolons(character),
+    profile: characterProfile(character, model),
   }
 }
 
@@ -313,6 +374,13 @@ async function handleApi(url, init) {
         roles: ROLES, elements: ELEMENTS, weaponTypes: WEAPON_TYPES,
         skillTypes: SKILL_TYPES, skillSlots: SKILL_SLOTS,
       })
+    }
+    if (url.pathname === '/api/labels') {
+      return response({ ok: true, ...labelTable(), missing: missingLabels() })
+    }
+    if (url.pathname === '/api/coverage') {
+      const rows = [...characters.values()].filter(c => c && c.id && c.name)
+      return response({ ok: true, ...buildCoverageReport(coverageSpec, rows) })
     }
     if (url.pathname === '/api/characters') {
       const rows = evaluateAll(game)

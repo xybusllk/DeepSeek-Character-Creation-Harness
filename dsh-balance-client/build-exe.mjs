@@ -73,6 +73,8 @@ function buildRuntime() {
   copy(path.join(ROOT, 'public'), path.join(RUNTIME, 'public'))
   copy(path.join(ROOT, 'leaderboard.json'), path.join(RUNTIME, 'leaderboard.json'))
   copy(path.join(ROOT, 'workspace-context.json'), path.join(RUNTIME, 'workspace-context.json'))
+  // 角色覆盖清单（2.4.6）：打包后 /api/coverage 与查询区覆盖提示依赖它。
+  copy(path.join(ROOT, 'character-coverage.json'), path.join(RUNTIME, 'character-coverage.json'))
   copy(p('dsh-balance-model', 'lib'), path.join(RUNTIME, 'dsh-balance-model', 'lib'))
 
   for (const dir of ['characters', 'effects', 'weapons', 'gears', 'tables']) {

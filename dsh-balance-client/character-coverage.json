@@ -1,0 +1,59 @@
+{
+  "version": 4,
+  "updatedAt": "2026-12-11",
+  "rule": "正式覆盖纪律：已实装 13 + 已有完整档案的未实装 4（洛伦莎·维恩/霜序/卫暖/『K』）= 17 名，必须全部出现在查询区。作者新投的半成品（如沈砚）不进正式名单，先挂在「创作中」区，只展示档案摘要并标「半成品·作者创作中，数据不可用」；作者完成后再升级进正式区。每次 DCCH 更新必须把新增角色纳入查询区（正式或创作中），先改本清单再跑 npm run check:coverage。",
+  "implemented": [
+    { "id": "char-alice", "name": "爱丽丝" },
+    { "id": "char-belrand", "name": "贝尔兰德" },
+    { "id": "char-karni", "name": "卡尔尼菲琪亚" },
+    { "id": "char-lin-jingyuan", "name": "林靖远" },
+    { "id": "char-rolanda", "name": "罗兰达" },
+    { "id": "char-qianyu-jingxing", "name": "千语镜星" },
+    { "id": "char-qianyu-xingyao", "name": "千语星遥" },
+    { "id": "char-xingyao-star-oath", "name": "千语星遥·群星誓约" },
+    { "id": "char-xingyao-darknight", "name": "千语星遥·至暗长夜" },
+    { "id": "char-shouyueren", "name": "守约人" },
+    { "id": "char-valeria", "name": "瓦列里娅" },
+    { "id": "char-vera", "name": "薇拉·约克" },
+    { "id": "char-hoshimi-aino", "name": "星见爱乃" }
+  ],
+  "unimplemented": [
+    {
+      "id": "char-lorenza-venn",
+      "name": "洛伦莎·维恩",
+      "status": "未实装·仅设定",
+      "source": "新角色原始稿/洛伦莎·维恩-角色档案.md",
+      "note": "已有完整档案，尚未进入 data/characters；查询区只读占位，2.4.7 接入档案与人设卡。"
+    },
+    {
+      "id": "char-shuang-xu",
+      "name": "霜序",
+      "status": "未实装·仅设定",
+      "source": "新角色原始稿/霜序-角色档案.md",
+      "note": "已有完整档案，尚未进入 data/characters；查询区只读占位，2.4.7 接入档案与人设卡。"
+    },
+    {
+      "id": "char-wei-nuan",
+      "name": "卫暖",
+      "status": "未实装·仅设定",
+      "source": "新角色原始稿/卫暖-角色档案.md",
+      "note": "已有完整档案，尚未进入 data/characters；查询区只读占位，2.4.7 接入档案与人设卡。"
+    },
+    {
+      "id": "char-k",
+      "name": "『K』",
+      "status": "未实装·仅设定",
+      "source": "新角色原始稿/『K』-角色档案.md",
+      "note": "已有完整档案，尚未进入 data/characters；查询区只读占位，2.4.7 接入档案与人设卡。"
+    }
+  ],
+  "drafts": [
+    {
+      "id": "char-shen-yan",
+      "name": "沈砚",
+      "status": "创作中·半成品",
+      "source": "新角色原始稿/沈砚-角色档案.md",
+      "note": "作者创作中的半成品（缺大部分技能、专武裸数值、无生日）：只展示档案摘要，数据不可用；不计入正式覆盖名单，作者完成后升级进正式区。"
+    }
+  ]
+}

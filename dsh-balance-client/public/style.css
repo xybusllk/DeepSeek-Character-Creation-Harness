@@ -784,3 +784,12 @@ html[data-theme="dark"] .ask-dialog { background:var(--bg-elev); }
 @media (max-width:560px) {
   .ask-restore { right:12px; bottom:104px; max-width:78vw; }
 }
+
+/* ---- 2.4.6: ??????? / ????? / ???? ---- */
+.profile-block { display:flex; flex-direction:column; gap:8px; margin:8px 0 18px; }
+.persona-line { line-height:1.75; }
+.tag-list { display:flex; flex-wrap:wrap; gap:8px; }
+.tag-list .tag { padding:2px 10px; border-radius:999px; background:var(--bg-elev); border:1px solid var(--border); font-size:12px; }
+.profile-kv { margin-bottom:10px; }
+.unimplemented-card .hero { margin-bottom:12px; }
+.unimplemented-card .summary-box { margin-bottom:10px; }

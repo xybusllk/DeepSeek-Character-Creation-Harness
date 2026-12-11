@@ -4,7 +4,14 @@ import path from 'node:path'
 import { execFileSync } from 'node:child_process'
 import { fileURLToPath } from 'node:url'
 import { loadGame, listCharacters, findCharacter } from '../dsh-balance-model/lib/data.js'
-import { evaluateAll, evaluateCharacter, availableModes, MODEL_INFO, REFERENCE_LEVEL } from '../dsh-balance-model/lib/model.js'
+import { evaluateAll, evaluateCharacter, availableModes, describeEffects, MODEL_INFO, REFERENCE_LEVEL } from '../dsh-balance-model/lib/model.js'
+import {
+  labelElement,
+  labelWeaponType,
+  labelTable,
+  missingLabels,
+} from '../dsh-balance-model/lib/zh-labels.js'
+import { CHARACTER_TAGS } from '../dsh-balance-model/lib/tags.js'
 import {
   evaluateCustom,
   ROLES,
@@ -20,6 +27,7 @@ import { roleChat, roleChatWithWebSearch } from './lib/rolechat.mjs'
 import { buildWebSearchContext, supportsNativeWebSearch } from './lib/websearch.mjs'
 import * as workdir from './lib/workdir.mjs'
 import { configureWorlds, listWorlds, getWorld, importWorld, listCharacters as listWorldCharacters, getDraft, saveDraft, publishDraft, addCharacter } from './lib/worlds.mjs'
+import { buildCoverageReport } from './lib/coverage.mjs'
 
 const HERE = path.dirname(fileURLToPath(import.meta.url))
 const PUBLIC = path.join(HERE, 'public')
@@ -207,11 +215,75 @@ function characterSkills(character, mode = '') {
 }
 
 function characterEidolons(character) {
-  return (character.eidolons || []).map((eidolon, index) => ({
-    rank: eidolon.rank ?? index + 1,
-    name: eidolon.name || `权阶 ${index + 1}`,
-    summary: String(eidolon.description || '').replace(/\*\*/g, '').slice(0, 160),
-  }))
+  return (character.eidolons || []).map((eidolon, index) => {
+    const summary = String(eidolon.description || '').replace(/\*\*/g, '').trim()
+    return {
+      rank: eidolon.rank ?? index + 1,
+      name: eidolon.name || `权阶 ${index + 1}`,
+      summary: (summary || describeEffects(eidolon.effects)).slice(0, 200),
+    }
+  })
+}
+
+/**
+ * 查询页用的完整档案：基础档案 / 标签 / 剧情人设 / 技能组 / 权阶 / 专武 / 套装。
+ * 缺字段由前端显示「待补」，这里只负责把已有数据整理成展示形状（中文，无 ascii 键名）。
+ */
+function characterProfile(character, model) {
+  const weapon = game.weapon(character.signatureWeapon)
+  const gear = game.gear(character.gearSet)
+  const tagIds = Array.isArray(character.tags) ? character.tags : []
+  const tags = tagIds.map(id => {
+    const meta = CHARACTER_TAGS.find(item => item.id === id)
+    return { id: String(id), description: meta?.description || '' }
+  })
+  const lore = character.lore && typeof character.lore === 'object' ? character.lore : {}
+  return {
+    status: 'implemented',
+    basic: {
+      title: character.title || '',
+      rarity: character.rarity || 0,
+      element: labelElement(character.element || (character.elements || [])[0] || ''),
+      weaponType: labelWeaponType(character.weaponType || ''),
+      path: character.path || '',
+      role: model.role || '',
+      faction: Array.isArray(character.faction) ? character.faction.join(' / ') : String(character.faction || ''),
+      birthday: character.birthday || '',
+      genderVariant: character.genderVariant || '',
+    },
+    tags,
+    lore: { ...lore },
+    eidolons: characterEidolons(character),
+    weapon: model.growth?.weapon || (weapon ? { name: weapon.name || '' } : null),
+    gearSet: gear
+      ? {
+        id: gear.id,
+        name: gear.name || '',
+        rarity: gear.rarity || 0,
+        description: gear.description || '',
+        tiers: (gear.tiers || []).map(tier => ({ pieces: tier.pieces, description: tier.description || '' })),
+      }
+      : null,
+  }
+}
+
+/**
+ * 角色覆盖面自检：data/characters 必须与 character-coverage.json 的 implemented 一一对应，
+ * unimplemented 档案作为占位纳入查询区（不要求进 data）。
+ */
+const COVERAGE_FILE = path.join(HERE, 'character-coverage.json')
+
+function readCoverageSpec() {
+  try {
+    return JSON.parse(fs.readFileSync(COVERAGE_FILE, 'utf8').replace(/^\uFEFF/, ''))
+  } catch {
+    return null
+  }
+}
+
+function coverageReport() {
+  const spec = readCoverageSpec()
+  return buildCoverageReport(spec, listCharacters(game))
 }
 
 function characterPayload(character, options = {}) {
@@ -220,6 +292,7 @@ function characterPayload(character, options = {}) {
     ...model,
     skills: characterSkills(character, model.mode),
     eidolons: characterEidolons(character),
+    profile: characterProfile(character, model),
   }
 }
 
@@ -280,6 +353,16 @@ const server = http.createServer(async (req, res) => {
         skillTypes: SKILL_TYPES,
         skillSlots: SKILL_SLOTS,
       })
+    }
+    if (req.method === 'GET' && url.pathname === '/api/labels') {
+      return json(res, 200, {
+        ok: true,
+        ...labelTable(),
+        missing: missingLabels(),
+      })
+    }
+    if (req.method === 'GET' && url.pathname === '/api/coverage') {
+      return json(res, 200, { ok: true, ...coverageReport() })
     }
     if (req.method === 'GET' && url.pathname === '/api/characters') {
       const rows = evaluateAll(game)
@@ -688,6 +771,13 @@ const server = http.createServer(async (req, res) => {
 server.listen(PORT, '127.0.0.1', () => {
   console.log(`balance client: http://127.0.0.1:${PORT}`)
   console.log(`data: ${game.root}`)
+  const coverage = coverageReport()
+  if (coverage.ok) {
+    console.log(`character coverage: ${coverage.implemented.length} implemented + ${coverage.unimplemented.length} unimplemented = ${coverage.total}`)
+  } else {
+    console.error(`character coverage: FAIL (${coverage.errors.length} issues)`)
+    for (const error of coverage.errors) console.error(`  - ${error}`)
+  }
 })
 
 server.on('error', error => {

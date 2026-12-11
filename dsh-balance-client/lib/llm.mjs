@@ -6,6 +6,7 @@
  */
 
 import { tagCatalogText } from '../../dsh-balance-model/lib/tags.js'
+import { RULE as DSML_RULE, normalize as normalizeDsml } from '../public/dsml.js'
 
 function clamp(value, min, max) {
   return Math.max(min, Math.min(max, value))
@@ -57,7 +58,7 @@ export function cleanWorkspaceMessages(messages) {
 }
 
 function extractJson(content) {
-  const text = String(content || '').trim()
+  const text = String(normalizeDsml(content) || '').trim()
   const fenced = text.match(/```(?:json)?\s*([\s\S]*?)```/i)
   const candidate = fenced ? fenced[1] : text
   const start = candidate.indexOf('{')
@@ -81,6 +82,12 @@ function extractJson(content) {
       throw new Error(`LLM 返回的 JSON 不合法（${firstError.message}）：${slice.slice(0, 220)}`)
     }
   }
+}
+
+function normalizeAssistantMessage(message = {}) {
+  if (!message || typeof message !== 'object') return message
+  if (typeof message.content !== 'string') return message
+  return { ...message, content: normalizeDsml(message.content) }
 }
 
 async function chat(config, messages, { maxTokens = 4096 } = {}) {
@@ -566,7 +573,7 @@ ${JSON.stringify(input.reviewContext)}
         ...(finalize ? {} : { tools: activeTools, tool_choice: 'auto' }),
         ...reasoningFields(config),
         messages: [
-          { role: 'system', content: system },
+          { role: 'system', content: `${system}\n${DSML_RULE}` },
           { role: 'system', content: draftMessage },
           ...(reviewContext ? [{ role: 'system', content: reviewContext }] : []),
           ...messages,
@@ -591,7 +598,7 @@ ${JSON.stringify(input.reviewContext)}
   ) || 0
   return {
     ok: true,
-    message: data?.choices?.[0]?.message || { role: 'assistant', content: '' },
+    message: normalizeAssistantMessage(data?.choices?.[0]?.message || { role: 'assistant', content: '' }),
     reasoningContent: reasoningOf(data?.choices?.[0]?.message || {}),
     usage: {
       promptTokens,

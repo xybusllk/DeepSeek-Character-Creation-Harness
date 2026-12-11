@@ -1,4 +1,4 @@
-﻿/**
+/**
  * WaningOath character value model, v1.
  *
  * This is deliberately NOT a DPR calculator. It scores three axes:
@@ -11,6 +11,17 @@
  * It is a screening model; team context, rotations and actual enemy stats still
  * need Sim battle verification.
  */
+
+import {
+  formatEffectField,
+  formatStat,
+  formatStatKind,
+  formatWeaponTier,
+  labelEffectField,
+  labelEffectType,
+  labelElement,
+  labelWeaponTier,
+} from './zh-labels.js'
 
 const TARGET_GROUP = new Set(['partyAll', 'partyCharacters'])
 const TARGET_SINGLE_ALLY = new Set(['partyLowestHp', 'partySlot1', 'coopTarget'])
@@ -873,68 +884,50 @@ function shortText(value, length = 140) {
 function effectBrief(effect) {
   if (!effect || typeof effect !== 'object') return ''
   const type = effect.type || 'effect'
-  const statLabels = {
-    talentCap: '天赋上限',
-    summonBounceBonus: '召唤弹射',
-    skillLevel: '技能等级',
-    allElemConversion: '全元素转化',
-    gunslingerCrit: '火枪手暴击',
-    changeEnergyCost: '能量消耗变化',
-    secondUltimateUnconditionalValue: '二段终结技无条件值',
-    lightchaserDurationValue: '追光持续时间',
-    finalRandomHitsPerMark: '终幕每标记随机段数',
-    finalAlwaysApplyValue: '终幕必定触发',
-    healBonus: '治疗加成',
-    hp: '生命',
-    atk: '攻击',
-    def: '防御',
-    speed: '速度',
-    critRate: '暴击率',
-    critDmg: '暴击伤害',
-    damageReduction: '减伤',
-  }
-  const typeLabels = {
-    changeEnergyCost: '能量消耗变化',
-    summonBounceBonus: '召唤弹射',
-    modifyStat: '面板修正',
-  }
   if (type === 'modifyStat') {
     const key = String(effect.stat || '')
     const value = effect.value ?? effect.delta
-    return `${statLabels[key] || key} ${Number(value) > 0 ? '+' : ''}${value ?? ''}`.trim()
+    const cap = effect.cap != null ? `（上限 ${effect.cap}）` : ''
+    return `${formatStat(key, value)}${cap}`.trim()
   }
   const parts = []
   for (const key of ['value', 'delta', 'amount', 'stacks', 'duration', 'element', 'multiplier']) {
-    if (effect[key] != null && effect[key] !== '') parts.push(`${key}=${effect[key]}`)
+    if (effect[key] != null && effect[key] !== '') {
+      if (key === 'element') parts.push(`${labelEffectField(key)} ${labelElement(effect[key])}`)
+      else parts.push(formatEffectField(key, effect[key]))
+    }
   }
-  return `${typeLabels[type] || type}${parts.length ? ` ${parts.join(' ')}` : ''}`
+  return `${labelEffectType(type)}${parts.length ? `（${parts.join('，')}）` : ''}`
+  return `${labelEffectType(type)}${parts.length ? `（${parts.join('，')}）` : ''}`
 }
 
 function effectListBrief(effects) {
   return (effects || []).map(effectBrief).filter(Boolean).join(' / ')
 }
 
-const WEAPON_KEY_LABELS = {
-  energyOnHit: '命中回能',
-  critDmg: '暴击伤害',
-  critRateBonus: '暴击率',
-  critDmgBonus: '暴击伤害',
-  windDmgBonus: '风伤',
-  energyRegen: '充能效率',
-  healBonus: '治疗加成',
+/** 把效果节点列表转成中文简述（供查询页/人设页展示，不暴露 ascii 键名）。 */
+export function describeEffects(effects = []) {
+  return effectListBrief(effects)
+}
+
+/** 把专武覆写 tier 转成中文简述。 */
+export function describeWeaponTier(tier) {
+  return tierSummary(tier)
 }
 
 function tierSummary(tier) {
   if (!tier) return '无'
   const keys = Object.keys(tier).filter(key => key !== 'rank' && key !== 'description')
-  return keys.map(key => `${WEAPON_KEY_LABELS[key] || key} ${tier[key]}`).join(' / ') || (tier.description || '无')
+  return keys
+    .map(key => formatWeaponTier(key, tier[key]))
+    .join(' / ') || (tier.description || '无')
 }
 
 function growthDetails(game, character, eidolonRank, weaponRank) {
   const eidolons = (character.eidolons || []).map(eidolon => ({
     rank: n(eidolon.rank, 0),
     name: eidolon.name || `权阶 ${eidolon.rank}`,
-    summary: shortText(eidolon.description || effectListBrief(eidolon.effects) || '无文本，按效果节点计入'),
+    summary: shortText(eidolon.description || effectListBrief(eidolon.effects) || '待补（角色组补全中）'),
     enabled: n(eidolon.rank, 0) <= eidolonRank,
   }))
   const weapon = game.weapon(character.signatureWeapon)
@@ -943,8 +936,8 @@ function growthDetails(game, character, eidolonRank, weaponRank) {
   const weaponInfo = weapon ? {
     name: weapon.name,
     rank: weaponRank,
-    mainStat: weapon.mainStat ? `${weapon.mainStat.kind} ${weapon.mainStat.value}` : '无',
-    subStat: weapon.subStat ? `${weapon.subStat.kind} ${weapon.subStat.value}` : '无',
+    mainStat: weapon.mainStat ? formatStatKind(weapon.mainStat.kind, weapon.mainStat.value) : '无',
+    subStat: weapon.subStat ? formatStatKind(weapon.subStat.kind, weapon.subStat.value) : '无',
     tiers: tiers.map(tier => ({
       rank: n(tier.rank),
       summary: tierSummary(tier),

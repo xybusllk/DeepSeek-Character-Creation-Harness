@@ -38,6 +38,14 @@
   const ERROR_DOCS = 'https://api-docs.deepseek.com/zh-cn/quick_start/error_codes';
   const CONTEXT_WINDOW = 1_000_000;
 
+  // DSML 兜底：角色对话气泡是纯文本渲染，先把 DSML 转成可读纯文本再展示
+  // （模型不一定听话，展示层必须有兜底，绝不把裸标记交给用户）。
+  function dsmlPlainText(value) {
+    const api = window.DSML;
+    const text = String(value == null ? '' : value);
+    return api ? api.toPlainText(text) : text;
+  }
+
   const $ = (sel) => document.querySelector(sel);
   const el = (tag, cls, text) => {
     const node = document.createElement(tag);
@@ -713,7 +721,7 @@
         typing.appendChild(el('span'));
         speech.appendChild(typing);
       } else {
-        speech.textContent = stripMultiRoleMarkers(message.content);
+        speech.textContent = stripMultiRoleMarkers(dsmlPlainText(message.content));
       }
       bubble.appendChild(speech);
       wrap.appendChild(bubble);
@@ -736,7 +744,7 @@
     } else if (isUser) {
       bubble.appendChild(el('div', 'msg-speech', message.content));
     } else {
-      const parsed = parseAction(message.content);
+      const parsed = parseAction(dsmlPlainText(message.content));
       if (parsed.action) bubble.appendChild(el('div', 'msg-action', `（${parsed.action}）`));
       if (parsed.speech) bubble.appendChild(el('div', 'msg-speech', parsed.speech));
     }
@@ -775,7 +783,7 @@
     }
     const stack = el('div', 'multi-role-stack');
     const mainName = character.name || 'AI';
-    for (const segment of splitMultiRoleContent(message.content, mainName)) {
+    for (const segment of splitMultiRoleContent(dsmlPlainText(message.content), mainName)) {
       const row = el('div', 'multi-role-row' + (segment.speaker === mainName ? ' main' : ' side'));
       const avatar = el('div', 'msg-avatar');
       if (segment.speaker === mainName && character.image) {
@@ -825,7 +833,7 @@
     const maxWidth = document.createElement('div');
     chat.messages.forEach((msg, index) => {
       const wrap = el('div');
-      const segments = msg.role === 'assistant' ? splitMultiRoleContent(msg.content, c.name) : [];
+      const segments = msg.role === 'assistant' ? splitMultiRoleContent(dsmlPlainText(msg.content), c.name) : [];
       if (segments.length > 1 || (segments[0] && segments[0].speaker !== c.name)) appendMultiRoleMessage(wrap, msg, c, index);
       else appendMessage(wrap, msg, c, false, index);
       maxWidth.appendChild(wrap);
@@ -858,7 +866,7 @@
         details.hidden = true;
       }
     }
-    if (speech && message.content) speech.textContent = stripMultiRoleMarkers(message.content);
+    if (speech && message.content) speech.textContent = stripMultiRoleMarkers(dsmlPlainText(message.content));
     const box = $('#messages');
     if (box) box.scrollTop = box.scrollHeight;
   }

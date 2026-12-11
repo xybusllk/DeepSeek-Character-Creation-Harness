@@ -108,7 +108,7 @@
           <h1>从角色建立到角色对话</h1>
           <p>本地评估、LLM 共创、工作区文件工具、世界观选择、角色卡与沉浸式对话。</p>
           <div class="home-version-row">
-            <span class="version-pill">Harness <strong id="home-app-version">2.4.5</strong></span>
+            <span class="version-pill">Harness <strong id="home-app-version">2.4.6</strong></span>
             <span class="version-note">版本号按数字分段递增，不强制 1.9.9 → 2.0</span>
           </div>
           <div class="home-actions">
@@ -177,6 +177,7 @@
           <input id="character-search" class="search" placeholder="输入角色名过滤…">
         </div>
         <div id="character-detail" class="empty">选择角色后显示评分、代际、技能简评与充能。</div>
+        <p id="coverage-hint" class="hint">角色覆盖自检：加载中…</p>
         <div class="actions export-actions">
           <button id="export-character" class="btn ghost" type="button" disabled>导出 Markdown</button>
           <span id="export-character-status" class="hint"></span>
@@ -611,6 +612,7 @@
   </template>
 
   <script src="changelog.js"></script>
+  <script src="dsml-classic.js"></script>
   <script src="/app.js"></script>
 </body>
 </html>

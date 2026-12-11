@@ -6,6 +6,7 @@
  */
 
 import { supportsNativeWebSearch } from './websearch.mjs'
+import { RULE as DSML_RULE, normalize as normalizeDsml } from '../public/dsml.js'
 
 function endpointUrl(endpoint) {
   let base = String(endpoint || 'https://api.deepseek.com').trim().replace(/\/+$/, '')
@@ -28,9 +29,12 @@ export async function roleChat(body = {}, onEvent = () => {}) {
   const apiKey = String(body.apiKey || '').trim()
   if (!apiKey) throw new Error('RoleChat 尚未配置 API Key')
   const stream = body.stream === true
+  const rawMessages = Array.isArray(body.messages) ? body.messages : []
+  const hasRule = rawMessages.some(item => typeof item?.content === 'string' && item.content.includes('禁止使用 DSML'))
+  const messages = hasRule ? rawMessages : [{ role: 'system', content: DSML_RULE }, ...rawMessages]
   const payload = {
     model: String(body.model || 'deepseek-flash'),
-    messages: Array.isArray(body.messages) ? body.messages : [],
+    messages,
     temperature: Number(body.temperature) || 0.9,
     max_tokens: Number(body.max_tokens) || 1600,
     stream,
@@ -64,7 +68,7 @@ export async function roleChat(body = {}, onEvent = () => {}) {
       const message = data?.choices?.[0]?.message || {}
       const result = {
         ok: true,
-        content: String(message.content || ''),
+        content: normalizeDsml(String(message.content || '')),
         reasoning: String(message.reasoning_content || message.reasoning || ''),
         toolCalls: Array.isArray(message.tool_calls) ? message.tool_calls : [],
         usage: usageOf(data?.usage),
@@ -114,7 +118,7 @@ export async function roleChat(body = {}, onEvent = () => {}) {
       }
     }
     if (buffer.trim()) handle(buffer)
-    const result = { ok: true, content, reasoning, usage: usageOf(usage), finishReason }
+    const result = { ok: true, content: normalizeDsml(content), reasoning, usage: usageOf(usage), finishReason }
     onEvent({ type: 'done', ...result })
     return result
   } catch (error) {

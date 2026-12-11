@@ -4,6 +4,7 @@ import {
   cleanWorkspaceMessages,
 } from './llm.mjs'
 import { tagCatalogText } from '../../dsh-balance-model/lib/tags.js'
+import { RULE as DSML_RULE, normalize as normalizeDsml } from '../public/dsml.js'
 
 const WORKSPACE_TOOLS = [
   {
@@ -354,7 +355,8 @@ function workspaceReviewText(input) {
 
 function workspaceMessages(input, finalize = false) {
   const messages = cleanWorkspaceMessages(input.messages)
-  const system = workspaceSystemText(input, finalize)
+  // DSML 约束：模型不一定听话，展示层/服务端另有两道清洗兜底。
+  const system = `${workspaceSystemText(input, finalize)}\n${DSML_RULE}`
   if (input.mode === 'card') {
     return [
       { role: 'system', content: system },
@@ -530,7 +532,7 @@ export async function llmWorkspaceStream(raw = {}, input = {}, onEvent = () => {
       .filter(call => call.function.name)
     const message = {
       role: 'assistant',
-      content: content || null,
+      content: normalizeDsml(content) || null,
       ...(calls.length > 0 ? { tool_calls: calls } : {}),
     }
     const result = {
