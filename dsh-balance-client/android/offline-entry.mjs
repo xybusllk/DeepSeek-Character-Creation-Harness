@@ -29,6 +29,7 @@ import {
   missingLabels,
 } from '../../dsh-balance-model/lib/zh-labels.js'
 import { CHARACTER_TAGS } from '../../dsh-balance-model/lib/tags.js'
+import { KNOWN_TAGS, splitKnownTags, tagDescription } from '../lib/tags.mjs'
 import { buildCoverageReport } from '../lib/coverage.mjs'
 import { validateLLM, llmParseCharacter, llmEvaluate, llmWorkspace } from '../lib/llm.mjs'
 import { roleChat, roleChatWithWebSearch } from '../lib/rolechat.mjs'
@@ -167,7 +168,11 @@ function characterProfile(character, model) {
   const lore = character.lore && typeof character.lore === 'object' ? character.lore : {}
   return {
     status: 'implemented',
-    persona: personasById.get(character.id) || null,
+    persona: personasById.get(character.id)
+      ? { ...personasById.get(character.id), tagDisplay: splitKnownTags(personasById.get(character.id).tags || []) }
+      : null,
+    tagDisplay: splitKnownTags(tagIds),
+    unknownTags: splitKnownTags(tagIds).unknown,
     basic: {
       title: character.title || '',
       rarity: character.rarity || 0,
@@ -385,19 +390,35 @@ async function handleApi(url, init) {
         skillTypes: SKILL_TYPES, skillSlots: SKILL_SLOTS,
       })
     }
+    if (url.pathname === '/api/tags') {
+      return response({ ok: true, tags: CHARACTER_TAGS, catalogSize: KNOWN_TAGS.length })
+    }
     if (url.pathname === '/api/labels') {
       return response({ ok: true, ...labelTable(), missing: missingLabels() })
     }
     if (url.pathname === '/api/coverage') {
       const rows = [...characters.values()].filter(c => c && c.id && c.name)
       const report = buildCoverageReport(coverageSpec, rows)
-      const enrich = item => ({
-        ...item,
-        persona: personasById.get(item.id) || null,
-        pending: pendingCharsById.get(item.id) || null,
-      })
+      const enrich = item => {
+        const persona = personasById.get(item.id) || null
+        return {
+          ...item,
+          persona: persona ? { ...persona, tagDisplay: splitKnownTags(persona.tags || []) } : null,
+          pending: pendingCharsById.get(item.id) || null,
+        }
+      }
       report.unimplemented = (report.unimplemented || []).map(enrich)
       report.drafts = (report.drafts || []).map(enrich)
+      const nonTags = new Set()
+      for (const item of personasById.values()) {
+        for (const tag of splitKnownTags(item.tags || []).unknown) nonTags.add(tag)
+      }
+      report.tagCheck = {
+        ok: true,
+        source: 'dsh-balance-model/lib/tags.js（创作工作区选项）',
+        catalogSize: KNOWN_TAGS.length,
+        nonTagTexts: [...nonTags].sort((a, b) => a.localeCompare(b, 'zh-CN')),
+      }
       return response({ ok: true, ...report })
     }
     if (url.pathname === '/api/characters') {

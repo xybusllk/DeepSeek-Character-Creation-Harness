@@ -61,6 +61,7 @@ const state = {
   customMatrix: null,
   labels: null,
   coverage: null,
+  tagCatalog: null,
   // 纯聊天页：不读草稿、不碰工作目录、不注入世界观。
   plainChat: {
     messages: [],
@@ -231,6 +232,55 @@ function zhFormat(kind, key, value) {
 
 function missingText(label = '待补') {
   return `<span class="muted">${escapeHtml(label)}</span>`
+}
+
+/** 角色标签唯一真源：优先用 /api/tags（tags.js），静态副本仅作离线兜底。 */
+function tagCatalog() {
+  return Array.isArray(state.tagCatalog) && state.tagCatalog.length ? state.tagCatalog : CHARACTER_TAGS
+}
+
+function tagKnownIds() {
+  return new Set(tagCatalog().map(tag => String(tag.id)))
+}
+
+/** 把任意标签列表拆成工作区可选项与非标签文字（不得把后者当 chip）。 */
+function splitTagList(tags) {
+  const knownIds = tagKnownIds()
+  const known = []
+  const unknown = []
+  const seen = new Set()
+  for (const raw of Array.isArray(tags) ? tags : []) {
+    const id = typeof raw === 'string' ? raw : raw && raw.id
+    const value = String(id == null ? '' : id).trim()
+    if (!value || seen.has(value)) continue
+    seen.add(value)
+    if (knownIds.has(value)) known.push(value)
+    else unknown.push(value)
+  }
+  return { known, unknown }
+}
+
+async function loadTagCatalog() {
+  try {
+    const data = await api('/api/tags')
+    const tags = Array.isArray(data?.tags) ? data.tags.filter(tag => tag && tag.id) : []
+    if (tags.length) state.tagCatalog = tags
+  } catch (error) {
+    console.warn('[tags] 载入失败，使用静态兜底副本', error)
+  }
+}
+
+function tagChipHtml(tags) {
+  return tags.map(tag => {
+    const id = typeof tag === 'string' ? tag : tag.id
+    const description = typeof tag === 'string' ? '' : (tag.description || '')
+    return `<span class="tag" title="${escapeHtml(description)}">${escapeHtml(id)}</span>`
+  }).join('')
+}
+
+function unknownTagsHtml(unknown) {
+  if (!unknown || !unknown.length) return ''
+  return `<div class="persona-line muted"><strong>其他/待登记（非标签）</strong>：${unknown.map(escapeHtml).join('、')}</div>`
 }
 
 function fillSelect(select, values, { valueKey = null, labelKey = null, placeholder = '' } = {}) {
@@ -587,14 +637,13 @@ function profileSections(character) {
   const profile = character.profile
   if (!profile) return ''
   const basicRows = basicProfileRows(profile).map(([label, value]) => `<div><span>${escapeHtml(label)}</span><span>${value ? escapeHtml(String(value)) : missingText()}</span></div>`).join('')
-  const personaTags = Array.isArray(profile.persona?.tags) ? profile.persona.tags.filter(Boolean) : []
-  const tags = personaTags.length ? personaTags : (Array.isArray(profile.tags) ? profile.tags.filter(tag => tag && tag.id) : [])
-  const tagHtml = tags.length
-    ? `<div class="tag-list">${tags.map(tag => {
-      if (typeof tag === 'string') return `<span class="tag">${escapeHtml(tag)}</span>`
-      return `<span class="tag" title="${escapeHtml(tag.description || '')}">${escapeHtml(tag.id)}</span>`
-    }).join('')}</div>`
-    : missingText()
+  const personaDisplay = profile.persona?.tagDisplay || splitTagList(profile.persona?.tags)
+  const dataDisplay = profile.tagDisplay || splitTagList((profile.tags || []).map(tag => tag && tag.id !== undefined ? tag.id : tag))
+  const knownTags = [...new Set([...dataDisplay.known, ...personaDisplay.known])]
+  const unknownTags = [...new Set([...dataDisplay.unknown, ...personaDisplay.unknown])]
+  const tagHtml = knownTags.length
+    ? `<div class="tag-list">${tagChipHtml(knownTags)}</div>${unknownTagsHtml(unknownTags)}`
+    : `${missingText()}<div class="hint">工作区标签选项里没有该角色的标签；下列自由描述已归入「其他/待登记」。</div>${unknownTagsHtml(unknownTags)}`
   const loreHtml = loreRows(profile).map(([label, value]) => `<div class="persona-line"><strong>${escapeHtml(label)}</strong>：${value ? escapeHtml(value) : missingText()}</div>`).join('')
   const pendingItems = personaList(profile.persona?.pending)
   const sources = personaList(profile.persona?.sources)
@@ -1287,10 +1336,10 @@ function renderUnimplementedCharacter(entry, options = {}) {
     ]
   })()
   const basicHtml = basicRows.map(([label, value]) => `<div><span>${escapeHtml(label)}</span><span>${value ? escapeHtml(String(value)) : missingText()}</span></div>`).join('')
-  const tags = Array.isArray(persona?.tags) ? persona.tags.filter(Boolean) : []
-  const tagHtml = tags.length
-    ? `<div class="tag-list">${tags.map(tag => `<span class="tag">${escapeHtml(tag)}</span>`).join('')}</div>`
-    : missingText()
+  const personaTagDisplay = persona?.tagDisplay || splitTagList(persona?.tags)
+  const tagHtml = personaTagDisplay.known.length
+    ? `<div class="tag-list">${tagChipHtml(personaTagDisplay.known)}</div>${unknownTagsHtml(personaTagDisplay.unknown)}`
+    : `${missingText()}<div class="hint">工作区标签选项里没有该角色的标签；自由描述归入「其他/待登记」。</div>${unknownTagsHtml(personaTagDisplay.unknown)}`
   const loreHtml = loreRows(profileLike).map(([label, value]) => `<div class="persona-line"><strong>${escapeHtml(label)}</strong>：${value ? escapeHtml(value) : missingText()}</div>`).join('')
   const skillLine = pending?.skills
     ? `<div class="growth-line">技能组：${escapeHtml(String(pending.skills.count))} 个已登记 · ${escapeHtml(pending.skills.note || '数值转写待 M2')}</div>`
@@ -1347,7 +1396,11 @@ async function loadLabelsAndCoverage() {
         hint.textContent = '角色覆盖自检：读取失败（/api/coverage）'
       } else if (coverage.ok) {
         const drafts = Array.isArray(coverage.drafts) ? coverage.drafts.length : 0
-        hint.textContent = `角色覆盖自检 PASS：${coverage.implemented.length} 实装 + ${coverage.unimplemented.length} 未实装 = ${coverage.total} 名正式覆盖${drafts ? `（另有 ${drafts} 名创作中草稿，不计入）` : ''}${coverage.updatedAt ? ` · ${coverage.updatedAt}` : ''}`
+        const tagCheck = coverage.tagCheck || null
+        const tagText = tagCheck
+          ? ` · 标签自检 PASS（工作区 ${tagCheck.catalogSize} 条；${tagCheck.nonTagTexts.length} 个非标签文字归入待登记）`
+          : ''
+        hint.textContent = `角色覆盖自检 PASS：${coverage.implemented.length} 实装 + ${coverage.unimplemented.length} 未实装 = ${coverage.total} 名正式覆盖${drafts ? `（另有 ${drafts} 名创作中草稿，不计入）` : ''}${coverage.updatedAt ? ` · ${coverage.updatedAt}` : ''}${tagText}`
       } else {
         hint.textContent = `角色覆盖自检 FAIL（${coverage.errors.length} 项）：${coverage.errors.join('；')}`
       }
@@ -1767,11 +1820,11 @@ function renderCharacterTags(selected = []) {
   if (!host) return
   const ids = normalizeTagList(selected)
   const checked = new Set(ids)
-  const known = new Set(CHARACTER_TAGS.map(tag => tag.id))
+  const known = new Set(tagCatalog().map(tag => tag.id))
   // 未登记的标签不要静默丢掉：LLM 给出新标签时把它补在最后并默认勾选，
   // 否则作者会看到"模型说改了、界面里却没有"。
   const extra = ids.filter(id => !known.has(id))
-  host.innerHTML = CHARACTER_TAGS.map(tag => `<label class="tag-choice" title="${escapeHtml(tag.description)}">
+  host.innerHTML = tagCatalog().map(tag => `<label class="tag-choice" title="${escapeHtml(tag.description)}">
     <input type="checkbox" value="${escapeHtml(tag.id)}"${checked.has(tag.id) ? ' checked' : ''}>
     <span class="tag-copy"><strong>${escapeHtml(tag.id)}</strong><small>${escapeHtml(tag.description)}</small></span>
   </label>`).join('') + extra.map(id => `<label class="tag-choice" title="未登记的标签（可保留或删掉）">
@@ -3048,7 +3101,7 @@ async function executeWorkspaceTool(call) {
       // 带上可用标签清单：模型不需要猜标签 id，也就不会写出一堆未登记标签。
       toolResult = {
         ...readCustomForm(),
-        availableTags: CHARACTER_TAGS.map(tag => ({ id: tag.id, description: tag.description })),
+        availableTags: tagCatalog().map(tag => ({ id: tag.id, description: tag.description })),
         availableSkillSlots: currentSkillSlots(),
         inherentSkillSlots: INHERENT_SLOTS,
         availableRarities: [5, 4, 3],
@@ -4115,7 +4168,7 @@ function buildEvaluationMarkdown(character) {
     lines.push('## 角色标签')
     lines.push('')
     for (const tagId of character.tags) {
-      const meta = CHARACTER_TAGS.find(tag => tag.id === tagId)
+      const meta = tagCatalog().find(tag => tag.id === tagId)
       lines.push(`- **${mdBlock(tagId)}**：${mdBlock(meta?.description || '')}`)
     }
     lines.push('')
@@ -4342,7 +4395,7 @@ function buildCharacterProfileMarkdown(draft) {
     lines.push('## 角色标签')
     lines.push('')
     for (const tagId of draft.tags) {
-      const meta = CHARACTER_TAGS.find(tag => tag.id === tagId)
+      const meta = tagCatalog().find(tag => tag.id === tagId)
       lines.push(`- **${mdBlock(tagId)}**：${mdBlock(meta?.description || '')}`)
     }
     lines.push('')
@@ -4765,6 +4818,9 @@ async function init() {
     if (initialParams.get('theme') === 'dark') document.documentElement.dataset.theme = 'dark'
     if (initialParams.get('theme') === 'light') delete document.documentElement.dataset.theme
     state.presets = await api('/api/presets')
+    // 标签/中译/覆盖是界面渲染依赖的数据，先取到再初始化表单（静态副本仅兜底）。
+    await loadTagCatalog()
+    await loadLabelsAndCoverage()
     fillPresetSelects()
     populateBuildSelect()
     initCustomForm()
@@ -4777,7 +4833,6 @@ async function init() {
     loadLLMFields()
     syncRolechatPlayerUI()
 
-    await loadLabelsAndCoverage()
     const characters = await api('/api/characters')
     state.characters = characters.characters || []
     populateCharacterSelect()

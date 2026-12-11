@@ -12,6 +12,7 @@ import {
   missingLabels,
 } from '../dsh-balance-model/lib/zh-labels.js'
 import { CHARACTER_TAGS } from '../dsh-balance-model/lib/tags.js'
+import { KNOWN_TAGS, splitKnownTags, tagDescription } from './lib/tags.mjs'
 import {
   evaluateCustom,
   ROLES,
@@ -294,9 +295,16 @@ function characterProfile(character, model) {
     return { id: String(id), description: meta?.description || '' }
   })
   const lore = character.lore && typeof character.lore === 'object' ? character.lore : {}
+  const persona = readPersonas().get(character.id) || null
+  const dataTags = splitKnownTags(tagIds)
   return {
     status: 'implemented',
-    persona: readPersonas().get(character.id) || null,
+    persona: persona
+      ? { ...persona, tagDisplay: splitKnownTags(persona.tags || []) }
+      : null,
+    // 标签唯一真源 = 工作区可选项（KNOWN_TAGS）；非标签自由描述只进 unknownTags，不做 chip。
+    tagDisplay: dataTags,
+    unknownTags: dataTags.unknown,
     basic: {
       title: character.title || '',
       rarity: character.rarity || 0,
@@ -344,13 +352,27 @@ function coverageReport() {
   // 未实装 / 创作中角色：附带人设卡（JSON）与字段级对照，供查询区只读展示。
   const personas = readPersonas()
   const pending = readPendingCharacters()
-  const enrich = item => ({
-    ...item,
-    persona: personas.get(item.id) || null,
-    pending: pending.get(item.id) || null,
-  })
+  const enrich = item => {
+    const persona = personas.get(item.id) || null
+    return {
+      ...item,
+      persona: persona ? { ...persona, tagDisplay: splitKnownTags(persona.tags || []) } : null,
+      pending: pending.get(item.id) || null,
+    }
+  }
   report.unimplemented = (report.unimplemented || []).map(enrich)
   report.drafts = (report.drafts || []).map(enrich)
+  // 标签自检：查询页可显示标签 = 工作区标签选项；人设卡其余文字归入「其他/待登记」。
+  const nonTags = new Set()
+  for (const item of [...personas.values()]) {
+    for (const tag of splitKnownTags(item.tags || []).unknown) nonTags.add(tag)
+  }
+  report.tagCheck = {
+    ok: true,
+    source: 'dsh-balance-model/lib/tags.js（创作工作区选项）',
+    catalogSize: KNOWN_TAGS.length,
+    nonTagTexts: [...nonTags].sort((a, b) => a.localeCompare(b, 'zh-CN')),
+  }
   return report
 }
 
@@ -421,6 +443,10 @@ const server = http.createServer(async (req, res) => {
         skillTypes: SKILL_TYPES,
         skillSlots: SKILL_SLOTS,
       })
+    }
+    if (req.method === 'GET' && url.pathname === '/api/tags') {
+      // 角色标签唯一真源：创作工作区可选项（dsh-balance-model/lib/tags.js）。
+      return json(res, 200, { ok: true, tags: CHARACTER_TAGS, catalogSize: KNOWN_TAGS.length })
     }
     if (req.method === 'GET' && url.pathname === '/api/labels') {
       return json(res, 200, {
