@@ -5,15 +5,34 @@ import { spawnSync } from 'node:child_process'
 
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)))
 const GAME = path.resolve(ROOT, '..')
+const DEBUG_SIGN = process.argv.includes('--debug-sign') || process.env.DCCH_ANDROID_DEBUG_SIGN === '1'
 const MD_VIEWER = process.env.MD_VIEWER_ROOT || path.join(GAME, '.tools', 'md-viewer')
 const ANDROID_TOOLCHAIN = process.env.ANDROID_TOOLCHAIN || path.join(MD_VIEWER, '.toolchain')
-const ANDROID_KEYSTORE = process.env.ANDROID_KEYSTORE || path.join(ANDROID_TOOLCHAIN, 'release.keystore')
-const KS_ALIAS = process.env.ANDROID_KS_ALIAS || ''
-const KS_PASS = process.env.ANDROID_KS_PASS || ''
-const KEY_PASS = process.env.ANDROID_KEY_PASS || ''
 if (!fs.existsSync(MD_VIEWER)) throw new Error('缺少外部构建工具：请设置 MD_VIEWER_ROOT 指向包含 Electron 与 Android 工具链的目录')
-if (!ANDROID_KEYSTORE || !fs.existsSync(ANDROID_KEYSTORE)) throw new Error('缺少 Android 签名文件：请设置 ANDROID_KEYSTORE')
-if (!KS_ALIAS || !KS_PASS || !KEY_PASS) throw new Error('缺少 Android 签名配置：请设置 ANDROID_KS_ALIAS / ANDROID_KS_PASS / ANDROID_KEY_PASS')
+
+// 签名：优先用作者提供的正式签名环境变量；缺失时按任务约定允许 --debug-sign 出可安装的 debug 包。
+// 不猜正式签名口令，也不擅自用工具链里其它项目的 release.keystore 给 DCCH 签名。
+let ANDROID_KEYSTORE = process.env.ANDROID_KEYSTORE || ''
+let KS_ALIAS = process.env.ANDROID_KS_ALIAS || ''
+let KS_PASS = process.env.ANDROID_KS_PASS || ''
+let KEY_PASS = process.env.ANDROID_KEY_PASS || ''
+if (DEBUG_SIGN) {
+  ANDROID_KEYSTORE = process.env.ANDROID_DEBUG_KEYSTORE || path.join(ANDROID_TOOLCHAIN, 'debug.keystore')
+  KS_ALIAS = 'androiddebugkey'
+  KS_PASS = 'android'
+  KEY_PASS = 'android'
+  if (!fs.existsSync(ANDROID_KEYSTORE)) throw new Error(`缺少 debug 签名文件：${ANDROID_KEYSTORE}`)
+  console.warn('[build-android] ⚠️ 使用 DEBUG 签名（androiddebugkey/android），仅供安装验证，不可用于正式分发/更新')
+} else {
+  const missing = []
+  if (!ANDROID_KEYSTORE || !fs.existsSync(ANDROID_KEYSTORE)) missing.push('ANDROID_KEYSTORE')
+  if (!KS_ALIAS) missing.push('ANDROID_KS_ALIAS')
+  if (!KS_PASS) missing.push('ANDROID_KS_PASS')
+  if (!KEY_PASS) missing.push('ANDROID_KEY_PASS')
+  if (missing.length) {
+    throw new Error(`缺少正式签名配置：${missing.join(', ')}；若只想先出可安装包，请加 --debug-sign（debug 签名）`)
+  }
+}
 const ANDROID = path.join(ROOT, 'android')
 const SRC = path.join(ANDROID, 'app', 'src', 'main')
 const ASSETS = path.join(SRC, 'assets')
@@ -133,7 +152,8 @@ function stageProject() {
 }
 
 function buildApk() {
-  const outName = `DeepSeekCharacterCreationHarness-${VERSION}-android.apk`
+  const suffix = DEBUG_SIGN ? 'debug' : 'android'
+  const outName = `DeepSeekCharacterCreationHarness-${VERSION}-${suffix}.apk`
   fs.mkdirSync(RELEASE, { recursive: true })
   const args = [
     '-NoProfile', '-ExecutionPolicy', 'Bypass',
