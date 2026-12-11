@@ -28,7 +28,8 @@
 
 const RULE = [
   '【输出格式】只输出 Markdown 或纯文本。禁止使用 DSML（DeepSeek Markup Language）标记，',
-  '例如 <dsml:...>、<|dsml...|>、<｜...｜> 等自定义标签；也不要给正文套自定义 XML/HTML 包装。',
+  '例如 <dsml:...>、<｜DSML｜...>、<|dsml...|>、<｜...｜> 等自定义标签；也不要给正文套自定义 XML/HTML 包装。',
+  '需要调用工具时，必须走 API 的 tool_calls 通道，不要把 DSML 工具调用块写进正文。',
   '结构化内容用 Markdown 表格、列表或代码块表达；多角色对话直接用「角色名：台词」或 [[角色名]] 前缀分段。',
 ].join('')
 
@@ -52,7 +53,7 @@ function containsDsml(text) {
 
 const VOID_TAGS = new Set(['hr', 'separator', 'divider', 'br', 'break', 'newline'])
 
-const TOOL_TAGS = new Set(['tool', 'toolcall', 'tool_call', 'invoke', 'function', 'function_call', 'functioncall'])
+const TOOL_TAGS = new Set(['tool', 'toolcall', 'tool_call', 'tool_calls', 'toolcalls', 'invoke', 'function', 'function_call', 'functioncall', 'function_calls'])
 const THINK_TAGS = new Set(['thinking', 'reasoning', 'analysis', 'thought', 'reflect', 'reflection'])
 const CHARACTER_TAGS = new Set(['character', 'role', 'speaker', 'persona', 'segment', 'turn'])
 const CARD_TAGS = new Set(['card', 'section', 'block', 'panel', 'box', 'group', 'container'])
@@ -92,6 +93,15 @@ function parseAttrs(raw) {
 /** 把各种令牌写法统一成 `<dsml:name attrs>…</dsml:name>`。 */
 function canonicalizeTokens(text) {
   let out = text
+  // DeepSeek V4 / V4.1 原生 DSML 工具调用标记：
+  //   <｜DSML｜tool_calls> … </｜DSML｜tool_calls>
+  //   <｜DSML｜invoke name="x"> … </｜DSML｜invoke>
+  //   <｜DSML｜parameter name="city" string="true">杭州</｜DSML｜parameter>
+  // 也兼容部分客户端/网关回吐的 <||DSML||...> 双竖线与紧凑无换行写法。
+  out = out.replace(/<(\/?)[｜|]{1,2}\s*DSML\s*[｜|]{1,2}\s*([A-Za-z0-9_-]+)((?:[^>"']|"[^"]*"|'[^']*')*?)\s*>/gi,
+    (_whole, closing, name, attrs) => `<${closing ? '/' : ''}dsml:${name}${attrs}>`)
+  // DeepSeek V4 的 <think>…</think> 思考块（部分网关以纯文本形式回吐）。
+  out = out.replace(/<think>/gi, '<dsml:thinking>').replace(/<\/think>/gi, '</dsml:thinking>')
   // 全角 / 半角竖线令牌：<｜name｜> 或 <|name|>，允许 / 前缀表示闭合。
   out = out.replace(/<[｜|]\s*(\/?)\s*([^｜|<>]+?)\s*[｜|]>/g, (whole, close, rawName) => {
     const name = rawName.replace(/[▁\s]+/g, '_').trim()
@@ -272,11 +282,18 @@ function renderNode(node, ctx = {}) {
   if (THINK_TAGS.has(name)) {
     return quoteBlock(inner.trim(), '思考')
   }
+  if (name === 'tool_calls' || name === 'toolcalls' || name === 'function_calls') {
+    const body = children.trim()
+    return body ? `\n\n**工具调用**\n\n${body}\n\n` : ''
+  }
   if (TOOL_TAGS.has(name)) {
     const toolName = pickAttr(attrs, ATTR_ALIAS.name)
     const label = toolName ? `工具调用：${toolName}` : '工具调用'
-    const pretty = jsonBlockIfPossible(inner)
-    return `\n\n**${label}**\n${pretty || fence(inner, 'json')}\n`
+    const hasElementChildren = (node.children || []).some(child => child.type === 'element')
+    const body = hasElementChildren
+      ? children.trim()
+      : (jsonBlockIfPossible(inner).trim() || fence(inner, 'json').trim())
+    return `\n\n**${label}**\n${body}\n\n`
   }
   if (CHARACTER_TAGS.has(name)) {
     const who = pickAttr(attrs, ATTR_ALIAS.name)

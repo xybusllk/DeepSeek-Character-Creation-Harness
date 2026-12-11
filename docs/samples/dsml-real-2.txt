@@ -1,0 +1,65 @@
+# DeepSeek raw response sample (DSML probe)
+# capturedAt: 2026-12-11T14:30:04.124Z
+# model: deepseek-flash
+# promptMode: explicit
+# httpStatus: 200
+# usage: prompt=358 completion=51 total=409
+# dsmlTokenCount: 0
+# thinkTagCount: 0
+# contentHasToolCallsField: true
+# durationMs: 1511
+
+## raw response (sanitized)
+{
+  "id": "958de432-aa33-4313-a108-574f87e2fdab",
+  "object": "chat.completion",
+  "created": 1796999404,
+  "model": "deepseek-flash",
+  "choices": [
+    {
+      "index": 0,
+      "message": {
+        "role": "assistant",
+        "content": "",
+        "reasoning_content": "The user wants weather in Hangzhou. Call the tool.",
+        "tool_calls": [
+          {
+            "index": 0,
+            "id": "call_00_rkyPbkySA9er2ZVuaD8X2033",
+            "type": "function",
+            "function": {
+              "name": "get_weather",
+              "arguments": "{\"city\": \"杭州\"}"
+            }
+          }
+        ]
+      },
+      "logprobs": null,
+      "finish_reason": "tool_calls"
+    }
+  ],
+  "usage": {
+    "prompt_tokens": 358,
+    "completion_tokens": 51,
+    "total_tokens": 409,
+    "prompt_tokens_details": {
+      "cached_tokens": 0
+    },
+    "completion_tokens_details": {
+      "reasoning_tokens": 12
+    },
+    "prompt_cache_hit_tokens": 0,
+    "prompt_cache_miss_tokens": 358
+  },
+  "system_fingerprint": "bc19ba97cbe016479903222bb1578db6"
+}
+
+## assistant content
+```
+
+```
+
+## assistant reasoning_content
+```
+The user wants weather in Hangzhou. Call the tool.
+```

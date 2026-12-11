@@ -163,6 +163,74 @@ check('所有构造样本跑完后不残留标记', () => {
   }
 })
 
+check('DeepSeek V4 原生 DSML 工具调用（换行写法）', () => {
+  const sample = [
+    '<think>用户要查杭州天气，需要调用 get_weather。</think>',
+    '<｜DSML｜tool_calls>',
+    '<｜DSML｜invoke name="get_weather">',
+    '<｜DSML｜parameter name="city" string="true">杭州</｜DSML｜parameter>',
+    '</｜DSML｜invoke>',
+    '</｜DSML｜tool_calls>',
+  ].join('\n')
+  const out = normalize(sample)
+  assert.match(out, /思考/)
+  assert.match(out, /工具调用/)
+  assert.match(out, /get_weather/)
+  assert.match(out, /city/)
+  assert.match(out, /杭州/)
+  assertClean(out)
+})
+
+check('DeepSeek V4 原生 DSML 工具调用（紧凑无换行）', () => {
+  const sample = '<｜DSML｜tool_calls><｜DSML｜invoke name="get_weather"><｜DSML｜parameter name="city" string="true">杭州</｜DSML｜parameter></｜DSML｜invoke></｜DSML｜tool_calls>'
+  const out = normalize(sample)
+  assert.match(out, /get_weather/)
+  assert.match(out, /杭州/)
+  assertClean(out)
+})
+
+check('DeepSeek V4 DSML 双竖线变体 <||DSML||…>', () => {
+  const sample = '<||DSML||tool_calls><||DSML||invoke name="get_weather"><||DSML||parameter name="city" string="true">杭州</||DSML||parameter></||DSML||invoke></||DSML||tool_calls>'
+  const out = normalize(sample)
+  assert.match(out, /get_weather/)
+  assert.match(out, /杭州/)
+  assertClean(out)
+})
+
+check('工具调用后的正文保留', () => {
+  const sample = '<｜DSML｜tool_calls><｜DSML｜invoke name="read_draft"></｜DSML｜invoke></｜DSML｜tool_calls>\n查询完成：当前草稿有 3 个技能。'
+  const out = normalize(sample)
+  assert.match(out, /查询完成：当前草稿有 3 个技能/)
+  assertClean(out)
+})
+
+check('真实原始响应样本（docs/samples/dsml-real-*.txt）无 DSML 裸标记', () => {
+  const here = path.dirname(fileURLToPath(import.meta.url))
+  const dir = path.join(here, '..', '..', 'docs', 'samples')
+  const files = fs.readdirSync(dir).filter(name => /^dsml-real-\d+\.txt$/.test(name))
+  assert.ok(files.length >= 2, `真实样本不足：${files.join(', ')}`)
+  for (const file of files) {
+    const text = fs.readFileSync(path.join(dir, file), 'utf8')
+    assertClean(text)
+  }
+})
+
+check('官方格式参考样本四条全部可解析', () => {
+  const here = path.dirname(fileURLToPath(import.meta.url))
+  const file = path.join(here, '..', '..', 'docs', 'samples', 'dsml-format-reference.txt')
+  const reference = fs.readFileSync(file, 'utf8')
+  const sections = reference.split(/^## /m).slice(1)
+  assert.ok(sections.length >= 4, `参考样本不足：${sections.length}`)
+  for (const section of sections) {
+    const body = section.split('\n').slice(1).join('\n').trim()
+    if (!body) continue
+    const out = normalize(body)
+    assert.ok(out.length > 0, `样本解析为空：${section.slice(0, 30)}`)
+    assertClean(out)
+    assert.match(out, /get_weather|read_draft/)
+  }
+})
+
 check('经典脚本 dsml-classic.js 与 ESM 源同步', () => {
   const here = path.dirname(fileURLToPath(import.meta.url))
   const src = fs.readFileSync(path.join(here, '..', 'public', 'dsml.js'), 'utf8')

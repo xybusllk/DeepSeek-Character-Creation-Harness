@@ -1,0 +1,65 @@
+# DeepSeek raw response sample (DSML probe)
+# capturedAt: 2026-12-11T14:29:59.308Z
+# model: deepseek-flash
+# promptMode: tools
+# httpStatus: 200
+# usage: prompt=322 completion=39 total=361
+# dsmlTokenCount: 0
+# thinkTagCount: 0
+# contentHasToolCallsField: true
+# durationMs: 638
+
+## raw response (sanitized)
+{
+  "id": "81b85976-cf9a-4b88-961f-a660b5703fb6",
+  "object": "chat.completion",
+  "created": 1796999400,
+  "model": "deepseek-flash",
+  "choices": [
+    {
+      "index": 0,
+      "message": {
+        "role": "assistant",
+        "content": "",
+        "reasoning_content": "",
+        "tool_calls": [
+          {
+            "index": 0,
+            "id": "call_00_ET_EkiEqBiA01DiBhrPWkr27465",
+            "type": "function",
+            "function": {
+              "name": "get_weather",
+              "arguments": "{\"city\": \"杭州\"}"
+            }
+          }
+        ]
+      },
+      "logprobs": null,
+      "finish_reason": "tool_calls"
+    }
+  ],
+  "usage": {
+    "prompt_tokens": 322,
+    "completion_tokens": 39,
+    "total_tokens": 361,
+    "prompt_tokens_details": {
+      "cached_tokens": 0
+    },
+    "completion_tokens_details": {
+      "reasoning_tokens": 0
+    },
+    "prompt_cache_hit_tokens": 0,
+    "prompt_cache_miss_tokens": 322
+  },
+  "system_fingerprint": "bc19ba97cbe016479903222bb1578db6"
+}
+
+## assistant content
+```
+
+```
+
+## assistant reasoning_content
+```
+
+```
