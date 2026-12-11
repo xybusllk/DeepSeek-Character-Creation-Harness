@@ -119,7 +119,7 @@ async function pack() {
       ProductName: 'DeepSeek Character Creation Harness',
       InternalName: 'DeepSeekCharacterCreationHarness',
       OriginalFilename: 'DeepSeekCharacterCreationHarness.exe',
-      LegalCopyright: 'MIT License',
+      LegalCopyright: 'PolyForm Noncommercial 1.0.0',
     },
   })
   for (const dir of out) {
