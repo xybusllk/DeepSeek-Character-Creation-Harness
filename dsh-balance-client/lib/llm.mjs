@@ -562,7 +562,7 @@ ${JSON.stringify(input.reviewContext)}
       body: JSON.stringify({
         model: config.model,
         temperature: 0.55,
-        max_tokens: 8192,
+        // 工作区不发送 max_tokens：由模型服务端按自身上限输出，避免长草稿被写死的 8192 截断。
         ...(finalize ? {} : { tools: activeTools, tool_choice: 'auto' }),
         ...reasoningFields(config),
         messages: [
