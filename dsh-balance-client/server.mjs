@@ -215,14 +215,70 @@ function characterSkills(character, mode = '') {
 }
 
 function characterEidolons(character) {
+  const missing = readMissingElems()
   return (character.eidolons || []).map((eidolon, index) => {
+    const rank = eidolon.rank ?? index + 1
     const summary = String(eidolon.description || '').replace(/\*\*/g, '').trim()
+    const fallback = summary || describeEffects(eidolon.effects)
+    // 4 处权阶只有 triggers、缺 effects：用角色组 display_only 补全件兜底展示。
+    const fill = missing.get(`${character.id}:${rank}`) || missing.get(`${character.id}:${eidolon.rank}`)
+    const useFill = !fallback || fallback.startsWith('待补')
     return {
-      rank: eidolon.rank ?? index + 1,
-      name: eidolon.name || `权阶 ${index + 1}`,
-      summary: (summary || describeEffects(eidolon.effects)).slice(0, 200),
+      rank,
+      name: eidolon.name || `权阶 ${rank}`,
+      summary: (useFill && fill ? fill.displayText : fallback || '待补').slice(0, 400),
+      displayOnly: Boolean(useFill && fill),
+      displaySource: useFill && fill ? (fill.source || '') : '',
     }
   })
+}
+
+/** 角色人设补全卡（墨水 task-31/33 产物，展示层只消费 JSON，不解析 md）。 */
+const PERSONAS_FILE = path.join(HERE, 'character-personas.json')
+const PENDING_CHARS_FILE = path.join(HERE, 'pending-characters.json')
+let personasCache = null
+let pendingCharsCache = null
+
+function readPersonas() {
+  if (personasCache) return personasCache
+  const map = new Map()
+  try {
+    const spec = JSON.parse(fs.readFileSync(PERSONAS_FILE, 'utf8').replace(/^\uFEFF/, ''))
+    for (const item of spec.characters || []) {
+      if (item && item.id) map.set(item.id, item)
+    }
+  } catch { /* 缺文件时展示层走数据自带 lore */ }
+  personasCache = map
+  return map
+}
+
+function readPendingCharacters() {
+  if (pendingCharsCache) return pendingCharsCache
+  const map = new Map()
+  try {
+    const spec = JSON.parse(fs.readFileSync(PENDING_CHARS_FILE, 'utf8').replace(/^\uFEFF/, ''))
+    for (const item of spec.characters || []) {
+      if (item && item.id) map.set(item.id, item)
+    }
+  } catch { /* ignore */ }
+  pendingCharsCache = map
+  return map
+}
+
+/** 权阶展示补全件（display_only，不写回 data、不改行为）。 */
+const MISSING_ELEMS_FILE = path.join(HERE, 'missing-elems.json')
+let missingElemsCache = null
+function readMissingElems() {
+  if (missingElemsCache) return missingElemsCache
+  const map = new Map()
+  try {
+    const spec = JSON.parse(fs.readFileSync(MISSING_ELEMS_FILE, 'utf8').replace(/^\uFEFF/, ''))
+    for (const item of spec.missing || []) {
+      map.set(`${item.characterId}:${item.eidolonRank}`, item)
+    }
+  } catch { /* 缺文件时不影响主流程 */ }
+  missingElemsCache = map
+  return map
 }
 
 /**
@@ -240,6 +296,7 @@ function characterProfile(character, model) {
   const lore = character.lore && typeof character.lore === 'object' ? character.lore : {}
   return {
     status: 'implemented',
+    persona: readPersonas().get(character.id) || null,
     basic: {
       title: character.title || '',
       rarity: character.rarity || 0,
@@ -283,7 +340,18 @@ function readCoverageSpec() {
 
 function coverageReport() {
   const spec = readCoverageSpec()
-  return buildCoverageReport(spec, listCharacters(game))
+  const report = buildCoverageReport(spec, listCharacters(game))
+  // 未实装 / 创作中角色：附带人设卡（JSON）与字段级对照，供查询区只读展示。
+  const personas = readPersonas()
+  const pending = readPendingCharacters()
+  const enrich = item => ({
+    ...item,
+    persona: personas.get(item.id) || null,
+    pending: pending.get(item.id) || null,
+  })
+  report.unimplemented = (report.unimplemented || []).map(enrich)
+  report.drafts = (report.drafts || []).map(enrich)
+  return report
 }
 
 function characterPayload(character, options = {}) {

@@ -484,8 +484,18 @@ function growthPanels(character) {
   if (!growth) return ''
   const eidolons = growth.eidolons || []
   const weapon = growth.weapon
+  const profileById = new Map((character.profile?.eidolons || []).map(item => [String(item.rank), item]))
   const eidolonRows = eidolons.length
-    ? eidolons.map(item => `<div class="growth-line ${item.enabled ? '' : 'disabled'}"><strong>${item.rank}权 · ${escapeHtml(item.name)}</strong>：${item.summary ? escapeHtml(item.summary) : missingText('待补（角色组补全中）')}</div>`).join('')
+    ? eidolons.map(item => {
+      const fill = profileById.get(String(item.rank))
+      const empty = !item.summary || item.summary.startsWith('待补')
+      const useFill = Boolean(fill && fill.displayOnly && empty)
+      const summary = useFill ? fill.summary : (item.summary || fill?.summary || '')
+      const badge = useFill
+        ? ' <span class="badge" title="角色组补全件：仅展示，数据未实现">展示补全·数据未实现</span>'
+        : ''
+      return `<div class="growth-line ${item.enabled ? '' : 'disabled'}"><strong>${item.rank}权 · ${escapeHtml(item.name)}</strong>：${summary ? escapeHtml(summary) : missingText('待补（角色组补全中）')}${badge}</div>`
+    }).join('')
     : '<div class="growth-line">无权阶数据</div>'
   const weaponRows = weapon
     ? [
@@ -517,45 +527,90 @@ function advisoryPanels(character) {
 
 /**
  * 查询页人设区块：基础档案 / 角色标签 / 剧情人设 / 套装。
- * 数据来自服务端 profile（只整理已有字段），缺的显示「待补」，不空白。
+ * 优先消费角色组人设卡 JSON（profile.persona），缺失字段回退 DCCH data 的 lore，再缺显示「待补」。
  */
+function personaValue(value) {
+  if (value == null) return ''
+  const text = String(value).trim()
+  return text === '' ? '' : text
+}
+
+function personaList(value) {
+  if (Array.isArray(value)) return value.map(personaValue).filter(Boolean)
+  const text = personaValue(value)
+  return text ? [text] : []
+}
+
+function basicProfileRows(profile) {
+  const p = profile.persona || {}
+  const pp = p.profile && typeof p.profile === 'object' ? p.profile : {}
+  const basic = profile.basic || {}
+  return [
+    ['称号', personaValue(p.title) || personaValue(basic.title)],
+    ['星级', p.star ? `${p.star}★` : (basic.rarity ? `${basic.rarity}★` : '')],
+    ['属性', personaValue(p.element) || personaValue(basic.element)],
+    ['定位', personaValue(p.path) || personaValue(basic.role)],
+    ['武器', personaValue(p.weapon) || personaValue(basic.weaponType)],
+    ['阵营', personaValue(p.faction) || personaValue(basic.faction)],
+    ['代际', personaValue(p.generation)],
+    ['性别', personaValue(pp.gender)],
+    ['年龄', personaValue(pp.age)],
+    ['身高', personaValue(pp.height)],
+    ['体重', personaValue(pp.weight)],
+    ['发色', personaValue(pp.hair)],
+    ['瞳色', personaValue(pp.eyes)],
+    ['服装', personaValue(pp.costume)],
+    ['权限', personaValue(pp.permission)],
+    ['生日', personaValue(basic.birthday)],
+  ]
+}
+
+function loreRows(profile) {
+  const p = profile.persona || {}
+  const personality = p.personality && typeof p.personality === 'object' ? p.personality : {}
+  const dataLore = profile.lore && typeof profile.lore === 'object' ? profile.lore : {}
+  const pick = (personaValue2, dataValue) => personaValue(personaValue2) || personaValue(dataValue)
+  return [
+    ['代表台词', pick(p.quote, dataLore.quote)],
+    ['说话风格', pick(p.speechStyle, dataLore.speechStyle)],
+    ['性格关键词', personaValue(personality.traits)],
+    ['行为逻辑', personaValue(personality.behavior) || personaValue(dataLore.personality)],
+    ['背景故事', pick(p.background, dataLore.story)],
+    ['秘密', personaList(p.secrets).join('；') || personaList(dataLore.secrets).join('；')],
+    ['关系', personaList(p.relationships).join('；') || personaList(dataLore.relationships).join('；')],
+    ['剧情技能', personaList(dataLore.narrativeSkills).join('、')],
+    ['场外技能', personaList(dataLore.fieldSkills).join('、')],
+  ]
+}
+
 function profileSections(character) {
   const profile = character.profile
   if (!profile) return ''
-  const basic = profile.basic || {}
-  const basicRows = [
-    ['称号', basic.title],
-    ['定位', basic.role],
-    ['属性', basic.element],
-    ['武器', basic.weaponType],
-    ['星级', basic.rarity ? `${basic.rarity}★` : ''],
-    ['阵营', basic.faction],
-    ['生日', basic.birthday],
-    ['性别形态', basic.genderVariant],
-  ].map(([label, value]) => `<div><span>${escapeHtml(label)}</span><span>${value ? escapeHtml(String(value)) : missingText()}</span></div>`).join('')
-  const tags = Array.isArray(profile.tags) ? profile.tags.filter(tag => tag && tag.id) : []
+  const basicRows = basicProfileRows(profile).map(([label, value]) => `<div><span>${escapeHtml(label)}</span><span>${value ? escapeHtml(String(value)) : missingText()}</span></div>`).join('')
+  const personaTags = Array.isArray(profile.persona?.tags) ? profile.persona.tags.filter(Boolean) : []
+  const tags = personaTags.length ? personaTags : (Array.isArray(profile.tags) ? profile.tags.filter(tag => tag && tag.id) : [])
   const tagHtml = tags.length
-    ? `<div class="tag-list">${tags.map(tag => `<span class="tag" title="${escapeHtml(tag.description || '')}">${escapeHtml(tag.id)}</span>`).join('')}</div>`
+    ? `<div class="tag-list">${tags.map(tag => {
+      if (typeof tag === 'string') return `<span class="tag">${escapeHtml(tag)}</span>`
+      return `<span class="tag" title="${escapeHtml(tag.description || '')}">${escapeHtml(tag.id)}</span>`
+    }).join('')}</div>`
     : missingText()
-  const lore = profile.lore && typeof profile.lore === 'object' ? profile.lore : {}
-  const loreText = value => Array.isArray(value) ? value.join('；') : (value == null ? '' : String(value))
-  const loreItems = [
-    ['代表台词', loreText(lore.quote)],
-    ['说话风格', loreText(lore.speechStyle)],
-    ['性格 / 行为逻辑', loreText(lore.personality) || loreText(lore.story)],
-    ['背景故事', loreText(lore.story)],
-    ['秘密与关系', loreText(lore.secrets) || (lore.relationships && Object.keys(lore.relationships).length ? '关系数据待整理' : '')],
-    ['剧情技能', loreText(lore.narrativeSkills)],
-    ['场外技能', loreText(lore.fieldSkills)],
-  ]
-  const loreHtml = loreItems.map(([label, value]) => `<div class="persona-line"><strong>${escapeHtml(label)}</strong>：${value ? escapeHtml(value) : missingText()}</div>`).join('')
+  const loreHtml = loreRows(profile).map(([label, value]) => `<div class="persona-line"><strong>${escapeHtml(label)}</strong>：${value ? escapeHtml(value) : missingText()}</div>`).join('')
+  const pendingItems = personaList(profile.persona?.pending)
+  const sources = personaList(profile.persona?.sources)
+  const pendingHtml = pendingItems.length
+    ? `<details class="persona-pending"><summary>待作者确认 ${pendingItems.length} 条</summary><ul>${pendingItems.map(item => `<li>${escapeHtml(item)}</li>`).join('')}</ul></details>`
+    : ''
+  const sourceHtml = sources.length
+    ? `<details class="persona-sources"><summary>来源（${sources.length}）</summary><ul>${sources.map(item => `<li>${escapeHtml(item)}</li>`).join('')}</ul></details>`
+    : ''
   return `
     <h3>基础档案</h3>
     <div class="kv profile-kv">${basicRows}</div>
     <h3>角色标签</h3>
     <div class="profile-block">${tagHtml}</div>
     <h3>剧情人设</h3>
-    <div class="profile-block persona-block">${loreHtml}</div>`
+    <div class="profile-block persona-block">${loreHtml}${pendingHtml}${sourceHtml}</div>`
 }
 
 function gearSection(character) {
@@ -1191,27 +1246,68 @@ function filterCharacterSelect() {
 }
 
 /**
- * 未实装 / 创作中角色：只读占位卡。
+ * 未实装 / 创作中角色：只读设定卡。
  * - 未实装：档案完整但没进 data/characters（正式覆盖名单内，只读占位）；
  * - 创作中：作者还在写的半成品（不计入正式覆盖，数据不可用）。
+ * 展示优先消费人设卡 JSON（entry.persona）与字段级对照（entry.pending），缺的显示「待补」。
  */
 function renderUnimplementedCharacter(entry, options = {}) {
   const host = $('#character-detail')
   if (!host) return
   host.className = ''
   const isDraft = options.draft === true
-  const eyebrow = isDraft ? '创作中 · 半成品' : '未实装 · 只读占位'
-  const status = isDraft ? '半成品 · 作者创作中，数据不可用' : (entry.status || '未实装')
-  const blocks = [
-    ['基础档案', isDraft ? '待补全' : '待补'],
-    ['角色标签', '待补'],
-    ['剧情人设', isDraft ? '待补全' : '待补'],
-    ['技能组', isDraft ? '待补全' : '待补'],
-    ['权阶', isDraft ? '待补全' : '待补'],
-    ['专武', isDraft ? '待补全' : '待补'],
-    ['套装', '待补'],
-  ]
-  const rows = blocks.map(([label, value]) => `<div><span>${escapeHtml(label)}</span><span>${missingText(value)}</span></div>`).join('')
+  const eyebrow = isDraft ? '创作中 · 半成品' : '未实装 · 仅设定'
+  const status = isDraft
+    ? '半成品 · 作者创作中，数据不可用（设定未完成）'
+    : (entry.status || '未实装·仅设定')
+  const persona = entry.persona || null
+  const pending = entry.pending || null
+  const profileLike = { persona, lore: {} }
+  const basicRows = (() => {
+    const p = persona || {}
+    const pp = p.profile && typeof p.profile === 'object' ? p.profile : {}
+    const basic = (pending && pending.basic) || {}
+    return [
+      ['称号', personaValue(p.title) || personaValue(basic.title)],
+      ['星级', p.star ? `${p.star}★` : (basic.rarity ? `${basic.rarity}★` : '')],
+      ['属性', personaValue(p.element) || personaValue(basic.element)],
+      ['定位', personaValue(p.path) || personaValue(basic.role)],
+      ['武器', personaValue(p.weapon) || personaValue(basic.weaponType)],
+      ['阵营', personaValue(p.faction) || personaValue(basic.faction)],
+      ['代际', personaValue(p.generation) || personaValue(basic.generation)],
+      ['能量', personaValue(basic.energy)],
+      ['性别', personaValue(pp.gender)],
+      ['年龄', personaValue(pp.age)],
+      ['身高', personaValue(pp.height)],
+      ['体重', personaValue(pp.weight)],
+      ['发色', personaValue(pp.hair)],
+      ['瞳色', personaValue(pp.eyes)],
+      ['服装', personaValue(pp.costume)],
+      ['权限', personaValue(pp.permission)],
+    ]
+  })()
+  const basicHtml = basicRows.map(([label, value]) => `<div><span>${escapeHtml(label)}</span><span>${value ? escapeHtml(String(value)) : missingText()}</span></div>`).join('')
+  const tags = Array.isArray(persona?.tags) ? persona.tags.filter(Boolean) : []
+  const tagHtml = tags.length
+    ? `<div class="tag-list">${tags.map(tag => `<span class="tag">${escapeHtml(tag)}</span>`).join('')}</div>`
+    : missingText()
+  const loreHtml = loreRows(profileLike).map(([label, value]) => `<div class="persona-line"><strong>${escapeHtml(label)}</strong>：${value ? escapeHtml(value) : missingText()}</div>`).join('')
+  const skillLine = pending?.skills
+    ? `<div class="growth-line">技能组：${escapeHtml(String(pending.skills.count))} 个已登记 · ${escapeHtml(pending.skills.note || '数值转写待 M2')}</div>`
+    : '<div class="growth-line">技能组：待补</div>'
+  const eidolonLine = pending?.eidolons
+    ? `<div class="growth-line">权阶：${escapeHtml(String(pending.eidolons.count))} 阶已登记 · ${escapeHtml(pending.eidolons.note || '')}</div>`
+    : '<div class="growth-line">权阶：待补</div>'
+  const weaponLine = pending?.weapon
+    ? `<div class="growth-line"><strong>${escapeHtml(pending.weapon.name || '专武')}</strong>：${escapeHtml([pending.weapon.mainStat, pending.weapon.subStat].filter(Boolean).join(' / ') || '数值待补')}</div><div class="growth-line hint">${escapeHtml(pending.weapon.note || '')}</div>`
+    : '<div class="growth-line">专武：待补</div>'
+  const gearLine = pending?.gearSet
+    ? `<div class="growth-line"><strong>${escapeHtml(pending.gearSet.name || '套装')}</strong>：${escapeHtml(pending.gearSet.tiers || '效果文本待补')}</div>`
+    : '<div class="growth-line">套装：待补</div>'
+  const noteItems = [...personaList(pending?.notes), ...personaList(persona?.pending)]
+  const noteHtml = noteItems.length
+    ? `<details class="persona-pending"><summary>待作者确认 / 待补 ${noteItems.length} 条</summary><ul>${noteItems.map(item => `<li>${escapeHtml(item)}</li>`).join('')}</ul></details>`
+    : ''
   host.innerHTML = `<div class="card unimplemented-card${isDraft ? ' draft-card' : ''}">
     <div class="hero">
       <div>
@@ -1219,11 +1315,21 @@ function renderUnimplementedCharacter(entry, options = {}) {
         <h2>${escapeHtml(entry.name)}</h2>
         <div class="meta">${escapeHtml(status)}</div>
       </div>
-      <div class="badges"><span class="badge">${escapeHtml(entry.id)}</span></div>
+      <div class="badges">
+        <span class="badge">${escapeHtml(entry.id)}</span>
+        <span class="badge gold">只读 · 不参与评分</span>
+      </div>
     </div>
-    <div class="summary-box">${escapeHtml(entry.note || (isDraft ? '作者创作中的半成品，先展示档案摘要，数据不可用。' : '已有档案，尚未进入 data/characters；查询区先只读占位。'))}</div>
-    <p class="hint">${entry.source ? `档案来源：${escapeHtml(entry.source)}。` : ''}${isDraft ? '该角色不计入正式覆盖名单，作者完成后升级进正式区；当前不提供评估与导出。' : '数据接入后这里会自动显示评分、人设与技能组；当前不提供评估与导出。'}</p>
-    <div class="kv profile-kv">${rows}</div>
+    <div class="summary-box">${escapeHtml(entry.note || (isDraft ? '作者创作中的半成品，先展示已给字段，数据不可用。' : '已有完整档案但尚未进入 data/characters；查询区先只读展示设定。'))}</div>
+    <p class="hint">${entry.source ? `档案来源：${escapeHtml(entry.source)}。` : ''}正式数据（基础面板/成长/技能与权阶的 ascii 转写）完成后自动进入评分与天梯。</p>
+    <h3>基础档案</h3>
+    <div class="kv profile-kv">${basicHtml}</div>
+    <h3>角色标签</h3>
+    <div class="profile-block">${tagHtml}</div>
+    <h3>剧情人设</h3>
+    <div class="profile-block persona-block">${loreHtml}${noteHtml}</div>
+    <h3>技能组 / 权阶 / 专武 / 套装</h3>
+    <div class="growth-panel">${skillLine}${eidolonLine}${weaponLine}${gearLine}</div>
   </div>`
 }
 

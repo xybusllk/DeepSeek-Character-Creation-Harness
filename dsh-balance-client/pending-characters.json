@@ -1,0 +1,113 @@
+{
+  "version": 1,
+  "updatedAt": "2026-12-11",
+  "source": "策划案/111-DCCH角色中译与补全表.md §5.2/§5.4（角色组 task-30）",
+  "policy": "未实装·仅设定：只读展示已有设定字段；不参与评分、天梯与编队；技能/权阶/专武的数值与 ascii 效果待 G 项/M2 转写后再出正式 data JSON。",
+  "characters": [
+    {
+      "id": "char-lorenza-venn",
+      "name": "洛伦莎·维恩",
+      "status": "未实装·仅设定",
+      "basic": {
+        "title": "",
+        "rarity": 5,
+        "element": "雷",
+        "role": "主C",
+        "generation": "G2",
+        "weaponType": "配枪",
+        "faction": "CCRF",
+        "energy": "能量 100 / 上限 100"
+      },
+      "skills": { "count": 8, "note": "技能 8 个已登记名称与文本，hits/触发转 ascii 待 M2" },
+      "eidolons": { "count": 6, "note": "权阶 6 阶名称与文本已登记，effects 转写待 M2" },
+      "weapon": { "name": "多级加速原型机", "mainStat": "攻击 +30%", "subStat": "攻击 +520", "note": "五段特效文本已登记，键位转写待 M2" },
+      "gearSet": { "name": "衔铁与线圈", "tiers": "2 件 / 4 件效果文本已登记" },
+      "loreSummary": "lore 台词、说话风格与 3 条秘密已登记；完整人设卡待 task-31/33 产出。",
+      "notes": ["正式数据待 G-07 / M2 转写", "D 类：标签「团结一致 / 异常特攻」暂无战斗固有行（109 R-001）"]
+    },
+    {
+      "id": "char-shuang-xu",
+      "name": "霜序",
+      "status": "未实装·仅设定",
+      "basic": {
+        "title": "",
+        "rarity": 5,
+        "element": "冰",
+        "role": "辅助",
+        "generation": "G2",
+        "weaponType": "施术仪",
+        "faction": "CCRF-Site14",
+        "energy": "能量 100 / 上限 100"
+      },
+      "skills": { "count": 7, "note": "技能 7 个（含绽放「解冻预案」）已登记，转写待 M2" },
+      "eidolons": { "count": 6, "note": "权阶 6 阶已登记；含 G-05 强冻 / G-06 冻结结算 / G-09 单次修饰器，待原语" },
+      "weapon": { "name": "静止的春天", "mainStat": "充能效率 +15%", "subStat": "攻击 +520", "note": "五段特效文本已登记，键位转写待 M2" },
+      "gearSet": { "name": "低温收容规程", "tiers": "2 件 / 4 件效果文本已登记" },
+      "loreSummary": "lore 台词、人设与 3 条秘密已登记；稿中无剧情技能栏。",
+      "notes": ["正式数据待 G-05/G-06/G-09", "稿内矛盾待作者确认：技能表两行都标「终结技」；权阶Ⅴ「上限 15 级」与 5★ 上限 14 冲突"]
+    },
+    {
+      "id": "char-wei-nuan",
+      "name": "卫暖",
+      "status": "未实装·仅设定",
+      "basic": {
+        "title": "",
+        "rarity": 5,
+        "element": "冰",
+        "role": "生存/治疗",
+        "generation": "G3",
+        "weaponType": "施术仪",
+        "faction": "CCRF-Site-14",
+        "energy": "能量 120 / 上限 120"
+      },
+      "skills": { "count": 6, "note": "技能 6 个已登记，转写待 M2" },
+      "eidolons": { "count": 6, "note": "权阶 6 阶已登记；含 G-02 队伍冰属性计数，待原语" },
+      "weapon": { "name": "霜仓账册·正本", "mainStat": "生命 +60%", "subStat": "生命 +1200", "note": "五段特效文本已登记，键位转写待 M2" },
+      "gearSet": { "name": "三日份口粮", "tiers": "2 件 / 4 件效果文本已登记" },
+      "loreSummary": "lore 台词、人设与 4 条秘密已登记；称号与生日缺失。",
+      "notes": ["正式数据待 G-02", "缺失待补：称号（稿中为「无」）、生日"]
+    },
+    {
+      "id": "char-k",
+      "name": "『K』",
+      "status": "未实装·仅设定",
+      "basic": {
+        "title": "",
+        "rarity": 5,
+        "element": "大老师（特殊异化共振）",
+        "role": "主C",
+        "generation": "G3",
+        "weaponType": "施术仪",
+        "faction": "暴风眼",
+        "energy": "能量 200 / 上限 160"
+      },
+      "skills": { "count": 7, "note": "技能 7 个已登记，转写待 M2" },
+      "eidolons": { "count": 6, "note": "权阶 6 阶已登记；复伤账本待 G-04" },
+      "weapon": { "name": "三尺·第一课", "mainStat": "暴击率 +25%", "subStat": "生命 +1200", "note": "五段特效文本已登记；主属性超 5★ 标准池（20%），待作者确认" },
+      "gearSet": { "name": "讲堂与朱笔", "tiers": "2 件 / 4 件效果文本已登记" },
+      "loreSummary": "lore 台词、人设与 5 条秘密已登记；属性「大老师」为特殊异化共振。",
+      "notes": ["属性「大老师（特殊异化共振）」暂未进 Element 枚举（G-03），显示为文案", "D 类待确认：专武主属性超池、终结技耗能 160 vs 描述 100"]
+    },
+    {
+      "id": "char-shen-yan",
+      "name": "沈砚",
+      "status": "创作中·半成品",
+      "basic": {
+        "title": "",
+        "rarity": 5,
+        "element": "冰",
+        "role": "生存/治疗",
+        "generation": "G2",
+        "weaponType": "长剑",
+        "faction": "UNEG",
+        "energy": "能量 100 / 上限 100"
+      },
+      "skills": { "count": 1, "note": "仅元素共鸣「三重叠垣」；缺普攻/终结技/天赋/领域/战斗固有/绽放" },
+      "eidolons": { "count": 6, "note": "权阶 6 阶名称与文本已登记，涉及新 G 项待登记" },
+      "weapon": { "name": "长垣无缺", "mainStat": "0.6（裸数值，中文标注待补）", "subStat": "1200（裸数值，中文标注待补）", "note": "五段特效文本已登记" },
+      "gearSet": { "name": "白垩回响", "tiers": "2 件 / 4 件效果文本已登记" },
+      "loreSummary": "lore 台词与人设文本已登记；secrets/relationships 未结构化。",
+      "notes": ["设定未完成（技能组不全），按作者口径只进「创作中」区，不计入 17 正式覆盖", "「盾碎之誓」「立誓」引用但未定义；生日缺失"]
+    }
+  ]
+}

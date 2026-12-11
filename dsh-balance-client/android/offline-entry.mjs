@@ -37,6 +37,9 @@ import { buildWebSearchContext, supportsNativeWebSearch } from '../lib/websearch
 const data = window.__WO_DATA__ || {}
 const nativeFetch = globalThis.fetch.bind(globalThis)
 const coverageSpec = window.__DCCH_COVERAGE__ || null
+const personasById = new Map(((window.__DCCH_PERSONAS__ || {}).characters || []).map(item => [item.id, item]))
+const pendingCharsById = new Map(((window.__DCCH_PENDING_CHARS__ || {}).characters || []).map(item => [item.id, item]))
+const missingElemsById = new Map(((window.__DCCH_MISSING_ELEMS__ || {}).missing || []).map(item => [`${item.characterId}:${item.eidolonRank}`, item]))
 const workspaceContext = window.__WO_WORKSPACE_CONTEXT__ || { version: '0', summary: '未找到上下文包', world: '', organizations: '', characters: '' }
 
 function mapById(items) {
@@ -138,11 +141,17 @@ function characterSkills(character, mode = '') {
 
 function characterEidolons(character) {
   return (character.eidolons || []).map((eidolon, index) => {
+    const rank = eidolon.rank ?? index + 1
     const summary = String(eidolon.description || '').replace(/\*\*/g, '').trim()
+    const fallback = summary || describeEffects(eidolon.effects)
+    const fill = missingElemsById.get(`${character.id}:${rank}`)
+    const useFill = !fallback || fallback.startsWith('待补')
     return {
-      rank: eidolon.rank ?? index + 1,
-      name: eidolon.name || `权阶 ${index + 1}`,
-      summary: (summary || describeEffects(eidolon.effects)).slice(0, 200),
+      rank,
+      name: eidolon.name || `权阶 ${rank}`,
+      summary: (useFill && fill ? fill.displayText : fallback || '待补').slice(0, 400),
+      displayOnly: Boolean(useFill && fill),
+      displaySource: useFill && fill ? (fill.source || '') : '',
     }
   })
 }
@@ -158,6 +167,7 @@ function characterProfile(character, model) {
   const lore = character.lore && typeof character.lore === 'object' ? character.lore : {}
   return {
     status: 'implemented',
+    persona: personasById.get(character.id) || null,
     basic: {
       title: character.title || '',
       rarity: character.rarity || 0,
@@ -380,7 +390,15 @@ async function handleApi(url, init) {
     }
     if (url.pathname === '/api/coverage') {
       const rows = [...characters.values()].filter(c => c && c.id && c.name)
-      return response({ ok: true, ...buildCoverageReport(coverageSpec, rows) })
+      const report = buildCoverageReport(coverageSpec, rows)
+      const enrich = item => ({
+        ...item,
+        persona: personasById.get(item.id) || null,
+        pending: pendingCharsById.get(item.id) || null,
+      })
+      report.unimplemented = (report.unimplemented || []).map(enrich)
+      report.drafts = (report.drafts || []).map(enrich)
+      return response({ ok: true, ...report })
     }
     if (url.pathname === '/api/characters') {
       const rows = evaluateAll(game)

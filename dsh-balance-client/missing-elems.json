@@ -1,0 +1,62 @@
+{
+  "_meta": {
+    "file": "111-dcch-missing-elems.json",
+    "version": "1.0",
+    "generatedAt": "2026-12-11",
+    "purpose": "DCCH 角色查询区展示补全：4 个权阶在数据里只有 triggers、缺 effects 字段，查询区按 effects 渲染会显示空白。本文件提供可直接展示的中文文案。",
+    "policy": "display_only —— 只供 DCCH 展示；不得写回 data/；不改变任何战斗行为（行为已由 triggers 实现）。",
+    "source": "策划案/07-角色数据表.md 各角色「权阶协议」小节",
+    "usage": "按 characterId + eidolonRank 命中则用 displayText 渲染；未命中返回 null 并回退到 triggers 摘要（见 111 表 §6 第 4 条）。",
+    "relatedDocs": [
+      "策划案/111-DCCH角色中译与补全表.md（§3.1 缺 effects 清单）",
+      "策划案/109-新角色入档台账.md（§5.2 证伪/补全记录）"
+    ]
+  },
+  "counts": {
+    "total": 4,
+    "characters": 4,
+    "note": "13 角色 × 6 权阶 = 78 条中仅 4 条缺 effects；权阶档位 Ⅰ~Ⅵ 与名称均无缺档。"
+  },
+  "missing": [
+    {
+      "characterId": "char-xingyao-darknight",
+      "characterName": "千语星遥·至暗长夜",
+      "eidolonRank": 2,
+      "eidolonName": "行囊先藏魂两缕",
+      "missingField": "effects",
+      "displayText": "进入战斗时初始拥有 2 层「归溟」；首次释放「永寂交响诗」后获得 2 层「归溟」",
+      "source": "策划案/07-角色数据表.md §4.4 权阶协议 · Ⅱ 行",
+      "behaviorImplementedIn": "eidolons[1].triggers（onBattleStart / onSkillCast:enhanced_basic，各 +2 层归溟）"
+    },
+    {
+      "characterId": "char-lin-jingyuan",
+      "characterName": "林靖远",
+      "eidolonRank": 2,
+      "eidolonName": "非常时期",
+      "missingField": "effects",
+      "displayText": "释放终结技后，林靖远立即插入一个额外回合行动一次",
+      "source": "策划案/07-角色数据表.md §7.3 权阶协议 · Ⅱ 行",
+      "behaviorImplementedIn": "eidolons[1].triggers（onUltimateCast + skillKind:ultimate → extraTurn）"
+    },
+    {
+      "characterId": "char-qianyu-jingxing",
+      "characterName": "千语镜星",
+      "eidolonRank": 6,
+      "eidolonName": "我为君影",
+      "missingField": "effects",
+      "displayText": "终结技释放后自身暴击率 +20%；终结技额外使我方全体攻击力 +300 点，持续 2 回合",
+      "source": "策划案/07-角色数据表.md §5.3 权阶协议 · Ⅵ 行",
+      "behaviorImplementedIn": "eidolons[5].triggers（onUltimateCast → 自身暴击率 +20%、我方全体攻击力 +300，持续 2 回合）"
+    },
+    {
+      "characterId": "char-rolanda",
+      "characterName": "罗兰达",
+      "eidolonRank": 1,
+      "eidolonName": "战备等级",
+      "missingField": "effects",
+      "displayText": "进入战斗时初始拥有 2 层「转速」",
+      "source": "策划案/07-角色数据表.md §13.3 权阶协议 · Ⅰ 行",
+      "behaviorImplementedIn": "eidolons[0].triggers（onBattleStart → 获得 2 层「转速」）"
+    }
+  ]
+}

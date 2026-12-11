@@ -82,20 +82,24 @@ function prepareAssets() {
     `window.__WO_WORKSPACE_CONTEXT__ = ${JSON.stringify(workspaceContext)};\n`,
     'utf8',
   )
-  // 角色覆盖清单（查询区覆盖提示与未实装/创作中分区依赖它）。
-  const coverage = readJson(path.join(ROOT, 'character-coverage.json'))
-  fs.writeFileSync(
-    path.join(ASSETS, 'character-coverage.js'),
-    `window.__DCCH_COVERAGE__ = ${JSON.stringify(coverage)};\n`,
-    'utf8',
-  )
+  // 角色覆盖清单 / 人设卡 / 未实装对照 / 权阶展示补全（查询区依赖）。
+  const snapshots = [
+    ['character-coverage.json', 'window.__DCCH_COVERAGE__', 'character-coverage.js'],
+    ['character-personas.json', 'window.__DCCH_PERSONAS__', 'character-personas.js'],
+    ['pending-characters.json', 'window.__DCCH_PENDING_CHARS__', 'pending-characters.js'],
+    ['missing-elems.json', 'window.__DCCH_MISSING_ELEMS__', 'missing-elems.js'],
+  ]
+  for (const [file, globalName, assetName] of snapshots) {
+    const value = readJson(path.join(ROOT, file))
+    fs.writeFileSync(path.join(ASSETS, assetName), `${globalName} = ${JSON.stringify(value)};\n`, 'utf8')
+  }
 
   copyDir(path.join(ROOT, 'public'), ASSETS)
   const html = fs.readFileSync(path.join(ASSETS, 'index.html'), 'utf8')
     .replace('href="/style.css"', 'href="style.css"')
     .replace(
       '<script src="/app.js"></script>',
-      '<script src="offline-data.js"></script>\n  <script src="offline-leaderboard.js"></script>\n  <script src="workspace-context.js"></script>\n  <script src="character-coverage.js"></script>\n  <script src="offline-app.js"></script>\n  <script src="app.js"></script>',
+      '<script src="offline-data.js"></script>\n  <script src="offline-leaderboard.js"></script>\n  <script src="workspace-context.js"></script>\n  <script src="character-coverage.js"></script>\n  <script src="character-personas.js"></script>\n  <script src="pending-characters.js"></script>\n  <script src="missing-elems.js"></script>\n  <script src="offline-app.js"></script>\n  <script src="app.js"></script>',
     )
   fs.writeFileSync(path.join(ASSETS, 'index.html'), html, 'utf8')
   return data
