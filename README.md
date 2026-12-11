@@ -79,6 +79,28 @@ node build-workspace-context.mjs
 node dsh-balance-client/build-leaderboard.mjs
 ```
 
+## 角色覆盖纪律
+
+查询区必须覆盖全部已知角色，不允许因为「还没实装」而漏人：
+
+- **正式覆盖（17 名）**：已实装 13 名 + 已有完整档案、尚未实装的 4 名（洛伦莎·维恩、霜序、卫暖、『K』）；这 17 名必须出现在「查询角色」区（未实装者显示只读占位）。
+- **创作中（不计入覆盖）**：作者还在写的半成品（当前：沈砚）放在查询区「创作中 · 半成品」只读区，只展示档案摘要并标注「数据不可用」；作者完成后由维护者升级进正式名单。
+- **每次 DCCH 更新必须把新增角色纳入查询区**：实装角色进 `data/characters`，未实装/创作中角色登记进 `dsh-balance-client/character-coverage.json`。改完运行：
+
+```powershell
+npm run check:coverage
+```
+
+自检会对比覆盖清单与 `data/characters`，缺失、重名、未登记新角色都会报错；页面「查询角色」区也会显示自检结果。
+
+## DSML 兼容
+
+DeepSeek 返回里可能夹带 DSML（DeepSeek 标记语言）标记。客户端与服务端各有兜底：解析渲染常见结构（多角色段落/表格/列表/代码块/思考块），未知标签只保留正文并记日志，流式半截标签不展示，同时系统提示要求模型只输出 Markdown/纯文本。修改 `dsh-balance-client/public/dsml.js` 后需要重跑：
+
+```powershell
+npm run build:dsml
+```
+
 ## 桌面端与 Android 构建（可选）
 
 源码不附带 Electron / Android 工具链。构建脚本通过环境变量接收外部提供的 Electron、`@electron/packager`、Android SDK Build Tools 与签名文件，避免在仓库中写入本机路径或密码。
