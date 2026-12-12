@@ -107,7 +107,7 @@ check('示例：爱丽丝权阶/专武中译正确', () => {
   const alice = rows.find(row => row.name === '爱丽丝')
   assert.ok(alice, '找不到爱丽丝')
   const text = alice.growth.eidolons.map(item => item.summary).join(' / ')
-  assert.match(text, /「期望」触发所需层数/)
+  assert.match(text, /风蚀|期望/)
   assert.match(alice.growth.weapon.tiers[0].summary, /共生灵风属性伤害加成/)
 })
 

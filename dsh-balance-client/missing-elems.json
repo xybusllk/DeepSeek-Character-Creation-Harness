@@ -4,18 +4,20 @@
     "version": "1.0",
     "generatedAt": "2026-12-11",
     "purpose": "DCCH 角色查询区展示补全：4 个权阶在数据里只有 triggers、缺 effects 字段，查询区按 effects 渲染会显示空白。本文件提供可直接展示的中文文案。",
-    "policy": "display_only —— 只供 DCCH 展示；不得写回 data/；不改变任何战斗行为（行为已由 triggers 实现）。",
+    "policy": "display_only — 只供 DCCH 展示；不得写回 data/；不改变任何战斗行为（行为在 triggers 实现）。",
     "source": "策划案/07-角色数据表.md 各角色「权阶协议」小节",
     "usage": "按 characterId + eidolonRank 命中则用 displayText 渲染；未命中返回 null 并回退到 triggers 摘要（见 111 表 §6 第 4 条）。",
     "relatedDocs": [
       "策划案/111-DCCH角色中译与补全表.md（§3.1 缺 effects 清单）",
       "策划案/109-新角色入档台账.md（§5.2 证伪/补全记录）"
-    ]
+    ],
+    "badge": "展示补全（行为在 triggers·缺 effects 字段）",
+    "localSupplement": "第 5 条（星见爱乃Ⅱ）由 DCCH 依据 task-39 报告 §3.2 / 07 L1264 补齐，待角色组同步到 111-dcch-missing-elems.json。"
   },
   "counts": {
-    "total": 4,
+    "total": 5,
     "characters": 4,
-    "note": "13 角色 × 6 权阶 = 78 条中仅 4 条缺 effects；权阶档位 Ⅰ~Ⅵ 与名称均无缺档。"
+    "note": "13 角色 × 6 权阶 = 78 条中实际 5 条缺 effects（task-39 实测；111 §3.1 原写 4 条有误，由角色组另改）。"
   },
   "missing": [
     {
@@ -57,6 +59,17 @@
       "displayText": "进入战斗时初始拥有 2 层「转速」",
       "source": "策划案/07-角色数据表.md §13.3 权阶协议 · Ⅰ 行",
       "behaviorImplementedIn": "eidolons[0].triggers（onBattleStart → 获得 2 层「转速」）"
+    },
+    {
+      "characterId": "char-hoshimi-aino",
+      "characterName": "星见爱乃",
+      "eidolonRank": 2,
+      "eidolonName": "和声描谱",
+      "missingField": "effects",
+      "displayText": "元素绽放「祈愿星光交响」释放后回复 1 点共鸣指数；命中的敌方单位均额外获得 1 层「星光印记」。",
+      "source": "策划案/07-角色数据表.md L1264（task-39 报告 §3.2 补漏）",
+      "behaviorImplementedIn": "eidolons[1].triggers（onResonanceCast 后回复共鸣/挂星光印记）",
+      "note": "DCCH 本地补漏：111-dcch-missing-elems.json 原 4 条漏了本条；待角色组同步 111。"
     }
   ]
 }

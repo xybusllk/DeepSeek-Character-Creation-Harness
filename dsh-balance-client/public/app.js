@@ -537,25 +537,37 @@ function growthPanels(character) {
   const profileById = new Map((character.profile?.eidolons || []).map(item => [String(item.rank), item]))
   const eidolonRows = eidolons.length
     ? eidolons.map(item => {
-      const fill = profileById.get(String(item.rank))
-      const empty = !item.summary || item.summary.startsWith('待补')
-      const useFill = Boolean(fill && fill.displayOnly && empty)
-      const summary = useFill ? fill.summary : (item.summary || fill?.summary || '')
+      const override = profileById.get(String(item.rank))
+      const useFill = Boolean(override && override.displayOnly)
+      const summary = useFill ? override.summary : (item.summary || override?.summary || '')
       const badge = useFill
-        ? ' <span class="badge" title="角色组补全件：仅展示，数据未实现">展示补全·数据未实现</span>'
+        ? ' <span class="badge" title="角色组 display_only 补全：行为已在 triggers 实现，仅 effects 字段缺失">展示补全（行为在 triggers·缺 effects 字段）</span>'
         : ''
-      return `<div class="growth-line ${item.enabled ? '' : 'disabled'}"><strong>${item.rank}权 · ${escapeHtml(item.name)}</strong>：${summary ? escapeHtml(summary) : missingText('待补（角色组补全中）')}${badge}</div>`
+      const triggerNote = useFill ? '' : (override?.triggerNote || item.triggerNote)
+      return `<div class="growth-line ${item.enabled ? '' : 'disabled'}"><strong>${item.rank}权 · ${escapeHtml(item.name)}</strong>：${summary ? escapeHtml(summary) : missingText('待补（角色组补全中）')}${badge}${triggerNote ? `<div class="growth-note">机制注记：${escapeHtml(triggerNote)}</div>` : ''}</div>`
     }).join('')
     : '<div class="growth-line">无权阶数据</div>'
   const weaponRows = weapon
     ? [
-      `<div class="growth-line"><strong>${escapeHtml(weapon.name)}</strong> · ${escapeHtml(weapon.mainStat)} / ${escapeHtml(weapon.subStat)}</div>`,
-      ...(weapon.tiers || []).map(tier => `<div class="growth-line ${tier.enabled ? '' : 'disabled'}"><strong>覆写 ${tier.rank} 阶</strong>：${escapeHtml(tier.summary)}</div>`),
+      weapon.description
+        ? `<div class="growth-line weapon-desc"><strong>${escapeHtml(weapon.name)}</strong>：${escapeHtml(weapon.description)}</div>`
+        : `<div class="growth-line"><strong>${escapeHtml(weapon.name)}</strong> · ${escapeHtml(weapon.mainStat)} / ${escapeHtml(weapon.subStat)}</div>`,
+      `<div class="growth-line hint">当前 ${weapon.rank} 阶 · 主词条 ${escapeHtml(weapon.mainStat)} · 副词条 ${escapeHtml(weapon.subStat)}</div>`,
+      ...((weapon.triggerLines || []).map(line => `<div class="growth-line growth-note">${escapeHtml(line)}</div>`)),
+      ...(weapon.constantLine ? [`<div class="growth-line growth-note">常驻：${escapeHtml(weapon.constantLine)}</div>`] : []),
+      ...((weapon.appliesWhenLine || weapon.initialOverrideRank)
+        ? [`<div class="growth-line growth-note">限制：${escapeHtml([weapon.appliesWhenLine, weapon.initialOverrideRank ? `初始覆写 ${weapon.initialOverrideRank} 阶` : ''].filter(Boolean).join(' · '))}</div>`]
+        : []),
+      `<div class="growth-line hint">覆写数值（机制近似，仅作实现注记）</div>`,
+      ...(weapon.tiers || []).map(tier => `<div class="growth-line small ${tier.enabled ? '' : 'disabled'}"><strong>覆写 ${tier.rank} 阶</strong>：${escapeHtml(tier.summary)}</div>`),
+      ...((weapon.implNotes || []).length
+        ? [`<details class="growth-note"><summary>实现注记（${weapon.implNotes.length}）</summary><ul>${weapon.implNotes.map(note => `<li>${escapeHtml(note)}</li>`).join('')}</ul></details>`]
+        : []),
     ].join('')
     : '<div class="growth-line">无专武数据</div>'
   return `<div class="growth-grid">
     <div class="growth-panel"><h4>权阶 · 每权阶提升</h4>${eidolonRows}</div>
-    <div class="growth-panel"><h4>专武 · 每覆写提升</h4>${weaponRows}</div>
+    <div class="growth-panel"><h4>专武 · 原文与每覆写提升</h4>${weaponRows}</div>
   </div>`
 }
 
@@ -1357,6 +1369,16 @@ function renderUnimplementedCharacter(entry, options = {}) {
   const noteHtml = noteItems.length
     ? `<details class="persona-pending"><summary>待作者确认 / 待补 ${noteItems.length} 条</summary><ul>${noteItems.map(item => `<li>${escapeHtml(item)}</li>`).join('')}</ul></details>`
     : ''
+  // 2.4.9：未实装/创作中角色展示只读「原稿原文」（技能组/权阶/专武），只消费快照，不解析 md。
+  const rawSections = state.coverage?.rawTexts?.characters?.[entry.id]?.sections || null
+  const rawHtml = rawSections
+    ? `<h3>原稿原文 <span class="hint">只读 · 未转写为数据 · 不参与评分</span></h3>
+      ${[['skills', '技能组'], ['eidolons', '权阶'], ['weapon', '专武']].map(([key, label]) => {
+        const text = rawSections[key] || ''
+        if (!text) return ''
+        return `<details class="raw-draft"><summary>${label}原文（${text.length} 字）</summary><pre>${escapeHtml(text)}</pre></details>`
+      }).join('')}`
+    : ''
   host.innerHTML = `<div class="card unimplemented-card${isDraft ? ' draft-card' : ''}">
     <div class="hero">
       <div>
@@ -1379,6 +1401,7 @@ function renderUnimplementedCharacter(entry, options = {}) {
     <div class="profile-block persona-block">${loreHtml}${noteHtml}</div>
     <h3>技能组 / 权阶 / 专武 / 套装</h3>
     <div class="growth-panel">${skillLine}${eidolonLine}${weaponLine}${gearLine}</div>
+    ${rawHtml}
   </div>`
 }
 

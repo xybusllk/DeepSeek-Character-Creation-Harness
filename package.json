@@ -1,6 +1,6 @@
 {
   "name": "deepseek-character-creation-harness",
-  "version": "2.4.8",
+  "version": "2.4.9",
   "private": true,
   "type": "module",
   "description": "DeepSeek Character Creation Harness：角色评估、LLM 创作工作区与 RoleChat 角色对话的本地工作台",
@@ -10,7 +10,7 @@
   },
   "scripts": {
     "start": "node dsh-balance-client/server.mjs",
-    "test": "node dsh-balance-client/test/dsml.test.mjs && node dsh-balance-client/test/labels.test.mjs && node dsh-balance-client/test/tags.test.mjs && node dsh-balance-client/check-coverage.mjs",
+    "test": "node dsh-balance-client/test/dsml.test.mjs && node dsh-balance-client/test/labels.test.mjs && node dsh-balance-client/test/tags.test.mjs && node dsh-balance-client/test/display-text.test.mjs && node dsh-balance-client/check-coverage.mjs",
     "test:e2e": "node dsh-balance-client/test/dsml-e2e.test.mjs",
     "check:coverage": "node dsh-balance-client/check-coverage.mjs",
     "build:dsml": "node dsh-balance-client/tools/build-dsml-classic.mjs",

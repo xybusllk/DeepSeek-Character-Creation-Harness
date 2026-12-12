@@ -106,6 +106,7 @@ function prepareAssets() {
     ['character-coverage.json', 'window.__DCCH_COVERAGE__', 'character-coverage.js'],
     ['character-personas.json', 'window.__DCCH_PERSONAS__', 'character-personas.js'],
     ['pending-characters.json', 'window.__DCCH_PENDING_CHARS__', 'pending-characters.js'],
+    ['pending-raw-texts.json', 'window.__DCCH_PENDING_RAW_TEXTS__', 'pending-raw-texts.js'],
     ['missing-elems.json', 'window.__DCCH_MISSING_ELEMS__', 'missing-elems.js'],
   ]
   for (const [file, globalName, assetName] of snapshots) {
@@ -118,7 +119,7 @@ function prepareAssets() {
     .replace('href="/style.css"', 'href="style.css"')
     .replace(
       '<script src="/app.js"></script>',
-      '<script src="offline-data.js"></script>\n  <script src="offline-leaderboard.js"></script>\n  <script src="workspace-context.js"></script>\n  <script src="character-coverage.js"></script>\n  <script src="character-personas.js"></script>\n  <script src="pending-characters.js"></script>\n  <script src="missing-elems.js"></script>\n  <script src="offline-app.js"></script>\n  <script src="app.js"></script>',
+      '<script src="offline-data.js"></script>\n  <script src="offline-leaderboard.js"></script>\n  <script src="workspace-context.js"></script>\n  <script src="character-coverage.js"></script>\n  <script src="character-personas.js"></script>\n  <script src="pending-characters.js"></script>\n  <script src="pending-raw-texts.js"></script>\n  <script src="missing-elems.js"></script>\n  <script src="offline-app.js"></script>\n  <script src="app.js"></script>',
     )
   fs.writeFileSync(path.join(ASSETS, 'index.html'), html, 'utf8')
   return data

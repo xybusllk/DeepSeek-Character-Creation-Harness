@@ -74,7 +74,7 @@ function buildRuntime() {
   copy(path.join(ROOT, 'leaderboard.json'), path.join(RUNTIME, 'leaderboard.json'))
   copy(path.join(ROOT, 'workspace-context.json'), path.join(RUNTIME, 'workspace-context.json'))
   // 查询区数据快照（2.4.6/2.4.7）：覆盖清单、人设卡、未实装字段对照、权阶展示补全。
-  for (const file of ['character-coverage.json', 'character-personas.json', 'pending-characters.json', 'missing-elems.json']) {
+  for (const file of ['character-coverage.json', 'character-personas.json', 'pending-characters.json', 'pending-raw-texts.json', 'missing-elems.json']) {
     copy(path.join(ROOT, file), path.join(RUNTIME, file))
   }
   copy(p('dsh-balance-model', 'lib'), path.join(RUNTIME, 'dsh-balance-model', 'lib'))

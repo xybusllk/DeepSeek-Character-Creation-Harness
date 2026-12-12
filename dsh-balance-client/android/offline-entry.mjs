@@ -31,6 +31,7 @@ import {
 import { CHARACTER_TAGS } from '../../dsh-balance-model/lib/tags.js'
 import { KNOWN_TAGS, splitKnownTags, tagDescription } from '../lib/tags.mjs'
 import { buildCoverageReport } from '../lib/coverage.mjs'
+import { buildSkillSummary, eidolonDisplay, mechanismSummary } from '../../dsh-balance-model/lib/display-text.js'
 import { validateLLM, llmParseCharacter, llmEvaluate, llmWorkspace } from '../lib/llm.mjs'
 import { roleChat, roleChatWithWebSearch } from '../lib/rolechat.mjs'
 import { buildWebSearchContext, supportsNativeWebSearch } from '../lib/websearch.mjs'
@@ -41,6 +42,7 @@ const coverageSpec = window.__DCCH_COVERAGE__ || null
 const personasById = new Map(((window.__DCCH_PERSONAS__ || {}).characters || []).map(item => [item.id, item]))
 const pendingCharsById = new Map(((window.__DCCH_PENDING_CHARS__ || {}).characters || []).map(item => [item.id, item]))
 const missingElemsById = new Map(((window.__DCCH_MISSING_ELEMS__ || {}).missing || []).map(item => [`${item.characterId}:${item.eidolonRank}`, item]))
+const pendingRawTexts = window.__DCCH_PENDING_RAW_TEXTS__ || { characters: {} }
 const workspaceContext = window.__WO_WORKSPACE_CONTEXT__ || { version: '0', summary: '未找到上下文包', world: '', organizations: '', characters: '' }
 
 function mapById(items) {
@@ -123,9 +125,8 @@ function skillType(skill) {
 }
 
 function skillSummary(skill) {
-  const description = String(skill.description || skill.rawText || '').replace(/\*\*/g, '').replace(/\s+/g, ' ').trim()
-  const first = description.split(/[。；]/)[0]
-  return first ? `${first}。` : '暂无技能说明。'
+  // 2.4.9：与桌面版共用同一摘要规则（跳过纯消耗/条件句，保留关键限定语）。
+  return buildSkillSummary(skill)
 }
 
 function characterSkills(character, mode = '') {
@@ -143,16 +144,17 @@ function characterSkills(character, mode = '') {
 function characterEidolons(character) {
   return (character.eidolons || []).map((eidolon, index) => {
     const rank = eidolon.rank ?? index + 1
-    const summary = String(eidolon.description || '').replace(/\*\*/g, '').trim()
-    const fallback = summary || describeEffects(eidolon.effects)
-    const fill = missingElemsById.get(`${character.id}:${rank}`)
-    const useFill = !fallback || fallback.startsWith('待补')
+    const fill = missingElemsById.get(`${character.id}:${rank}`) || null
+    const mechanismText = (eidolon.effects || []).map(mechanismSummary).filter(Boolean).join(' / ')
+    const display = eidolonDisplay(character.id, eidolon, rank, { missingFill: fill, mechanismText })
     return {
       rank,
       name: eidolon.name || `权阶 ${rank}`,
-      summary: (useFill && fill ? fill.displayText : fallback || '待补').slice(0, 400),
-      displayOnly: Boolean(useFill && fill),
-      displaySource: useFill && fill ? (fill.source || '') : '',
+      summary: (display.text || '待补').slice(0, 400),
+      source: display.source,
+      displayOnly: display.displayOnly,
+      triggerNote: display.triggerNote,
+      displaySource: fill?.source || '',
     }
   })
 }
@@ -419,6 +421,7 @@ async function handleApi(url, init) {
         catalogSize: KNOWN_TAGS.length,
         nonTagTexts: [...nonTags].sort((a, b) => a.localeCompare(b, 'zh-CN')),
       }
+      report.rawTexts = pendingRawTexts
       return response({ ok: true, ...report })
     }
     if (url.pathname === '/api/characters') {

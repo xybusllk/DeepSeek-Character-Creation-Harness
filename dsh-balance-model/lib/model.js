@@ -22,6 +22,13 @@ import {
   labelElement,
   labelWeaponTier,
 } from './zh-labels.js'
+import {
+  eidolonDisplay,
+  firstNote,
+  mechanismSummary,
+  stripMd,
+  weaponDisplay,
+} from './display-text.js'
 
 const TARGET_GROUP = new Set(['partyAll', 'partyCharacters'])
 const TARGET_SINGLE_ALLY = new Set(['partyLowestHp', 'partySlot1', 'coopTarget'])
@@ -924,18 +931,37 @@ function tierSummary(tier) {
 }
 
 function growthDetails(game, character, eidolonRank, weaponRank) {
-  const eidolons = (character.eidolons || []).map(eidolon => ({
-    rank: n(eidolon.rank, 0),
-    name: eidolon.name || `权阶 ${eidolon.rank}`,
-    summary: shortText(eidolon.description || effectListBrief(eidolon.effects) || '待补（角色组补全中）'),
-    enabled: n(eidolon.rank, 0) <= eidolonRank,
-  }))
+  // 2.4.9：权阶/专武展示以原稿 description（或 task-39 审查清单原文）为主，
+  // 机制摘要只做缺原文时的兜底；triggers 一律转中文。
+  const eidolons = (character.eidolons || []).map(eidolon => {
+    const rank = n(eidolon.rank, 0)
+    const mechanismText = (eidolon.effects || []).map(mechanismSummary).filter(Boolean).join(' / ')
+      || effectListBrief(eidolon.effects)
+    const display = eidolonDisplay(character.id, eidolon, rank, { mechanismText })
+    return {
+      rank,
+      name: eidolon.name || `权阶 ${eidolon.rank}`,
+      summary: shortText(display.text || '待补（角色组补全中）', 400),
+      source: display.source,
+      displayOnly: display.displayOnly,
+      triggerNote: display.triggerNote,
+      enabled: rank <= eidolonRank,
+    }
+  })
   const weapon = game.weapon(character.signatureWeapon)
   const tiers = weapon?.effect?.tiers || []
   const currentTier = tiers.find(tier => n(tier.rank) === weaponRank) || null
+  const fullWeapon = weaponDisplay(weapon, weaponRank)
   const weaponInfo = weapon ? {
     name: weapon.name,
     rank: weaponRank,
+    // 原文优先：13 把专武的 effect.description 均为完整中文描述。
+    description: fullWeapon?.description || '',
+    triggerLines: fullWeapon?.triggerLines || [],
+    constantLine: fullWeapon?.constantLine || '',
+    appliesWhenLine: fullWeapon?.appliesWhenLine || '',
+    initialOverrideRank: fullWeapon?.initialOverrideRank || null,
+    implNotes: fullWeapon?.implNotes || [],
     mainStat: weapon.mainStat ? formatStatKind(weapon.mainStat.kind, weapon.mainStat.value) : '无',
     subStat: weapon.subStat ? formatStatKind(weapon.subStat.kind, weapon.subStat.value) : '无',
     tiers: tiers.map(tier => ({
@@ -949,7 +975,7 @@ function growthDetails(game, character, eidolonRank, weaponRank) {
     ? eidolons.map(item => `${item.rank}权 ${item.name}：${item.summary}`).join('；')
     : '无权阶数据'
   const weaponLine = weapon
-    ? `${weapon.name}；${weaponInfo.mainStat} / ${weaponInfo.subStat}；${weaponInfo.tiers.map(tier => `${tier.rank}阶：${tier.summary}`).join('；')}`
+    ? `${weapon.name}；${weaponInfo.description || `${weaponInfo.mainStat} / ${weaponInfo.subStat}`}`
     : '无专武数据'
   return {
     eidolons,

@@ -13,6 +13,7 @@ import {
 } from '../dsh-balance-model/lib/zh-labels.js'
 import { CHARACTER_TAGS } from '../dsh-balance-model/lib/tags.js'
 import { KNOWN_TAGS, splitKnownTags, tagDescription } from './lib/tags.mjs'
+import { buildSkillSummary, eidolonDisplay, mechanismSummary } from '../dsh-balance-model/lib/display-text.js'
 import {
   evaluateCustom,
   ROLES,
@@ -195,12 +196,8 @@ function skillType(skill) {
 }
 
 function skillSummary(skill) {
-  const description = String(skill.description || skill.rawText || '')
-    .replace(/\*\*/g, '')
-    .replace(/\s+/g, ' ')
-    .trim()
-  const first = description.split(/[。；]/)[0]
-  return first.length > 0 ? `${first}。` : '暂无技能说明。'
+  // 2.4.9：跳过纯消耗/条件句，保留关键限定语；最多 2 句/120 字，括号不截断。
+  return buildSkillSummary(skill)
 }
 
 function characterSkills(character, mode = '') {
@@ -219,17 +216,18 @@ function characterEidolons(character) {
   const missing = readMissingElems()
   return (character.eidolons || []).map((eidolon, index) => {
     const rank = eidolon.rank ?? index + 1
-    const summary = String(eidolon.description || '').replace(/\*\*/g, '').trim()
-    const fallback = summary || describeEffects(eidolon.effects)
-    // 4 处权阶只有 triggers、缺 effects：用角色组 display_only 补全件兜底展示。
-    const fill = missing.get(`${character.id}:${rank}`) || missing.get(`${character.id}:${eidolon.rank}`)
-    const useFill = !fallback || fallback.startsWith('待补')
+    const fill = missing.get(`${character.id}:${rank}`) || missing.get(`${character.id}:${eidolon.rank}`) || null
+    const mechanismText = (eidolon.effects || []).map(mechanismSummary).filter(Boolean).join(' / ')
+    // 原文优先：data description → 审查清单 48 条 → missing-elems 补全（5 条）→ 机制摘要。
+    const display = eidolonDisplay(character.id, eidolon, rank, { missingFill: fill, mechanismText })
     return {
       rank,
       name: eidolon.name || `权阶 ${rank}`,
-      summary: (useFill && fill ? fill.displayText : fallback || '待补').slice(0, 400),
-      displayOnly: Boolean(useFill && fill),
-      displaySource: useFill && fill ? (fill.source || '') : '',
+      summary: (display.text || '待补').slice(0, 400),
+      source: display.source,
+      displayOnly: display.displayOnly,
+      triggerNote: display.triggerNote,
+      displaySource: fill?.source || '',
     }
   })
 }
@@ -237,8 +235,20 @@ function characterEidolons(character) {
 /** 角色人设补全卡（墨水 task-31/33 产物，展示层只消费 JSON，不解析 md）。 */
 const PERSONAS_FILE = path.join(HERE, 'character-personas.json')
 const PENDING_CHARS_FILE = path.join(HERE, 'pending-characters.json')
+const PENDING_RAW_TEXTS_FILE = path.join(HERE, 'pending-raw-texts.json')
 let personasCache = null
 let pendingCharsCache = null
+let pendingRawTextsCache = null
+
+function readPendingRawTexts() {
+  if (pendingRawTextsCache) return pendingRawTextsCache
+  try {
+    pendingRawTextsCache = JSON.parse(fs.readFileSync(PENDING_RAW_TEXTS_FILE, 'utf8').replace(/^\uFEFF/, ''))
+  } catch {
+    pendingRawTextsCache = { characters: {} }
+  }
+  return pendingRawTextsCache
+}
 
 function readPersonas() {
   if (personasCache) return personasCache
@@ -373,6 +383,8 @@ function coverageReport() {
     catalogSize: KNOWN_TAGS.length,
     nonTagTexts: [...nonTags].sort((a, b) => a.localeCompare(b, 'zh-CN')),
   }
+  // 未实装/创作中角色：只读「原稿原文」（技能组/权阶/专武），展示层只消费快照。
+  report.rawTexts = readPendingRawTexts()
   return report
 }
 
