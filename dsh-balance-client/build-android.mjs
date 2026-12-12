@@ -152,7 +152,8 @@ function stageProject() {
 }
 
 function buildApk() {
-  const suffix = DEBUG_SIGN ? 'debug' : 'android'
+  // 正式签名包文件名带 -release；debug 包带 -debug，避免两者混淆。
+  const suffix = DEBUG_SIGN ? 'debug' : 'release'
   const outName = `DeepSeekCharacterCreationHarness-${VERSION}-${suffix}.apk`
   fs.mkdirSync(RELEASE, { recursive: true })
   const args = [

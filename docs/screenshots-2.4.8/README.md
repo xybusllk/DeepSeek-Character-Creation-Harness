@@ -17,13 +17,23 @@
 | `query-pending-tags.png` | 未实装角色洛伦莎·维恩：只读卡的标签 chips 同样只取真源（终结技伤害较高/主力输出/异常特攻/引雷/异常精通/绽放响应/伤害加深/团结一致），自由描述不显示为 chip。 |
 | `workspace-tags.png` | 创作工作区「角色标签」选项 = **23 条**（与 `/api/tags`、查询页 chips 同源）。 |
 
-## APK（debug 签名）
+## APK（正式签名 · 可覆盖升级）
+
+- 产物：`dsh-balance-client/release/DeepSeekCharacterCreationHarness-2.4.8-release.apk`，**477,675 bytes（约 0.46 MB）**，内容与 2.4.8 debug 包一致。
+- `apksigner verify -v --print-certs`：**v2、v3 通过**（v1 默认 minSdk 下 false；按 `--min-sdk-version 21` 复验 v1=true）；签名者 **`CN=MD Viewer, O=DSH, C=CN`**，**SHA-256 = `BA:7C:E6:2B:EE:8A:F4:4B:52:BE:08:F5:3C:EB:42:FC:73:FB:D4:70:33:15:35:E9:9C:BD:34:0E:59:88:F1:AA`**（与 TOOLCHAIN.md §2 / 任务期望值一致）。
+- `aapt dump badging`：`package=com.waningoath.balance`，**versionCode=58，versionName=2.4.8**，minSdk=24，**targetSdk=34**。
+- 签名材料按 `TOOLCHAIN.md §2` 在构建进程中读取并以 `ANDROID_*` 进程环境变量传入，未写入仓库、未 echo 口令；未使用 debug key 冒充正式包。
+- 与 debug 包比对：debug 证书 SHA-256 `EC:8C:49:A1:83:…:5C:EF`，与正式包**不同**（因此两者不能互相覆盖安装）。
+- **安装前置**：本机若已装 `2.4.8-debug`，需**先卸载 debug 版**再安装 release 版；之后同一正式签名跨版本可正常 adb 覆盖升级。本次未对作者设备执行任何卸载/安装（`adb devices` 无设备连接）。
+
+## APK（debug 签名 · 仅验证用，已被正式包取代）
 
 - 产物：`dsh-balance-client/release/DeepSeekCharacterCreationHarness-2.4.8-debug.apk`，**477,675 bytes（约 0.46 MB）**。
 - `aapt dump badging`：`package=com.waningoath.balance`，**versionCode=58**，**versionName=2.4.8**，`sdkVersion=24`，**targetSdkVersion=34**，compileSdk=34，label=`DeepSeek Character Creation Harness`。
 - `apksigner verify --print-certs`（设置 `JAVA_HOME` 指向工具链 JDK 后独立复验）：**v2、v3 签名验证通过**（v1 在默认 minSdk 下 false，按 minSdk 21 复验 v1=true，与既有构建脚本口径一致）；签名者 `CN=Android Debug, O=Android, C=US`（androiddebugkey），证书 SHA-256 `EC:8C:49:A1:…:EF`。
 - 包内已含 2.4.8 新资产：`assets/character-personas.js`、`pending-characters.js`、`missing-elems.js`、`character-coverage.js`、`dsml-classic.js`、`offline-app.js`、`index.html` 均已确认存在。
-- ⚠️ **debug 签名**，仅供安装验证，不可用于正式分发/应用商店更新。正式包还缺：`ANDROID_KEYSTORE`（作者 release.keystore 路径）、`ANDROID_KS_ALIAS`、`ANDROID_KS_PASS`、`ANDROID_KEY_PASS`；构建工具链通过 `MD_VIEWER_ROOT` / `ANDROID_TOOLCHAIN` 提供（本机为 `D:\杂项工作目录\md查看器\.toolchain`）。按任务约定**未猜任何正式签名口令、也未借用工具链里其它项目的 release key**。
+- ⚠️ **debug 签名**，仅供安装验证，不可用于正式分发/应用商店更新；正式包已按同一套 `ANDROID_*` 进程环境变量产出（见上节，证书 SHA-256 与历史版本一致）。
+- 构建工具链通过 `MD_VIEWER_ROOT` / `ANDROID_TOOLCHAIN` 提供（本机为 `D:\杂项工作目录\md查看器\.toolchain`）；正式 keystore 为 `.toolchain\release.keystore`（alias `mdviewer`，口令只从 `TOOLCHAIN.md §2` 读入进程环境变量，未写入仓库/未 echo）。
 
 ## 本轮验证记录（2026-12-12，2.4.8）
 

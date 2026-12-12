@@ -13,6 +13,7 @@
 - 角色标签**单一真源**：以「创作工作区」的标签选项（`dsh-balance-model/lib/tags.js`，23 条）为唯一真源；查询页标签 chips 只从该集合取值，人设卡 JSON 里不在集合内的自由描述（如「主C」「生命倍率」「冰」等，去重 38 个）不再显示为标签，统一收进「其他/待登记（非标签）」纯文本；不新增、不改写任何标签定义。
 - 新增 `GET /api/tags` 运行时真源：创作工作区的标签选项、LLM 可用标签、查询页过滤都在运行时取同一份定义；客户端静态副本仅作 Android 离线兜底，`npm test` 新增标签子集校验（静态副本=真源、查询标签⊆工作区选项、导入器只认真源标签、LLM 提示词同源）。
 - Android：`build-android.mjs` 支持 `--debug-sign`，在缺少正式签名口令时用 `androiddebugkey` 打可安装的 debug 包（文件名带 `-debug`）；正式包仍需 `ANDROID_KEYSTORE / ANDROID_KS_ALIAS / ANDROID_KS_PASS / ANDROID_KEY_PASS`。
+- **正式签名 APK 已产出**：`DeepSeekCharacterCreationHarness-2.4.8-release.apk`（477,675 B，versionCode 58 / versionName 2.4.8 / targetSdk 34），证书 SHA-256 `BA:7C:E6:2B:…:F1:AA`（CN=MD Viewer），v2/v3 校验通过、v1 在 minSdk 21 下通过——与历史版本同一签名链，**可正常覆盖升级**。安装前置：本机已有 2.4.8-debug 包时需先卸载（debug 证书 SHA-256 `EC:8C:49:A1:…:EF`，与正式包不同），之后同签名跨版本可直接覆盖。
 - 版本 2.4.8 / Android versionCode 58。
 ## 2.4.7 · 人设卡接入 + 4 名未实装角色入区 + 权阶展示补全
 
