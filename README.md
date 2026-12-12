@@ -104,6 +104,12 @@ npm run check:coverage
 | `dsh-balance-client/missing-elems.json` | `策划案/111-dcch-missing-elems.json` | 4 处权阶缺 effects 的 display_only 展示补全 |
 | `dsh-balance-client/character-coverage.json` | 本仓库维护 | 17 正式 + 创作中名单与自检 |
 
+## 展示文案（2.4.9 起）
+
+- 查询页的专武 / 权阶 / 技能三块**以原稿中文描述为主文案**：专武取 `data/weapons/*.json` 的 `effect.description`；权阶取 `description` 或 task-39 审查清单原文（`dsh-balance-model/lib/display-text-data.js`）；技能取 `description`/`rawText` 中跳过纯消耗/条件句后的效果句。
+- 机制键（`onHit`/`energyOnHit`/`tier` 数值等）只作为「实现注记」小字，不替代原文；triggers 一律中文转译，不展示裸 ascii 键。
+- 未实装/创作中角色的「原稿原文」来自 `dsh-balance-client/pending-raw-texts.json` 快照（由 `tools/import-pending-raw-texts.mjs` 从 `新角色原始稿/*.md` 抽取），只读展示、不参与评分。
+- 回归：`npm test` 含展示文案测试（薇拉专武必须包含「普攻伤害或物理属性伤害」等原稿限定语）。
 ## DSML 兼容
 
 DeepSeek 返回里可能夹带 DSML（DeepSeek 标记语言）标记。客户端与服务端各有兜底：解析渲染常见结构（多角色段落/表格/列表/代码块/思考块），未知标签只保留正文并记日志，流式半截标签不展示，同时系统提示要求模型只输出 Markdown/纯文本。修改 `dsh-balance-client/public/dsml.js` 后需要重跑：
