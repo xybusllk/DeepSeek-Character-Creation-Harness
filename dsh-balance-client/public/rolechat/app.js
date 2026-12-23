@@ -4,7 +4,7 @@
   const LS_KEY = 'rolechat.state.v1';
   const DEFAULT_ENDPOINT = 'https://api.deepseek.com';
   const MODELS = {
-    'deepseek-flash': { label: 'DeepSeek V4.1 Flash 1017', provider: 'deepseek', vision: true },
+    'deepseek-flash': { label: 'DeepSeek V4.1 Flash 1214', provider: 'deepseek', vision: true },
     'deepseek-v4-pro': { label: 'DeepSeek V4 Pro', provider: 'deepseek', vision: false },
     'gpt-5.1': { label: 'GPT-5.1', provider: 'openai', vision: true },
     'gpt-5.1-codex': { label: 'GPT-5.1 Codex', provider: 'openai', vision: true },

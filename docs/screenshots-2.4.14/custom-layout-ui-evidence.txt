@@ -1,0 +1,57 @@
+﻿
+PASS 页面无脚本错误
+PASS 初始：角色草稿 tab、无结果、整卡隐藏 :: {"tab":"custom","hidden":true,"matrix":0}
+PASS 初始：单栏 grid（1 列）且 justify-content=center；split 无 has-result :: {"cols":"787.188px","justify":"center","hasResult":false}
+PASS 初始：草稿水平中心 ≈ split 容器中心（≤2px） :: draftCenter=727.0 splitCenter=727.0 diff=0.00
+PASS 初始：中置轨道宽 = (100%-16px)*0.6（与两栏草稿列同宽；不缩放） :: draftWidth=787.2 expect=787.2
+PASS 初始：无横向滚动条（scrollWidth ≤ innerWidth）；无动画残留 :: {"sw":1454,"iw":1464,"running":0}
+shot 01-initial-centered.png
+[section] 2 enter animation
+shot 02-transition-mid.png
+PASS 生成成功触发 JS 动画：目标元素 getAnimations()>0 且 spy 捕获 2 次 Element.animate :: {"gotRunning":true,"running":2,"calls":2}
+PASS WAAPI spy：草稿 translate FLIP ~500ms（translate→0，ease cubic-bezier） :: {"id":"character-draft-card","ms":500,"delay":0,"easing":"cubic-bezier(.22,.8,.24,1)","frames":"[{\"transform\":\"translate(270.40625px, 0px)\"},{\"transform\":\"translate(0px, 0px)\"}]"}
+PASS WAAPI spy：评审 opacity 0→1 + translateX 28→0，~420ms，delay 130ms :: {"id":"custom-result-card","ms":420,"delay":130,"easing":"cubic-bezier(.22,.8,.24,1)","frames":"[{\"opacity\":0,\"transform\":\"translateX(28px)\"},{\"opacity\":1,\"transform\":\"translateX(0px)\"}]"}
+PASS 动画过程中：草稿正在左移（draftLeft 已小于初始值且未到位）、评审 opacity<1 入场中 :: {"calls":2,"running":2,"draftLeft":"171.9","cardOpacity":"0"}
+MID draftLeft=171.9 (initial 333.4) cardOpacity=0 running=2
+PASS 动画结束：getAnimations()=0，两次 animate 调用，无 inline transform/opacity 残留 :: {"finished":true,"running":0,"calls":2,"draftStyle":"","cardStyle":"/"}
+PASS 最终两栏：has-result、评审卡显示在右侧、草稿明显左移 :: {"hasResult":true,"draftLeft":63,"initialLeft":333,"cardLeft":866,"draftRight":850}
+PASS FLIP 只位移不缩放：草稿宽与初始一致（≤1.5px） :: width 787.2 → 787.2
+PASS 最终：草稿居左栏（中心 ≈ split 左 + 列宽/2）；评审 opacity=1、顶部对齐草稿 :: {"draftCenter":"456.6","expect":"456.6","opacity":"1","cardTop":76,"draftTop":76}
+PASS 最终：无横向滚动条；motion 统计 enter=1；结果含角色 :: {"sw":1454,"iw":1464,"enter":1,"len":1185}
+PASS 可选 auto-scroll：生成后分栏顶部被平滑带入视野（top 约 76px，不再是按钮底部） :: {"splitTop":76,"scrollY":760,"atClick":4961}
+shot 03-final-two-col.png
+PASS 查看 i+j（0+0）：保持两栏、不重播（animate 调用仍 2 次、enter 仍 1） :: {"enter":1,"calls":2,"meta":"42 个 i+j 已计算 · 当前 0+0 · 建议代际按 0+1","running":0}
+PASS 查看 i+j 后草稿位置/宽度不变（仍左栏） :: {"left":["63.0","63.0"]}
+PASS 已有结果重评：不重播动画（调用仍 2 次、enter 仍 1）、仍两栏、无动画残留 :: {"done":true,"enter":1,"calls":2,"left":"63.0","running":0}
+PASS 切角色卡草稿：card-draft 单栏居中（中心≈容器中心）、评审卡隐藏、has-result 移除 :: {"cardMode":true,"center":"727.0","split":"727.0","width":"787.2","has":false}
+PASS 切角色卡草稿：不新增动画调用、无残留 :: {"calls":2,"running":0}
+shot 05-card-mode-centered.png
+PASS 切回角色草稿（有结果）：恢复两栏、评审显示，不重播动画 :: {"has":true,"calls":2,"enter":1,"left":"63.0","running":0}
+[section] 6 reset exit animation
+PASS 重置：触发反向 FLIP（animate 调用 2→3，草稿从左侧滑回中置） :: {"gotExit":true,"calls":3,"exit":1,"midRunning":1}
+PASS 重置后：草稿中心 ≈ 容器中心（≤2px）、单栏、评审隐藏、无残留 :: {"diff":"0.00","has":false,"hidden":true,"running":0,"matrix":0}
+shot 06-reset-centered.png
+[section] 7 narrow screens
+PASS 窄屏前：新一轮生成又播一次入场（enter=2、调用=5） :: {"enter":2,"calls":5}
+PASS 窄屏 1000px：强制单栏（1 列）、has-result 下仍单栏、无横向滚动 :: {"iw":1000,"cols":"938px","sw":990}
+PASS 窄屏 1000px：评审在草稿下方（cardTop ≥ draftBottom）、仍有结果、无位移动画 :: {"cardTop":5418,"draftBottom":5402,"calls":5}
+PASS 窄屏 1000px：草稿居中/占满单栏（中心≈容器中心） :: diff=0.00
+shot 07-narrow-1000-stacked.png
+PASS 窄屏 640px：单栏堆叠、评审在草稿下方、无横向滚动 :: {"iw":640,"cols":"610px","sw":630,"cardTop":3736,"draftBottom":3727}
+shot 08-narrow-640-stacked.png
+PASS 恢复宽屏：回到两栏（无动画重播、调用仍 5）、result 在右侧 :: {"iw":1480,"cols":"787.188px 524.812px","calls":5,"running":0}
+[section] 8 reduced motion
+PASS 模拟 prefers-reduced-motion: reduce 生效
+PASS reduced-motion 重置：直接回中置、无动画调用增加（仍 5） :: {"diff":"0.00","calls":5,"running":0}
+PASS reduced-motion 生成成功：无 WAAPI 动画（调用仍 5、running 0）但最终两栏到位 :: {"done":true,"calls":5,"running":0,"left":71,"opacity":"1"}
+shot 09-reduced-motion-final.png
+PASS 无 Key 失败：仍单栏中置、评审隐藏、按钮旁 inline 错误、无新增动画 :: {"diff":"0.00","hidden":true,"status":"兼容模式需要先验证 API Key；请先在设置里验证并启用。","calls":[6,6]}
+PASS 评估在途立即重置：晚到结果不弹回（中置/隐藏/无 has-result/无残留/按钮恢复） :: {"diff":"0.00","hidden":true,"has":false,"matrix":0,"btnDisabled":false,"btnText":"生成技能简评与角色评分","running":0}
+[section] 10 rapid reset races
+PASS 入场动画进行中重置：取消旧动画 + 反向滑回中置；最终无残留、无 has-result :: {"inAnim":true,"diff":"0.00","hidden":true,"has":false,"running":0,"inline":""}
+PASS 快速重置后再生成：正常入场动画并稳定两栏 :: {"recover":true,"enter":4,"has":true,"left":71}
+PASS 查询页无回归：贝尔兰德技能原文（原稿）正常、查询 tab 激活 :: {"h2":"贝尔兰德","hasRaw":true,"h3s":["基础档案","角色标签","剧情人设","技能原文（原稿）","权阶 / 专武","套装"]}
+PASS 切回草稿 tab（已有结果）：两栏保持、不重播动画 :: {"has":true,"left":71,"calls":[11,11]}
+
+=== 草稿区布局/动画 DOM 验收：39/39 通过，失败 0 ===
+

@@ -1,0 +1,7 @@
+{
+  "name": "dcch-verify-skill-raw-ui",
+  "private": true,
+  "version": "1.0.0",
+  "description": "2.4.12 查询页「技能原文（原稿）」DOM 验收（Electron 加载本地服务；可重复运行）",
+  "main": "main.cjs"
+}

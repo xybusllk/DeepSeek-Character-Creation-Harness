@@ -1,0 +1,7 @@
+{
+  "name": "dcch-verify-charge-ui",
+  "private": true,
+  "version": "1.0.0",
+  "description": "2.4.11 充能参数联动 DOM 验收（Electron 无头/可见窗口加载本地服务；可重复运行）",
+  "main": "main.cjs"
+}

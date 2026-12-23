@@ -1,0 +1,3 @@
+﻿verify-custom-layout-ui :: === 草稿区布局/动画 DOM 验收：39/39 通过，失败 0 === (FAIL=0)
+verify-custom-result-ui :: === 草稿区评审框 DOM 验收：22/22 通过，失败 0 === (FAIL=0)
+verify-skill-raw-ui :: === 技能原文 DOM 验收：105/105 通过，失败 0 === (FAIL=0)

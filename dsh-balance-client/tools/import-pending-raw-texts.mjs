@@ -1,5 +1,5 @@
 /**
- * 从 `新角色原始稿/*.md` 抽取未实装角色的「技能组 / 权阶 / 专武」原文区块，
+ * 从 `新角色原始稿/*.md` 抽取未实装角色的「技能组 / 权阶 / 专武 / 专属装备」原文区块，
  * 生成 DCCH 只读展示快照 `pending-raw-texts.json`（展示层不解析 md，快照随原稿更新）。
  *
  * 运行：node dsh-balance-client/tools/import-pending-raw-texts.mjs
@@ -26,6 +26,7 @@ const SECTIONS = {
   skills: ['技能组'],
   eidolons: ['权阶'],
   weapon: ['专武'],
+  gear: ['专属装备'],
 }
 
 function extractSection(text, names) {
@@ -56,6 +57,7 @@ for (const [id, file] of FILES) {
       skills: extractSection(text, SECTIONS.skills),
       eidolons: extractSection(text, SECTIONS.eidolons),
       weapon: extractSection(text, SECTIONS.weapon),
+      gear: extractSection(text, SECTIONS.gear),
     },
   }
   const sizes = Object.fromEntries(Object.entries(characters[id].sections).map(([key, value]) => [key, value.length]))
@@ -65,7 +67,7 @@ for (const [id, file] of FILES) {
 const output = {
   version: 1,
   updatedAt: new Date().toISOString().slice(0, 10),
-  note: '只读原稿快照：仅用于未实装/创作中角色的「原稿原文」展示，不参与评分；原稿更新后重跑 tools/import-pending-raw-texts.mjs。',
+  note: '只读原稿快照：仅用于未实装角色的「原稿原文」展示（技能组/权阶/专武/专属装备），不参与评分；原稿更新后重跑 tools/import-pending-raw-texts.mjs。',
   characters,
 }
 fs.writeFileSync(OUT, JSON.stringify(output, null, 2), 'utf8')

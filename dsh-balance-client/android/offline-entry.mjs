@@ -138,6 +138,8 @@ function characterSkills(character, mode = '') {
     energyCost: Number(skill.cost?.energy) || 0,
     summary: skillSummary(skill),
     rawText: skill.rawText || '',
+    // 2.4.12：查询页展示原稿 rawText；同时带当前生效描述，供「与原文稿不同」折叠对照。
+    description: skill.description || '',
   }))
 }
 

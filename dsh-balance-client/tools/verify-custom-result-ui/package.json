@@ -1,0 +1,7 @@
+{
+  "name": "dcch-verify-custom-result-ui",
+  "private": true,
+  "version": "1.0.0",
+  "description": "2.4.13 草稿区评审结果卡显隐 + 按钮旁错误提示 DOM 验收（Electron；不真调 LLM API）",
+  "main": "main.cjs"
+}

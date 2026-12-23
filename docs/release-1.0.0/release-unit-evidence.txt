@@ -1,0 +1,16 @@
+﻿PASS 年龄解析：18 人（13 实装 + 5 未实装）生理/外貌/真实三项与预期一致，备注保留原文
+PASS 年龄解析注释不丢：禁则/作者未写入/生日未知/唯一真实年龄均保留在备注；不硬凑数字
+PASS 性格合并数据完整：18 人的 traits 与 behavior 均保留（合并仅展示层，不改 data/persona）
+PASS 场外技能数据：仅星见爱乃 1 人；与剧情技能并集不丢
+PASS SKILL_SLOTS：含「固有技能」「剧情叙事」，不再出现 战斗固有1/2/3 或 inherent 编号
+PASS custom.js：专武 effect 自然语言进入评估输出 growth.weapon.description；旧覆写保留
+PASS importer：MD 档案含 权限/生日/专武特效/旧 战斗固有1/剧情叙事 → 新槽位与字段
+PASS API /api/presets：skillSlots 含 固有技能/剧情叙事，无 战斗固有1~3
+PASS API /api/character：旧 inherent1/2 → 槽位「固有技能」（无英文/编号）；旧 inherent 技能仍返回
+PASS API /api/character：13 实装角色 profile.persona.ageParts 三项 + note 原文
+PASS API /api/coverage：5 名未实装也带 persona.ageParts（18 人全覆盖）
+PASS API /api/character-source：带 persona.ageParts / 权限 / 生日 / 专武特效原文
+PASS API /api/import：MD 档案返回 权限/生日/专武特效/固有技能（旧编号→固有技能）
+
+Release 1.0.0 字段/槽位回归：13/13 通过
+

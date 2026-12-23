@@ -1,0 +1,32 @@
+﻿
+PASS 页面无脚本错误
+PASS 初始：角色草稿 tab 已激活 :: {"active":"custom","mode":"character"}
+PASS 初始：评审结果整卡隐藏（hidden + display:none + 高度 0） :: {"hidden":true,"display":"none","h":0}
+PASS 初始：评审头隐藏、结果区无占位/无“填写技能后”文案 :: {"head":true,"len":0,"placeholder":false}
+PASS 初始：按钮旁状态为空；无结果时导出按钮禁用 :: {"status":"","exportDisabled":true}
+shot custom-initial-no-empty-box.png
+PASS 清空/重置：整卡仍隐藏、无占位、状态空 :: {"hidden":true,"len":0,"status":""}
+PASS 无结果切「角色卡草稿」：结果卡隐藏、角色卡草稿显示 :: {"hidden":true,"cardDraftHidden":false,"charDraftHidden":true}
+PASS 无结果切回「角色草稿」：仍隐藏（不回到无条件显示） :: {"hidden":true,"matrix":0}
+PASS 无 Key 前置失败：结果卡保持隐藏、无空框；按钮旁出现「兼容模式需要先验证 API Key」错误 :: {"hidden":true,"status":"兼容模式需要先验证 API Key；请先在设置里验证并启用。"}
+shot custom-no-key-inline.png
+PASS 快速模式生成成功：评审结果整卡显示、头部「评审结果」显示 :: {"shown":true,"hidden":false,"display":"block","h":1445,"head":false}
+PASS 成功：结果区渲染角色（含名称/充能等），按钮旁错误已清空 :: {"len":1184,"status":"","sample":"\n    \n      \n        \n          5★ · 单刀\n"}
+PASS 成功：导出按钮启用；无「填写技能后」占位 :: {"exportDisabled":false}
+shot custom-result-shown.png
+PASS 查看 i+j 切到 0+0：卡仍显示、meta 更新且结果重渲染 :: {"meta2":"42 个 i+j 已计算 · 当前 0+0 · 建议代际按 0+1","len":1184}
+PASS 有结果切「角色卡草稿」：结果卡隐藏、角色卡草稿显示 :: {"hidden":true,"cardDraftHidden":false}
+shot custom-card-mode-hidden.png
+PASS 有结果切回「角色草稿」：结果卡恢复显示且内容保留 :: {"hidden":false,"matrix":42}
+PASS 无旧结果时评分失败：不弹空框（整卡隐藏/无占位），按钮旁显示「评分失败：…」 :: {"failedShown":true,"hidden":true,"status":"评分失败：mock 500：评分服务不可用","color":"rgb(207, 34, 46)"}
+shot custom-error-inline-empty.png
+PASS 失败后重新生成成功：整卡显示、按钮旁错误清除 :: {"recovered":true,"hidden":false,"status":""}
+PASS 已有旧结果时 re-evaluate 失败：旧结果卡保留不抹掉（DOM 不变）+ 按钮旁报错 :: {"failedAgain":true,"hidden":false,"htmlLen":[2661,2661],"status":"评分失败：mock 500：重评失败"}
+shot custom-error-inline-keep-old.png
+PASS 重置：整卡隐藏、结果区清空、按钮旁状态清空、head 隐藏、导出禁用 :: {"hidden":true,"len":0,"status":"","exportDisabled":true,"matrix":0}
+PASS 工具评审路径（setCustomMatrix 同一入口，reviewDraftFromTool 成功后调用）：整卡+head 显示、状态清空 :: {"hidden":false,"display":"block","headHidden":false,"text":"\n    \n      \n        \n          5★ · 长剑\n          工具评审测试\n   ","status":""}
+PASS 查询页无回归：贝尔兰德正常显示「技能原文（原稿）」，查询结果区有内容 :: {"h2":"贝尔兰德","hasRaw":true,"h3s":["基础档案","角色标签","剧情人设","技能原文（原稿）","权阶 / 专武","套装"],"len":3747}
+PASS 回到角色草稿 tab：已有结果卡仍正常显示 :: {"active":"custom","hidden":false,"sample":"\n    \n      \n        \n          5★ · 长剑\n"}
+
+=== 草稿区评审框 DOM 验收：22/22 通过，失败 0 ===
+

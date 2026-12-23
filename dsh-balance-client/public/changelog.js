@@ -1,10 +1,88 @@
 window.WO_CHANGELOG = {
-  appVersion: '2.4.9',
-  updatedAt: '2026-12-11',
-  versioning: '版本号按数字分段递增，不强制在 1.9.9 后进入 2.0。1.9.9 之后可以是 1.10.0，也可以是 1.10.1；1.32.5 这类版本号同样合法。',
+  appVersion: '1.0.0',
+  releaseName: 'Release 1.0.0',
+  updatedAt: '2026-12-24',
+  versioning: 'Release 1.0.0（2026-12-24）起使用正式版号；此前 2.4.x 与更早版本均为「早期测试版本号」，仅作历史存档，不指代当前版本。',
   lost: '1.1.0 ~ 1.1.9 以及个别中间版本（如 1.5.x）的日志已丢失；这里只保留能够确认的版本，未确认的版本不补写具体改动。',
   entries: [
     {
+      version: '1.0.0',
+      releaseName: 'Release 1.0.0',
+      date: '2026-12-24',
+      title: '正式版 Release 1.0.0：字段对齐 + 固有技能可选 + 正式版号',
+      items: [
+        '正式版号：2.4.x 早期测试版本号归档；本版为 Release 1.0.0（Android versionCode 65 / versionName 1.0.0）。',
+        '查询页字段补齐：年龄拆为年龄（生理）/ 年龄（外貌）/ 年龄（真实）三行 + 年龄备注保留原文（禁则/作者未写入/生日未知不丢）；性格关键词与行为逻辑合并「性格 / 行为逻辑」；场外技能并入「剧情技能」；权限/生日补入草稿并从已有人设卡带入。',
+        '专武统一「名称 + 主属性 + 副属性 + 特效（自然语言）」：工作区新增「专武特效」textarea，导入带 data 的 effect.description；查询页去掉 触发/常驻/限制/初始覆写/实现注记 独立行，覆写 1~5 阶折叠保留；初始覆写 1 为默认规则不强调。',
+        '固有技能区改为可选：设置新增「启用战斗固有技能（通用性选项）」默认关（localStorage 持久）；关闭整区隐藏且不建卡；开启后默认 1 张、槽位固定「固有技能」、不编号；旧 inherent1..3 读取/导入兼容映射「固有技能」；剧情叙事走正式技能卡槽位「剧情叙事」；SKILL_SLOTS/importer/LLM 提示同步。',
+        '技能原文/当前生效描述双字段与 2.4.12 原文显示、2.4.13 API 验证/空框、2.4.14 中置→两栏动画均保持不变。',
+        '新增 Release 1.0.0 回归（年龄 18 人/字段/槽位/专武/importer/API）与 Electron DOM 验收；npm test 全绿；构建 Windows 目录/zip 与正式签名 APK（versionCode 65）。',
+      ],
+    },
+    {
+      earlyTest: true,
+      version: '2.4.14',
+      date: '2026-12-23',
+      title: '草稿区默认中置 + 生成评审 FLIP/WAAPI 两栏动画',
+      items: [
+        '角色草稿默认单栏水平居中（中置轨道=两栏草稿列宽 calc((100%-16px)*.6)，只位移不缩放）；评审卡无结果时仍隐藏。',
+        '生成成功后 JS 动画：草稿 FLIP 左移 500ms + 评审 opacity/translateX 入场 420ms（delay 130ms）；可选平滑滚到分栏顶部；重评/查看 i+j 不重播；清空重置反向滑回中置。',
+        '角色卡草稿居中；≤1120px 单栏堆叠、评审在下方；prefers-reduced-motion 直接到位；快速重置取消旧动画、作废在途评分请求、无残留。',
+        '2.4.13 的验证修复/空评审框/按钮旁 inline 错误保持不变。新增 Electron DOM 验收 39 项。版本 2.4.14 / Android versionCode 64。',
+      ],
+    },
+    {
+      earlyTest: true,
+      version: '2.4.13',
+      date: '2026-12-23',
+      title: 'API 验证 422 / 截断修复 + 草稿区空评审框隐藏',
+      items: [
+        '思考等级安全映射：Off→none，Low/High/Max 原样；deepseek-chat 等不支持模型不发 reasoning_effort；chat/工作区/流式/纯聊天全部同源，绝不裸发 off（修 HTTP 422）。',
+        '验证 API 探针 max_tokens 32→4096；仍截断自动 8192 重试；验证截断文案改为「API 验证响应被截断，请重试或降低思考等级」，不再说缩短档案。兼容端点不认 reasoning_effort 时自动去字段重试一次。',
+        '草稿区无评审结果时整张「评审结果」卡隐藏（初始/清空/切角色卡草稿），生成成功或工具评审后才显示；无 Key/评分失败改按钮旁 inline 提示，不弹空框、不抹掉旧结果。',
+        '新增本地 HTTP mock 回归 15 项 + Electron DOM 验收 22 项；未改角色评估/查询页原文/data。版本 2.4.13 / Android versionCode 63。',
+      ],
+    },
+    {
+      earlyTest: true,
+      version: '2.4.12',
+      date: '2026-12-23',
+      title: '查询页技能区恢复「技能原文（原稿）」',
+      items: [
+        '查询页「技能简评」→「技能原文（原稿）」：原样显示 rawText（保留换行/空格，不压缩/不截断/不改写；raw 缺失才回退当前描述）；不再把自动压缩转述当简评展示。',
+        '4 人原稿与当前生效描述不同（贝尔兰德/薇拉/爱丽丝/罗兰达，共 21 条）提供默认收起的「当前生效描述（与原文稿不同）」折叠 + 早期简稿/含占位提示；其余 9 人不重复展示。',
+        'server 同时返回 description（保留 rawText/summary）；长原文样式与移动端横向滚动；可容纳后续重制后的长原文。未实装与自定义评估不变。',
+        '新增 test/skill-raw.test.mjs 与 Electron DOM 验收 tools/verify-skill-raw-ui/（105 项）。提示：版本 2.4.12 / Android versionCode 62。',
+      ],
+    },
+    {
+      earlyTest: true,
+      version: '2.4.11',
+      date: '2026-12-23',
+      title: '充能参数瘦身 + 能量上限 ↔ 终结技耗能 单向联动',
+      items: [
+        '充能参数只保留「无能量系统」+「能量上限」：删除终结技消耗 / 能量恢复效率 % / 命中额外回能（终结技耗能写在终结技技能卡「耗能」；恢复效率与命中额外回能不是角色全局参数）。',
+        '能量上限单向联动：未手改时自动跟随所有终结技/二段终结技技能卡最大耗能（含初始空草稿写 80 跟 80）；手改低于耗能 → blur/Enter 拒绝并恢复 + 可见提示；手改更高 → 接受且不回写技能卡；无能量系统勾选清零禁用、取消勾选恢复合法值。',
+        '评估模型：终结技循环 = 最大终结技耗能 / 技能卡平均回能，不再读全局 energyRegen/energyOnHit/ultimateCost；导入带真实 base.energyMax（0 → 无能量系统；至暗 200/150 手动上限）；旧 ultimateCost 一次性迁移。',
+        '角色档案「充能参数」只导出能量上限；评估报告「充能」保留能量上限/终结技消耗/平均回能/每大行动数/评分。新增 charge 单测与 Electron DOM 验收（docs/screenshots-2.4.11/）。',
+        '提示：版本 2.4.11 / Android versionCode 61。',
+      ],
+    },
+    {
+      earlyTest: true,
+      version: '2.4.10',
+      date: '2026-12-15',
+      title: '沈砚纳入未实装只读卡（18 人口径）',
+      items: [
+        '沈砚以「未实装·设定基本完整（P2 待补）」进入查询区只读设定卡：技能 4 位 / 权阶 6 / 专武「长垣无缺」五段（主 生命上限 +60%、副 生命值 +1,200；只对持盾者、每次施加计 1 层、破盾即结束）/ 套装「白垩回响」2·4 件（4 件增伤区）/ 结构化人设（秘密 3、关系 4）；不进入 data/characters，不参与评分、天梯与推荐。',
+        '覆盖口径 17 → 18：13 实装 + 5 未实装（洛伦莎/霜序/卫暖/『K』/沈砚）；清理「创作中/半成品/暂不纳入」等旧标注，P2 待补（3 项：生日/剧情叙事技能/喜好）折叠显示、不编造。',
+        '含校订 2.0 + 终检第 17 条：反照「每自然回合 1 次·全队共享（Ⅵ→2）」、不暴击/不积蓄/不触 onHit·onCrit、与护盾同寿；立誓=本次护盾公式上限（3 层 17% → 10.2%）；G 最终清单（必需 G-10/G-11(扩)/G-12/G-13′/G-15/G-17；G-14 挂起、G-18 可选）与 PD-1~PD-11 待拍板（109 v1.5）。',
+        '原稿原文区新增「专属装备」段；人设快照升级 13 v1.5；新增沈砚/18 人口径回归测试并入 npm test。',
+        '提示：版本 2.4.10 / Android versionCode 60。',
+      ],
+    },
+    {
+      earlyTest: true,
       version: '2.4.9',
       date: '2026-12-12',
       title: '展示文案恢复原稿限定语（专武 / 权阶 / 技能）',
@@ -16,6 +94,7 @@ window.WO_CHANGELOG = {
       ],
     },
     {
+      earlyTest: true,
       version: '2.4.8',
       date: '2026-12-12',
       title: '角色标签真源统一',
@@ -26,6 +105,7 @@ window.WO_CHANGELOG = {
       ],
     },
     {
+      earlyTest: true,
       version: '2.4.7',
       date: '2026-12-11',
       title: '人设卡接入 + 4 名未实装角色入区 + 权阶展示补全',
@@ -37,6 +117,7 @@ window.WO_CHANGELOG = {
       ],
     },
     {
+      earlyTest: true,
       version: '2.4.6',
       date: '2026-12-11',
       title: 'DSML 兼容 + 查询页中译人设 + 角色覆盖纪律',
@@ -47,6 +128,7 @@ window.WO_CHANGELOG = {
       ],
     },
     {
+      earlyTest: true,
       version: '2.4.5',
       date: '2026-12-11',
       title: '工作区 LLM 输出不再被硬截断',
@@ -57,6 +139,7 @@ window.WO_CHANGELOG = {
       ],
     },
     {
+      earlyTest: true,
       version: '2.4.4',
       date: '2026-12-06',
       title: '闲聊页：不碰草稿、不注入世界观的纯聊天',
@@ -66,6 +149,7 @@ window.WO_CHANGELOG = {
       ],
     },
     {
+      earlyTest: true,
       version: '2.4.3',
       date: '2026-12-06',
       title: '星级选择器与固有技能写入修复',
@@ -76,6 +160,7 @@ window.WO_CHANGELOG = {
       ],
     },
     {
+      earlyTest: true,
       version: '2.4.2',
       date: '2026-12-05',
       title: '阅读体验：不再被流式输出推着走',
@@ -85,6 +170,7 @@ window.WO_CHANGELOG = {
       ],
     },
     {
+      earlyTest: true,
       version: '2.4.1',
       date: '2026-12-05',
       title: '标签扩充与 LLM 写入修复',
@@ -95,6 +181,7 @@ window.WO_CHANGELOG = {
       ],
     },
     {
+      earlyTest: true,
       version: '2.4.0',
       date: '2026-11-21',
       title: '角色对话移动端专项：多角色、卡片操作、独立主控人设',
@@ -109,6 +196,7 @@ window.WO_CHANGELOG = {
       ],
     },
     {
+      earlyTest: true,
       version: '2.3.9',
       date: '2026-11-19',
       title: '联网搜索改为按需多次调用',
@@ -121,6 +209,7 @@ window.WO_CHANGELOG = {
       ],
     },
     {
+      earlyTest: true,
       version: '2.3.8',
       date: '2026-11-19',
       title: '修复桌面端启动回弹',
@@ -131,6 +220,7 @@ window.WO_CHANGELOG = {
       ],
     },
     {
+      earlyTest: true,
       version: '2.3.7',
       date: '2026-11-19',
       title: '可选联网搜索',
@@ -144,6 +234,7 @@ window.WO_CHANGELOG = {
       ],
     },
     {
+      earlyTest: true,
       version: '2.3.6',
       date: '2026-11-19',
       title: '角色卡改为对话创作',
@@ -156,6 +247,7 @@ window.WO_CHANGELOG = {
       ],
     },
     {
+      earlyTest: true,
       version: '2.3.5',
       date: '2026-11-19',
       title: '角色对话存档移出 localStorage',
@@ -167,6 +259,7 @@ window.WO_CHANGELOG = {
       ],
     },
     {
+      earlyTest: true,
       version: '2.3.4',
       date: '2026-11-19',
       title: '跟随系统旋转锁定',
@@ -176,6 +269,7 @@ window.WO_CHANGELOG = {
       ],
     },
     {
+      earlyTest: true,
       version: '2.3.3',
       date: '2026-11-18',
       title: '修复手机端更新日志与弹窗定位',
@@ -186,6 +280,7 @@ window.WO_CHANGELOG = {
       ],
     },
     {
+      earlyTest: true,
       version: '2.3.2',
       date: '2026-11-18',
       title: '模型说明仅保留在设置内',
@@ -196,6 +291,7 @@ window.WO_CHANGELOG = {
       ],
     },
     {
+      earlyTest: true,
       version: '2.3.1',
       date: '2026-11-18',
       title: '移除顶栏右侧控制',
@@ -207,6 +303,7 @@ window.WO_CHANGELOG = {
       ],
     },
     {
+      earlyTest: true,
       version: '2.3.0',
       date: '2026-11-18',
       title: '统一设置页与角色卡创作/角色对话整合',
@@ -220,6 +317,7 @@ window.WO_CHANGELOG = {
       ],
     },
     {
+      earlyTest: true,
       version: '2.2.1',
       date: '2026-11-18',
       title: 'ask 选项布局修正',
@@ -230,6 +328,7 @@ window.WO_CHANGELOG = {
       ],
     },
     {
+      earlyTest: true,
       version: '2.2.0',
       date: '2026-11-17',
       title: '角色卡相机扫码与系统相册导入',
@@ -242,6 +341,7 @@ window.WO_CHANGELOG = {
       ],
     },
     {
+      earlyTest: true,
       version: '2.1.0',
       date: '2026-11-17',
       title: '小体积角色卡二维码分享',
@@ -254,6 +354,7 @@ window.WO_CHANGELOG = {
       ],
     },
     {
+      earlyTest: true,
       version: '2.0.1',
       date: '2026-11-17',
       title: '手机端模式选择与创作按钮修正',
@@ -265,6 +366,7 @@ window.WO_CHANGELOG = {
       ],
     },
     {
+      earlyTest: true,
       version: '2.0.0',
       date: '2026-11-17',
       title: 'DeepSeek Character Creation Harness',
@@ -287,6 +389,7 @@ window.WO_CHANGELOG = {
       ],
     },
     {
+      earlyTest: true,
       version: '1.8.9',
       date: '2026-11-17',
       title: '工作区逐 token 流式思考',
@@ -299,6 +402,7 @@ window.WO_CHANGELOG = {
       ],
     },
     {
+      earlyTest: true,
       version: '1.8.8',
       date: '2026-11-17',
       title: '罗兰达归档实装',
@@ -310,6 +414,7 @@ window.WO_CHANGELOG = {
       ],
     },
     {
+      earlyTest: true,
       version: '1.8.7',
       date: '2026-11-16',
       title: 'LLM 输出上限提高到 32k',
@@ -320,6 +425,7 @@ window.WO_CHANGELOG = {
       ],
     },
     {
+      earlyTest: true,
       version: '1.8.6',
       date: '2026-11-15',
       title: 'LLM 导入稳定性',
@@ -330,6 +436,7 @@ window.WO_CHANGELOG = {
       ],
     },
     {
+      earlyTest: true,
       version: '1.8.5',
       date: '2026-11-15',
       title: '角色档案完整导入',
@@ -340,6 +447,7 @@ window.WO_CHANGELOG = {
       ],
     },
     {
+      earlyTest: true,
       version: '1.8.4',
       date: '2026-11-15',
       title: '开始导航与更新日志',
@@ -351,6 +459,7 @@ window.WO_CHANGELOG = {
       ],
     },
     {
+      earlyTest: true,
       version: '1.8.3',
       date: '2026-11-15',
       title: '角色标签排版修复',
@@ -361,6 +470,7 @@ window.WO_CHANGELOG = {
       ],
     },
     {
+      earlyTest: true,
       version: '1.8.2',
       date: '2026-11-15',
       title: '标签、叙事技能与角色档案',
@@ -372,6 +482,7 @@ window.WO_CHANGELOG = {
       ],
     },
     {
+      earlyTest: true,
       version: '1.8.1',
       date: '2026-11-15',
       title: '自定义属性选项修复',
@@ -381,6 +492,7 @@ window.WO_CHANGELOG = {
       ],
     },
     {
+      earlyTest: true,
       version: '1.8.0',
       date: '2026-11-15',
       title: '角色档案与标签基础',
@@ -390,6 +502,7 @@ window.WO_CHANGELOG = {
       ],
     },
     {
+      earlyTest: true,
       version: '1.7.0',
       date: '2026-11-10',
       title: '0+1 代际标准与全 i+j 评审矩阵',
@@ -400,6 +513,7 @@ window.WO_CHANGELOG = {
       ],
     },
     {
+      earlyTest: true,
       version: '1.6.0',
       date: '2026-11-10',
       title: '已有角色快速导入',
@@ -410,6 +524,7 @@ window.WO_CHANGELOG = {
       ],
     },
     {
+      earlyTest: true,
       version: '1.4.0',
       date: '2026-11-10',
       title: '优化稿归档与评分修正',
@@ -420,6 +535,7 @@ window.WO_CHANGELOG = {
       ],
     },
     {
+      earlyTest: true,
       version: '1.3.3',
       date: '2026-11-08',
       title: '对话 Markdown 渲染',
@@ -429,6 +545,7 @@ window.WO_CHANGELOG = {
       ],
     },
     {
+      earlyTest: true,
       version: '1.3.2',
       date: '2026-11-08',
       title: '空 assistant 消息修复',
@@ -438,6 +555,7 @@ window.WO_CHANGELOG = {
       ],
     },
     {
+      earlyTest: true,
       version: '1.3.1',
       date: '2026-11-08',
       title: '多模型与思考等级',
@@ -448,6 +566,7 @@ window.WO_CHANGELOG = {
       ],
     },
     {
+      earlyTest: true,
       version: '1.3.0',
       date: '2026-11-08',
       title: 'LLM 创作工作区',
@@ -459,6 +578,7 @@ window.WO_CHANGELOG = {
       ],
     },
     {
+      earlyTest: true,
       version: '1.2.1',
       date: '2026-11-07',
       title: '权阶技能等级与三框点评',
@@ -468,6 +588,7 @@ window.WO_CHANGELOG = {
       ],
     },
     {
+      earlyTest: true,
       version: '1.2.0',
       date: '2026-11-07',
       title: '评分上限扩展到 300',
@@ -477,6 +598,7 @@ window.WO_CHANGELOG = {
       ],
     },
     {
+      earlyTest: true,
       version: '1.0.0',
       date: '2026-11-06',
       title: '评估台建立',

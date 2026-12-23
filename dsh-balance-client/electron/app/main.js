@@ -127,7 +127,7 @@ function buildMenu() {
           dialog.showMessageBox(mainWindow, {
             type: 'info',
             title: 'DeepSeek Character Creation Harness',
-            message: 'DeepSeek Character Creation Harness 2.4.9',
+            message: 'DeepSeek Character Creation Harness · Release 1.0.0',
             detail: '角色创作、工作区文件工具、pwsh、ask 交互、世界观选择与角色对话。仅提供“仅查看 / 工作区内修改”两档权限。',
           })
         },

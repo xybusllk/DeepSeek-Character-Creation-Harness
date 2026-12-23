@@ -1,7 +1,8 @@
 /**
  * 角色覆盖自检（桌面服务端与 Android 离线版共用）。
  *
- * 正式覆盖 = 已实装 + 已有完整档案的未实装；「创作中」草稿只展示、不计入覆盖。
+ * 正式覆盖 = 已实装 + 未实装（文案与校验见 check-coverage.mjs）；
+ * 未完成的草稿只走 drafts 只读展示、不计入覆盖（当前为空）。
  * spec 来自 dsh-balance-client/character-coverage.json；
  * rows 为 data/characters 里实际存在的角色（{id,name}）。
  */
@@ -41,10 +42,10 @@ export function buildCoverageReport(spec, rows = []) {
     if (expected.has(item.id)) errors.push(`与已实装条目重复的 id：${item.id}`)
   }
   for (const item of drafts) {
-    if (!item.id || !item.name) errors.push(`创作中条目缺少 id/name：${JSON.stringify(item)}`)
-    if (actual.has(item.id)) errors.push(`创作中条目已进 data/characters：${item.name}（${item.id}）——请升级进 implemented`)
-    if (expected.has(item.id)) errors.push(`创作中条目与已实装 id 重合：${item.id}`)
-    if (unimplemented.some(un => un.id === item.id)) errors.push(`创作中条目与未实装 id 重合：${item.id}`)
+    if (!item.id || !item.name) errors.push(`草稿条目缺少 id/name：${JSON.stringify(item)}`)
+    if (actual.has(item.id)) errors.push(`草稿条目已进 data/characters：${item.name}（${item.id}）——请升级进 implemented`)
+    if (expected.has(item.id)) errors.push(`草稿条目与已实装 id 重合：${item.id}`)
+    if (unimplemented.some(un => un.id === item.id)) errors.push(`草稿条目与未实装 id 重合：${item.id}`)
   }
   const formalIds = [...implemented, ...unimplemented].map(item => item.id)
   const duplicates = formalIds.filter((id, index) => formalIds.indexOf(id) !== index)
@@ -56,7 +57,7 @@ export function buildCoverageReport(spec, rows = []) {
     rule: spec.rule || '',
     implemented: implemented.map(item => ({ ...item, status: 'implemented' })),
     unimplemented: unimplemented.map(item => ({ ...item, status: item.status || 'unimplemented' })),
-    drafts: drafts.map(item => ({ ...item, status: item.status || '创作中' })),
+    drafts: drafts.map(item => ({ ...item, status: item.status || '未完成' })),
     total: implemented.length + unimplemented.length,
     errors,
   }

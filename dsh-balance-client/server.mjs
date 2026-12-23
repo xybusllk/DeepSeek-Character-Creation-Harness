@@ -23,13 +23,14 @@ import {
   SKILL_SLOTS,
 } from '../dsh-balance-model/lib/custom.js'
 import { parseCharacterText } from '../dsh-balance-model/lib/importer.js'
-import { llmConfig, validateLLM, llmParseCharacter, llmEvaluate, llmWorkspace } from './lib/llm.mjs'
+import { llmConfig, validateLLM, llmParseCharacter, llmEvaluate, llmWorkspace, reasoningFields, supportsReasoningEffort } from './lib/llm.mjs'
 import { llmWorkspaceStream } from './lib/workspace-stream.mjs'
 import { roleChat, roleChatWithWebSearch } from './lib/rolechat.mjs'
 import { buildWebSearchContext, supportsNativeWebSearch } from './lib/websearch.mjs'
 import * as workdir from './lib/workdir.mjs'
 import { configureWorlds, listWorlds, getWorld, importWorld, listCharacters as listWorldCharacters, getDraft, saveDraft, publishDraft, addCharacter } from './lib/worlds.mjs'
 import { buildCoverageReport } from './lib/coverage.mjs'
+import { parseAgeParts } from '../dsh-balance-model/lib/persona-age.js'
 
 const HERE = path.dirname(fileURLToPath(import.meta.url))
 const PUBLIC = path.join(HERE, 'public')
@@ -166,6 +167,19 @@ function skillSlot(kind) {
     enhanced_basic: '强化普攻',
     enhanced_resonance: '强化共鸣',
     talent: '天赋',
+    // Release 1.0.0：旧 inherent1..3 / 战斗固有* 一律显示「固有技能」，不露出编号/英文；不再有 1/2/3。
+    inherent: '固有技能',
+    inherent1: '固有技能',
+    inherent2: '固有技能',
+    inherent3: '固有技能',
+    固有技能: '固有技能',
+    固有技能1: '固有技能',
+    固有技能2: '固有技能',
+    固有技能3: '固有技能',
+    战斗固有: '固有技能',
+    战斗固有1: '固有技能',
+    战斗固有2: '固有技能',
+    战斗固有3: '固有技能',
   }
   return map[kind] || kind || '其他'
 }
@@ -209,6 +223,8 @@ function characterSkills(character, mode = '') {
     energyCost: Number(skill.cost?.energy) || 0,
     summary: skillSummary(skill),
     rawText: skill.rawText || '',
+    // 2.4.12：查询页展示原稿 rawText；同时带当前生效描述，供「与原文稿不同」折叠对照。
+    description: skill.description || '',
   }))
 }
 
@@ -310,7 +326,7 @@ function characterProfile(character, model) {
   return {
     status: 'implemented',
     persona: persona
-      ? { ...persona, tagDisplay: splitKnownTags(persona.tags || []) }
+      ? { ...persona, ageParts: parseAgeParts(persona.profile?.age), profile: { ...(persona.profile || {}), ageParts: parseAgeParts(persona.profile?.age) }, tagDisplay: splitKnownTags(persona.tags || []) }
       : null,
     // 标签唯一真源 = 工作区可选项（KNOWN_TAGS）；非标签自由描述只进 unknownTags，不做 chip。
     tagDisplay: dataTags,
@@ -359,14 +375,14 @@ function readCoverageSpec() {
 function coverageReport() {
   const spec = readCoverageSpec()
   const report = buildCoverageReport(spec, listCharacters(game))
-  // 未实装 / 创作中角色：附带人设卡（JSON）与字段级对照，供查询区只读展示。
+  // 未实装 / 草稿角色：附带人设卡（JSON）与字段级对照，供查询区只读展示。
   const personas = readPersonas()
   const pending = readPendingCharacters()
   const enrich = item => {
     const persona = personas.get(item.id) || null
     return {
       ...item,
-      persona: persona ? { ...persona, tagDisplay: splitKnownTags(persona.tags || []) } : null,
+      persona: persona ? { ...persona, ageParts: parseAgeParts(persona.profile?.age), profile: { ...(persona.profile || {}), ageParts: parseAgeParts(persona.profile?.age) }, tagDisplay: splitKnownTags(persona.tags || []) } : null,
       pending: pending.get(item.id) || null,
     }
   }
@@ -383,7 +399,7 @@ function coverageReport() {
     catalogSize: KNOWN_TAGS.length,
     nonTagTexts: [...nonTags].sort((a, b) => a.localeCompare(b, 'zh-CN')),
   }
-  // 未实装/创作中角色：只读「原稿原文」（技能组/权阶/专武），展示层只消费快照。
+  // 未实装/草稿角色：只读「原稿原文」（技能组/权阶/专武/专属装备），展示层只消费快照。
   report.rawTexts = readPendingRawTexts()
   return report
 }
@@ -495,6 +511,11 @@ const server = http.createServer(async (req, res) => {
       return json(res, 200, {
         ok: true,
         character,
+        // Release 1.0.0：导入已有角色时带出人设卡（权限/年龄三项/性格合并皆来自 persona）。
+        persona: (() => {
+          const persona = readPersonas().get(character.id) || null
+          return persona ? { ...persona, ageParts: parseAgeParts(persona.profile?.age), profile: { ...(persona.profile || {}), ageParts: parseAgeParts(persona.profile?.age) } } : null
+        })(),
         weapon: game.weapon(character.signatureWeapon),
         gear: game.gear(character.gearSet),
         modes: availableModes(character),
@@ -760,13 +781,15 @@ const server = http.createServer(async (req, res) => {
       try {
         const body = await readBody(req)
         const llm = body.llm && typeof body.llm === 'object' ? body.llm : {}
+        const plainModel = llm.model || 'deepseek-flash'
         const payload = {
           endpoint: llm.baseUrl || 'https://api.deepseek.com/v1',
           apiKey: llm.apiKey || '',
-          model: llm.model || 'deepseek-flash',
+          model: plainModel,
           messages: Array.isArray(body.messages) ? body.messages : [],
           webSearch: body.webSearch === true,
-          ...(['low', 'high', 'max'].includes(String(llm.effort || '')) ? { reasoning_effort: llm.effort } : {}),
+          // 2.4.13：与 chat/workspace 同一映射（off→none；deepseek-chat 等不支持 effort 的模型不发，绝不裸发 off）。
+          ...(supportsReasoningEffort(plainModel) ? reasoningFields({ effort: llm.effort }) : {}),
         }
         if (!String(payload.apiKey).trim()) return json(res, 400, { ok: false, error: '缺少 API Key' })
         const useToolLoop = payload.webSearch === true && !supportsNativeWebSearch(payload.model)

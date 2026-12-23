@@ -1,0 +1,113 @@
+﻿
+PASS 页面无脚本错误
+PASS char-shouyueren 加载完成 :: 守约人
+PASS char-shouyueren 段落标题=技能原文（原稿）且无「技能简评」 :: ["基础档案","角色标签","剧情人设","技能原文（原稿）","权阶 / 专武","套装"]
+PASS char-shouyueren 表头=技能原文，无「简评」列 :: ["模态","位置","类型","技能","回能 / 耗能","技能原文"]
+PASS char-shouyueren 技能行数=5 :: dom=5
+PASS char-shouyueren 全部技能原文按 rawText 原样渲染（逐字一致，不压缩/不截断）
+PASS char-shouyueren 差异折叠：0 条（默认收起/标题/描述全文）
+PASS char-shouyueren raw===description：无重复折叠、无差异提示
+PASS char-qianyu-xingyao 加载完成 :: 千语星遥
+PASS char-qianyu-xingyao 段落标题=技能原文（原稿）且无「技能简评」 :: ["基础档案","角色标签","剧情人设","技能原文（原稿）","权阶 / 专武","套装"]
+PASS char-qianyu-xingyao 表头=技能原文，无「简评」列 :: ["模态","位置","类型","技能","回能 / 耗能","技能原文"]
+PASS char-qianyu-xingyao 技能行数=4 :: dom=4
+PASS char-qianyu-xingyao 全部技能原文按 rawText 原样渲染（逐字一致，不压缩/不截断）
+PASS char-qianyu-xingyao 差异折叠：0 条（默认收起/标题/描述全文）
+PASS char-qianyu-xingyao raw===description：无重复折叠、无差异提示
+PASS char-xingyao-star-oath 加载完成 :: 千语星遥·群星誓约
+PASS char-xingyao-star-oath 段落标题=技能原文（原稿）且无「技能简评」 :: ["基础档案","角色标签","剧情人设","技能原文（原稿）","权阶 / 专武","套装"]
+PASS char-xingyao-star-oath 表头=技能原文，无「简评」列 :: ["模态","位置","类型","技能","回能 / 耗能","技能原文"]
+PASS char-xingyao-star-oath 技能行数=6 :: dom=6
+PASS char-xingyao-star-oath 全部技能原文按 rawText 原样渲染（逐字一致，不压缩/不截断）
+PASS char-xingyao-star-oath 差异折叠：0 条（默认收起/标题/描述全文）
+PASS char-xingyao-star-oath raw===description：无重复折叠、无差异提示
+PASS 群星誓约：终结技原文 283 字完整不截断 :: len=283
+PASS char-xingyao-darknight 加载完成 :: 千语星遥·至暗长夜
+PASS char-xingyao-darknight 段落标题=技能原文（原稿）且无「技能简评」 :: ["基础档案","角色标签","剧情人设","技能原文（原稿）","权阶 / 专武","套装"]
+PASS char-xingyao-darknight 表头=技能原文，无「简评」列 :: ["模态","位置","类型","技能","回能 / 耗能","技能原文"]
+PASS char-xingyao-darknight 技能行数=8 :: dom=8
+PASS char-xingyao-darknight 全部技能原文按 rawText 原样渲染（逐字一致，不压缩/不截断）
+PASS char-xingyao-darknight 差异折叠：0 条（默认收起/标题/描述全文）
+PASS char-xingyao-darknight raw===description：无重复折叠、无差异提示
+PASS char-qianyu-jingxing 加载完成 :: 千语镜星
+PASS char-qianyu-jingxing 段落标题=技能原文（原稿）且无「技能简评」 :: ["基础档案","角色标签","剧情人设","技能原文（原稿）","权阶 / 专武","套装"]
+PASS char-qianyu-jingxing 表头=技能原文，无「简评」列 :: ["模态","位置","类型","技能","回能 / 耗能","技能原文"]
+PASS char-qianyu-jingxing 技能行数=4 :: dom=4
+PASS char-qianyu-jingxing 全部技能原文按 rawText 原样渲染（逐字一致，不压缩/不截断）
+PASS char-qianyu-jingxing 差异折叠：0 条（默认收起/标题/描述全文）
+PASS char-qianyu-jingxing raw===description：无重复折叠、无差异提示
+PASS char-hoshimi-aino 加载完成 :: 星见爱乃
+PASS char-hoshimi-aino 段落标题=技能原文（原稿）且无「技能简评」 :: ["基础档案","角色标签","剧情人设","技能原文（原稿）","权阶 / 专武","套装"]
+PASS char-hoshimi-aino 表头=技能原文，无「简评」列 :: ["模态","位置","类型","技能","回能 / 耗能","技能原文"]
+PASS char-hoshimi-aino 技能行数=8 :: dom=8
+PASS char-hoshimi-aino 全部技能原文按 rawText 原样渲染（逐字一致，不压缩/不截断）
+PASS char-hoshimi-aino 差异折叠：0 条（默认收起/标题/描述全文）
+PASS char-hoshimi-aino raw===description：无重复折叠、无差异提示
+PASS char-lin-jingyuan 加载完成 :: 林靖远
+PASS char-lin-jingyuan 段落标题=技能原文（原稿）且无「技能简评」 :: ["基础档案","角色标签","剧情人设","技能原文（原稿）","权阶 / 专武","套装"]
+PASS char-lin-jingyuan 表头=技能原文，无「简评」列 :: ["模态","位置","类型","技能","回能 / 耗能","技能原文"]
+PASS char-lin-jingyuan 技能行数=6 :: dom=6
+PASS char-lin-jingyuan 全部技能原文按 rawText 原样渲染（逐字一致，不压缩/不截断）
+PASS char-lin-jingyuan 差异折叠：0 条（默认收起/标题/描述全文）
+PASS char-lin-jingyuan raw===description：无重复折叠、无差异提示
+PASS char-belrand 加载完成 :: 贝尔兰德
+PASS char-belrand 段落标题=技能原文（原稿）且无「技能简评」 :: ["基础档案","角色标签","剧情人设","技能原文（原稿）","权阶 / 专武","套装"]
+PASS char-belrand 表头=技能原文，无「简评」列 :: ["模态","位置","类型","技能","回能 / 耗能","技能原文"]
+PASS char-belrand 技能行数=4 :: dom=4
+PASS char-belrand 全部技能原文按 rawText 原样渲染（逐字一致，不压缩/不截断）
+PASS char-belrand 差异折叠：4 条（默认收起/标题/描述全文）
+PASS char-belrand 属 raw≠description：有差异提示行（4 条） :: 本角色有 4 条技能原稿与当前生效描述不同（早期简稿/含占位），已在该技能下提供「当前生效描述」折叠：焚山燎原、裂地熔流、诸神黄昏、野火不尽。
+PASS 贝尔兰德：普攻原稿 X% 原样（非 55%） :: 普攻 · 焚山燎原｜回复 1 点共鸣指数｜同时击中相邻的两个敌人，造成 X% 攻击力的火属性伤害；命中回复 20 点能量；100% 基础概率为命中的敌人施加 1 层「可燃」
+PASS 贝尔兰德：天赋原稿 X%/Y% 原样（非 4%/40%） :: 天赋 · 野火不尽｜每次触发「爆燃」时获得 1 层「余火」，最多叠加 6 层，每层使攻击力提高 X%；「余火」满层时，下一次「爆燃」必定触发且伤害提高 Y%
+PASS char-alice 加载完成 :: 爱丽丝
+PASS char-alice 段落标题=技能原文（原稿）且无「技能简评」 :: ["基础档案","角色标签","剧情人设","技能原文（原稿）","权阶 / 专武","套装"]
+PASS char-alice 表头=技能原文，无「简评」列 :: ["模态","位置","类型","技能","回能 / 耗能","技能原文"]
+PASS char-alice 技能行数=5 :: dom=5
+PASS char-alice 全部技能原文按 rawText 原样渲染（逐字一致，不压缩/不截断）
+PASS char-alice 差异折叠：5 条（默认收起/标题/描述全文）
+PASS char-alice 属 raw≠description：有差异提示行（5 条） :: 本角色有 5 条技能原稿与当前生效描述不同（早期简稿/含占位），已在该技能下提供「当前生效描述」折叠：初风·起跑的誓约、并驰·风之轨迹、终点线前，誓言已成、未竟的航路、再度并肩。
+PASS char-valeria 加载完成 :: 瓦列里娅
+PASS char-valeria 段落标题=技能原文（原稿）且无「技能简评」 :: ["基础档案","角色标签","剧情人设","技能原文（原稿）","权阶 / 专武","套装"]
+PASS char-valeria 表头=技能原文，无「简评」列 :: ["模态","位置","类型","技能","回能 / 耗能","技能原文"]
+PASS char-valeria 技能行数=7 :: dom=7
+PASS char-valeria 全部技能原文按 rawText 原样渲染（逐字一致，不压缩/不截断）
+PASS char-valeria 差异折叠：0 条（默认收起/标题/描述全文）
+PASS char-valeria raw===description：无重复折叠、无差异提示
+PASS 瓦列里娅：最长原文 590 字完整不截断 :: max=590
+PASS char-vera 加载完成 :: 薇拉·约克
+PASS char-vera 段落标题=技能原文（原稿）且无「技能简评」 :: ["基础档案","角色标签","剧情人设","技能原文（原稿）","权阶 / 专武","套装"]
+PASS char-vera 表头=技能原文，无「简评」列 :: ["模态","位置","类型","技能","回能 / 耗能","技能原文"]
+PASS char-vera 技能行数=7 :: dom=7
+PASS char-vera 全部技能原文按 rawText 原样渲染（逐字一致，不压缩/不截断）
+PASS char-vera 差异折叠：7 条（默认收起/标题/描述全文）
+PASS char-vera 属 raw≠description：有差异提示行（7 条） :: 本角色有 7 条技能原稿与当前生效描述不同（早期简稿/含占位），已在该技能下提供「当前生效描述」折叠：伙伴，会是谁呢？、死亡并不会飞翔、这个我想学！、龙与火枪手、狩猎，从不会止步、为了，下一个明天、龙裔，永不腐朽。
+PASS 薇拉：早期简稿天赋原样（仅标题） :: 天赋「龙裔，永不腐朽」（防御）
+PASS char-karni 加载完成 :: 卡尔尼菲琪亚
+PASS char-karni 段落标题=技能原文（原稿）且无「技能简评」 :: ["基础档案","角色标签","剧情人设","技能原文（原稿）","权阶 / 专武","套装"]
+PASS char-karni 表头=技能原文，无「简评」列 :: ["模态","位置","类型","技能","回能 / 耗能","技能原文"]
+PASS char-karni 技能行数=5 :: dom=5
+PASS char-karni 全部技能原文按 rawText 原样渲染（逐字一致，不压缩/不截断）
+PASS char-karni 差异折叠：0 条（默认收起/标题/描述全文）
+PASS char-karni raw===description：无重复折叠、无差异提示
+PASS char-rolanda 加载完成 :: 罗兰达
+PASS char-rolanda 段落标题=技能原文（原稿）且无「技能简评」 :: ["基础档案","角色标签","剧情人设","技能原文（原稿）","权阶 / 专武","套装"]
+PASS char-rolanda 表头=技能原文，无「简评」列 :: ["模态","位置","类型","技能","回能 / 耗能","技能原文"]
+PASS char-rolanda 技能行数=5 :: dom=5
+PASS char-rolanda 全部技能原文按 rawText 原样渲染（逐字一致，不压缩/不截断）
+PASS char-rolanda 差异折叠：5 条（默认收起/标题/描述全文）
+PASS char-rolanda 属 raw≠description：有差异提示行（5 条） :: 本角色有 5 条技能原稿与当前生效描述不同（早期简稿/含占位），已在该技能下提供「当前生效描述」折叠：单发点射、区域封锁、火力压制、外源驱动加特林、黑林特制急救注射剂。
+PASS 13 人共 74 条技能全部渲染 :: total=74
+PASS 差异折叠总计 21 条 = 4 人全部技能（4+7+5+5） :: diff=21 diffIds=char-belrand,char-alice,char-vera,char-rolanda
+PASS 合成：换行/双空格/X% 原样保留，pre-wrap 生效，不出现简评 :: {"text":"第一行\n第二行  两空格  X%  Y%","whiteSpace":"pre-wrap","details":0,"hasSummary":false}
+PASS 合成：原文中的 HTML 被转义（无 img/script 注入） :: {"imgs":0,"scripts":0,"textHasTag":true,"flag":null}
+PASS 合成：raw 缺失时显示 description + 标注「原稿缺失·显示当前描述」，不显示摘要 :: {"text":"当前生效描述兜底全文 X%/Y%原稿缺失·显示当前描述","notes":["原稿缺失·显示当前描述"],"details":0}
+PASS 合成：raw/description 都空时才用 summary 兜底 :: {"text":"仅摘要兜底原稿与当前描述均为空","details":0}
+PASS 合成：raw≠description 时折叠「当前生效描述（与原文稿不同）」默认收起 + 小提示 :: {"raw":"早期简稿原文 X%","details":1,"open":false,"title":"当前生效描述（与原文稿不同）","desc":"当前生效完整描述 55%","notes":["原稿与当前生效描述不同（早期简稿/含占位）"]}
+PASS 合成：自定义评估模式（非 raw）仍用「简评」列与自动简评，未受影响 :: ["模态","位置","类型","技能","回能 / 耗能","简评"]
+shot query-belrand-raw-x-y.png
+shot query-belrand-diff-open.png
+shot query-star-oath-raw-283.png
+shot query-vera-early-draft.png
+
+=== 技能原文 DOM 验收：105/105 通过，失败 0 ===
+

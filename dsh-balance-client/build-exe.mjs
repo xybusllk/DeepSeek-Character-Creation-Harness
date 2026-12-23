@@ -97,6 +97,8 @@ async function pack() {
 
   fs.mkdirSync(RELEASE, { recursive: true })
   const appVersion = JSON.parse(fs.readFileSync(path.join(APP, 'package.json'), 'utf8')).version
+  // Release 1.0.0 起正式版产物目录/zip 用「Release-1.0.0」命名；appVersion 仍为语义化 1.0.0。
+  const releaseTag = /^\d+\.\d+\.\d+$/.test(appVersion) && appVersion === '1.0.0' ? 'Release-1.0.0' : appVersion
   console.log(`packaging Electron ${electronPackage.version} ...`)
   const out = await packager({
     dir: APP,
@@ -104,7 +106,7 @@ async function pack() {
     platform: 'win32',
     arch: 'x64',
     // 输出目录带版本号：旧版本可能正被运行，同名目录会锁住（EBUSY）。
-    name: `DeepSeekCharacterCreationHarness-${appVersion}`,
+    name: `DeepSeekCharacterCreationHarness-${releaseTag}`,
     executableName: 'DeepSeekCharacterCreationHarness',
     appVersion,
     buildVersion: appVersion,
@@ -128,7 +130,7 @@ async function pack() {
   })
   for (const dir of out) {
     console.log(`output: ${dir}`)
-    const zip = path.join(RELEASE, `DeepSeekCharacterCreationHarness-${appVersion}-win-x64.zip`)
+    const zip = path.join(RELEASE, `DeepSeekCharacterCreationHarness-${releaseTag}-win-x64.zip`)
     try { fs.rmSync(zip, { force: true }) } catch { /* ignore */ }
     const zipResult = spawnSync('tar.exe', ['-a', '-c', '-f', zip, '-C', path.dirname(dir), path.basename(dir)], { cwd: ROOT, stdio: 'inherit' })
     if (zipResult.status === 0) console.log(`zip: ${zip}`)

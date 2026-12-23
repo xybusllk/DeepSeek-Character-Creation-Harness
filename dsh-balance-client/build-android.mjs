@@ -40,6 +40,8 @@ const STAGE = path.join(ANDROID, 'build', 'stage')
 const RELEASE = path.join(ROOT, 'release')
 const VERSION_INFO = JSON.parse(fs.readFileSync(path.join(ANDROID, 'app', 'version.json'), 'utf8').replace(/^\uFEFF/, ''))
 const VERSION = VERSION_INFO.version
+// Release 1.0.0：产物文件名用 Release-1.0.0；versionName 仍写 1.0.0。
+const RELEASE_TAG = VERSION === '1.0.0' ? 'Release-1.0.0' : VERSION
 // versionCode 必须单调递增，否则同版本号的 APK 装不上去（Android 会当成"已安装"）。
 // 旧实现在 AndroidManifest.xml 里写死 versionCode/versionName，版本号改了 APK 里还是旧的；
 // 这里改成从 version.json 盖章进 staged manifest。
@@ -117,9 +119,11 @@ function prepareAssets() {
   copyDir(path.join(ROOT, 'public'), ASSETS)
   const html = fs.readFileSync(path.join(ASSETS, 'index.html'), 'utf8')
     .replace('href="/style.css"', 'href="style.css"')
+    // 桌面版用绝对路径 /charge-link.js；离线页统一按相对路径注入（见下方替换列表），先去掉原标签避免重复/失效。
+    .replace(/[ \t]*<script src="\/charge-link\.js"><\/script>\r?\n/, '')
     .replace(
       '<script src="/app.js"></script>',
-      '<script src="offline-data.js"></script>\n  <script src="offline-leaderboard.js"></script>\n  <script src="workspace-context.js"></script>\n  <script src="character-coverage.js"></script>\n  <script src="character-personas.js"></script>\n  <script src="pending-characters.js"></script>\n  <script src="pending-raw-texts.js"></script>\n  <script src="missing-elems.js"></script>\n  <script src="offline-app.js"></script>\n  <script src="app.js"></script>',
+      '<script src="offline-data.js"></script>\n  <script src="offline-leaderboard.js"></script>\n  <script src="workspace-context.js"></script>\n  <script src="character-coverage.js"></script>\n  <script src="character-personas.js"></script>\n  <script src="pending-characters.js"></script>\n  <script src="pending-raw-texts.js"></script>\n  <script src="missing-elems.js"></script>\n  <script src="offline-app.js"></script>\n  <script src="charge-link.js"></script>\n  <script src="app.js"></script>',
     )
   fs.writeFileSync(path.join(ASSETS, 'index.html'), html, 'utf8')
   return data
@@ -155,7 +159,7 @@ function stageProject() {
 function buildApk() {
   // 正式签名包文件名带 -release；debug 包带 -debug，避免两者混淆。
   const suffix = DEBUG_SIGN ? 'debug' : 'release'
-  const outName = `DeepSeekCharacterCreationHarness-${VERSION}-${suffix}.apk`
+  const outName = `DeepSeekCharacterCreationHarness-${RELEASE_TAG}-${suffix}.apk`
   fs.mkdirSync(RELEASE, { recursive: true })
   const args = [
     '-NoProfile', '-ExecutionPolicy', 'Bypass',

@@ -45,10 +45,7 @@ const SLOT_ALIASES = [
   ['终结技', /^终结技$/],
   ['普攻', /^普攻$/],
   ['天赋', /^天赋$/],
-  ['战斗固有1', /^战斗固有\s*1$/],
-  ['战斗固有2', /^战斗固有\s*2$/],
-  ['战斗固有3', /^战斗固有\s*3$/],
-  ['战斗固有', /^战斗固有$/],
+  ['固有技能', /^(战斗固有\s*[123]?|固有技能\s*[123]?|固有)$/],
   ['剧情叙事', /^剧情叙事$/],
   ['权阶', /^权阶$/],
 ]
@@ -194,13 +191,11 @@ function parseLoreData(text) {
 
 function parseEnergyData(text) {
   const section = sectionText(text, ['充能参数', '能量'])
-  const number = (keys) => Number((findValue(section, keys) || '').match(/-?\d+(?:\.\d+)?/)?.[0]) || 0
-  return {
-    energyMax: number(['能量上限', '上限']),
-    ultimateCost: number(['终结技消耗', '消耗']),
-    energyRegen: number(['能量恢复效率', '恢复效率']),
-    energyOnHit: number(['命中额外回能', '额外回能']),
-  }
+  // 2.4.11：充能参数只读「能量上限」；termination cost 写在终结技技能卡「耗能」，
+  // 旧的「终结技消耗 / 能量恢复效率 / 命中额外回能」行一律忽略（不迁移、不参与计算）。
+  // 明确写 0（或“无能量系统”）才是有效 0；完全没写「能量上限」时返回 {}，由导入收敛按 max(耗能, 100) 兜底。
+  const match = String(findValue(section, ['能量上限', '上限']) || '').match(/-?\d+(?:\.\d+)?/)
+  return match ? { energyMax: Number(match[0]) } : {}
 }
 
 
@@ -379,6 +374,8 @@ function parseWeaponData(text) {
     || ''
   const mainStat = findValue(section, ['主属性', '主词条'])
   const subStat = findValue(section, ['副属性', '副词条'])
+  // Release 1.0.0：专武特效（自然语言；触发/常驻/限制并入其中）。
+  const effect = findValue(section, ['专武特效', '武器特效', '特效'])
   const lines = (section || source).split(/\r?\n/)
   const overrides = []
   for (const line of lines) {
@@ -402,6 +399,7 @@ function parseWeaponData(text) {
     name: clean(name),
     mainStat: clean(mainStat),
     subStat: clean(subStat),
+    effect: clean(effect),
     overrides: [...unique.values()].sort((a, b) => a.rank - b.rank),
   }
 }
@@ -451,6 +449,9 @@ function parseSingle(text, fileName = '', nameOverride = '') {
     name: nameOverride || parseName(source, fileName),
     title: clean(findValue(source, ['称号'])),
     faction: clean(findValue(source, ['所属阵营', '阵营'])),
+    // Release 1.0.0：权限/生日入草稿；旧档案没有则为空。
+    permission: clean(findValue(source, ['权限'])),
+    birthday: clean(findValue(source, ['生日'])),
     role: parseRole(source),
     rarity: parseRarity(source),
     element: parseElement(source),

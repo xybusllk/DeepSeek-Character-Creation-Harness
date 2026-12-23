@@ -5,8 +5,8 @@
  *   - 13/13 专武以 effect.description 原文为主；薇拉样本必含「普攻伤害或物理属性伤害」；
  *   - 78 条权阶全部有可读文本（原文/审查清单/display_only 补全），triggers 中译且无裸键；
  *   - 技能简评：跳过纯消耗/条件句，保留关键限定语，≤2 句/120 字，括号闭合；
- *   - 5 名未实装/创作中角色有只读原稿原文（技能组/权阶/专武）；
- *   - 5 条 missing-elems（含星见爱乃Ⅱ漏项）。
+ *   - 5 名未实装角色有只读原稿原文（技能组/权阶/专武/专属装备）；
+ *   - missing-elems（含星见爱乃Ⅱ漏项；数量与 111 缺项同步，动态校验）。
  *
  * 运行：node dsh-balance-client/test/display-text.test.mjs
  */
@@ -157,9 +157,14 @@ check('审查清单 48 条权阶原文已内置（task-39 §3.3）', () => {
   assert.match(EIDOLON_DESCRIPTIONS['char-alice:2'], /风蚀/)
 })
 
-check('missing-elems 共 5 条（含星见爱乃Ⅱ漏项）', () => {
+check('missing-elems 含星见爱乃Ⅱ漏项（数量动态校验）', () => {
   const spec = readJson('dsh-balance-client/missing-elems.json')
-  assert.equal(spec.missing.length, 5)
+  // 111 缺项数量随角色组更新；只要求覆盖到 4 条既有 + 爱乃Ⅱ（共 5），不写死未来新增。
+  const expectedMinimum = 5
+  assert.ok(spec.missing.length >= expectedMinimum, `missing-elems 少于 ${expectedMinimum} 条：${spec.missing.length}`)
+  for (const item of spec.missing) {
+    assert.ok(item.displayText && item.displayText.length > 4, `${item.characterName}·权${item.eidolonRank} 缺 displayText`)
+  }
   const aino = spec.missing.find(item => item.characterId === 'char-hoshimi-aino' && item.eidolonRank === 2)
   assert.ok(aino, '缺星见爱乃Ⅱ')
   assert.match(aino.displayText, /星光印记/)
@@ -218,7 +223,7 @@ check('机制键中译（onHit/onTurnEnd/buff-execution-ready）', () => {
   assert.match(text, /回合结束时/)
 })
 
-check('5 名未实装/创作中角色：原稿原文区块齐全', () => {
+check('5 名未实装角色：原稿原文区块齐全（技能组/权阶/专武/专属装备）', () => {
   const spec = readJson('dsh-balance-client/pending-raw-texts.json')
   const expected = {
     'char-lorenza-venn': '洛伦莎·维恩',
@@ -233,6 +238,7 @@ check('5 名未实装/创作中角色：原稿原文区块齐全', () => {
     assert.ok(entry.sections.skills.includes('技能'), `${name} 缺技能组原文`)
     assert.ok(entry.sections.eidolons.includes('权阶'), `${name} 缺权阶原文`)
     assert.ok(entry.sections.weapon.includes('专武'), `${name} 缺专武原文`)
+    assert.ok(entry.sections.gear.includes('专属装备'), `${name} 缺专属装备原文`)
   }
 })
 

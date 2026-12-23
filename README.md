@@ -13,6 +13,15 @@ DeepSeek Character Creation Harness 是一个在开发过程中使用 AI 辅助�
 
 角色评估模型不是 DPR / 战斗模拟器，具体边界见 `dsh-balance-model/README.md`。
 
+## 当前版本：Release 1.0.0（2026-12-24）
+
+> 正式版号 **Release 1.0.0**（取代此前内部版本号）；2.4.x 及更早均为「早期测试版本号」，保留在 `CHANGELOG.md` 与 `public/changelog.js` 中仅作历史存档。Android versionCode **65** / versionName **1.0.0**；旧 2.4.14 构建产物保留。
+
+- **查询页字段补齐**：年龄拆成「年龄（生理）/ 年龄（外貌）/ 年龄（真实）」三行 + 「年龄备注」保留人设卡原文（禁则 / 作者未写入 / 生日未知等注释不丢，解析不出显示「待补」）；「性格关键词」+「行为逻辑」合并「性格 / 行为逻辑」；「场外技能」并入「剧情技能」；「权限」「生日」补齐到工作区草稿（`#custom-permission` / `#custom-birthday`）与导入导出。
+- **专武**：工作区新增「专武特效（自然语言）」`#weapon-effect`（草稿 `weapon.effect`），导入带 data 的 `effect.description`；查询页只显示名称 + 主属性 + 副属性 + 特效，去掉 触发 / 常驻 / 限制 / 初始覆写 / 实现注记 独立行（覆写 1~5 阶折叠保留）；初始覆写 1 为默认规则不强调。
+- **固有技能可选**：设置新增「启用战斗固有技能（通用性选项）」默认关（localStorage `balance.workspace.inherentEnabled`）；关闭整区隐藏、不建卡；开启后默认 1 张、槽位固定「固有技能」、无 1/2/3 编号；旧 `inherent1..3` 读取/导入兼容映射「固有技能」；剧情叙事使用正式技能卡槽位「剧情叙事」；`SKILL_SLOTS` / `skillSlot()` / importer / LLM 提示同步。
+- **不变**：不改 `data/` / `rawText`；技能原文（原稿）与当前生效描述双字段、2.4.12 原文显示、2.4.13 API 验证与空评审框逻辑、2.4.14 草稿区中置→两栏 FLIP/WAAPI 动画均保持不变。验收：`docs/release-1.0.0/`。
+
 ## 目录结构
 
 ```text
@@ -83,10 +92,11 @@ node dsh-balance-client/build-leaderboard.mjs
 
 查询区必须覆盖全部已知角色，不允许因为「还没实装」而漏人：
 
-- **正式覆盖（17 名）**：已实装 13 名 + 已有完整档案、尚未实装的 4 名（洛伦莎·维恩、霜序、卫暖、『K』）；这 17 名必须出现在「查询角色」区（未实装者显示只读设定卡，不参与评分与天梯）。
-- **创作中（不计入覆盖）**：作者还在写的半成品（当前：沈砚）放在查询区「创作中 · 半成品」只读区，只展示已给字段并标注「数据不可用」；作者完成后由维护者升级进正式名单。
+- **正式覆盖（18 名）**：已实装 13 名 + 尚未实装的 5 名（洛伦莎·维恩、霜序、卫暖、『K』、沈砚）；这 18 名必须出现在「查询角色」区（未实装者显示只读设定卡，不参与评分、天梯与推荐）。
+- **沈砚（2026-12-14 补稿 + PM 校订 2.0 + 终检第 17 条，2.4.10 起；13 v1.5 / 109 v1.5 / 111 v1.3）**：以「**未实装·设定基本完整（P2 待补）**」进入未实装只读卡：技能 4 位（普攻「立壁式」/ 元素共鸣「三重叠垣」/ 终结技「白垩天幕」/ 天赋「白垩防线协议」）、权阶 6、专武「长垣无缺」五段（主 生命上限 +60% / 副 生命值（固定）+1,200；只对持「白垩护盾」者生效、每次施加计 1 层、破盾即结束）、套装「白垩回响」2·4 件（4 件增伤区）、结构化人设（秘密 3 / 关系 4）齐全；反照「每自然回合 1 次·全队共享（权阶Ⅵ→2）」、立誓=本次护盾公式上限（3 层 17% → 10.2%）。**P2 待补（3 项）：生日、剧情叙事技能、喜好**。实装待办：必需 G-10 / G-11（扩）/ G-12 / G-13′ / G-15 / G-17，G-14 挂起 P2、G-18 可选；待拍板 PD-1~PD-11（109 §6.5，PD-11 已定）。仍缺 base/growth/ascii 转写，故不进 `data/characters`、不参与评分/天梯。
+- **草稿（不计入覆盖）**：`drafts` 机制保留给未来尚未写完的来稿（当前为空）；如作者再投未完成稿，放只读草稿区、不计入正式覆盖，完成后由维护者升级进正式名单。
 - **角色标签单一真源**：以创作工作区的标签选项（`dsh-balance-model/lib/tags.js`，23 条）为准；查询页只显示该集合内的标签 chip，人设卡里的其它自由描述（如「主C」「生命倍率」）只显示为「其他/待登记（非标签）」纯文本。禁止新增或改写标签定义；`npm test` 会校验「查询标签 ⊆ 工作区选项」。
-- **每次 DCCH 更新必须把新增角色纳入查询区**：实装角色进 `data/characters`，未实装/创作中角色登记进 `dsh-balance-client/character-coverage.json`。改完运行：
+- **每次 DCCH 更新必须把新增角色纳入查询区**：实装角色进 `data/characters`，未实装/草稿角色登记进 `dsh-balance-client/character-coverage.json`。改完运行：
 
 ```powershell
 npm run check:coverage
@@ -100,16 +110,50 @@ npm run check:coverage
 |---|---|---|
 | `dsh-balance-model/lib/zh-labels-data.js` | `策划案/111-dcch-zh-labels.json` | ascii 键 → 中文名/单位 |
 | `dsh-balance-client/character-personas.json` | `剧情策划案/13-角色人设补全卡.json` | 人设卡（基础档案/标签/剧情人设/关系/台词/风格/待确认） |
-| `dsh-balance-client/pending-characters.json` | `策划案/111-...md §5.2/§5.4` | 4 名未实装角色的字段级对照（技能/权阶/专武/套装登记摘要） |
-| `dsh-balance-client/missing-elems.json` | `策划案/111-dcch-missing-elems.json` | 4 处权阶缺 effects 的 display_only 展示补全 |
-| `dsh-balance-client/character-coverage.json` | 本仓库维护 | 17 正式 + 创作中名单与自检 |
+| `dsh-balance-client/pending-characters.json` | `策划案/111-...md §5.2/§5.4` + 新稿 | 5 名未实装角色的字段级对照（技能/权阶/专武/套装登记摘要；沈砚按 2026-12-14 校订） |
+| `dsh-balance-client/pending-raw-texts.json` | `新角色原始稿/*.md`（`tools/import-pending-raw-texts.mjs`） | 5 名未实装角色的只读原稿原文（技能组/权阶/专武/专属装备 4 段） |
+| `dsh-balance-client/missing-elems.json` | `策划案/111-dcch-missing-elems.json` + 本地补漏 | 5 处权阶缺 effects 的 display_only 展示补全（含星见爱乃Ⅱ漏项） |
+| `dsh-balance-client/character-coverage.json` | 本仓库维护 | 18 正式（13 实装 + 5 未实装）+ 草稿机制与自检 |
 
 ## 展示文案（2.4.9 起）
 
-- 查询页的专武 / 权阶 / 技能三块**以原稿中文描述为主文案**：专武取 `data/weapons/*.json` 的 `effect.description`；权阶取 `description` 或 task-39 审查清单原文（`dsh-balance-model/lib/display-text-data.js`）；技能取 `description`/`rawText` 中跳过纯消耗/条件句后的效果句。
+- 查询页的专武 / 权阶 / 技能三块**以原稿中文描述为主文案**：专武取 `data/weapons/*.json` 的 `effect.description`；权阶取 `description` 或 task-39 审查清单原文（`dsh-balance-model/lib/display-text-data.js`）；**技能自 2.4.12 起直接原样显示 `rawText` 原文稿（见下节；`buildSkillSummary` 仅保留给自定义评估/兼容调用方）**。
 - 机制键（`onHit`/`energyOnHit`/`tier` 数值等）只作为「实现注记」小字，不替代原文；triggers 一律中文转译，不展示裸 ascii 键。
-- 未实装/创作中角色的「原稿原文」来自 `dsh-balance-client/pending-raw-texts.json` 快照（由 `tools/import-pending-raw-texts.mjs` 从 `新角色原始稿/*.md` 抽取），只读展示、不参与评分。
+- 未实装角色的「原稿原文」来自 `dsh-balance-client/pending-raw-texts.json` 快照（由 `tools/import-pending-raw-texts.mjs` 从 `新角色原始稿/*.md` 抽取，2.4.10 起含「专属装备」段），只读展示、不参与评分。
+- 2.4.10：沈砚纳入未实装只读卡（18 人口径）；只读卡按 `entry.status` 区分「未实装·设定基本完整（P2 待补）」，P2 项走 `persona.pending` + `pending.notes` 折叠展示。
 - 回归：`npm test` 含展示文案测试（薇拉专武必须包含「普攻伤害或物理属性伤害」等原稿限定语）。
+
+## 充能参数（2.4.11 起）
+
+- 创作工作区「充能参数」只保留 **无能量系统** + **能量上限**：终结技耗能写在终结技技能卡「耗能」里；能量恢复效率 / 命中额外回能来自技能、武器、装备效果，不是角色全局参数，已从表单/草稿/导入/导出/展示/评估模型全部删除（`data/` 游戏真源未动，实装角色仍由 `model.js` 读取武器/套装/突破数据）。
+- **单向联动**：未手改过能量上限时，自动跟随所有「终结技 / 二段终结技」技能卡的最大耗能（初始空草稿写 80 → 跟 80；多个取最大；清零回默认 100）；手改低于耗能 → 在 blur/Enter（change）拒绝并恢复原合法值 + 可见提示（输入中不逐字回弹）；手改更高 → 接受（可溢出 / 储存多个终结技）且不回写技能卡；之后改耗能：自动态跟随、手动高值保留（仅新耗能超过上限时抬升）。勾选无能量系统 → 上限清零并禁用，取消勾选恢复 `max(保存值, 耗能, 100)`。
+- 规则纯函数在 `dsh-balance-client/public/charge-link.js`（浏览器 + Node 共用）；DOM 验收：`dsh-balance-client/tools/verify-charge-ui/`（Electron，需先 `npm start`）。
+- 导入：`sourceToDraft` 带真实 `base.energyMax`（0 → 无能量系统，不当缺省）；旧档「充能参数」只读能量上限；旧 `energy.ultimateCost` 仅在技能卡无耗能时一次性迁移。回归：`npm test` 含 `test/charge.test.mjs`。
+
+## 查询页技能原文（2.4.12 起）
+
+- 查询页技能区标题为 **「技能原文（原稿）」**，表头 **「技能原文」**：原样显示 `skill.rawText`（`escapeHtml` 防 XSS + `white-space: pre-wrap` 保留换行/空格，不压缩、不截断、不改写、不转 `summary`）；`index.html` 空态文案同步。`summary` / `buildSkillSummary` 仅保留给自定义评估与兼容调用方，查询页不再展示「简评」。
+- `server.mjs` `characterSkills()`（含 Android 离线版）同时返回 `rawText`、`description`、`summary`。13 名实装角色 74 条技能 `rawText` 与 `data/characters` 源 JSON 逐字一致。
+- **rawText 与当前生效 description 不同**：贝尔兰德 / 薇拉·爱丽丝 / 罗兰达 4 人（共 21 条，全部技能均不同）在该技能下展示默认收起的 **「当前生效描述（与原文稿不同）」** 折叠 +「早期简稿/含占位」提示 + 段落差异汇总；其余 9 人 `rawText===description` 不重复。rawText 为空才回退 `description`（标注「原稿缺失·显示当前描述」），再空才 `summary`。
+- 样式：`.skill-table-wrap` 横向滚动 + 原文列 `pre-wrap`/`overflow-wrap:anywhere`/列宽上限 660px + 移动端断点，可容纳后续重制后的长原文。
+- 未改 `data/` rawText、未实装只读卡、自定义评估「生成技能简评与角色评分」。验收：`test/skill-raw.test.mjs` + Electron DOM `tools/verify-skill-raw-ui/`（证据 `docs/screenshots-2.4.12/`）。
+
+## LLM 验证 / 思考等级与草稿评审框（2.4.13 起）
+
+- **思考等级映射**（修作者报的 HTTP 422）：UI/配置仍是 `off / low / high / max`；发请求时 `off → none`、`low/high/max` 原样、`none` 视为 `off` 别名，未知值不裸发；`deepseek-chat` 等不支持思考等级的模型不发 `reasoning_effort`。统一由 `lib/llm.mjs` 的 `normaliseEffort` / `reasoningFields` 产出，覆盖 `chat()`、工作区非流式、工作区流式、`/api/llm/plain`。
+- **验证探针**：`validateLLM()` `max_tokens` 32→**4096**；`finish_reason=length` 自动用 **8192** 再探一次，仍截断才报「API 验证响应被截断……请重试或降低思考等级」（不再说缩短档案）。普通 chat 的严格 JSON 校验与预算不变。
+- **兼容端点降级**：400/422 且 detail 提到 `reasoning_effort/reasoning` → 自动去掉该字段重试一次（与 `response_format` 400 重试可叠加，最多 4 次尝试）；错误保留 HTTP 状态 + detail；`validateLLM` 返回 `{ok, model, baseUrl}` 不变。
+- **草稿区评审结果卡**：无结果（初始进入角色草稿 / 重置清空 / 无结果切「角色卡草稿」）整卡隐藏，不再显示空框与占位文案；手动评估或 LLM 工具评审成功（均经 `setCustomMatrix`）后显示；有结果切卡模式隐藏、切回恢复。无 Key / 评分失败改为按钮旁 `#evaluate-custom-status` inline 报错，不弹空框、不抹掉旧结果；成功/重置清除状态。查询页、未实装卡与其它工作区不变。
+- 回归：`test/llm-validate.test.mjs`（本地 HTTP mock，15 项）+ Electron DOM `tools/verify-custom-result-ui/`（22 项）；证据 `docs/screenshots-2.4.13/`。
+
+## 草稿区中置 → 两栏动画（2.4.14 起）
+
+- **默认中置**：`#tab-custom .split` 默认单栏水平居中，中置轨道宽 `calc((100% - 16px) * .6)`（= 两栏时草稿列宽 → 只位移不缩放）；无评审结果时 `#custom-result-card` 整卡隐藏、不占轨道。仅作用于 `#tab-custom`，世界观创作的 `.split` 未动。
+- **生成成功动画**（手动「生成技能简评与角色评分」与 LLM 工具 `reviewDraftFromTool` 均经 `setCustomMatrix`；仅「无结果 → 有结果」播一次）：先记录旧 rect → 加 `.has-result` 切两栏 → 草稿 FLIP `translate(dx,dy)→0`（500ms，`cubic-bezier(.22,.8,.24,1)`）+ 评审 `opacity 0→1`、`translateX(28px→0)`（420ms，delay 130ms，`fill:both`）；结束取消动画并清 inline transform/opacity。`overflow-x: clip` 防横向滚动条。仅入场时可选平滑滚到分栏顶部（top≈76px），重评/查看 i+j 不滚。
+- **不重播**：查看 i+j、已有结果重评、从其它 tab 或角色卡草稿切回、窄屏拉回宽屏；保持两栏。
+- **重置/清空**：反向 FLIP（380ms）滑回中置并隐藏评审；`resetCustomForm` 作废在途评分请求并恢复按钮；动画未完时重置会取消旧动画、清残留。角色卡草稿单栏居中；`≤1120px` 单栏堆叠、评审在草稿下方；`prefers-reduced-motion` 跳过位移直接到位。2.4.13 的验证修复/空评审框/按钮旁 inline 错误/旧结果保留不变。
+- 验收：Electron 真窗口 DOM `tools/verify-custom-layout-ui/`（39 项）+ 证据 `docs/screenshots-2.4.14/`。
+
 ## DSML 兼容
 
 DeepSeek 返回里可能夹带 DSML（DeepSeek 标记语言）标记。客户端与服务端各有兜底：解析渲染常见结构（多角色段落/表格/列表/代码块/思考块），未知标签只保留正文并记日志，流式半截标签不展示，同时系统提示要求模型只输出 Markdown/纯文本。修改 `dsh-balance-client/public/dsml.js` 后需要重跑：

@@ -506,9 +506,53 @@ function drawAllScorePlots() {
   }
 }
 
-function skillTable(skills, modeLabel = '') {
+/**
+ * 2.4.12：查询页「技能原文（原稿）」的展示数据。
+ * 原文优先、原样展示（不压缩/不改写/不截断）；rawText 缺失才兜底 description，再空才兜底 summary。
+ * rawText 非空且与当前生效 description 不同 → differs=true（提供折叠「当前生效描述」）。
+ */
+function skillRawView(skill = {}) {
+  const rawText = typeof skill.rawText === 'string' ? skill.rawText : ''
+  const description = typeof skill.description === 'string' ? skill.description : ''
+  const summary = typeof skill.summary === 'string' ? skill.summary : ''
+  const hasRaw = rawText.trim().length > 0
+  const hasDesc = description.trim().length > 0
+  const differs = hasRaw && hasDesc && rawText !== description
+  const mode = hasRaw ? 'raw' : hasDesc ? 'description' : 'summary'
+  const text = hasRaw ? rawText : hasDesc ? description : (summary || '（原文稿为空）')
+  const note = hasRaw ? '' : hasDesc ? '原稿缺失·显示当前描述' : '原稿与当前描述均为空'
+  return { rawText, description, summary, hasRaw, hasDesc, differs, mode, text, note }
+}
+
+/** 技能原文单元格：原文（pre-wrap 原样保留换行/空格）+ 差异提示 + 可折叠当前生效描述。 */
+function skillRawCell(skill = {}) {
+  const view = skillRawView(skill)
+  const main = `<div class="skill-raw-text">${escapeHtml(view.text)}</div>`
+  const note = view.note ? `<div class="skill-raw-note">${escapeHtml(view.note)}</div>` : ''
+  const flag = view.differs ? '<div class="skill-raw-note">原稿与当前生效描述不同（早期简稿/含占位）</div>' : ''
+  const details = view.differs
+    ? `<details class="skill-raw-diff"><summary>当前生效描述（与原文稿不同）</summary><div class="skill-raw-text">${escapeHtml(view.description)}</div></details>`
+    : ''
+  return `${main}${note}${flag}${details}`
+}
+
+function skillTable(skills, modeLabel = '', options = {}) {
   if (!skills?.length) return '<p class="muted">未解析到技能。</p>'
-  return `<table class="skill-table">
+  // 查询页（#character-detail）：显示原稿原文；自定义评估结果（#custom-result）仍用自动简评，保持原行为。
+  if (options.raw === true) {
+    return `<div class="skill-table-wrap"><table class="skill-table skill-table-raw">
+    <thead><tr><th>模态</th><th>位置</th><th>类型</th><th>技能</th><th>回能 / 耗能</th><th>技能原文</th></tr></thead>
+    <tbody>${skills.map(skill => `<tr>
+      <td>${escapeHtml(skill.mode || modeLabel || '默认')}</td>
+      <td>${escapeHtml(skill.slot)}</td>
+      <td>${escapeHtml(skill.type)}</td>
+      <td>${escapeHtml(skill.name)}</td>
+      <td class="energy">${escapeHtml(energyText(skill))}</td>
+      <td class="skill-raw-cell">${skillRawCell(skill)}</td>
+    </tr>`).join('')}</tbody>
+  </table></div>`
+  }
+  return `<div class="skill-table-wrap"><table class="skill-table">
     <thead><tr><th>模态</th><th>位置</th><th>类型</th><th>技能</th><th>回能 / 耗能</th><th>简评</th></tr></thead>
     <tbody>${skills.map(skill => `<tr>
       <td>${escapeHtml(skill.mode || modeLabel || '默认')}</td>
@@ -518,7 +562,7 @@ function skillTable(skills, modeLabel = '') {
       <td class="energy">${escapeHtml(energyText(skill))}</td>
       <td>${escapeHtml(skill.summary)}</td>
     </tr>`).join('')}</tbody>
-  </table>`
+  </table></div>`
 }
 
 function narrative(character) {
@@ -547,27 +591,25 @@ function growthPanels(character) {
       return `<div class="growth-line ${item.enabled ? '' : 'disabled'}"><strong>${item.rank}权 · ${escapeHtml(item.name)}</strong>：${summary ? escapeHtml(summary) : missingText('待补（角色组补全中）')}${badge}${triggerNote ? `<div class="growth-note">机制注记：${escapeHtml(triggerNote)}</div>` : ''}</div>`
     }).join('')
     : '<div class="growth-line">无权阶数据</div>'
+  // Release 1.0.0：专武以「名称 + 主副属性 + 特效（自然语言）」展示；触发/常驻/限制/初始覆写/实现注记
+  // 不再作为独立行（这些已并入 data 的 weapon.effect.description 原文）。覆写 1~5 阶可折叠保留。
+  const weaponTiers = Array.isArray(weapon?.tiers) ? weapon.tiers : []
+  const weaponEffect = weapon
+    ? (weapon.description || weapon.effect || weaponTiers.map(tier => `${tier.rank} 阶：${tier.summary}`).join('；'))
+    : ''
   const weaponRows = weapon
     ? [
-      weapon.description
-        ? `<div class="growth-line weapon-desc"><strong>${escapeHtml(weapon.name)}</strong>：${escapeHtml(weapon.description)}</div>`
-        : `<div class="growth-line"><strong>${escapeHtml(weapon.name)}</strong> · ${escapeHtml(weapon.mainStat)} / ${escapeHtml(weapon.subStat)}</div>`,
-      `<div class="growth-line hint">当前 ${weapon.rank} 阶 · 主词条 ${escapeHtml(weapon.mainStat)} · 副词条 ${escapeHtml(weapon.subStat)}</div>`,
-      ...((weapon.triggerLines || []).map(line => `<div class="growth-line growth-note">${escapeHtml(line)}</div>`)),
-      ...(weapon.constantLine ? [`<div class="growth-line growth-note">常驻：${escapeHtml(weapon.constantLine)}</div>`] : []),
-      ...((weapon.appliesWhenLine || weapon.initialOverrideRank)
-        ? [`<div class="growth-line growth-note">限制：${escapeHtml([weapon.appliesWhenLine, weapon.initialOverrideRank ? `初始覆写 ${weapon.initialOverrideRank} 阶` : ''].filter(Boolean).join(' · '))}</div>`]
-        : []),
-      `<div class="growth-line hint">覆写数值（机制近似，仅作实现注记）</div>`,
-      ...(weapon.tiers || []).map(tier => `<div class="growth-line small ${tier.enabled ? '' : 'disabled'}"><strong>覆写 ${tier.rank} 阶</strong>：${escapeHtml(tier.summary)}</div>`),
-      ...((weapon.implNotes || []).length
-        ? [`<details class="growth-note"><summary>实现注记（${weapon.implNotes.length}）</summary><ul>${weapon.implNotes.map(note => `<li>${escapeHtml(note)}</li>`).join('')}</ul></details>`]
+      `<div class="growth-line"><strong>${escapeHtml(weapon.name || '专武')}</strong></div>`,
+      `<div class="growth-line">主属性：${escapeHtml(weapon.mainStat || '—')} · 副属性：${escapeHtml(weapon.subStat || '—')}</div>`,
+      `<div class="growth-line weapon-desc"><strong>特效</strong>：${weaponEffect ? escapeHtml(weaponEffect) : missingText()}</div>`,
+      ...(weaponTiers.length
+        ? [`<details class="growth-note"><summary>覆写提升（1~5 阶）</summary><ul>${weaponTiers.map(tier => `<li><strong>覆写 ${tier.rank} 阶</strong>：${escapeHtml(tier.summary || '—')}</li>`).join('')}</ul></details>`]
         : []),
     ].join('')
     : '<div class="growth-line">无专武数据</div>'
   return `<div class="growth-grid">
     <div class="growth-panel"><h4>权阶 · 每权阶提升</h4>${eidolonRows}</div>
-    <div class="growth-panel"><h4>专武 · 原文与每覆写提升</h4>${weaponRows}</div>
+    <div class="growth-panel"><h4>专武 · 主副属性与特效</h4>${weaponRows}</div>
   </div>`
 }
 
@@ -603,6 +645,17 @@ function personaList(value) {
   return text ? [text] : []
 }
 
+/** Release 1.0.0：年龄三项独立显示（生理 / 外貌 / 真实），并保留人设卡年龄原文作「年龄备注」。 */
+function ageProfileRows(pp = {}) {
+  const parts = pp.ageParts && typeof pp.ageParts === 'object' ? pp.ageParts : {}
+  return [
+    ['年龄（生理）', personaValue(parts.physical)],
+    ['年龄（外貌）', personaValue(parts.appearance)],
+    ['年龄（真实）', personaValue(parts.real)],
+    ['年龄备注', personaValue(parts.note) || personaValue(pp.age)],
+  ]
+}
+
 function basicProfileRows(profile) {
   const p = profile.persona || {}
   const pp = p.profile && typeof p.profile === 'object' ? p.profile : {}
@@ -616,7 +669,7 @@ function basicProfileRows(profile) {
     ['阵营', personaValue(p.faction) || personaValue(basic.faction)],
     ['代际', personaValue(p.generation)],
     ['性别', personaValue(pp.gender)],
-    ['年龄', personaValue(pp.age)],
+    ...ageProfileRows(pp),
     ['身高', personaValue(pp.height)],
     ['体重', personaValue(pp.weight)],
     ['发色', personaValue(pp.hair)],
@@ -632,16 +685,24 @@ function loreRows(profile) {
   const personality = p.personality && typeof p.personality === 'object' ? p.personality : {}
   const dataLore = profile.lore && typeof profile.lore === 'object' ? profile.lore : {}
   const pick = (personaValue2, dataValue) => personaValue(personaValue2) || personaValue(dataValue)
+  // Release 1.0.0：性格关键词 + 行为逻辑合并为一行，两段全文用「；」连接，不丢字。
+  const personalityMerged = [
+    personaValue(personality.traits),
+    personaValue(personality.behavior) || personaValue(dataLore.personality),
+  ].filter(Boolean).join('；')
+  // Release 1.0.0：场外技能并入剧情技能（并集去重）；不再单列「场外技能」行。
+  const narrative = [...new Set([
+    ...personaList(dataLore.narrativeSkills),
+    ...personaList(dataLore.fieldSkills),
+  ])]
   return [
     ['代表台词', pick(p.quote, dataLore.quote)],
     ['说话风格', pick(p.speechStyle, dataLore.speechStyle)],
-    ['性格关键词', personaValue(personality.traits)],
-    ['行为逻辑', personaValue(personality.behavior) || personaValue(dataLore.personality)],
+    ['性格 / 行为逻辑', personalityMerged],
     ['背景故事', pick(p.background, dataLore.story)],
     ['秘密', personaList(p.secrets).join('；') || personaList(dataLore.secrets).join('；')],
     ['关系', personaList(p.relationships).join('；') || personaList(dataLore.relationships).join('；')],
-    ['剧情技能', personaList(dataLore.narrativeSkills).join('、')],
-    ['场外技能', personaList(dataLore.fieldSkills).join('、')],
+    ['剧情技能', narrative.join('、')],
   ]
 }
 
@@ -696,6 +757,9 @@ function renderCharacter(character, target = '#character-detail', options = {}) 
   const generation = character.generation || {}
   const charge = character.charge || {}
   const skills = character.skills || []
+  // 2.4.12：查询页（#character-detail）展示技能原文（原稿）；自定义评估结果（#custom-result）保持自动简评。
+  const rawSkillsMode = options.rawSkills === true || (options.rawSkills !== false && target === '#character-detail')
+  const rawDiffSkills = rawSkillsMode ? skills.filter(skill => skillRawView(skill).differs) : []
   const source = character.source === 'llm'
     ? '<span class="badge gold">兼容模式 · LLM</span>'
     : '<span class="badge">快速模式 · 本地模型</span>'
@@ -739,7 +803,7 @@ function renderCharacter(character, target = '#character-detail', options = {}) 
         <div><span>单人输出参考</span><span>${team.soloOutput ?? '—'}</span></div>
         <div><span>团队输出参考</span><span>${team.teamOutput ?? '—'}</span></div>
         <div><span>终结技循环</span><span>${noEnergy ? '无能量系统' : `${charge.actionsPerUltimate ?? '—'} 动 / 大`}</span></div>
-        <div><span>充能效率</span><span>${charge.energyRegen != null ? `${(charge.energyRegen * 100).toFixed(0)}%` : '—'}</span></div>
+        <div><span>能量上限</span><span>${noEnergy ? '—' : (charge.energyMax ?? '—')}</span></div>
         <div><span>充能评分</span><span>${charge.score ?? '—'}</span></div>
       </div>
 
@@ -751,8 +815,13 @@ function renderCharacter(character, target = '#character-detail', options = {}) 
 
       ${advisoryPanels(character)}
 
-      <h3>技能简评</h3>
-      ${skillTable(skills, character.modeLabel)}
+      ${rawSkillsMode
+        ? `<h3>技能原文（原稿）</h3>
+      <p class="hint">技能原文按角色数据原样展示，不压缩、不改写、不截断；若原稿与当前生效描述不同，可展开查看最新完整描述。</p>
+      ${rawDiffSkills.length ? `<p class="hint skill-raw-warn">本角色有 ${rawDiffSkills.length} 条技能原稿与当前生效描述不同（早期简稿/含占位），已在该技能下提供「当前生效描述」折叠：${escapeHtml(rawDiffSkills.map(skill => skill.name).join('、'))}。</p>` : ''}
+      ${skillTable(skills, character.modeLabel, { raw: true })}`
+        : `<h3>技能简评</h3>
+      ${skillTable(skills, character.modeLabel)}`}
 
       ${character.growth ? `<h3>权阶 / 专武</h3>${growthPanels(character)}` : ''}
       ${gearSection(character)}
@@ -1185,15 +1254,15 @@ function populateCharacterSelect() {
   }
   const pending = pendingCharacterRows()
   if (pending.length) {
-    select.insertAdjacentHTML('beforeend', '<optgroup label="未实装 · 仅设定（只读占位）"></optgroup>')
+    select.insertAdjacentHTML('beforeend', '<optgroup label="未实装 · 只读设定卡（不参与评分）"></optgroup>')
     const group = select.querySelector('optgroup:last-of-type')
     for (const item of pending) group.insertAdjacentHTML('beforeend', option(item.id, `${item.name} · ${item.status || '未实装'}`))
   }
   const drafts = draftCharacterRows()
   if (drafts.length) {
-    select.insertAdjacentHTML('beforeend', '<optgroup label="创作中 · 半成品（数据不可用）"></optgroup>')
+    select.insertAdjacentHTML('beforeend', '<optgroup label="草稿 · 未完成（不计入覆盖）"></optgroup>')
     const group = select.querySelector('optgroup:last-of-type')
-    for (const item of drafts) group.insertAdjacentHTML('beforeend', option(item.id, `${item.name} · ${item.status || '创作中'}`))
+    for (const item of drafts) group.insertAdjacentHTML('beforeend', option(item.id, `${item.name} · ${item.status || '未完成'}`))
   }
   select.value = state.characters[0]?.id || ''
   select.onchange = () => loadCharacter(select.value)
@@ -1280,7 +1349,7 @@ function filterCharacterSelect() {
     || item.id.toLowerCase().includes(query)
     || String(item.status || '').toLowerCase().includes(query))
   if (pending.length) {
-    select.insertAdjacentHTML('beforeend', '<optgroup label="未实装 · 仅设定（只读占位）"></optgroup>')
+    select.insertAdjacentHTML('beforeend', '<optgroup label="未实装 · 只读设定卡（不参与评分）"></optgroup>')
     const group = select.querySelector('optgroup:last-of-type')
     for (const item of pending) group.insertAdjacentHTML('beforeend', option(item.id, `${item.name} · ${item.status || '未实装'}`))
   }
@@ -1289,9 +1358,9 @@ function filterCharacterSelect() {
     || item.id.toLowerCase().includes(query)
     || String(item.status || '').toLowerCase().includes(query))
   if (drafts.length) {
-    select.insertAdjacentHTML('beforeend', '<optgroup label="创作中 · 半成品（数据不可用）"></optgroup>')
+    select.insertAdjacentHTML('beforeend', '<optgroup label="草稿 · 未完成（不计入覆盖）"></optgroup>')
     const group = select.querySelector('optgroup:last-of-type')
-    for (const item of drafts) group.insertAdjacentHTML('beforeend', option(item.id, `${item.name} · ${item.status || '创作中'}`))
+    for (const item of drafts) group.insertAdjacentHTML('beforeend', option(item.id, `${item.name} · ${item.status || '未完成'}`))
   }
   if ([...rows, ...pending, ...drafts].some(c => c.id === current)) select.value = current
   else if (rows[0]) {
@@ -1307,9 +1376,10 @@ function filterCharacterSelect() {
 }
 
 /**
- * 未实装 / 创作中角色：只读设定卡。
- * - 未实装：档案完整但没进 data/characters（正式覆盖名单内，只读占位）；
- * - 创作中：作者还在写的半成品（不计入正式覆盖，数据不可用）。
+ * 未实装 / 草稿角色：只读设定卡。
+ * - 未实装：档案完整但没进 data/characters（正式覆盖名单内，只读占位，不参与评分/天梯/推荐）；
+ *   沈砚（2026-12-14 校订）标「未实装·设定基本完整（P2 待补）」：技能 4 位/权阶 6/专武五段/套装 2·4 件齐全，P2 待补项单独列出；
+ * - 草稿：作者尚未写完的稿（drafts，不计入正式覆盖；当前为空）。
  * 展示优先消费人设卡 JSON（entry.persona）与字段级对照（entry.pending），缺的显示「待补」。
  */
 function renderUnimplementedCharacter(entry, options = {}) {
@@ -1317,9 +1387,13 @@ function renderUnimplementedCharacter(entry, options = {}) {
   if (!host) return
   host.className = ''
   const isDraft = options.draft === true
-  const eyebrow = isDraft ? '创作中 · 半成品' : '未实装 · 仅设定'
+  const statusText = String(entry.status || '')
+  const isP2Pending = !isDraft && (statusText.includes('设定基本完整') || statusText.includes('P2'))
+  const eyebrow = isDraft
+    ? '草稿 · 未完成（不计入覆盖）'
+    : (isP2Pending ? '未实装 · 设定基本完整（P2 待补）' : '未实装 · 仅设定')
   const status = isDraft
-    ? '半成品 · 作者创作中，数据不可用（设定未完成）'
+    ? '草稿 · 尚未完成（只读展示，不参与评分）'
     : (entry.status || '未实装·仅设定')
   const persona = entry.persona || null
   const pending = entry.pending || null
@@ -1338,7 +1412,7 @@ function renderUnimplementedCharacter(entry, options = {}) {
       ['代际', personaValue(p.generation) || personaValue(basic.generation)],
       ['能量', personaValue(basic.energy)],
       ['性别', personaValue(pp.gender)],
-      ['年龄', personaValue(pp.age)],
+      ...ageProfileRows(pp),
       ['身高', personaValue(pp.height)],
       ['体重', personaValue(pp.weight)],
       ['发色', personaValue(pp.hair)],
@@ -1366,14 +1440,15 @@ function renderUnimplementedCharacter(entry, options = {}) {
     ? `<div class="growth-line"><strong>${escapeHtml(pending.gearSet.name || '套装')}</strong>：${escapeHtml(pending.gearSet.tiers || '效果文本待补')}</div>`
     : '<div class="growth-line">套装：待补</div>'
   const noteItems = [...personaList(pending?.notes), ...personaList(persona?.pending)]
+  const noteTitle = isP2Pending ? 'P2 待补 / 待确认' : '待作者确认 / 待补'
   const noteHtml = noteItems.length
-    ? `<details class="persona-pending"><summary>待作者确认 / 待补 ${noteItems.length} 条</summary><ul>${noteItems.map(item => `<li>${escapeHtml(item)}</li>`).join('')}</ul></details>`
+    ? `<details class="persona-pending"><summary>${noteTitle} ${noteItems.length} 条</summary><ul>${noteItems.map(item => `<li>${escapeHtml(item)}</li>`).join('')}</ul></details>`
     : ''
-  // 2.4.9：未实装/创作中角色展示只读「原稿原文」（技能组/权阶/专武），只消费快照，不解析 md。
+  // 2.4.9：未实装/草稿角色展示只读「原稿原文」；2.4.10 起含「专属装备」段（沈砚套装 2·4 件）。
   const rawSections = state.coverage?.rawTexts?.characters?.[entry.id]?.sections || null
   const rawHtml = rawSections
     ? `<h3>原稿原文 <span class="hint">只读 · 未转写为数据 · 不参与评分</span></h3>
-      ${[['skills', '技能组'], ['eidolons', '权阶'], ['weapon', '专武']].map(([key, label]) => {
+      ${[['skills', '技能组'], ['eidolons', '权阶'], ['weapon', '专武'], ['gear', '专属装备']].map(([key, label]) => {
         const text = rawSections[key] || ''
         if (!text) return ''
         return `<details class="raw-draft"><summary>${label}原文（${text.length} 字）</summary><pre>${escapeHtml(text)}</pre></details>`
@@ -1391,7 +1466,7 @@ function renderUnimplementedCharacter(entry, options = {}) {
         <span class="badge gold">只读 · 不参与评分</span>
       </div>
     </div>
-    <div class="summary-box">${escapeHtml(entry.note || (isDraft ? '作者创作中的半成品，先展示已给字段，数据不可用。' : '已有完整档案但尚未进入 data/characters；查询区先只读展示设定。'))}</div>
+    <div class="summary-box">${escapeHtml(entry.note || (isDraft ? '作者尚未完成的草稿，先展示已给字段，不参与评分。' : '已有完整档案但尚未进入 data/characters；查询区先只读展示设定。'))}</div>
     <p class="hint">${entry.source ? `档案来源：${escapeHtml(entry.source)}。` : ''}正式数据（基础面板/成长/技能与权阶的 ascii 转写）完成后自动进入评分与天梯。</p>
     <h3>基础档案</h3>
     <div class="kv profile-kv">${basicHtml}</div>
@@ -1423,7 +1498,7 @@ async function loadLabelsAndCoverage() {
         const tagText = tagCheck
           ? ` · 标签自检 PASS（工作区 ${tagCheck.catalogSize} 条；${tagCheck.nonTagTexts.length} 个非标签文字归入待登记）`
           : ''
-        hint.textContent = `角色覆盖自检 PASS：${coverage.implemented.length} 实装 + ${coverage.unimplemented.length} 未实装 = ${coverage.total} 名正式覆盖${drafts ? `（另有 ${drafts} 名创作中草稿，不计入）` : ''}${coverage.updatedAt ? ` · ${coverage.updatedAt}` : ''}${tagText}`
+        hint.textContent = `角色覆盖自检 PASS：${coverage.implemented.length} 实装 + ${coverage.unimplemented.length} 未实装 = ${coverage.total} 名正式覆盖${drafts ? `（另有 ${drafts} 名草稿，不计入）` : ''}${coverage.updatedAt ? ` · ${coverage.updatedAt}` : ''}${tagText}`
       } else {
         hint.textContent = `角色覆盖自检 FAIL（${coverage.errors.length} 项）：${coverage.errors.join('；')}`
       }
@@ -1503,6 +1578,9 @@ function createSkillRow({ slot = '普攻', type = '单攻', mode = '', name = ''
   typeSelect.value = state.presets.skillTypes.includes(type) ? type : '其他'
   slotSelect.value = state.presets.skillSlots.includes(slot) ? slot : '普攻'
   if (fixed) {
+    // Release 1.0.0：固有技能卡槽位固定为「固有技能」（不可改、无 1/2/3 编号）。
+    slotSelect.value = '固有技能'
+    slotSelect.disabled = true
     $('.remove', node).remove()
   } else {
     $('.remove', node).addEventListener('click', () => node.remove())
@@ -1536,6 +1614,7 @@ function initGrowthEditor() {
   $('#weapon-name').value = ''
   $('#weapon-main').value = ''
   $('#weapon-sub').value = ''
+  if ($('#weapon-effect')) $('#weapon-effect').value = ''
 }
 
 function readGrowthEditor() {
@@ -1554,6 +1633,7 @@ function readGrowthEditor() {
       name: $('#weapon-name').value.trim(),
       mainStat: $('#weapon-main').value.trim(),
       subStat: $('#weapon-sub').value.trim(),
+      effect: $('#weapon-effect')?.value.trim() || '',
       overrides,
     },
   }
@@ -1603,6 +1683,12 @@ function fillGrowthEditor(growth = {}) {
   $('#weapon-name').value = String(weapon.name ?? weapon.title ?? '').trim()
   $('#weapon-main').value = String(weapon.mainStat ?? weapon.main ?? weapon.main_stat ?? '').trim()
   $('#weapon-sub').value = String(weapon.subStat ?? weapon.sub ?? weapon.sub_stat ?? '').trim()
+  if ($('#weapon-effect')) {
+    const effect = weapon.effect && typeof weapon.effect === 'object'
+      ? (weapon.effect.description || '')
+      : (weapon.effect ?? weapon.description ?? '')
+    $('#weapon-effect').value = String(effect || '').trim()
+  }
 
   const overrides = growthList(weapon.overrides ?? weapon.refinements ?? weapon.ranks)
   overrides.forEach((item, index) => {
@@ -1630,7 +1716,7 @@ function saveCurrentCustomRole() {
 
 function applyCustomModeVisibility() {
   const active = $('#custom-mode')?.value || ''
-  for (const row of $$('#skills .skill-row, #inherents .skill-row')) {
+  for (const row of customSkillRows()) {
     const mode = $('[data-key="mode"]', row)?.value.trim() || ''
     row.classList.toggle('mode-hidden', Boolean(active && mode && mode !== active))
   }
@@ -1698,11 +1784,46 @@ function populateCustomModes(modes = [], selected = '', options = {}) {
 function refreshCustomModesFromRows() {
   const select = $('#custom-mode')
   const previous = select?.value || ''
-  const modes = [...new Set($$('#skills .skill-row, #inherents .skill-row')
+  const modes = [...new Set(customSkillRows()
     .map(row => $('[data-key="mode"]', row)?.value.trim() || '')
     .filter(Boolean))]
   populateCustomModes(modes, previous)
   applyCustomModeVisibility()
+}
+
+// ===== Release 1.0.0：战斗固有技能可选区（默认关闭；开启后默认 1 张、槽位固定「固有技能」，不再编号） =====
+let workspaceInherentEnabled = false
+
+/** 当前参与草稿/评分/导出的技能行：固有区仅在开关启用时才计入（关闭时隐藏且不参与，重新开启可恢复）。 */
+function customSkillRows() {
+  return [...$$('#skills .skill-row'), ...(workspaceInherentEnabled ? $$('#inherents .skill-row') : [])]
+}
+
+function loadInherentSetting() {
+  workspaceInherentEnabled = storeGet('balance.workspace.inherentEnabled') === '1'
+  const box = $('#workspace-inherent-enabled')
+  if (box) box.checked = workspaceInherentEnabled
+}
+
+function updateInherentSectionVisibility() {
+  const section = $('#inherent-section')
+  if (section) section.classList.toggle('hidden', !workspaceInherentEnabled)
+  if (!workspaceInherentEnabled) return
+  const host = $('#inherents')
+  if (host && !$$('#inherents .skill-row').length) {
+    host.append(createSkillRow({ slot: '固有技能', type: '其他', fixed: true }))
+  }
+}
+
+function setWorkspaceInherentEnabled(enabled) {
+  workspaceInherentEnabled = Boolean(enabled)
+  storeSet('balance.workspace.inherentEnabled', workspaceInherentEnabled ? '1' : '0')
+  const box = $('#workspace-inherent-enabled')
+  if (box) box.checked = workspaceInherentEnabled
+  updateInherentSectionVisibility()
+  syncAutoGrow($('#inherents'))
+  refreshCustomModesFromRows()
+  syncEnergyFromCost()
 }
 
 function initCustomForm() {
@@ -1722,37 +1843,165 @@ function initCustomForm() {
     createSkillRow({ slot: '元素共鸣', type: '群攻' }),
     createSkillRow({ slot: '终结技', type: '群攻' }),
   )
-  for (let index = 1; index <= 3; index += 1) {
-    inherents.append(createSkillRow({ slot: `战斗固有${index}`, type: '其他', name: '', fixed: true }))
-  }
-  setNoEnergyUI(false)
+  // 默认关闭：不建任何固有技能卡；启用时默认恰好 1 张、槽位固定「固有技能」（无 1/2/3 编号）。
+  if (workspaceInherentEnabled) inherents.append(createSkillRow({ slot: '固有技能', type: '其他', fixed: true }))
+  updateInherentSectionVisibility()
+  bindEnergyLinkEvents()
+  initEnergyLink()
   syncAutoGrow($('#skills'))
   syncAutoGrow($('#inherents'))
 }
 
-function setNoEnergyUI(noEnergy) {
-  const checkbox = $('#no-energy')
-  if (!checkbox) return
-  checkbox.checked = Boolean(noEnergy)
-  for (const id of ['energy-max', 'energy-cost', 'energy-regen', 'energy-onhit']) {
-    const el = $(`#${id}`)
-    if (el) el.disabled = Boolean(noEnergy)
+// ===== 2.4.11 充能参数：能量上限 ↔ 终结技耗能 单向联动 =====
+// 规则纯函数在 public/charge-link.js（浏览器 window.DCCHChargeLink；Node 测试加载同一文件）。
+// 状态 energyLinkState = { value, auto, maxCost, savedMax, noEnergy }：
+//  - auto=true（未手改过上限）：终结技耗能写多少（含 80）→ 上限自动跟多少；耗能清零回到默认 100；
+//  - auto=false（用户手改上限更高 / 导入即更高 / 解除无能量后更高）：保留高值，仅当新耗能超过上限时抬升；
+//  - 手改低于终结技耗能 → 拒绝并恢复原合法值（在 change/blur 时校验，不在 input 逐字回弹）。
+let energyLinkState = { value: 100, auto: true, maxCost: 0, savedMax: 100, noEnergy: false }
+let energyLinkBound = false
+
+function energyLinkApi() {
+  return typeof window !== 'undefined' ? window.DCCHChargeLink || null : null
+}
+
+function energyLinkRows() {
+  return [...customSkillRows()].map(row => ({
+    slot: $('[data-key="slot"]', row)?.value || '',
+    energyCost: Number($('[data-key="energyCost"]', row)?.value) || 0,
+    details: $('[data-key="details"]', row)?.value || '',
+  }))
+}
+
+function setEnergyHint(text) {
+  const hint = $('#energy-hint')
+  if (hint) hint.textContent = text || ''
+}
+
+/** 把状态机结果写回 DOM：先设无能量勾选/禁用，再写能量上限，最后给可见提示。 */
+function renderEnergyLinkState(state, message) {
+  const api = energyLinkApi()
+  energyLinkState = state
+  const box = $('#no-energy')
+  const input = $('#energy-max')
+  if (box) box.checked = Boolean(state.noEnergy)
+  if (input) {
+    input.disabled = Boolean(state.noEnergy)
+    input.value = String(state.value)
   }
-  if (noEnergy) {
-    for (const id of ['energy-max', 'energy-cost', 'energy-onhit']) {
-      const el = $(`#${id}`)
-      if (el) el.value = 0
-    }
+  setEnergyHint(message || (api ? api.hintFor(state) : ''))
+}
+
+function initEnergyLink(state = null) {
+  const api = energyLinkApi()
+  const next = state || (api ? api.initialState() : { value: 100, auto: true, maxCost: 0, savedMax: 100, noEnergy: false })
+  renderEnergyLinkState(next, api ? api.hintFor(next) : '')
+}
+
+/** 终极技耗能变化（行内耗能/描述/slot 修改、删行、模态切换）→ 按当前自动/手动态重算上限。 */
+function syncEnergyFromCost() {
+  const api = energyLinkApi()
+  if (!api) return
+  const maxCost = api.maxUltimateCost(energyLinkRows())
+  const result = api.onCostChange(energyLinkState, maxCost)
+  renderEnergyLinkState(result.state, result.message)
+}
+
+function handleEnergyMaxCommit() {
+  const api = energyLinkApi()
+  const input = $('#energy-max')
+  if (!api || !input) return
+  const result = api.onMaxCommit(energyLinkState, input.value)
+  renderEnergyLinkState(result.state, result.message)
+}
+
+function handleNoEnergyChange() {
+  const api = energyLinkApi()
+  const box = $('#no-energy')
+  if (!api || !box) return
+  const result = api.onToggleNoEnergy(energyLinkState, Boolean(box.checked))
+  renderEnergyLinkState(result.state, result.message)
+}
+
+/** 生成评分/导出前兜底：未 blur 的输入也按同一不变量收敛（低于耗能/空/非数字 → 恢复合法值）。 */
+function enforceEnergyLinkInvariant() {
+  const api = energyLinkApi()
+  const box = $('#no-energy')
+  const input = $('#energy-max')
+  if (!api || !input) return
+  const maxCost = api.maxUltimateCost(energyLinkRows())
+  let current = { ...energyLinkState, maxCost }
+  if (box?.checked || current.noEnergy) {
+    current = { ...current, noEnergy: true, value: 0, maxCost }
+    input.value = '0'
+    energyLinkState = current
+    setEnergyHint(api.hintFor(current))
+    return
   }
+  const raw = String(input.value).trim()
+  const value = Number(raw)
+  const invalid = raw === '' || !Number.isFinite(value) || value < 0 || (maxCost > 0 && value < maxCost)
+  if (invalid) {
+    const restored = maxCost > 0
+      ? Math.max(Number(current.value) || 0, maxCost)
+      : (raw !== '' && Number.isFinite(value) && value >= 0 ? value : 100)
+    input.value = String(restored)
+    energyLinkState = { ...current, value: restored, maxCost, auto: maxCost > 0 ? restored === maxCost : current.auto }
+    setEnergyHint(maxCost > 0
+      ? `能量上限不能低于终结技耗能（${maxCost}），已恢复为 ${restored}。`
+      : `能量上限请输入不小于 0 的数字，已恢复为 ${restored}。`)
+    return
+  }
+  energyLinkState = { ...current, value, maxCost, auto: maxCost > 0 ? value === maxCost : current.auto }
+  setEnergyHint(api.hintFor(energyLinkState))
+}
+
+function bindEnergyLinkEvents() {
+  if (energyLinkBound) return
+  energyLinkBound = true
+  const box = $('#no-energy')
+  if (box) box.addEventListener('change', handleNoEnergyChange)
+  const input = $('#energy-max')
+  if (input) {
+    // input 只做实时提示；拒绝/恢复放到 change（blur / Enter），避免 150→120 时逐字回弹。
+    input.addEventListener('input', () => {
+      const api = energyLinkApi()
+      if (!api) return
+      const value = Number(input.value)
+      if (Number.isFinite(value) && value >= 0 && energyLinkState.maxCost > 0 && value < energyLinkState.maxCost) {
+        setEnergyHint(`能量上限不能低于终结技耗能（${energyLinkState.maxCost}）——离开输入框时会恢复为 ${Math.max(energyLinkState.value, energyLinkState.maxCost)}。`)
+      } else {
+        setEnergyHint(api.hintFor({ ...energyLinkState, value: input.value !== '' && Number.isFinite(value) ? value : energyLinkState.value }))
+      }
+    })
+    input.addEventListener('change', handleEnergyMaxCommit)
+  }
+  // 事件委托：#skills / #inherents 的行是动态增删的（含添加、删行、slot 改成/改成非终结技、模态切换）。
+  for (const host of [$('#skills'), $('#inherents')]) {
+    if (!host) continue
+    host.addEventListener('input', event => {
+      const key = event.target?.dataset?.key
+      if (key === 'energyCost' || key === 'slot' || key === 'details') syncEnergyFromCost()
+    })
+    host.addEventListener('change', event => {
+      const key = event.target?.dataset?.key
+      if (key === 'energyCost' || key === 'slot') syncEnergyFromCost()
+    })
+    host.addEventListener('click', event => {
+      if (event.target?.closest?.('.remove')) setTimeout(() => syncEnergyFromCost(), 0)
+    })
+  }
+  $('#custom-mode')?.addEventListener('change', () => syncEnergyFromCost())
 }
 
 const FALLBACK_SKILL_SLOTS = [
   '普攻', '元素共鸣', '终结技', '二段终结技', '元素绽放',
-  '强化普攻', '强化共鸣', '天赋', '战斗固有', '战斗固有1', '战斗固有2', '战斗固有3',
+  '强化普攻', '强化共鸣', '天赋', '固有技能',
   '剧情叙事', '权阶',
 ]
 
-const INHERENT_SLOTS = ['战斗固有1', '战斗固有2', '战斗固有3', '剧情叙事']
+// 发给 LLM 的固有/剧情槽位清单（不再有 战斗固有1..3 编号）。
+const INHERENT_SLOTS = ['固有技能', '剧情叙事']
 
 function currentSkillSlots() {
   const fromServer = state?.presets?.skillSlots
@@ -1764,38 +2013,19 @@ function normalizeRarity(value) {
   return [3, 4, 5, 6].includes(n) ? n : 5
 }
 
-// 固有技能的路由。
-//
-// LLM 经常把"战斗固有技能"写成 slot=普攻（因为提示词只说了正式技能位），
-// 于是内容落到正式技能区。这里把常见别名收敛到固有区：
-//   * 战斗固有 / 固有 / 固有技能 / 被动 → 战斗固有1..3（顺次占用，不覆盖已有编号）
-//   * 剧情叙事 / 叙事技能            → 剧情叙事
+// 技能槽位别名归一（Release 1.0.0）：
+//   * 战斗固有 / 战斗固有1..3 / 固有 / 固有技能 / 被动 → 统一「固有技能」（不再有 1/2/3 编号；旧数据兼容）
+//   * 剧情叙事 / 叙事技能 → 剧情叙事（正式技能卡槽位）
 //   * 名字里写明"战斗固有"/"剧情叙事"但 slot 还是普攻 → 按名字改路由
 function normalizeSkillSlots(list = []) {
-  const used = new Set()
-  const nextInherent = () => {
-    for (let i = 1; i <= 3; i += 1) {
-      if (!used.has(`战斗固有${i}`)) return `战斗固有${i}`
-    }
-    return '战斗固有3'
-  }
   return (Array.isArray(list) ? list : []).map(skill => {
     const source = skill && typeof skill === 'object' ? { ...skill } : {}
     const slot = String(source.slot || '').trim()
-    if (/^战斗固有[123]$/.test(slot)) { used.add(slot); return { ...source, slot } }
     if (/^剧情叙事[123]?$/.test(slot)) return { ...source, slot: '剧情叙事' }
-    if (/^(战斗固有|固有|固有技能|被动|被动技能)$/.test(slot)) {
-      const next = nextInherent()
-      used.add(next)
-      return { ...source, slot: next }
-    }
+    if (/^(战斗固有[123]?|固有[123]?|固有技能[123]?|被动|被动技能)$/.test(slot)) return { ...source, slot: '固有技能' }
     const name = String(source.name || '')
     if (/剧情叙事/.test(name)) return { ...source, slot: '剧情叙事' }
-    if (/^(战斗固有|固有技能)/.test(name)) {
-      const next = nextInherent()
-      used.add(next)
-      return { ...source, slot: next }
-    }
+    if (/^(战斗固有|固有技能)/.test(name)) return { ...source, slot: '固有技能' }
     return source
   })
 }
@@ -1869,6 +2099,8 @@ function readIdentityForm() {
   return {
     title: $('#custom-title').value.trim(),
     faction: $('#custom-faction').value.trim(),
+    permission: $('#custom-permission')?.value.trim() || '',
+    birthday: $('#custom-birthday')?.value.trim() || '',
     gender: $('#custom-gender').value.trim(),
     height: $('#custom-height').value.trim(),
     weight: $('#custom-weight').value.trim(),
@@ -1895,6 +2127,8 @@ function readIdentityForm() {
 function fillIdentityForm(data = {}) {
   $('#custom-title').value = data.title || ''
   $('#custom-faction').value = data.faction || ''
+  if ($('#custom-permission')) $('#custom-permission').value = data.permission || ''
+  if ($('#custom-birthday')) $('#custom-birthday').value = data.birthday || ''
   $('#custom-gender').value = data.gender || ''
   $('#custom-height').value = data.height || ''
   $('#custom-weight').value = data.weight || ''
@@ -2793,7 +3027,8 @@ function setWorkspaceMode(mode, reset = true) {
   $('#tab-custom')?.classList.toggle('card-mode', cardMode)
   $('#character-draft-card')?.classList.toggle('hidden', cardMode)
   $('#card-draft-card')?.classList.toggle('hidden', !cardMode)
-  $('#custom-result-card')?.classList.toggle('hidden', cardMode)
+  // 2.4.13：评审结果卡仅在有结果且处于角色草稿模式时显示；切卡模式隐藏、切回按结果显隐。
+  updateCustomResultVisibility()
   $('#workspace-mode-character')?.classList.toggle('active', !cardMode)
   $('#workspace-mode-card')?.classList.toggle('active', cardMode)
   const description = $('#workspace-description')
@@ -2848,7 +3083,7 @@ function applyDraftPatch(patch = {}) {
     element: '#custom-element', weaponType: '#custom-weapon', generation: '#custom-generation',
     rarity: '#custom-rarity',
     faction: '#custom-faction', gender: '#custom-gender', height: '#custom-height',
-    weight: '#custom-weight', clothing: '#custom-clothing', agePhysical: '#custom-age-physical',
+    weight: '#custom-weight', clothing: '#custom-clothing', permission: '#custom-permission', birthday: '#custom-birthday', agePhysical: '#custom-age-physical',
     ageAppearance: '#custom-age-appearance', ageReal: '#custom-age-real',
     hairColor: '#custom-hair', eyeColor: '#custom-eyes', story: '#custom-story',
     personality: '#custom-personality', secrets: '#custom-secrets', speechStyle: '#custom-speech',
@@ -2882,7 +3117,7 @@ function applyDraftPatch(patch = {}) {
   if (Array.isArray(patch.skills)) {
     const incomingSkills = normalizeSkillSlots(patch.skills)
     const activeMode = $('#custom-mode').value
-    const existingRows = [...$$('#skills .skill-row, #inherents .skill-row')].map(row => ({
+    const existingRows = [...customSkillRows()].map(row => ({
       name: $('[data-key="name"]', row).value.trim(),
       type: $('[data-key="type"]', row).value,
       slot: $('[data-key="slot"]', row).value,
@@ -2896,23 +3131,24 @@ function applyDraftPatch(patch = {}) {
       ? []
       : existingRows.filter(skill => skill.mode && activeMode && skill.mode !== activeMode)
     const mergedSkills = [...incomingSkills, ...preserved]
-    const inherent = mergedSkills.filter(skill => /^战斗固有|^剧情叙事/.test(skill.slot || ''))
-    const regular = mergedSkills.filter(skill => !/^战斗固有|^剧情叙事/.test(skill.slot || ''))
+    // Release 1.0.0：剧情叙事进正式技能区；固有技能按设置进可选区（关闭时保留为正式卡，不丢、不编号）。
+    const inherent = mergedSkills.filter(skill => /^固有技能$|^战斗固有/.test(skill.slot || ''))
+    const narrativeSkills = mergedSkills.filter(skill => /^剧情叙事/.test(skill.slot || ''))
+    const regular = mergedSkills.filter(skill => !/^固有技能$|^战斗固有|^剧情叙事/.test(skill.slot || ''))
     $('#skills').innerHTML = ''
     $('#inherents').innerHTML = ''
-    for (const skill of regular) $('#skills').append(createSkillRow(skill))
-    for (let index = 1; index <= 3; index += 1) {
-      const match = inherent.find(skill => skill.slot === `战斗固有${index}`)
-      $('#inherents').append(createSkillRow({
-        ...(match || {}),
-        slot: `战斗固有${index}`,
-        type: match?.type || '其他',
-        fixed: true,
-      }))
+    for (const skill of [...regular, ...narrativeSkills]) $('#skills').append(createSkillRow(skill))
+    if (workspaceInherentEnabled) {
+      for (const skill of inherent) {
+        $('#inherents').append(createSkillRow({ ...skill, slot: '固有技能', type: skill.type || '其他', fixed: true }))
+      }
+      if (!inherent.length) $('#inherents').append(createSkillRow({ slot: '固有技能', type: '其他', fixed: true }))
+    } else {
+      for (const skill of inherent) {
+        $('#skills').append(createSkillRow({ ...skill, slot: '固有技能', type: skill.type || '其他', fixed: true }))
+      }
     }
-    for (const skill of inherent.filter(skill => !/^战斗固有[123]$/.test(skill.slot || ''))) {
-      $('#inherents').append(createSkillRow(skill))
-    }
+    updateInherentSectionVisibility()
     const modes = [...new Set(mergedSkills.map(skill => String(skill.mode || '').trim()).filter(Boolean))]
     populateCustomModes(modes, patch.activeMode || activeMode || modes[0] || '', { reset: true, role: $('#custom-role').value })
     applyCustomModeVisibility()
@@ -3357,7 +3593,9 @@ async function sendChat() {
 
 
 function readCustomForm() {
-  const rows = [...$$('#skills .skill-row, #inherents .skill-row')]
+  // 2.4.11：点「生成评分/导出」前先按同一不变量收敛（输入框未 blur 也不让非法值溜进模型）。
+  enforceEnergyLinkInvariant()
+  const rows = [...customSkillRows()]
   const skills = rows.map(row => ({
     name: $('[data-key="name"]', row).value.trim(),
     type: $('[data-key="type"]', row).value,
@@ -3390,31 +3628,34 @@ function readCustomForm() {
     skills: visibleSkills,
     energy: {
       energyMax: Number($('#energy-max').value),
-      ultimateCost: Number($('#energy-cost').value),
-      energyRegen: Number($('#energy-regen').value),
-      energyOnHit: Number($('#energy-onhit').value),
     },
   }
 }
 
 function resetCustomForm() {
+  // 2.4.14：作废仍在途的评分请求并恢复按钮，避免晚到的结果在重置后又把两栏/评审卡弹回来。
+  customEvalSeq += 1
+  const pendingEvaluate = $('#evaluate-custom')
+  if (pendingEvaluate) {
+    pendingEvaluate.disabled = false
+    pendingEvaluate.textContent = '生成技能简评与角色评分'
+  }
   $('#custom-name').value = ''
   $('#custom-role').value = state.presets.roles[0]
   setCustomElement(customElementOptions()[0]?.id || 'wind')
   $('#custom-weapon').value = state.presets.weaponTypes[0]
   if ($('#custom-rarity')) $('#custom-rarity').value = '5'
   $('#energy-max').value = 100
-  $('#energy-cost').value = 100
-  $('#energy-regen').value = 0
-  $('#energy-onhit').value = 0
   $('#no-energy').checked = false
   initCustomForm()
+  state.lastCustom = null
   hideCustomMatrix()
   $('#import-status').textContent = '支持单个角色档案；整份角色表会要求选择章节。'
   $('#import-picker').classList.add('hidden')
-  $('#custom-result').className = 'empty'
-  $('#custom-result').textContent = '填写技能后，这里会显示技能简评、三轴分、团队依赖、参考等级与建议代际。'
-  state.lastCustom = null
+  // 2.4.13：清空后不渲染空评审框/占位文案，整卡隐藏；按钮旁状态也清掉。
+  $('#custom-result').className = ''
+  $('#custom-result').textContent = ''
+  setEvaluateStatus('')
   state.customSource = null
   state.chat.reviewContext = null
   updateCustomSourceUI()
@@ -3465,18 +3706,158 @@ function renderCustomBuild(label) {
   if (select && select.value !== label) select.value = label
 }
 
+/* ---- 2.4.14：草稿区布局动画（默认单栏中置 → 生成评审后 FLIP 草稿左移 + 评审右侧入场） ---- */
+const CUSTOM_MOTION = {
+  moveMs: 500,
+  exitMs: 380,
+  ease: 'cubic-bezier(.22,.8,.24,1)',
+  enterMs: 420,
+  enterDelay: 130,
+  enterX: 28,
+  easeOut: 'cubic-bezier(.22,.8,.24,1)',
+}
+let customMotionToken = 0
+let customMotionAnims = []
+let customMotionStats = { enter: 0, exit: 0, last: null }
+let customLayoutState = { twoCol: false }
+let customEvalSeq = 0
+
+function prefersReducedMotion() {
+  return Boolean(window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches)
+}
+
+function clearCustomMotionStyles() {
+  for (const selector of ['#character-draft-card', '#card-draft-card', '#custom-result-card']) {
+    const el = $(selector)
+    if (el) { el.style.transform = ''; el.style.opacity = '' }
+  }
+}
+
+/** 取消进行中的布局动画并清理 transform/opacity 残留（快速连点/重置/切模式时调用）。 */
+function cancelCustomMotion() {
+  customMotionToken += 1
+  for (const anim of customMotionAnims) {
+    try { anim.cancel() } catch {}
+  }
+  customMotionAnims = []
+  clearCustomMotionStyles()
+}
+
+function finishCustomMotion(token) {
+  if (token !== customMotionToken) return
+  for (const anim of customMotionAnims) {
+    try { anim.cancel() } catch {}
+  }
+  customMotionAnims = []
+  clearCustomMotionStyles()
+}
+
 function setCustomMatrix(matrix, base, selected = '0+1') {
+  const hadResult = hasCustomResult()
   state.customMatrix = Array.isArray(matrix) ? matrix : []
   state.customBase = base
   fillCustomBuildSelect(selected)
   $('#custom-result-head')?.classList.remove('hidden')
   renderCustomBuild(selected)
+  // 2.4.14：仅「无结果 → 有结果」播一次入场动画；查看 i+j / 重评（已有结果）不重播。
+  updateCustomResultVisibility({ animate: hadResult ? false : 'enter' })
+  setEvaluateStatus('')
 }
 
 function hideCustomMatrix() {
   state.customMatrix = null
   state.customBase = null
   $('#custom-result-head')?.classList.add('hidden')
+  // 2.4.14：清空/重置时草稿从两栏滑回中置（reverse FLIP）；窄屏/reduced-motion 直接到位。
+  updateCustomResultVisibility({ animate: 'exit' })
+}
+
+/** 2.4.13：生成评分按钮旁的 inline 状态（错误不再塞进评审结果卡，避免空框/抹掉旧结果）。 */
+function setEvaluateStatus(text, tone = '') {
+  const el = $('#evaluate-custom-status')
+  if (!el) return
+  el.textContent = text || ''
+  el.style.color = tone === 'error' ? 'var(--red)' : tone === 'ok' ? 'var(--green)' : ''
+}
+
+/** 是否有可展示的评审结果（手动/LLM 工具评审都经 setCustomMatrix 写入）。 */
+function hasCustomResult() {
+  return Boolean(state.customMatrix && state.customMatrix.length && state.lastCustom)
+}
+
+/**
+ * 统一控制评审结果卡显隐 + 布局：无结果整卡隐藏且单栏中置；有结果（非卡模式）两栏；
+ * 角色卡草稿模式单栏中置。options.animate: 'enter' | 'exit' | false。
+ * 入场：记录旧 rect → 切两栏 → FLIP（草稿纯位移，不缩放）+ 评审 opacity/translateX 入场（约 500ms / 420ms，delay 130ms）。
+ */
+function updateCustomResultVisibility(options = {}) {
+  const animate = options.animate === 'exit' ? 'exit' : options.animate === 'enter' || options.animate === true ? 'enter' : ''
+  const card = $('#custom-result-card')
+  const head = $('#custom-result-head')
+  const split = $('#tab-custom .split')
+  const draft = $('#character-draft-card')
+  const reduced = prefersReducedMotion()
+  const wide = Boolean(window.matchMedia && window.matchMedia('(min-width: 1121px)').matches)
+  cancelCustomMotion()
+  const beforeDraft = draft ? draft.getBoundingClientRect() : null
+  const wasTwoCol = customLayoutState.twoCol
+  const result = hasCustomResult()
+  const cardMode = state.workspaceMode === 'card'
+  if (head) head.classList.toggle('hidden', !result)
+  if (card) card.classList.toggle('hidden', cardMode || !result)
+  if (split) split.classList.toggle('has-result', result && !cardMode)
+  const twoCol = Boolean(result && !cardMode && wide)
+  customLayoutState.twoCol = twoCol
+  if (!draft || !card || reduced || typeof draft.animate !== 'function') return
+
+  if (animate === 'enter' && result && !cardMode && twoCol && beforeDraft) {
+    const afterDraft = draft.getBoundingClientRect()
+    const dx = beforeDraft.left - afterDraft.left
+    const dy = beforeDraft.top - afterDraft.top
+    if (Math.abs(dx) < 1 && Math.abs(dy) < 1) return
+    draft.style.transform = ''
+    card.style.opacity = ''
+    card.style.transform = ''
+    const move = draft.animate(
+      [{ transform: `translate(${dx}px, ${dy}px)` }, { transform: 'translate(0px, 0px)' }],
+      { duration: CUSTOM_MOTION.moveMs, easing: CUSTOM_MOTION.ease, fill: 'both' },
+    )
+    const enter = card.animate(
+      [{ opacity: 0, transform: `translateX(${CUSTOM_MOTION.enterX}px)` }, { opacity: 1, transform: 'translateX(0px)' }],
+      { duration: CUSTOM_MOTION.enterMs, delay: CUSTOM_MOTION.enterDelay, easing: CUSTOM_MOTION.easeOut, fill: 'both' },
+    )
+    customMotionAnims = [move, enter]
+    const token = customMotionToken
+    Promise.allSettled([move.finished, enter.finished]).then(() => finishCustomMotion(token))
+    customMotionStats.enter += 1
+    customMotionStats.last = {
+      type: 'enter', dx: Math.round(dx * 10) / 10, dy: Math.round(dy * 10) / 10,
+      moveMs: CUSTOM_MOTION.moveMs, enterMs: CUSTOM_MOTION.enterMs, enterDelay: CUSTOM_MOTION.enterDelay, enterX: CUSTOM_MOTION.enterX,
+    }
+    // 可选：按钮在表单底部时，平滑滚到分栏顶部让作者看到「草稿左移 + 评审入场」；重评/查看 i+j 不滚。
+    if (split) {
+      const splitTop = split.getBoundingClientRect().top + window.scrollY
+      if (window.scrollY > splitTop - 90) window.scrollTo({ top: Math.max(0, splitTop - 76), behavior: 'smooth' })
+    }
+    return
+  }
+
+  if (animate === 'exit' && wasTwoCol && !twoCol && beforeDraft) {
+    const afterDraft = draft.getBoundingClientRect()
+    const dx = beforeDraft.left - afterDraft.left
+    const dy = beforeDraft.top - afterDraft.top
+    if (Math.abs(dx) < 1 && Math.abs(dy) < 1) return
+    draft.style.transform = ''
+    const move = draft.animate(
+      [{ transform: `translate(${dx}px, ${dy}px)` }, { transform: 'translate(0px, 0px)' }],
+      { duration: CUSTOM_MOTION.exitMs, easing: CUSTOM_MOTION.ease, fill: 'both' },
+    )
+    customMotionAnims = [move]
+    const token = customMotionToken
+    move.finished.then(() => finishCustomMotion(token)).catch(() => {})
+    customMotionStats.exit += 1
+    customMotionStats.last = { type: 'exit', dx: Math.round(dx * 10) / 10, dy: Math.round(dy * 10) / 10, moveMs: CUSTOM_MOTION.exitMs }
+  }
 }
 
 async function loadCustomMatrix(payload) {
@@ -3491,21 +3872,26 @@ async function loadCustomMatrix(payload) {
 async function evaluateCustom() {
   const button = $('#evaluate-custom')
   if (state.mode === 'compatible' && !(getLLM().apiKey && state.llmValidated)) {
-    $('#custom-result').className = 'empty'
-    $('#custom-result').textContent = '兼容模式需要先验证 API Key。'
+    // 2.4.13：前置失败只在按钮旁提示；不弹空评审框，也不抹掉已有旧结果。
+    setEvaluateStatus('兼容模式需要先验证 API Key；请先在设置里验证并启用。', 'error')
+    updateCustomResultVisibility()
     return
   }
+  setEvaluateStatus('')
   button.disabled = true
   button.textContent = '计算全部 i+j…'
+  const requestId = ++customEvalSeq
   try {
     const payload = readCustomForm()
     payload.mode = state.mode
     const matrix = await loadCustomMatrix(payload)
+    if (requestId !== customEvalSeq) return
     const selected = $('#custom-build-select')?.value || '0+1'
     const reviewPayload = payloadForBuild(payload, selected)
     reviewPayload.mode = state.mode
     reviewPayload.llm = reviewLLM()
     const result = await api('/api/evaluate', { method: 'POST', body: JSON.stringify(reviewPayload) })
+    if (requestId !== customEvalSeq) return
     const merged = { ...reviewPayload, ...result, buildLabel: selected }
     const rows = matrix.map(row => {
       const label = row.buildLabel || row.build?.label || row.build
@@ -3518,18 +3904,21 @@ async function evaluateCustom() {
     const customExportStatus = $('#export-custom-status')
     if (customExportStatus) customExportStatus.textContent = ''
   } catch (error) {
-    $('#custom-result').className = 'empty'
-    $('#custom-result').textContent = `评分失败：${error.message}`
+    // 2.4.13：评分失败在按钮旁 inline 报错；无结果时卡保持隐藏，已有旧结果则保留不抹掉。
+    setEvaluateStatus(`评分失败：${error.message}`, 'error')
+    updateCustomResultVisibility()
   } finally {
-    button.disabled = false
-    button.textContent = '生成技能简评与角色评分'
+    if (requestId === customEvalSeq) {
+      button.disabled = false
+      button.textContent = '生成技能简评与角色评分'
+    }
   }
 }
 
 const SOURCE_SLOT = {
   basic: '普攻', resonance: '元素共鸣', ultimate: '终结技', bloom: '元素绽放',
   enhanced_basic: '强化普攻', enhanced_resonance: '强化共鸣', enhanced_ultimate: '强化共鸣',
-  talent: '天赋', inherent1: '战斗固有1', inherent2: '战斗固有2', inherent3: '战斗固有3',
+  talent: '天赋', inherent: '固有技能', inherent1: '固有技能', inherent2: '固有技能', inherent3: '固有技能',
 }
 const SOURCE_PATH_ROLE = { dps: '主C', subdps: '副C', support: '辅助', sustain: '生存/治疗', healer: '生存/治疗' }
 const SOURCE_WEAPON = { dao: '单刀', gun: '配枪', sword: '长剑', caster: '施术仪' }
@@ -3622,11 +4011,19 @@ function sourceToDraft(source = {}) {
         details: description,
         energyGain: Number(skill.gain?.energy) || 0,
         energyCost: Number(skill.cost?.energy) || 0,
-        fixed: /^战斗固有/.test(SOURCE_SLOT[skill.kind] || ''),
+        fixed: (SOURCE_SLOT[skill.kind] || '') === '固有技能',
       })
     }
   }
-  for (const narrative of character.lore?.narrativeSkills || []) {
+  const sourcePersona = source.persona && typeof source.persona === 'object' ? source.persona : null
+  const sourcePersonaProfile = sourcePersona?.profile && typeof sourcePersona.profile === 'object' ? sourcePersona.profile : {}
+  const sourceAgeParts = sourcePersona?.ageParts && typeof sourcePersona.ageParts === 'object' ? sourcePersona.ageParts : {}
+  // Release 1.0.0：场外技能并入剧情技能；旧 inherent 进入「固有技能」（不再 1/2/3 编号）。
+  const narrativeSkills = [...new Set([
+    ...(character.lore?.narrativeSkills || []),
+    ...(character.lore?.fieldSkills || []),
+  ].map(item => String(item || '').trim()).filter(Boolean))]
+  for (const narrative of narrativeSkills) {
     if (!narrative || skills.some(skill => skill.name === narrative)) continue
     skills.push({
       name: narrative,
@@ -3641,6 +4038,20 @@ function sourceToDraft(source = {}) {
   const weapon = source.weapon || {}
   const gear = source.gear || {}
   const gearTiers = Array.isArray(gear.tiers) ? gear.tiers : []
+  // Release 1.0.0：性格关键词 + 行为逻辑合并；权限来自人设卡 profile.permission；年龄来自 ageParts。
+  const sourcePersonality = [
+    String(sourcePersona?.personality?.traits || '').trim(),
+    String(sourcePersona?.personality?.behavior || '').trim(),
+  ].filter(Boolean).join('；') || String(character.lore?.personality || '')
+  const sourceWeaponEffect = String(
+    (weapon.effect && typeof weapon.effect === 'object' ? weapon.effect.description : '')
+    || weapon.effect || weapon.description || '',
+  ).trim()
+  // 2.4.11：导入已有角色必须带真实 base.energyMax（0 是有效值 → 无能量系统；缺失才兜底）。
+  const linkApi = typeof window !== 'undefined' ? window.DCCHChargeLink || null : null
+  const energySource = linkApi
+    ? linkApi.energyFromSource(source)
+    : { provided: false, energyMax: undefined, noEnergy: false }
   return {
     name: character.name || '',
     role: defaultMode.role || '主C',
@@ -3652,12 +4063,17 @@ function sourceToDraft(source = {}) {
     skills,
     title: character.title || '',
     faction: Array.isArray(character.faction) ? character.faction.join(' / ') : (character.faction || ''),
+    permission: String(sourcePersonaProfile.permission || ''),
+    birthday: String(character.birthday || ''),
+    agePhysical: String(sourceAgeParts.physical || ''),
+    ageAppearance: String(sourceAgeParts.appearance || ''),
+    ageReal: String(sourceAgeParts.real || ''),
     quote: character.lore?.quote || '',
     speechStyle: character.lore?.speechStyle || '',
     secrets: Array.isArray(character.lore?.secrets) ? character.lore.secrets.join('；') : (character.lore?.secrets || ''),
-    narrativeSkills: character.lore?.narrativeSkills || [],
+    narrativeSkills,
     story: character.lore?.story || '',
-    personality: character.lore?.personality || '',
+    personality: sourcePersonality,
     tags: Array.isArray(character.tags) ? character.tags : [],
     eidolons: (character.eidolons || []).map(eidolon => ({
       rank: eidolon.rank,
@@ -3668,6 +4084,7 @@ function sourceToDraft(source = {}) {
       name: weapon.name || '',
       mainStat: sourceStatText(weapon.mainStat),
       subStat: sourceStatText(weapon.subStat),
+      effect: sourceWeaponEffect,
       overrides: (weapon.effect?.tiers || []).map(tier => ({
         rank: tier.rank,
         effect: sourceWeaponTierText(tier),
@@ -3678,6 +4095,8 @@ function sourceToDraft(source = {}) {
       twoPiece: gearTiers.find(tier => tier.pieces === 2)?.description || '',
       fourPiece: gearTiers.find(tier => tier.pieces === 4)?.description || '',
     },
+    energy: energySource.provided ? { energyMax: energySource.energyMax } : {},
+    noEnergy: energySource.noEnergy,
   }
 }
 
@@ -3691,7 +4110,16 @@ function applyImport(data, source = null) {
   const generation = $('#custom-generation')
   if (generation) generation.value = ['G1', 'G2', 'G3'].includes(data.generation) ? data.generation : ''
   if ($('#custom-rarity')) $('#custom-rarity').value = String(normalizeRarity(data.rarity))
-  const skills = normalizeSkillSlots(Array.isArray(data.skills) ? data.skills : [])
+  let skills = normalizeSkillSlots(Array.isArray(data.skills) ? data.skills : [])
+  // 2.4.11：导入收敛——真实 energyMax（0→无能量系统）、旧 ultimateCost 一次性迁移、上限≥终结技耗能。
+  const linkApi = typeof window !== 'undefined' ? window.DCCHChargeLink || null : null
+  const energyResolved = linkApi
+    ? linkApi.resolveImportEnergy({ energy: data.energy, skills, noEnergy: Boolean(data.noEnergy) })
+    : {
+      skills, energyMax: Number(data.energy?.energyMax) || 0, noEnergy: Boolean(data.noEnergy),
+      state: null, message: '', migratedCost: 0,
+    }
+  skills = energyResolved.skills
   const modes = [...new Set(skills.map(skill => String(skill.mode || '').trim()).filter(Boolean))]
   populateCustomModes(modes, modes[0] || '', { reset: true, role: data.role })
   if (data.modeRoles && typeof data.modeRoles === 'object') {
@@ -3700,56 +4128,54 @@ function applyImport(data, source = null) {
     }
   }
   if (modes[0] && customModeRoles.has(modes[0])) $('#custom-role').value = customModeRoles.get(modes[0])
-  const inherent = skills.filter(skill => /^战斗固有|^剧情叙事/.test(skill.slot || ''))
-  const regular = skills.filter(skill => !/^战斗固有|^剧情叙事/.test(skill.slot || ''))
+  // Release 1.0.0：剧情叙事回到正式技能卡槽位；战斗固有仅进可选区（启用时）或保留为「固有技能」正式卡（关闭时，
+  // 旧数据/导入不丢、不露 1/2/3 编号）。
+  const inherent = skills.filter(skill => /^固有技能$|^战斗固有/.test(skill.slot || ''))
+  const narrativeSkills = skills.filter(skill => /^剧情叙事/.test(skill.slot || ''))
+  const regular = skills.filter(skill => !/^固有技能$|^战斗固有|^剧情叙事/.test(skill.slot || ''))
   const skillsHost = $('#skills')
   const inherentHost = $('#inherents')
   skillsHost.innerHTML = ''
   inherentHost.innerHTML = ''
-  for (const skill of regular) skillsHost.append(createSkillRow(skill))
-  if (!regular.length) {
+  for (const skill of [...regular, ...narrativeSkills]) skillsHost.append(createSkillRow(skill))
+  if (!regular.length && !narrativeSkills.length) {
     skillsHost.append(
       createSkillRow({ slot: '普攻', type: '单攻' }),
       createSkillRow({ slot: '元素共鸣', type: '群攻' }),
       createSkillRow({ slot: '终结技', type: '群攻' }),
     )
   }
-  for (let index = 1; index <= 3; index += 1) {
-    const match = inherent.find(skill => skill.slot === `战斗固有${index}`)
-    inherentHost.append(createSkillRow({
-      ...(match || {}),
-      slot: `战斗固有${index}`,
-      type: match?.type || '其他',
-      fixed: true,
-    }))
+  if (workspaceInherentEnabled) {
+    for (const skill of inherent) {
+      inherentHost.append(createSkillRow({ ...skill, slot: '固有技能', type: skill.type || '其他', fixed: true }))
+    }
+    if (!inherent.length) inherentHost.append(createSkillRow({ slot: '固有技能', type: '其他', fixed: true }))
+  } else {
+    for (const skill of inherent) {
+      skillsHost.append(createSkillRow({ ...skill, slot: '固有技能', type: skill.type || '其他', fixed: true }))
+    }
   }
-  for (const skill of inherent.filter(skill => !/^战斗固有[123]$/.test(skill.slot || ''))) {
-    inherentHost.append(createSkillRow(skill))
-  }
+  updateInherentSectionVisibility()
   fillGrowthEditor({ eidolons: data.eidolons || [], weapon: data.weapon || {} })
   if (data.gear && typeof data.gear === 'object') {
     $('#gear-name').value = data.gear.name || ''
     $('#gear-2').value = data.gear.twoPiece || ''
     $('#gear-4').value = data.gear.fourPiece || ''
   }
-  if (data.energy && typeof data.energy === 'object') {
-    if (Number(data.energy.energyMax) > 0) $('#energy-max').value = Number(data.energy.energyMax)
-    if (Number(data.energy.ultimateCost) >= 0) $('#energy-cost').value = Number(data.energy.ultimateCost)
-    if (Number.isFinite(Number(data.energy.energyRegen))) $('#energy-regen').value = Number(data.energy.energyRegen)
-    if (Number.isFinite(Number(data.energy.energyOnHit))) $('#energy-onhit').value = Number(data.energy.energyOnHit)
-  }
   fillIdentityForm(data)
   fillCharacterTags(data.tags || [])
   setCustomActiveMode($('#custom-mode').value, true)
   syncAutoGrow($('#skills'))
   syncAutoGrow($('#inherents'))
-  setNoEnergyUI(Boolean(data.noEnergy))
-  if (data.noEnergy) {
-    $('#energy-max').value = 0
-    $('#energy-cost').value = 0
+  bindEnergyLinkEvents()
+  if (energyResolved.state) {
+    renderEnergyLinkState(energyResolved.state, energyResolved.message)
+  } else {
+    initEnergyLink()
   }
   const warnings = data.warnings || []
-  $('#import-status').textContent = `已识别 ${data.name || '未命名角色'} · ${skills.length} 个技能${warnings.length ? ` · ${warnings.length} 条核对提示` : ''}；请核对后生成评分。`
+  const energyNote = energyResolved.migratedCost ? ` · ${energyResolved.message}` : ''
+  $('#import-status').textContent = `已识别 ${data.name || '未命名角色'} · ${skills.length} 个技能${energyNote}${warnings.length ? ` · ${warnings.length} 条核对提示` : ''}；请核对后生成评分。`
   if (warnings.length) {
     $('#import-picker').classList.remove('hidden')
     $('#import-picker').innerHTML = `<div class="hint">${warnings.map(w => `· ${escapeHtml(w)}`).join('<br>')}</div>`
@@ -4196,14 +4622,14 @@ function buildEvaluationMarkdown(character) {
     }
     lines.push('')
   }
-  const hasLore = ['title', 'faction', 'gender', 'height', 'weight', 'clothing', 'agePhysical', 'ageAppearance', 'ageReal', 'hairColor', 'eyeColor', 'story', 'personality', 'secrets', 'speechStyle', 'quote'].some(key => character[key])
+  const hasLore = ['title', 'faction', 'permission', 'birthday', 'gender', 'height', 'weight', 'clothing', 'agePhysical', 'ageAppearance', 'ageReal', 'hairColor', 'eyeColor', 'story', 'personality', 'secrets', 'speechStyle', 'quote'].some(key => character[key])
   if (hasLore) {
     lines.push('## 身份与剧情')
     lines.push('')
     lines.push('| 项目 | 内容 |')
     lines.push('| --- | --- |')
     for (const [label, key] of [
-      ['称号', 'title'], ['所属阵营', 'faction'], ['性别', 'gender'], ['身高', 'height'], ['体重', 'weight'],
+      ['称号', 'title'], ['所属阵营', 'faction'], ['权限', 'permission'], ['生日', 'birthday'], ['性别', 'gender'], ['身高', 'height'], ['体重', 'weight'],
       ['服装', 'clothing'], ['年龄（生理）', 'agePhysical'], ['年龄（外貌）', 'ageAppearance'], ['年龄（真实）', 'ageReal'],
       ['发色', 'hairColor'], ['瞳色', 'eyeColor'], ['代表台词', 'quote'], ['性格 / 行为逻辑', 'personality'],
       ['秘密 / 关系', 'secrets'], ['说话风格', 'speechStyle'], ['背景故事', 'story'],
@@ -4316,6 +4742,7 @@ function buildEvaluationMarkdown(character) {
     lines.push(`| 名称 | ${mdCell(weapon.name)} |`)
     lines.push(`| 主属性 | ${mdCell(weapon.mainStat)} |`)
     lines.push(`| 副属性 | ${mdCell(weapon.subStat)} |`)
+    lines.push(`| 特效 | ${mdCell(weapon.description || weapon.effect || '—')} |`)
     lines.push(`| 当前覆写 | ${mdCell(weapon.currentTier)} |`)
     lines.push('')
     const tiers = weapon.tiers || []
@@ -4378,7 +4805,7 @@ function buildSkillSetMarkdown(draft) {
 }
 
 function readAllDraftSkills() {
-  return [...$$('#skills .skill-row, #inherents .skill-row')].map(row => ({
+  return [...customSkillRows()].map(row => ({
     name: $('[data-key="name"]', row).value.trim(),
     type: $('[data-key="type"]', row).value,
     slot: $('[data-key="slot"]', row).value,
@@ -4405,7 +4832,7 @@ function buildCharacterProfileMarkdown(draft) {
   lines.push('| 项目 | 内容 |')
   lines.push('| --- | --- |')
   for (const [label, value] of [
-    ['角色名称', draft.name], ['称号', draft.title], ['所属阵营', draft.faction],
+    ['角色名称', draft.name], ['称号', draft.title], ['所属阵营', draft.faction], ['权限', draft.permission], ['生日', draft.birthday],
     ['定位', draft.role], ['属性', draft.element], ['武器类型', draft.weaponType], ['星级', draft.rarity ? `${draft.rarity}★` : ''],
     ['性别', draft.gender], ['身高', draft.height], ['体重', draft.weight], ['服装', draft.clothing],
     ['年龄（生理）', draft.agePhysical], ['年龄（外貌）', draft.ageAppearance], ['年龄（真实）', draft.ageReal],
@@ -4461,12 +4888,13 @@ function buildCharacterProfileMarkdown(draft) {
     }
     lines.push('')
   }
-  if (draft.weapon?.name || draft.weapon?.overrides?.length) {
+  if (draft.weapon?.name || draft.weapon?.overrides?.length || draft.weapon?.effect) {
     lines.push('## 专武')
     lines.push('')
     lines.push(`- 名称：${mdBlock(draft.weapon.name || '—')}`)
     lines.push(`- 主属性：${mdBlock(draft.weapon.mainStat || '—')}`)
     lines.push(`- 副属性：${mdBlock(draft.weapon.subStat || '—')}`)
+    if (draft.weapon.effect) lines.push(`- 特效：${mdBlock(draft.weapon.effect)}`)
     for (const tier of draft.weapon.overrides || []) lines.push(`- ${tier.rank} 阶：${mdBlock(tier.effect || '—')}`)
     lines.push('')
   }
@@ -4480,10 +4908,12 @@ function buildCharacterProfileMarkdown(draft) {
   }
   lines.push('## 充能参数')
   lines.push('')
-  lines.push(`- 能量上限：${draft.energy?.energyMax ?? '—'}`)
-  lines.push(`- 终结技消耗：${draft.energy?.ultimateCost ?? '—'}`)
-  lines.push(`- 能量恢复效率：${draft.energy?.energyRegen ?? 0}%`)
-  lines.push(`- 命中额外回能：${draft.energy?.energyOnHit ?? 0}`)
+  // 2.4.11：充能参数只导出「能量上限」（无能量系统时注明）；终结技耗能见技能组各技能卡「耗能」。
+  if (draft.noEnergy) {
+    lines.push('- 无能量系统：是（不消耗能量，能量上限 0）')
+  } else {
+    lines.push(`- 能量上限：${draft.energy?.energyMax ?? '—'}`)
+  }
   lines.push('')
   lines.push('> 本文仅导出角色档案，不包含评分、评审结论、LLM 点评或天梯数据。')
   lines.push('')
@@ -4779,7 +5209,7 @@ function renderHome() {
   const versionEl = $('#home-app-version')
   if (versionEl) versionEl.textContent = version
   const logVersion = $('#changelog-version')
-  if (logVersion) logVersion.textContent = version
+  if (logVersion) logVersion.textContent = log.releaseName || `v${version}`
   const note = $('#changelog-note')
   if (note) note.textContent = log.versioning || ''
 }
@@ -4789,15 +5219,25 @@ function renderChangelog() {
   const body = $('#changelog-body')
   if (!body) return
   const entries = Array.isArray(log.entries) ? log.entries : []
-  body.innerHTML = `${log.lost ? `<div class="changelog-loss">${escapeHtml(log.lost)}</div>` : ''}${entries.map(entry => `
-    <section class="changelog-entry">
+  let earlyStarted = false
+  body.innerHTML = `${log.lost ? `<div class="changelog-loss">${escapeHtml(log.lost)}</div>` : ''}${entries.map(entry => {
+    const early = entry.earlyTest === true
+    let earlyHead = ''
+    if (early && !earlyStarted) {
+      earlyStarted = true
+      earlyHead = '<div class="changelog-early-head">早期测试版本号（Release 1.0.0 之前的测试记录，仅存档）</div>'
+    }
+    const versionLabel = entry.releaseName || `v${entry.version}`
+    const earlyBadge = early ? ' <span class="badge early-test-badge">早期测试版本号</span>' : ''
+    return `${earlyHead}<section class="changelog-entry${early ? ' early-test' : ''}">
       <div class="changelog-entry-head">
-        <span class="changelog-entry-version">v${escapeHtml(entry.version)}</span>
+        <span class="changelog-entry-version">${escapeHtml(versionLabel)}${earlyBadge}</span>
         <span class="changelog-entry-title">${escapeHtml(entry.title || '')}</span>
         <span class="changelog-entry-date">${escapeHtml(entry.date || '')}</span>
       </div>
       <ul>${(entry.items || []).map(item => `<li>${escapeHtml(item)}</li>`).join('')}</ul>
-    </section>`).join('')}`
+    </section>`
+  }).join('')}`
   const note = $('#changelog-note')
   if (note) note.textContent = log.versioning || ''
 }
@@ -4846,6 +5286,7 @@ async function init() {
     await loadLabelsAndCoverage()
     fillPresetSelects()
     populateBuildSelect()
+    loadInherentSetting()
     initCustomForm()
     const settingsHost = $('#settings-llm-host')
     const settingsPanel = $('#llm-settings')
@@ -4947,11 +5388,15 @@ async function init() {
     $('#add-skill').addEventListener('click', () => {
       $('#skills').append(createSkillRow({ slot: '元素绽放', type: '群攻' }))
       syncAutoGrow($('#skills'))
+      syncEnergyFromCost()
     })
     $('#add-inherent-skill').addEventListener('click', () => {
-      $('#inherents').append(createSkillRow({ slot: '剧情叙事', type: '其他' }))
+      if (!workspaceInherentEnabled) return
+      $('#inherents').append(createSkillRow({ slot: '固有技能', type: '其他', fixed: true }))
       syncAutoGrow($('#inherents'))
+      syncEnergyFromCost()
     })
+    $('#workspace-inherent-enabled')?.addEventListener('change', event => setWorkspaceInherentEnabled(event.target.checked))
     $('#custom-element').addEventListener('change', syncCustomElementInput)
     $('#evaluate-custom').addEventListener('click', evaluateCustom)
     $('#custom-build-select').addEventListener('change', () => renderCustomBuild($('#custom-build-select').value))
@@ -4962,7 +5407,10 @@ async function init() {
     $('#reset-custom').addEventListener('click', resetCustomForm)
     $('#import-existing').addEventListener('click', importExistingCharacter)
     loadExistingCharacterOptions()
-    $('#custom-mode').addEventListener('change', () => setCustomActiveMode($('#custom-mode').value, true))
+    $('#custom-mode').addEventListener('change', () => {
+      setCustomActiveMode($('#custom-mode').value, true)
+      syncEnergyFromCost()
+    })
     $('#custom-role').addEventListener('change', () => {
       saveCurrentCustomRole()
       renderModeRoleEditor()
@@ -5010,7 +5458,6 @@ async function init() {
       storeSet('balance.llm.effort', level)
     })
     $('#llm-effort').addEventListener('change', reloadRolechatFrame)
-    $('#no-energy').addEventListener('change', () => setNoEnergyUI($('#no-energy').checked))
     $('#import-file').addEventListener('change', event => importFile(event.target.files?.[0]))
     $('#mode-select-settings').addEventListener('change', () => {
       setMode($('#mode-select-settings').value)
@@ -5040,6 +5487,33 @@ window.__DCCH_TEST__ = {
   renderPlainChat,
   dsmlNormalize,
   dsmlPlain,
+  energyLinkState: () => ({ ...energyLinkState }),
+  syncEnergyFromCost,
+  applyImport,
+  sourceToDraft,
+  skillTable,
+  skillRawView,
+  skillRawCell,
+  renderCharacter,
+  setCustomMatrix,
+  hideCustomMatrix,
+  updateCustomResultVisibility,
+  hasCustomResult,
+  setEvaluateStatus,
+  customMotionStats,
+  customLayoutState: () => ({ ...customLayoutState }),
+  cancelCustomMotion,
+  workspaceInherentEnabled: () => workspaceInherentEnabled,
+  setWorkspaceInherentEnabled,
+  normalizeSkillSlots,
+  readCustomForm,
+  readAllDraftSkills,
+  readIdentityForm,
+  fillIdentityForm,
+  buildCharacterProfileMarkdown,
+  buildEvaluationMarkdown,
+  readGrowthEditor,
+  fillGrowthEditor,
 }
 
 init()

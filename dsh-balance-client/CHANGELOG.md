@@ -1,11 +1,78 @@
-# 更新日志
+﻿# 更新日志
 
-当前评估台版本：**2.4.9**
+当前正式版：**Release 1.0.0**（2026-12-24）
 
-> 版本号按数字分段递增，不强制在 1.9.9 后进入 2.0。1.9.9 之后可以是 1.10.0，也可以是 1.10.1；1.32.5 这类版本号同样合法。
+> 自 Release 1.0.0 起使用正式版号；以下 2.4.x 及更早版本均为「早期测试版本号」，仅作历史存档。
 
 > ⚠️ 1.1.0 ~ 1.1.9 以及个别中间版本（如 1.5.x）的日志已丢失；这里只保留能够确认的版本，未确认的版本不补写具体改动。
 
+## Release 1.0.0 · 正式版（2026-12-24）
+
+> 正式命名为 **Release 1.0.0**；2.4.x 及更早版本均归档为「早期测试版本号」。
+
+- **查询页字段补齐**：年龄拆成「年龄（生理）/ 年龄（外貌）/ 年龄（真实）」三行，新增「年龄备注」保留人设卡原文（禁则 / 作者未写入 / 生日未知 / 唯一真实年龄等注释不丢；解析不出显示「待补」）；「性格关键词」+「行为逻辑」合并「性格 / 行为逻辑」（两段全文用「；」连接）；「场外技能」并入「剧情技能」（并集去重）；权限/生日已在查询页，工作区新增 '#custom-permission' / '#custom-birthday' 并进入草稿、导入导出；身份/职位不造无源字段，由权限/阵营/称号承载。
+- **专武对齐工作区结构**：工作区新增「专武特效（自然语言）」'#weapon-effect' → 草稿 'weapon.effect'；查询页专武只展示名称 + 主属性 + 副属性 + 特效（自然语言，取 'weapon.effect.description' 原文），不再单列 触发 / 常驻 / 限制 / 初始覆写 / 实现注记 行，覆写 1~5 阶折叠保留；不再强调「初始覆写 1 阶」；导入已有角色带出 data 的 'effect.description'。
+- **固有技能区可选**：设置新增「启用战斗固有技能（通用性选项）」默认关（localStorage 'balance.workspace.inherentEnabled'）；关闭时整区隐藏且新建草稿不建任何固有卡；开启后默认 1 张、槽位固定「固有技能」（disabled select，无 1/2/3 编号）、可继续「＋ 添加」同槽位卡；'SKILL_SLOTS' 加入「固有技能」、移除 战斗固有1/2/3；'skillSlot()' / 导入 / 导出 / LLM 提示同步；旧 'inherent1..3' 数据读取/导入兼容映射「固有技能」（不改 data）；剧情叙事回到正式技能卡槽位「剧情叙事」，不再由固有区生成；关闭开关时旧 inherent 导入不丢（保留为「固有技能」正式卡）。
+- **不改**：data / rawText、技能原文与当前生效描述双字段及 2.4.12 原文显示逻辑（口径：技能原文应等同于生效描述，由作者后续重制角色，本轮不修差异、不把差异当 gap）；2.4.13 API 验证 422/截断修复与空评审框逻辑；2.4.14 草稿区中置→两栏 FLIP/WAAPI 动画。
+- **测试/发布**：新增 'test/release-1.0.0.test.mjs'（年龄 18 人/字段/槽位/专武/importer/API，13 项）+ Electron DOM 验收 'tools/verify-release-1.0.0-ui/'；'npm test' 全绿。版本 **1.0.0**（root/electron package、Android versionCode **65** / versionName **1.0.0**、home pill/About 显示 Release 1.0.0）；产物 'DeepSeekCharacterCreationHarness-Release-1.0.0-win32-x64/'、'…-Release-1.0.0-win-x64.zip'、'…-Release-1.0.0-release.apk'；'release/latest' → Release 1.0.0；2.4.14 旧产物保留；验收 'docs/release-1.0.0/'。
+
+---
+
+## 早期测试版本号（历史存档，2.4.14 及更早）
+
+以下 2.4.x / 更早条目为早期测试版本号，内容保留不改，仅作历史记录；当前版本为 **Release 1.0.0**。
+
+## 2.4.14 · 草稿区默认中置 + 生成评审 FLIP/WAAPI 动画两栏
+
+日期：2026-12-23
+
+- **默认中置单栏**：`#tab-custom .split` 默认单轨道水平居中 `minmax(0, calc((100% - 16px) * .6))`（与两栏时草稿列同宽 → 转场只位移不缩放）；评审卡隐藏、无空轨道/无 `min-height:300px` 空框。仅作用于 `#tab-custom`，全局 `.split`（世界观创作）未动。
+- **生成成功后 JS 动画**（手动「生成技能简评与角色评分」与 LLM 工具 `reviewDraftFromTool`，均经 `setCustomMatrix`；仅「无结果 → 有结果」播一次）：记录旧 `getBoundingClientRect()` → 加 `has-result` 切两栏 → 草稿 FLIP `translate(dx,dy)→translate(0,0)`，**500ms** `cubic-bezier(.22,.8,.24,1)`；评审 `opacity 0→1 + translateX(28px→0)`，**420ms**，delay **130ms**，`fill: both`；结束取消动画并清 inline transform/opacity。`overflow-x: clip` 防止横向滚动条。
+- **可选 auto-scroll**：仅入场转场且按钮在下方时，平滑滚到分栏顶部（top≈76px），让「草稿左移 + 评审入场」在视野内；重评/查看 i+j/reduced-motion 不滚。
+- **不重播**：`查看 i+j`、已有结果重评、从其它 tab/角色卡草稿切回、窄屏拉回宽屏 → 保持/恢复两栏，不重播动画。
+- **清空/重置**：反向 FLIP（380ms）从左侧滑回中置并隐藏评审；`resetCustomForm` 作废在途评分请求（`customEvalSeq`）并恢复按钮；快速连点/动画未完重置会取消旧动画、清理 transform/opacity，最终状态正确。
+- **模式 / 窄屏 / reduced-motion**：角色卡草稿 → 单栏居中（`has-result` 移除，评审隐藏），切回有结果 → 两栏；`≤1120px` 强制单栏堆叠、评审在草稿下方；`≤640px` 原响应式保持；`prefers-reduced-motion: reduce` 跳过 WAAPI 位移动画直接到最终状态。
+- 2.4.13 全部行为保持（空评审框隐藏、按钮旁 inline 错误、旧结果保留、API 验证 422/截断修复、技能原文、查询页等）；不改 data/rawText、评分逻辑。
+- **验收**：新增 Electron 真窗口 DOM `tools/verify-custom-layout-ui/`（39/39：初始居中误差 0px、中置/两栏同宽 787.2px、WAAPI 参数/spy、最终左移、右栏入场、不重播、重置/反向、card mode、1000/640 窄屏、reduced-motion、无 Key、快速重置竞态、查询页回归）；`npm test` 全绿。版本 2.4.14 / Android versionCode 64。
+## 2.4.13 · API 验证 422 / 32-token 截断修复 + 草稿区空评审框隐藏
+
+日期：2026-12-23
+
+- **思考等级安全映射（修 HTTP 422）**：UI/配置仍保留 `off/low/high/max`；发往服务商时 `off → none`、`low/high/max` 原样，`none` 作为 `off` 别名，未知值不裸发；`deepseek-chat` 等不支持思考等级的模型不发 `reasoning_effort`。统一由 `lib/llm.mjs` 的 `normaliseEffort/reasoningFields` 产出，覆盖 `chat()`（验证/解析/评审）、工作区非流式、工作区流式与 `/api/llm/plain`，任何请求不再出现 `reasoning_effort: "off"`。
+- **验证探针 token 预算**：`validateLLM()` 的 `max_tokens` 从 32 提至 **4096**（thinking high/max 的 reasoning 也计入预算）；若仍 `finish_reason=length`，自动用 **8192** 再探一次，最终仍截断时报专用文案「API 验证响应被截断……请重试或降低思考等级」，不再说「缩短档案」。普通 chat 的严格 JSON 校验与预算不变，截断文案同步去掉「缩短档案」。
+- **兼容端点降级**：400/422 且报错含 `reasoning_effort/reasoning` 时，自动去掉 `reasoning_effort` 重试一次（chat / 工作区 / 流式均覆盖，最多 4 次尝试；与原有 `response_format` 400 重试可叠加，不无限重试）。错误仍保留 HTTP 状态 + detail；`validateLLM` 返回 `{ok, model, baseUrl}` 不变。
+- **草稿区空评审框隐藏**：无评审结果时（初始进入角色草稿、清空/重置、无结果切角色卡草稿）整张 `#custom-result-card` 隐藏，不再显示 `min-height:300px` 空框与占位文案；手动评估成功或 LLM 工具评审成功（同走 `setCustomMatrix`）才显示整卡；切卡模式隐藏、切回按是否有结果显示。无 Key 前置失败 / 评分失败改为按钮旁 `#evaluate-custom-status` inline 报错，不弹空框、不抹掉旧结果；成功与重置清空该状态；`#custom-result` 初始/清空不再写占位。查询页、未实装卡与其它工作区不变。
+- **测试**：新增 `test/llm-validate.test.mjs`（本地 HTTP mock，15 项：映射、截图 422 复现、四档×双模型、`deepseek-chat` 无字段、4096/8192 截断重试、普通 chat 文案、400/422 fallback 及叠加、错误透传、workspace 非流式/流式、`/api/llm/plain` 真实路由）；新增 Electron DOM 验收 `tools/verify-custom-result-ui/`（22 项：初始/重置/模式切换隐藏、成功显示、查看 i+j、旧结果保留、inline 错误、无 Key、工具评审路径、查询页回归）；`npm test` 纳入 llm-validate。版本 2.4.13 / Android versionCode 63。
+## 2.4.12 · 查询页技能区恢复「技能原文（原稿）」（原样展示 rawText）
+
+日期：2026-12-23
+
+- **查询页技能区标题**「技能简评」→ **「技能原文（原稿）」**，表头「简评」→ **「技能原文」**：单元格优先原样显示 `rawText`（仅 `escapeHtml` 防 XSS，`white-space: pre-wrap` 保留换行/空格，不压缩、不截断、不改写、不转 `summary`）；`index.html` 空态文案同步为「技能原文（原稿）」。旧实现把 `buildSkillSummary()` 的压缩转述当「简评」展示，已从查询页移除；`summary` 字段与 `buildSkillSummary` 保留给自定义评估/兼容调用方。
+- **server.mjs `characterSkills()`**（含 Android `offline-entry`）新增 `description` 字段（保留 `rawText`/`summary`）；13 名实装角色 74 条技能 `rawText` 与 `data/characters` 源 JSON **逐字一致**（含空格与 X%/Y% 占位）。
+- **原稿与当前生效描述不同**：贝尔兰德 / 薇拉·约克 / 爱丽丝 / 罗兰达 4 人（全部技能均不同，共 21 条）在该技能原文下展示默认收起的折叠「当前生效描述（与原文稿不同）」+「早期简稿/含占位」小提示，并在段落下方给出差异条数汇总；其余 9 人（守约人/星遥/群星/至暗/镜星/爱乃/林靖远/瓦列里娅/卡尔）`rawText===description`，不重复展示两份。`rawText` 为空时回退 `description`（标注「原稿缺失·显示当前描述」），再空才用 `summary`/占位。
+- **样式**：技能表外层 `.skill-table-wrap` 横向滚动；原文格 `white-space: pre-wrap`、`overflow-wrap: anywhere`、行高 1.85、列宽上限 660px、移动端断点；可容纳未来重制后的长原文（当前最长瓦列里娅 590 字、群星终结技 283 字均完整显示）。
+- **未改**：`data/` 的 rawText 与数据同步（星遥/罗兰达等保持 lead 改动）、未实装/pending 只读卡、自定义评估「生成技能简评与角色评分」（仍显示「简评」列与自动摘要）。
+- **测试**：新增 `test/skill-raw.test.mjs`（API rawText 逐字=源 / description 字段 / 4 人 21 条差异 / 群星 283 字、瓦列里娅 590 字、贝尔兰德 X%/Y%）；新增 Electron DOM 验收 `tools/verify-skill-raw-ui/`（105 项：13 人逐字渲染、无「技能简评」标题/表头、4 人折叠默认收起、9 人无重复、换行空格保留、XSS 转义、raw 缺失兜底、自定义简评不变）；`npm test` 纳入 skill-raw。版本 2.4.12 / Android versionCode 62。
+## 2.4.11 · 充能参数瘦身 + 能量上限 ↔ 终结技耗能 单向联动
+
+日期：2026-12-23
+
+- **充能参数只保留「无能量系统」+「能量上限」**：删除「终结技消耗 / 能量恢复效率 % / 命中额外回能」三项（表单、草稿、重置、导入、导出、展示、评估模型全部清理）。作者口径：终结技耗能写在终结技技能卡「耗能」里；恢复效率/命中额外回能来自技能/武器/装备效果，不是角色全局参数。
+- **能量上限 ↔ 终结技耗能 单向联动**：未手改上限时自动跟随所有「终结技 / 二段终结技」技能卡最大耗能（初始空草稿写 80 → 跟 80；清零 → 回默认 100）；手改低于耗能 → 在 blur/Enter（change）拒绝并恢复原合法值 + 可见提示（input 阶段不逐字回弹）；手改更高 → 接受（可溢出 / 储存多个终结技）且不回写技能卡；之后耗能变化：自动态跟随、手动高值保留（仅新耗能超过上限时抬升）；无能量系统勾选禁用清零、取消勾选恢复 max(保存值, 耗能, 100)；点「生成评分/导出」前 `readCustomForm` 按同一不变量兜底。
+- **评估模型**：`custom.js` 的 `chargeFrom` 不再读 `energyRegen / energyOnHit / ultimateCost`；有效回能 = 技能卡平均回能；终结技耗能 = 终结技技能卡最大耗能（技能描述文本兜底）；返回去掉 `energyRegen / energyOnHit / effectiveGainPerAction`；始终保证 `energyMax ≥ 终结技耗能`；无耗能时状态「待填终结技耗能」。`data/` 游戏真源与 `model.js` 数据角色路径未动。
+- **导入/回填**：`sourceToDraft` 补真实 `base.energyMax`（无能量角色 0 → 无能量系统；至暗长夜 200/150 手动上限；镜星 110/110；爱乃 130/130；守约人 120/100；薇拉 100/100 等）；`importer.js` 旧档「充能参数」只读能量上限（旧三项忽略）；旧 `energy.ultimateCost` 仅在技能卡无耗能时一次性迁移进终结技卡；仅 `energyMax` 缺失才按 `max(耗能, 100)` 兜底（0 不当缺省）。LLM 提示词只要求 `energyMax`。
+- **展示/导出**：角色卡「充能效率」行删除并改为「能量上限」；角色档案 Markdown「## 充能参数」只导出能量上限（无能量系统注明）；评估报告「## 充能」保留能量上限 / 终结技消耗 / 平均每动作回能 / 每大招行动数 / 充能评分，不含恢复效率/命中额外回能。
+- **测试**：新增 `test/charge.test.mjs`（19 项：chargeFrom、importer、纯函数状态机、13 名实装角色导入）；新增可重复 DOM 验收 `tools/verify-charge-ui/`（Electron，72 项，逐用例输入→值→提示，证据在 `docs/screenshots-2.4.11/`）；`npm test` 纳入 charge 回归。版本 2.4.11 / Android versionCode 61。
+## 2.4.10 · 沈砚纳入未实装只读卡（18 人口径）
+
+日期：2026-12-15
+
+- **沈砚入区（17 → 18 人）**：2026-12-14 作者补稿 + PM 校订 2.0 + 终检第 17 条（2026-12-15）后，沈砚以「**未实装·设定基本完整（P2 待补）**」进入查询区只读设定卡（不进 `data/characters`，不参与评分/天梯/推荐）。覆盖口径 = 13 实装 + 5 未实装（洛伦莎/霜序/卫暖/『K』/沈砚）= **18 名**；`drafts` 清空（草稿机制保留给未来未完成稿）。真源：13 **v1.5** / 109 **v1.5** / 111 **v1.3**（沈砚无 ascii 键，中译表 308 条不变）。
+- 沈砚只读卡内容：基础档案（年龄 34、左眼义眼等）、结构化人设（台词/性格/背景/**秘密 3 条 / 关系 4 条**）、**技能 4 位**（普攻「立壁式」/ 共鸣「三重叠垣」/ 终结技「白垩天幕」/ 天赋「白垩防线协议」，无独立战斗固有/绽放/强化位）、**权阶 6**、**专武「长垣无缺」五段**（主 生命上限 +60% / 副 生命值（固定）+1,200；只对持「白垩护盾」者生效、每次施加计 1 层、破盾即结束）、**套装「白垩回响」2·4 件**（4 件为增伤区）、能量 100（终结技耗能 100）；**P2 待补（3 项）：生日 / 剧情叙事技能 / 喜好**（secrets/关系已由 13 拆条，只标待补、不编造）。已含校订 2.0 + 终检第 17 条口径：反照「每自然回合 1 次·全队共享（Ⅵ→2）」、不暴击/不积蓄/不触 onHit·onCrit、与护盾同寿（重新追加按新 2 自然回合刷新）、立誓=本次护盾公式上限（3 层 17% → 10.2%）。
+- 待拍板/实装清单（依 109 v1.5）：**G 最终清单** = 必需 G-10 / G-11（扩，含原 G-18 护盾上限）/ G-12 / G-13′（原 G-13+G-16 合并）/ G-15 / G-17（`suppressHitHooks`：只压 onHit/onCrit、保留 onDamageTaken，PD-11 已定）；G-14 挂起 P2；G-18 可选（原 G-17 顺延）。**PD-1~PD-11** 共 11 项待作者/PM 拍板（109 §6.5；PD-11 已定）。
+- 原稿原文区扩展为 4 段（技能组/权阶/专武/**专属装备**），5 名未实装角色统一按最新校订稿重抽；人设快照升级 13（v1.5，新增 `tools/import-personas.mjs`）；沈砚字段级对照改由 `tools/import-pending-characters.mjs` 从原稿生成（原稿更新后重跑，不再手改）。
+- 清理旧标注：「创作中/半成品/稿不完整/暂不纳入/17 口径」等提示全部改为「未实装·设定基本完整（P2 待补）」；`check-coverage.mjs` 断言 18 人口径与沈砚条目；新增 `test/shen-yan.test.mjs`（8 项，含旧标注 0 命中与原稿断言）并入 `npm test`。
+- `missing-elems`：`111-dcch-missing-elems.json` 未变（4 条现存角色权阶缺 effects）；DCCH 本地补漏保留第 5 条（星见爱乃Ⅱ，自 2.4.8 起），5/5 均有 `displayText`；`111-dcch-zh-labels.json` 未变（沈砚无 ascii 键），308 条覆盖 **0 缺**（覆盖检查 PASS）。版本 2.4.10 / Android versionCode 60。
 ## 2.4.9 · 展示文案恢复原稿限定语（专武 / 权阶 / 技能）
 
 日期：2026-12-12

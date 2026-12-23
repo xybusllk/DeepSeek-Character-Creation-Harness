@@ -1,0 +1,7 @@
+{
+  "name": "dcch-verify-release-1.0.0-ui",
+  "private": true,
+  "version": "1.0.0",
+  "description": "DCCH Release 1.0.0字段对齐 + 固有技能可选 + 版本/日志 Electron 真窗口验收",
+  "main": "main.cjs"
+}

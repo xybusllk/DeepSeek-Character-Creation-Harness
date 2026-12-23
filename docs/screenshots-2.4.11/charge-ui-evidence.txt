@@ -1,0 +1,89 @@
+﻿
+PASS 页面无脚本错误
+PASS U0 表单只剩 无能量系统+能量上限（旧三字段 DOM 已删） :: actual={"cost":false,"regen":false,"onhit":false,"max":true,"noEnergy":true,"hint":true}
+PASS U0b 重置初始：能量上限 100、无终极技耗能、未勾选无能量 :: actual={"max":"100","ultCost":"0","noEnergy":false}
+PASS U0b 初始提示可自由填写 ::  text="未填终结技耗能，能量上限可自由填写（当前 100）；填写终结技耗能后会自动跟随。"
+PASS U1a 未手改上限：终结技耗能写 80 → 上限自动 80（不卡默认 100） :: actual="80"
+PASS U1a 提示自动跟随 ::  text="能量上限自动跟随终结技耗能（80）；手改低于 80 会被拒绝并恢复原值。"
+PASS U1b 终结技耗能 150 → 能量上限自动 150 :: actual="150"
+PASS U1b 技能卡耗能保持 150 :: actual="150"
+shot charge-auto-150.png
+PASS U1c 多个终结技行取最大：150 与 180 → 上限 180 :: actual="180"
+PASS U1c 删除 180 的二段终结技行 → 上限回落到 150（自动跟随） :: actual="150"
+PASS U2a input 阶段不逐字回弹（输入 "1" 时值仍为 1，只显示警告） :: actual="1"
+PASS U2b 输入到 120 时尚未提交（不打断输入） :: actual="120"
+PASS U2b 输入中提示将恢复 ::  text="能量上限不能低于终结技耗能（150）——离开输入框时会恢复为 150。"
+PASS U2c change 提交 120 → 拒绝并恢复 150 :: actual="150"
+PASS U2c 可见提示：不能低于终结技耗能（150）已恢复为 150 ::  text="能量上限不能低于终结技耗能（150），已恢复为 150。"
+shot charge-reject-120.png
+PASS U3a 手改 200 → 接受 :: actual="200"
+PASS U3b 技能卡终结技耗能仍为 150（未反向同步） :: actual="150"
+PASS U3b 提示手动上限 ::  text="手动上限 200（可溢出 / 储存多个终结技）；终结技耗能 150 不会被反向改写。"
+PASS U4a 手动 200 时耗能 150→180：上限保留 200 :: actual="200"
+PASS U4b 新耗能 250 > 手动上限 200：抬到 250 :: actual="250"
+PASS U4c 手动抬升后耗能降到 100：上限保留 250（不反向改技能卡） :: actual="250"
+PASS U4d 技能卡耗能=100 :: actual="100"
+PASS U4e 其他技能行不受影响 :: actual=[{"slot":"普攻","gain":"0","cost":"0"},{"slot":"元素共鸣","gain":"0","cost":"0"}]
+PASS U4f 自动态：耗能 150→100 时上限自动跟到 100 :: actual="100"
+PASS U5a 勾选无能量系统：上限禁用并清零 :: actual={"max":"0","disabled":true,"noEnergy":true}
+PASS U5b 取消勾选：可编辑，恢复 max(保存 200, 耗能 150, 100)=200 :: actual={"max":"200","disabled":false,"noEnergy":false}
+PASS U5c 自动 150 → 勾选/取消 → 回到 150 :: actual="150"
+PASS U6a 无终结技耗能：上限可自由填 130 :: actual="130"
+PASS U6a 提示可自由填写 ::  text="未填终结技耗能，能量上限可自由填写（当前 130）；填写终结技耗能后会自动跟随。"
+PASS U6b 手改过 130 后填耗能 80：保留手动 130 :: actual="130"
+PASS U6c 耗能 150 > 手动 130：抬到 150 :: actual="150"
+PASS U7 导入 至暗长夜：能量上限=200 :: actual="200"
+PASS U7 导入 至暗长夜：无能量系统=false :: actual=false
+PASS U7 导入 至暗长夜：终结技耗能=150 :: actual="150"
+PASS U7 导入 至暗长夜：提示 ::  text="能量上限 200 高于终结技耗能 150，按手动上限保留（不回写技能卡）。"
+shot charge-import-darknight-200.png
+PASS U7 导入 千语镜星：能量上限=110 :: actual="110"
+PASS U7 导入 千语镜星：无能量系统=false :: actual=false
+PASS U7 导入 千语镜星：终结技耗能=110 :: actual="110"
+PASS U7 导入 千语镜星：提示 ::  text="能量上限已与终结技耗能（110）对齐。"
+PASS U7 导入 星见爱乃：能量上限=130 :: actual="130"
+PASS U7 导入 星见爱乃：无能量系统=false :: actual=false
+PASS U7 导入 星见爱乃：终结技耗能=130 :: actual="130"
+PASS U7 导入 星见爱乃：提示 ::  text="能量上限已与终结技耗能（130）对齐。"
+PASS U7 导入 千语星遥：能量上限=105 :: actual="105"
+PASS U7 导入 千语星遥：无能量系统=false :: actual=false
+PASS U7 导入 千语星遥：终结技耗能=105 :: actual="105"
+PASS U7 导入 千语星遥：提示 ::  text="能量上限已与终结技耗能（105）对齐。"
+PASS U7 导入 守约人：能量上限=120 :: actual="120"
+PASS U7 导入 守约人：无能量系统=false :: actual=false
+PASS U7 导入 守约人：终结技耗能=99.6 :: actual="99.6"
+PASS U7 导入 守约人：提示 ::  text="能量上限 120 高于终结技耗能 100，按手动上限保留（不回写技能卡）。"
+PASS U7 导入 薇拉·约克：能量上限=100 :: actual="100"
+PASS U7 导入 薇拉·约克：无能量系统=false :: actual=false
+PASS U7 导入 薇拉·约克：终结技耗能=100 :: actual="100"
+PASS U7 导入 薇拉·约克：提示 ::  text="能量上限已与终结技耗能（100）对齐。"
+PASS U7 导入 爱丽丝：能量上限=0 :: actual="0"
+PASS U7 导入 爱丽丝：无能量系统=true :: actual=true
+PASS U7 导入 爱丽丝：终结技耗能=0 :: actual="0"
+PASS U7 导入 爱丽丝：提示 ::  text="已识别为无能量系统：能量上限置 0 并禁用（取消勾选会按耗能恢复）。"
+PASS U7h 无能量导入（爱丽丝）取消勾选：可编辑并回到默认 100 :: actual={"max":"100","disabled":false}
+PASS U7i 旧 ultimateCost=150 迁移进终结技技能卡耗能 :: actual="150"
+PASS U7i 上限收敛为 150 :: actual="150"
+PASS U7i 导入状态提示迁移 ::  text="已识别 旧档迁移 · 2 个技能 · 旧档「终结技消耗 150」已迁移到终结技技能卡耗能。 能量上限已与终结技耗能（150）对齐。；请核对后生成评分。"
+PASS U7i 旧档没有把 energyRegen/OnHit 写回表单（旧 DOM 仍不存在） :: actual=[]
+PASS U8a readCustomForm 兜底：未提交的 120 → 按不变量恢复 150 :: actual={"energyMax":150,"dom":"150"}
+PASS U8b 兜底提示可见 ::  text="能量上限不能低于终结技耗能（150），已恢复为 150。"
+PASS U9a 角色档案「充能参数」含能量上限 200 ::  text="\n\n- 能量上限：200\n\n> 本文仅导出角色档案，不包含评分、评审结论、LLM 点评或天梯数据。\n"
+PASS U9b 角色档案「充能参数」无 终结技消耗/能量恢复效率/命中额外回能 :: - 能量上限：200
+
+> 本文仅导出角色档案，不包含评分、评审结论、LLM 点评或天梯数据。
+PASS U9c 评估报告「充能」保留 终结技消耗=150/平均每动作回能/每大招行动数/充能评分 ::  text="\n\n| 项目 | 数值 |\n| --- | ---: |\n| 能量上限 | 200 |\n| 终结技消耗 | 150 |\n| 平均每动作回能 | 15 |\n| 每大招行动数 | 10 |\n| 充能评分 | 30 |\n| 状态 | 需 10 动"
+PASS U9d 评估报告「充能」无 能量恢复效率/命中额外回能 :: | 项目 | 数值 |
+| --- | ---: |
+| 能量上限 | 200 |
+| 终结技消耗 | 150 |
+| 平均每动作回能 | 15 |
+| 每大招行动数 | 10 |
+| 充能评分 | 30 |
+| 状态 | 需 10 动/大 |
+PASS U9e 评估结果 charge：energyMax≥cost=150；返回无 energyRegen/energyOnHit/effectiveGainPerAction :: {"energyMax":200,"ultimateCost":150,"keys":["energyMax","ultimateCost","noEnergy","skillGains","avgGainPerAction","actionsPerUltimate","targetActions","score","label"],"actions":10,"avg":15,"label":"需 10 动/大"}
+PASS U9f 无能量角色档案「充能参数」注明无能量系统 ::  text="\n\n- 无能量系统：是（不消耗能量，能量上限 0）\n\n> 本文仅导出角色档案，不包含评分、评审结论、LLM 点评或天梯数据。\n"
+shot charge-auto-150.png
+
+=== UI 充能联动验收：72/72 通过，失败 0 ===
+

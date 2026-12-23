@@ -11,17 +11,26 @@ node dsh-balance-client/server.mjs
 
 依赖同级的 `dsh-balance-model/` 与 `data/`。API Key 仅保存在浏览器 localStorage，不在仓库中。
 
+当前正式版：**Release 1.0.0**（2026-12-24；取代此前内部版本号）。更早的 2.4.x 为「早期测试版本号」。
+
 ## 维护提示（2.4.6 起）
 
-- **角色覆盖纪律**：查询区必须覆盖全部已知角色；新增角色先改 `character-coverage.json`，再跑 `npm run check:coverage`。正式覆盖 = 13 实装 + 4 名完整档案未实装 = 17 名；作者创作中的半成品进 `drafts`（创作中区，不计入覆盖）。
+- **角色覆盖纪律**：查询区必须覆盖全部已知角色；新增角色先改 `character-coverage.json`，再跑 `npm run check:coverage`。正式覆盖 = 13 实装 + 5 名未实装 = **18 名**（洛伦莎/霜序/卫暖/『K』/沈砚；沈砚 2026-12-14 校订后由 `drafts` 转 `unimplemented`，状态「未实装·设定基本完整（P2 待补）」）；`drafts` 仅留给未来未完成草稿（当前为空）。
 - **中译表**：展示层数值一律走 `dsh-balance-model/lib/zh-labels.js`（数据源 `zh-labels-data.js`，由角色组《111-dcch-zh-labels.json》生成）。重新生成：
   `node dsh-balance-client/tools/import-zh-labels.mjs <111-dcch-zh-labels.json>`；缺映射会显示「待补中文名」并打日志。
 - **DSML**：`public/dsml.js` 是源文件，修改后运行 `node dsh-balance-client/tools/build-dsml-classic.mjs` 同步经典脚本 `dsml-classic.js`（浏览器/Android 用）。`npm test` 会校验两份是否同步。
-- **自检**：`npm test` = DSML 单元测试 + 中译测试 + 角色覆盖自检；端到端 DSML 测试需先起服务再跑 `npm run test:e2e`。
+- **自检**：`npm test` = DSML 单元测试 + 中译测试 + 标签真源 + 展示文案 + 沈砚/18 人口径 + 角色覆盖自检；端到端 DSML 测试需先起服务再跑 `npm run test:e2e`。
+- **充能参数（2.4.11）**：只保留「无能量系统 + 能量上限」；联动状态机纯函数在 `public/charge-link.js`（`tools/verify-charge-ui/` 为可重复 Electron DOM 验收，需先起服务）；`test/charge.test.mjs` 覆盖 `chargeFrom`、importer 与状态机。`dsh-balance-model/lib/custom.js` 不再读 `energyRegen/energyOnHit/ultimateCost`。
+- **查询页技能原文（2.4.12）**：`#character-detail` 的 `skillTable(..., { raw: true })` 原样展示 `rawText`（pre-wrap，不压缩）；`server.mjs`/`android/offline-entry.mjs` 的 `characterSkills()` 同时返回 `rawText`/`description`/`summary`；raw≠description 的 4 人折叠「当前生效描述」。自定义评估（`#custom-result`）仍走 `summary`「简评」列。验收：`test/skill-raw.test.mjs` + `tools/verify-skill-raw-ui/`（Electron，需先起服务）。
+- **LLM 验证 / 思考等级（2.4.13）**：`lib/llm.mjs` 的 `normaliseEffort/reasoningFields` 把 `off→none`、其余原样、未知不裸发、`deepseek-chat` 不发；chat/workspace/workspace-stream/plain 全覆盖；`validateLLM` max_tokens 4096（截断自动 8192 重试）；400/422 不认 `reasoning_effort` 去字段重试一次。回归：`test/llm-validate.test.mjs`（本地 mock，不真调 API）。
+- **草稿区评审框（2.4.13）**：无结果整卡隐藏（`updateCustomResultVisibility`）；成功 `setCustomMatrix` 后显示；切卡模式/切回按结果；无 Key/失败改按钮旁 `#evaluate-custom-status`，旧结果保留；验收 `tools/verify-custom-result-ui/`（Electron，需先起服务；快速模式本地评估 + 页面内 fetch mock 失败）。
+- **草稿区布局/动画（2.4.14）**：默认单栏中置（`#tab-custom .split` 专属，中置轨道=两栏草稿列宽）；`setCustomMatrix` 无→有结果时 FLIP+WAAPI（草稿 500ms 左移、评审 420ms delay 130ms 右侧入场、`has-result` 类）、结束清样式；重置反向 380ms/取消残留；`customEvalSeq` 作废在途评分；≤1120 单栏堆叠、reduced-motion 直接到位；验收 `tools/verify-custom-layout-ui/`（Electron 真窗口，39 项）。
+- **Release 1.0.0**：查询页年龄三项 + 年龄备注、性格/行为合并、场外并入剧情技能、专武主副属性+特效（无 触发/常驻/限制/初始覆写/实现注记 行，覆写折叠）；工作区 `#custom-permission` / `#custom-birthday` / `#weapon-effect`；设置「启用战斗固有技能」默认关（localStorage），开启默认 1 张槽位固定「固有技能」（无编号），旧 inherent → 固有技能，剧情叙事走正式槽位；`SKILL_SLOTS` / `skillSlot()` / importer / LLM 提示同步。回归 `test/release-1.0.0.test.mjs` + `tools/verify-release-1.0.0-ui/`；正式版号 1.0.0 / vc65，产物 `…-Release-1.0.0-*`。
 
-## 2.4.7 数据快照（展示层只消费 JSON，不解析 md）
+## 数据快照（2.4.7 起；2.4.10 更新）
 
-- `character-personas.json`：角色组《13-角色人设补全卡.json》快照（18 条；md 改版后必须重抽 JSON 再整份替换）。
-- `pending-characters.json`：4 名未实装角色的字段级对照（技能/权阶/专武/套装登记摘要，来源 111 §5.2/§5.4）。
-- `missing-elems.json`：4 处权阶缺 effects 的 display_only 展示补全（不写回 data、不改行为）。
+- `character-personas.json`：角色组《13-角色人设补全卡.json》（v1.5，2026-12-15）快照，18 条（13 implemented + 5 unimplemented）；md 改版后用 `node dsh-balance-client/tools/import-personas.mjs` 重抽（不含 `kit`）。
+- `pending-characters.json`：5 名未实装角色的字段级对照（技能/权阶/专武/套装登记摘要，来源 111 §5.2/§5.4；沈砚条目由 `node tools/import-pending-characters.mjs` 从 2026-12-15 校订 2.0 + 终检稿生成：4 技能/6 权阶/专武五段/白垩回响/G 清单/PD-1~PD-11/P2=3）。
+- `pending-raw-texts.json`：5 名未实装角色的只读原稿原文（技能组/权阶/专武/专属装备 4 段，`node tools/import-pending-raw-texts.mjs`；沈砚取 2026-12-15 校订 2.0 + 终检第 17 条稿）。
+- `missing-elems.json`：5 处权阶缺 effects 的 display_only 展示补全（含星见爱乃Ⅱ补漏；不写回 data、不改行为）。
 - `character-personas.json` 的 `profile.persona` 优先于 data 自带 lore；人设卡标「作者未写入 / 草案 / 待确认」的按原文展示，缺失走「待补」。

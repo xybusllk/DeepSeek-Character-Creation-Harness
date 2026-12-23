@@ -1,6 +1,7 @@
 import {
   normaliseConfig,
   reasoningFields,
+  isReasoningEffortRejection,
   cleanWorkspaceMessages,
 } from './llm.mjs'
 import { tagCatalogText } from '../../dsh-balance-model/lib/tags.js'
@@ -25,7 +26,7 @@ const WORKSPACE_TOOLS = [
         properties: {
           name: { type: 'string' }, title: { type: 'string' }, role: { type: 'string' },
           element: { type: 'string' }, weaponType: { type: 'string' }, generation: { type: 'string' },
-          activeMode: { type: 'string' }, faction: { type: 'string' },
+          activeMode: { type: 'string' }, faction: { type: 'string' }, permission: { type: 'string' }, birthday: { type: 'string' },
           gender: { type: 'string' }, height: { type: 'string' }, weight: { type: 'string' },
           clothing: { type: 'string' }, agePhysical: { type: 'string' }, ageAppearance: { type: 'string' },
           ageReal: { type: 'string' }, hairColor: { type: 'string' }, eyeColor: { type: 'string' },
@@ -38,13 +39,13 @@ const WORKSPACE_TOOLS = [
           },
           skills: {
             type: 'array',
-            description: '技能整组（替换）。slot 取 普攻/元素共鸣/终结技/二段终结技/元素绽放/强化普攻/强化共鸣/天赋/权阶；固有区用 战斗固有1~3 或 剧情叙事（除非作者明确要求，不要写固有区）',
+            description: '技能整组（替换）。slot 取 普攻/元素共鸣/终结技/二段终结技/元素绽放/强化普攻/强化共鸣/天赋/权阶/剧情叙事/固有技能；不再有 战斗固有1~3 编号，除非作者明确要求，不要主动写固有技能',
             items: {
               type: 'object',
               properties: {
                 name: { type: 'string' },
                 type: { type: 'string' },
-                slot: { type: 'string', description: '技能位；固有区必须写 战斗固有1~3 / 剧情叙事' },
+                slot: { type: 'string', description: '技能位；剧情叙事写「剧情叙事」，战斗固有写「固有技能」（无编号）' },
                 mode: { type: 'string' },
                 details: { type: 'string' },
                 energyGain: { type: 'number' },
@@ -68,11 +69,12 @@ const WORKSPACE_TOOLS = [
           },
           weapon: {
             type: 'object',
-            description: '专武：{name, mainStat, subStat, overrides:[{rank:1-5, effect}]}',
+            description: '专武：{name, mainStat, subStat, effect, overrides:[{rank:1-5, effect}]}',
             properties: {
               name: { type: 'string' },
               mainStat: { type: 'string' },
               subStat: { type: 'string' },
+              effect: { type: 'string', description: '专武特效自然语言（触发/常驻/限制并入，不写初始覆写 1 阶）' },
               overrides: {
                 type: 'array',
                 items: {
@@ -316,15 +318,14 @@ ${workspaceLine}
 - update_draft 的写入形状（照这个形状写，不要自创字段名）：
   · tags：字符串数组，id 必须从下面的【可用角色标签】里取；整组给全（会整组替换，不是追加）。
   · eidolons：[{ "rank": 1~6, "name": "该权阶名", "effect": "该权阶效果 / 相对上一阶提升" }]，rank 必填。
-  · weapon：{ "name": "专武名", "mainStat": "主词条", "subStat": "副词条", "overrides": [{ "rank": 1~5, "effect": "该阶覆写效果" }] }。
+  · weapon：{ "name": "专武名", "mainStat": "主词条", "subStat": "副词条", "effect": "专武特效自然语言（触发/常驻/限制并入其中，不写初始覆写 1 阶）", "overrides": [{ "rank": 1~5, "effect": "该阶覆写效果" }] }。
   · skills：数组，每项 { "name", "type", "slot", "mode", "details", "energyGain", "energyCost" }。
-    slot 只能是：普攻 / 元素共鸣 / 终结技 / 二段终结技 / 元素绽放 / 强化普攻 / 强化共鸣 / 天赋 / 权阶，
-    以及固有区的 战斗固有1 / 战斗固有2 / 战斗固有3 / 剧情叙事。
+    slot 只能是：普攻 / 元素共鸣 / 终结技 / 二段终结技 / 元素绽放 / 强化普攻 / 强化共鸣 / 天赋 / 权阶 / 剧情叙事 / 固有技能。
+    「剧情叙事」是正式技能卡槽位（不计入战斗评分）；「固有技能」仅用于可选的战斗固有技能区，不再有 战斗固有1/2/3 编号，非作者明确要求不要主动添加。
   · rarity：整数星级（3/4/5/6，默认 5）。
   · gear / lore 沿用原字段名；只提交要改的字段，没提到的数组不要清空。
-- **叙事技能（slot=剧情叙事）与战斗固有技能（slot=战斗固有1~3）是独立的固定区域**：
-  它们不是普攻/元素共鸣/终结技这类正式技能位。除非作者明确要求，不要主动填写这两块；
-  作者要求时，slot 必须写成 战斗固有1 / 战斗固有2 / 战斗固有3 / 剧情叙事，否则内容会落进正式技能区。
+- **剧情叙事（slot=剧情叙事）是正式技能卡槽位**：除非作者明确要求，不要主动填写；作者要求时直接写「剧情叙事」。
+  **战斗固有技能（slot=固有技能）是可选的通用性区域**（设置里默认关闭）：除非作者明确要求，不要主动填写；作者要求时写「固有技能」，不要写 战斗固有1/2/3 编号。
 - review_draft：调用正式评审工具，返回三轴分/代际/简评/亮点/毒点/建议。只有用户明确说“评审/打分/评估/给分数/评价”时才调用；普通聊天、头脑风暴、只写设定时不要调用。
 - read_file / write_file / list_files：只能使用工作目录内的相对路径。read_file 在“仅查看”与“工作区内修改”下都可用；write_file 只在“工作区内修改”下可用。
 - pwsh：只在“工作区内修改”下可用；命令在工作目录内执行，30 秒超时。不要用它绕过工作目录。
@@ -437,24 +438,31 @@ export async function llmWorkspaceStream(raw = {}, input = {}, onEvent = () => {
       body: JSON.stringify(requestPayload),
       signal: controller.signal,
     })
+    let lastDetail = ''
     try {
-      response = await send()
-      if (!response.ok && response.status === 400) {
-        const detail = await response.text().catch(() => '')
-        // Some compatible gateways reject `stream_options`; usage is optional.
-        if (/stream_options|include_usage|unknown field/i.test(detail)) {
-          delete requestPayload.stream_options
-          response = await send()
-        } else {
-          throw new Error(`LLM 请求失败（HTTP ${response.status}）：${detail.slice(0, 300)}`)
+      for (let attempt = 0; attempt < 4; attempt += 1) {
+        response = await send()
+        if (response.ok) break
+        lastDetail = await response.text().catch(() => '')
+        // 2.4.13：兼容端点不认 reasoning_effort（400/422）→ 去掉该字段重试一次。
+        if (isReasoningEffortRejection(response.status, lastDetail) && requestPayload.reasoning_effort) {
+          delete requestPayload.reasoning_effort
+          continue
         }
+        // Some compatible gateways reject `stream_options`; usage is optional.
+        if (response.status === 400 && /stream_options|include_usage|unknown field/i.test(lastDetail)
+          && Object.prototype.hasOwnProperty.call(requestPayload, 'stream_options')) {
+          delete requestPayload.stream_options
+          continue
+        }
+        throw new Error(`LLM 请求失败（HTTP ${response.status}）：${lastDetail.slice(0, 300)}`)
       }
     } catch (error) {
-      throw new Error(`LLM 请求失败：${error.message}`)
+      const message = String(error?.message || error)
+      throw new Error(message.startsWith('LLM 请求失败') ? message : `LLM 请求失败：${message}`)
     }
     if (!response.ok) {
-      const detail = await response.text().catch(() => '')
-      throw new Error(`LLM 请求失败（HTTP ${response.status}）：${detail.slice(0, 300)}`)
+      throw new Error(`LLM 请求失败（HTTP ${response.status}）：${String(lastDetail || '').slice(0, 300)}`)
     }
 
     let content = ''

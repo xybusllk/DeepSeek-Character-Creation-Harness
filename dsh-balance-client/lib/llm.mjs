@@ -12,13 +12,42 @@ function clamp(value, min, max) {
   return Math.max(min, Math.min(max, value))
 }
 
+// 2.4.13：思考等级安全映射。
+// UI / 配置仍保留 off/low/high/max；发往服务商时 off 必须映射为 none（不能裸发 off），
+// 不支持思考等级的模型（如 deepseek-chat）不发 reasoning_effort；未知值不裸发。
+export const EFFORT_LEVELS = ['off', 'low', 'high', 'max']
+const EFFORT_ALIASES = { off: 'off', none: 'off', low: 'low', high: 'high', max: 'max' }
+const REASONING_EFFORT_MAP = { off: 'none', none: 'none', low: 'low', high: 'high', max: 'max' }
+
+/** 把 UI/配置值规范化为 off/low/high/max（none 视为 off 别名；未知值返回 ''）。 */
+export function normaliseEffort(value) {
+  const key = String(value == null ? '' : value).trim().toLowerCase()
+  return EFFORT_ALIASES[key] || ''
+}
+
+/** 把 UI/配置值映射为服务商 reasoning_effort 枚举（off→none；未知值返回 ''，绝不裸发）。 */
+export function reasoningEffortValue(value) {
+  const key = String(value == null ? '' : value).trim().toLowerCase()
+  return REASONING_EFFORT_MAP[key] || ''
+}
+
+/** 支持思考等级的模型（deepseek-chat 等不支持，不发送 reasoning_effort）。 */
+export function supportsReasoningEffort(model) {
+  return ['deepseek-flash', 'deepseek-v4-pro'].includes(String(model == null ? '' : model).trim())
+}
+
+/** 400/422 且报错提到 reasoning_effort / reasoning → 视为服务商不认该字段，可去掉重试一次。 */
+export function isReasoningEffortRejection(status, detail) {
+  return [400, 422].includes(Number(status)) && /reasoning_effort|reasoning/i.test(String(detail || ''))
+}
+
 export function normaliseConfig(raw = {}) {
   const baseUrl = String(raw.baseUrl || 'https://api.deepseek.com/v1').trim().replace(/\/+$/, '')
   const model = String(raw.model || 'deepseek-chat').trim()
   const apiKey = String(raw.apiKey || '').trim()
   if (!apiKey) throw new Error('兼容模式需要 API Key；请先验证，或切回快速模式。')
-  const effort = ['off', 'low', 'high', 'max'].includes(raw.effort) ? raw.effort : ''
-  const effortSupported = ['deepseek-flash', 'deepseek-v4-pro'].includes(model)
+  const effort = normaliseEffort(raw.effort)
+  const effortSupported = supportsReasoningEffort(model)
   return {
     baseUrl,
     model,
@@ -29,7 +58,9 @@ export function normaliseConfig(raw = {}) {
 }
 
 export function reasoningFields(config) {
-  return config.effort ? { reasoning_effort: config.effort } : {}
+  // 即使 config 不是经 normaliseConfig 构造，也只在映射出合法枚举时发送；绝不发送 'off'。
+  const value = reasoningEffortValue(config && config.effort)
+  return value ? { reasoning_effort: value } : {}
 }
 
 export function reasoningOf(message = {}) {
@@ -90,54 +121,57 @@ function normalizeAssistantMessage(message = {}) {
   return { ...message, content: normalizeDsml(message.content) }
 }
 
-async function chat(config, messages, { maxTokens = 4096 } = {}) {
+function truncationError(maxTokens, probe) {
+  const error = new Error(probe
+    ? `API 验证响应被截断（finish_reason=length，max_tokens=${maxTokens}）；请重试或降低思考等级。`
+    : `LLM 输出被截断（finish_reason=length，max_tokens=${maxTokens}）；请重试或降低思考等级，或缩短单次输入。`)
+  error.code = 'LLM_TRUNCATED'
+  return error
+}
+
+async function chat(config, messages, { maxTokens = 4096, probe = false } = {}) {
   const controller = new AbortController()
   const timer = setTimeout(() => controller.abort(), 180_000)
   try {
     let response
-    for (let attempt = 0; attempt < 2; attempt += 1) {
+    let detail = ''
+    let dropResponseFormat = false
+    let dropReasoning = false
+    const maxAttempts = 4
+    for (let attempt = 0; attempt < maxAttempts; attempt += 1) {
+      const payload = {
+        model: config.model,
+        temperature: 0.1,
+        max_tokens: maxTokens,
+        ...(dropResponseFormat ? {} : { response_format: { type: 'json_object' } }),
+        ...(dropReasoning ? {} : reasoningFields(config)),
+        messages,
+      }
       response = await fetch(config.url, {
         method: 'POST',
         headers: {
           'content-type': 'application/json',
           authorization: `Bearer ${config.apiKey}`,
         },
-        body: JSON.stringify({
-          model: config.model,
-          temperature: 0.1,
-          max_tokens: maxTokens,
-          response_format: { type: 'json_object' },
-          ...reasoningFields(config),
-          messages,
-        }),
+        body: JSON.stringify(payload),
         signal: controller.signal,
       })
       if (response.ok) break
-      const detail = await response.text().catch(() => '')
-      // Some compatible providers do not support response_format. Retry once
-      // without it before surfacing the provider error.
-      if (attempt === 0 && response.status === 400 && /response_format/i.test(detail)) {
-        const retry = await fetch(config.url, {
-          method: 'POST',
-          headers: {
-            'content-type': 'application/json',
-            authorization: `Bearer ${config.apiKey}`,
-          },
-          body: JSON.stringify({
-            model: config.model,
-            temperature: 0.1,
-            max_tokens: maxTokens,
-            ...reasoningFields(config),
-            messages,
-          }),
-          signal: controller.signal,
-        })
-        if (retry.ok) {
-          response = retry
-          break
-        }
+      detail = await response.text().catch(() => '')
+      let retried = false
+      // 兼容端点不认 response_format：去掉重试一次（原有逻辑）。
+      if (!dropResponseFormat && response.status === 400 && /response_format/i.test(detail)) {
+        dropResponseFormat = true
+        retried = true
+      } else if (!dropReasoning && isReasoningEffortRejection(response.status, detail) && reasoningFields(config).reasoning_effort) {
+        // 2.4.13：端点不认 reasoning_effort（400/422，如 422 unknown variant）→ 去掉该字段重试一次。
+        dropReasoning = true
+        retried = true
       }
-      throw new Error(`LLM 请求失败（HTTP ${response.status}）：${detail.slice(0, 240)}`)
+      if (!retried) throw new Error(`LLM 请求失败（HTTP ${response.status}）：${detail.slice(0, 240)}`)
+    }
+    if (!response || !response.ok) {
+      throw new Error(`LLM 请求失败（HTTP ${response?.status ?? 0}）：${String(detail || '').slice(0, 240)}`)
     }
     const data = await response.json()
     const message = data?.choices?.[0]?.message || {}
@@ -146,9 +180,7 @@ async function chat(config, messages, { maxTokens = 4096 } = {}) {
     try {
       parsed = extractJson(message.content)
     } catch (error) {
-      if (finishReason === 'length') {
-        throw new Error(`LLM 输出被截断（finish_reason=length，max_tokens=${maxTokens}）；请重试或缩短档案。`)
-      }
+      if (finishReason === 'length') throw truncationError(maxTokens, probe)
       throw error
     }
     parsed.__reasoning = reasoningOf(message)
@@ -168,11 +200,23 @@ export function llmConfig(raw = {}) {
 
 export async function validateLLM(raw = {}) {
   const config = normaliseConfig(raw)
-  const result = await chat(config, [
+  const messages = [
     { role: 'system', content: 'You are a connectivity probe. Return JSON only.' },
     { role: 'user', content: 'Return {"ok": true, "message": "pong"}.' },
-  ], { maxTokens: 32 })
-  return { ok: result?.ok === true, model: config.model, baseUrl: config.baseUrl }
+  ]
+  // 2.4.13：探针预算 32 → 4096（thinking high/max 的 reasoning 也计入 max_tokens，32 必截断）；
+  // 若仍被截断（finish_reason=length），自动用 8192 再探一次，仍失败则给出验证专用文案。
+  const budgets = [4096, 8192]
+  for (let index = 0; index < budgets.length; index += 1) {
+    try {
+      const result = await chat(config, messages, { maxTokens: budgets[index], probe: true })
+      return { ok: result?.ok === true, model: config.model, baseUrl: config.baseUrl }
+    } catch (error) {
+      if (error?.code === 'LLM_TRUNCATED' && index < budgets.length - 1) continue
+      throw error
+    }
+  }
+  throw new Error('API 验证响应被截断；请重试或降低思考等级。')
 }
 
 export async function llmParseCharacter(raw = {}, text, fileName = '') {
@@ -187,6 +231,8 @@ export async function llmParseCharacter(raw = {}, text, fileName = '') {
   "name": "角色名",
   "title": "称号",
   "faction": "所属阵营",
+  "permission": "权限（人设卡原文）",
+  "birthday": "生日（如 07-26 / ACCOUNT_CREATED）",
   "role": "主C|副C|辅助|生存\\/治疗",
   "element": "wind|fire|ice|lightning|physical|resonance|liye|aria|特殊异化属性原文",
   "weaponType": "单刀|配枪|长剑|施术仪",
@@ -199,19 +245,20 @@ export async function llmParseCharacter(raw = {}, text, fileName = '') {
     "name":"专武名",
     "mainStat":"主属性",
     "subStat":"副属性",
+    "effect":"专武特效自然语言原文（触发条件、常驻效果、限制与每阶变化并入其中）",
     "overrides":[{"rank":1,"effect":"该覆写阶的效果","improvement":"这一阶相对上一阶的提升"}]
   },
   "gear": {"name":"套装名","twoPiece":"2件套效果","fourPiece":"4件套效果"},
   "lore": {"quote":"代表台词","narrativeSkills":["剧情技能"],"personality":"性格/行为逻辑","secrets":"秘密/关系","speechStyle":"说话风格","story":"背景故事"},
-  "energy": {"energyMax":100,"ultimateCost":100,"energyRegen":0,"energyOnHit":0},
+  "energy": {"energyMax":100},
   "warnings": ["需要人工核对的地方"]
 }
 规则：
-- 必须提取称号、阵营、性别、身高、体重、服装、年龄、发色、瞳色、角色标签、剧情人设；档案没有的字段留空。
+- 必须提取称号、阵营、权限、生日、性别、身高、体重、服装、年龄（生理/外貌/真实分别填）、发色、瞳色、角色标签、剧情人设；档案没有的字段留空。
 - 标签只取自档案原文，不要自创；保留原文标签名；原文把“终结技伤害较高”写成错别字时仍按原文含义识别。
-- 专武必须提取名称、主/副词条、覆写 1~5 阶与每阶提升；套装提取 2/4 件套；原文找不到时留空，并在 warnings 说明，不要编造。
+- 专武必须提取名称、主/副词条、专武特效自然语言原文（触发/常驻/限制并入 effect，不要拆成单独字段，也不写「初始覆写 1 阶」）与覆写 1~5 阶每阶提升；套装提取 2/4 件套；原文找不到时留空，并在 warnings 说明，不要编造。
 - 剧情叙事技能放进 lore.narrativeSkills；不要把它们混进战斗技能。
-- 能量上限、终结技消耗、恢复效率、命中额外回能写入 energy；明确无能量系统时 noEnergy=true。
+- 充能参数只填能量上限（写入 energy.energyMax）；终结技耗能写在终结技技能卡的 energyCost，恢复效率/命中额外回能不是角色全局参数，不要输出；明确无能量系统时 noEnergy=true。
 - 未识别字段用空字符串；不要输出 skills/eidolons。`,
     },
     userMessage,
@@ -224,7 +271,7 @@ export async function llmParseCharacter(raw = {}, text, fileName = '') {
 {
   "modeRoles": {"模态名": "主C|副C|辅助|生存\\/治疗"},
   "skills": [
-    {"name":"技能名","slot":"普攻|元素共鸣|终结技|二段终结技|元素绽放|强化普攻|强化共鸣|天赋|战斗固有1|战斗固有2|战斗固有3|战斗固有|剧情叙事","mode":"该技能所属模态，如风涌/风蚀/物理/雷；无则空","type":"单攻|群攻|扩散|弹射|辅助|防御|减益|治疗|护盾|召唤|追击|反击|DOT|充能|控制|领域|光环|其他","details":"保留原始效果说明，尤其是百分比、层数、持续回合、消耗","energyGain":0,"energyCost":0}
+    {"name":"技能名","slot":"普攻|元素共鸣|终结技|二段终结技|元素绽放|强化普攻|强化共鸣|天赋|权阶|剧情叙事|固有技能","mode":"该技能所属模态，如风涌/风蚀/物理/雷；无则空","type":"单攻|群攻|扩散|弹射|辅助|防御|减益|治疗|护盾|召唤|追击|反击|DOT|充能|控制|领域|光环|其他","details":"保留原始效果说明，尤其是百分比、层数、持续回合、消耗","energyGain":0,"energyCost":0}
   ],
   "eidolons": [
     {"rank":1,"name":"权阶名","effect":"该权阶的效果原文或简要效果","improvement":"这一权阶相对上一阶的主要提升"}
@@ -233,7 +280,7 @@ export async function llmParseCharacter(raw = {}, text, fileName = '') {
 }
 规则：
 - 只收录战斗技能；剧情叙事技能不要放进 skills，它们由基础档案解析器处理。
-- 战斗固有最多三个框；原文超过三个时合并或取前三个，并写入 warnings。
+- 战斗固有技能（如有）统一填 slot「固有技能」，不要编号成 战斗固有1/2/3；不要求最多三个框，也不要主动编造。剧情叙事技能不要放进 skills（由基础档案解析器写入 lore.narrativeSkills）；若确需放进 skills，只能用「剧情叙事」槽位。
 - 必须提取权阶 1~6 与每权阶提升；原文找不到时留空，并在 warnings 说明，不要编造。
 - 双模态角色必须保留两个模态的全部技能，并在每个技能 mode 写明模态（如风涌/风蚀/物理/雷）；不要把两个模态合并成一组。
 - 双模态的 modeRoles 必须按模态分别给出角色定位；同一角色两个模态可以是不同定位。
@@ -272,6 +319,8 @@ function normaliseImported(raw, fileName) {
     name: String(raw?.name || fileName || '未命名角色').trim(),
     title: String(raw?.title || ''),
     faction: String(raw?.faction || ''),
+    permission: String(raw?.permission || ''),
+    birthday: String(raw?.birthday || ''),
     role: ['主C', '副C', '辅助', '生存/治疗'].includes(raw?.role) ? raw.role : '主C',
     element: String(raw?.element || ''),
     weaponType: ['单刀', '配枪', '长剑', '施术仪'].includes(raw?.weaponType) ? raw.weaponType : '',
@@ -290,12 +339,10 @@ function normaliseImported(raw, fileName) {
     modeRoles: raw?.modeRoles && typeof raw.modeRoles === 'object'
       ? Object.fromEntries(Object.entries(raw.modeRoles).filter(([mode, role]) => mode && ['主C', '副C', '辅助', '生存/治疗'].includes(role)))
       : {},
-    energy: raw?.energy && typeof raw.energy === 'object' ? {
-      energyMax: Number(raw.energy.energyMax) || 0,
-      ultimateCost: Number(raw.energy.ultimateCost) || 0,
-      energyRegen: Number(raw.energy.energyRegen) || 0,
-      energyOnHit: Number(raw.energy.energyOnHit) || 0,
-    } : {},
+    // 2.4.11：充能参数只保留能量上限；旧 LLM 返回里的 ultimateCost/energyRegen/energyOnHit 一律忽略。
+    energy: raw?.energy && typeof raw.energy === 'object' && raw.energy.energyMax != null
+      ? { energyMax: Number(raw.energy.energyMax) || 0 }
+      : {},
     gear: raw?.gear && typeof raw.gear === 'object' ? {
       name: String(raw.gear.name || ''),
       twoPiece: String(raw.gear.twoPiece || ''),
@@ -319,6 +366,7 @@ function normaliseImported(raw, fileName) {
       name: String(weapon.name || ''),
       mainStat: String(weapon.mainStat || ''),
       subStat: String(weapon.subStat || ''),
+      effect: String(weapon.effect || weapon.description || ''),
       overrides: overrides.slice(0, 5).map((item, index) => ({
         rank: Number(item?.rank) || index + 1,
         effect: String(item?.effect || ''),
@@ -327,7 +375,12 @@ function normaliseImported(raw, fileName) {
     },
     skills: skills.slice(0, 30).map(skill => ({
       name: String(skill?.name || '未命名技能'),
-      slot: String(skill?.slot || '普攻'),
+      slot: (() => {
+        const rawSlot = String(skill?.slot || '普攻').trim()
+        if (/^剧情叙事[123]?$/.test(rawSlot)) return '剧情叙事'
+        if (/^(战斗固有[123]?|固有[123]?|固有技能[123]?)$/.test(rawSlot)) return '固有技能'
+        return rawSlot
+      })(),
       mode: String(skill?.mode || ''),
       type: String(skill?.type || '其他'),
       details: String(skill?.details || ''),
@@ -401,7 +454,7 @@ export async function llmWorkspace(raw = {}, input = {}) {
           properties: {
             name: { type: 'string' }, title: { type: 'string' }, role: { type: 'string' },
             element: { type: 'string' }, weaponType: { type: 'string' }, generation: { type: 'string' },
-            activeMode: { type: 'string' }, faction: { type: 'string' },
+            activeMode: { type: 'string' }, faction: { type: 'string' }, permission: { type: 'string' }, birthday: { type: 'string' },
             gender: { type: 'string' }, height: { type: 'string' }, weight: { type: 'string' },
             clothing: { type: 'string' }, agePhysical: { type: 'string' }, ageAppearance: { type: 'string' },
             ageReal: { type: 'string' }, hairColor: { type: 'string' }, eyeColor: { type: 'string' },
@@ -414,13 +467,13 @@ export async function llmWorkspace(raw = {}, input = {}) {
             },
             skills: {
             type: 'array',
-            description: '技能整组（替换）。slot 取 普攻/元素共鸣/终结技/二段终结技/元素绽放/强化普攻/强化共鸣/天赋/权阶；固有区用 战斗固有1~3 或 剧情叙事（除非作者明确要求，不要写固有区）',
+            description: '技能整组（替换）。slot 取 普攻/元素共鸣/终结技/二段终结技/元素绽放/强化普攻/强化共鸣/天赋/权阶/剧情叙事/固有技能；不再有 战斗固有1~3 编号，除非作者明确要求，不要主动写固有技能',
             items: {
               type: 'object',
               properties: {
                 name: { type: 'string' },
                 type: { type: 'string' },
-                slot: { type: 'string', description: '技能位；固有区必须写 战斗固有1~3 / 剧情叙事' },
+                slot: { type: 'string', description: '技能位；剧情叙事写「剧情叙事」，战斗固有写「固有技能」（无编号）' },
                 mode: { type: 'string' },
                 details: { type: 'string' },
                 energyGain: { type: 'number' },
@@ -444,11 +497,12 @@ export async function llmWorkspace(raw = {}, input = {}) {
             },
             weapon: {
               type: 'object',
-              description: '专武：{name, mainStat, subStat, overrides:[{rank:1-5, effect}]}',
+              description: '专武：{name, mainStat, subStat, effect, overrides:[{rank:1-5, effect}]}',
               properties: {
                 name: { type: 'string' },
                 mainStat: { type: 'string' },
                 subStat: { type: 'string' },
+                effect: { type: 'string', description: '专武特效自然语言（触发/常驻/限制并入，不写初始覆写 1 阶）' },
                 overrides: {
                   type: 'array',
                   items: {
@@ -527,15 +581,14 @@ ${searchBlock}
 - update_draft 的写入形状（照这个形状写，不要自创字段名）：
   · tags：字符串数组，id 必须从下面的【可用角色标签】里取；要加就整组给全（会整组替换，不是追加）。
   · eidolons：[{ "rank": 1~6, "name": "该权阶名", "effect": "该权阶效果 / 相对上一阶提升" }]，rank 必填。
-  · weapon：{ "name": "专武名", "mainStat": "主词条", "subStat": "副词条", "overrides": [{ "rank": 1~5, "effect": "该阶覆写效果" }] }。
+  · weapon：{ "name": "专武名", "mainStat": "主词条", "subStat": "副词条", "effect": "专武特效自然语言（触发/常驻/限制并入其中，不写初始覆写 1 阶）", "overrides": [{ "rank": 1~5, "effect": "该阶覆写效果" }] }。
   · skills：数组，每项 { "name", "type", "slot", "mode", "details", "energyGain", "energyCost" }。
-    slot 只能是：普攻 / 元素共鸣 / 终结技 / 二段终结技 / 元素绽放 / 强化普攻 / 强化共鸣 / 天赋 / 权阶，
-    以及固有区的 战斗固有1 / 战斗固有2 / 战斗固有3 / 剧情叙事。
+    slot 只能是：普攻 / 元素共鸣 / 终结技 / 二段终结技 / 元素绽放 / 强化普攻 / 强化共鸣 / 天赋 / 权阶 / 剧情叙事 / 固有技能。
+    「剧情叙事」是正式技能卡槽位（不计入战斗评分）；「固有技能」仅用于可选的战斗固有技能区，不再有 战斗固有1/2/3 编号，非作者明确要求不要主动添加。
   · rarity：整数星级（3/4/5/6，默认 5）。
   · gear / lore 沿用原字段名；只提交要改的字段，没提到的数组不要清空。
-- **叙事技能（slot=剧情叙事）与战斗固有技能（slot=战斗固有1~3）是独立的固定区域**：
-  它们不是普攻/元素共鸣/终结技这类正式技能位。除非作者明确要求，不要主动填写这两块；
-  作者要求时，slot 必须写成 战斗固有1 / 战斗固有2 / 战斗固有3 / 剧情叙事，否则内容会落进正式技能区。
+- **剧情叙事（slot=剧情叙事）是正式技能卡槽位**：除非作者明确要求，不要主动填写；作者要求时直接写「剧情叙事」。
+  **战斗固有技能（slot=固有技能）是可选的通用性区域**（设置里默认关闭）：除非作者明确要求，不要主动填写；作者要求时写「固有技能」，不要写 战斗固有1/2/3 编号。
 - review_draft：调用正式评审工具，返回三轴分/代际/简评/亮点/毒点/建议。只有用户明确说“评审/打分/评估/给分数/评价”时才调用；普通聊天、头脑风暴、只写设定时不要调用。
 - 不要替用户做未经确认的大改；涉及核心设定冲突时先提问。
 - 新角色必须尊重以下世界观、组织、旧角色技能和 Lore；可以借鉴结构，但不要复制旧角色的独特机制。
@@ -558,34 +611,50 @@ ${searchBlock}
 ${JSON.stringify(input.reviewContext)}
 这是用户手动评审或评审工具刚刚返回的权威分数。之后对话涉及评分时直接引用这些分数，不要自行重算或给出另一套 i+j 分数。`
     : ''
+  const payload = {
+    model: config.model,
+    temperature: 0.55,
+    // 工作区不发送 max_tokens：由模型服务端按自身上限输出，避免长草稿被写死的 8192 截断。
+    ...(finalize ? {} : { tools: activeTools, tool_choice: 'auto' }),
+    ...reasoningFields(config),
+    messages: [
+      { role: 'system', content: `${system}\n${DSML_RULE}` },
+      { role: 'system', content: draftMessage },
+      ...(reviewContext ? [{ role: 'system', content: reviewContext }] : []),
+      ...messages,
+    ],
+  }
+  const send = () => fetch(config.url, {
+    method: 'POST',
+    headers: {
+      'content-type': 'application/json',
+      authorization: `Bearer ${config.apiKey}`,
+    },
+    body: JSON.stringify(payload),
+  })
   let response
   try {
-    response = await fetch(config.url, {
-      method: 'POST',
-      headers: {
-        'content-type': 'application/json',
-        authorization: `Bearer ${config.apiKey}`,
-      },
-      body: JSON.stringify({
-        model: config.model,
-        temperature: 0.55,
-        // 工作区不发送 max_tokens：由模型服务端按自身上限输出，避免长草稿被写死的 8192 截断。
-        ...(finalize ? {} : { tools: activeTools, tool_choice: 'auto' }),
-        ...reasoningFields(config),
-        messages: [
-          { role: 'system', content: `${system}\n${DSML_RULE}` },
-          { role: 'system', content: draftMessage },
-          ...(reviewContext ? [{ role: 'system', content: reviewContext }] : []),
-          ...messages,
-        ],
-      }),
-    })
+    response = await send()
   } catch (error) {
     throw new Error(`LLM 请求失败：${error.message}`)
   }
   if (!response.ok) {
-    const detail = await response.text().catch(() => '')
-    throw new Error(`LLM 请求失败（HTTP ${response.status}）：${detail.slice(0, 300)}`)
+    let detail = await response.text().catch(() => '')
+    // 2.4.13：兼容端点不认 reasoning_effort（400/422）→ 去掉该字段重试一次。
+    if (isReasoningEffortRejection(response.status, detail) && payload.reasoning_effort) {
+      delete payload.reasoning_effort
+      try {
+        response = await send()
+      } catch (error) {
+        throw new Error(`LLM 请求失败：${error.message}`)
+      }
+      if (!response.ok) {
+        detail = await response.text().catch(() => '')
+        throw new Error(`LLM 请求失败（HTTP ${response.status}）：${detail.slice(0, 300)}`)
+      }
+    } else {
+      throw new Error(`LLM 请求失败（HTTP ${response.status}）：${detail.slice(0, 300)}`)
+    }
   }
   const data = await response.json()
   const usage = data?.usage || {}

@@ -1,0 +1,7 @@
+{
+  "name": "dcch-verify-custom-layout-ui",
+  "private": true,
+  "version": "1.0.0",
+  "description": "2.4.14 草稿区默认中置 + 生成评审 FLIP/WAAPI 两栏动画 DOM 验收（Electron 真窗口；不真调 LLM API）",
+  "main": "main.cjs"
+}

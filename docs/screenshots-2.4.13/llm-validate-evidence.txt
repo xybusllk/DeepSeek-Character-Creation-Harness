@@ -1,0 +1,18 @@
+﻿PASS 映射：off→none；low/high/max 原样；none 视为 off 别名；未知值不裸发
+PASS 截图 422 复现：mock 收到 off 即 422；修复后 off 映射 none 验证通过
+PASS validateLLM：off/low/high/max × deepseek-flash/v4-pro 全部通过且映射正确；max_tokens=4096
+PASS validateLLM：deepseek-chat 不发送 reasoning_effort
+PASS validateLLM：finish_reason=length 时 4096→8192 重试成功
+PASS validateLLM：两次都截断 → 报「API 验证响应被截断」，不再说缩短档案
+PASS 普通 chat 截断：仍严格 JSON 校验/4096 预算，文案不再说缩短档案
+PASS 422 不认 reasoning_effort：自动去掉字段重试一次后验证成功
+PASS 400 不认 reasoning_effort：同样降级重试一次
+PASS response_format 与 reasoning_effort 两次 fallback 叠加：最多 3 次请求后成功
+PASS HTTP 错误透传：保留 HTTP 状态与 detail；非 reasoning 错误不重试
+PASS validateLLM 返回 ok=false 当探针 JSON 不含 ok:true
+PASS llmWorkspace：off→none；不认 reasoning_effort 时去字段重试成功
+PASS llmWorkspaceStream：off→none；不认 reasoning_effort 时去字段重试成功（SSE）
+PASS POST /api/llm/plain：off→none、high→high、deepseek-chat 无字段（真实 DCCH 路由 + mock 提供商）
+
+LLM 验证/思考等级回归：15/15 通过
+

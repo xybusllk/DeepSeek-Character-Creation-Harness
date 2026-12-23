@@ -25,7 +25,7 @@
         <label class="field"><span>兼容接口 Base URL</span><input id="llm-base" placeholder="https://api.deepseek.com/v1"></label>
         <label class="field"><span>模型</span><select id="llm-model">
           <option value="deepseek-chat">DeepSeek-Chat</option>
-          <option value="deepseek-flash">DeepSeek V4.1 Flash 1017</option>
+          <option value="deepseek-flash">DeepSeek V4.1 Flash 1214</option>
           <option value="deepseek-v4-pro">DeepSeek V4 Pro</option>
         </select></label>
         <label class="field"><span>运行模式</span><select id="mode-select-settings" title="快速模式为本地筛选；兼容模式需要已验证 API Key">
@@ -46,6 +46,7 @@
           <div class="effort-ticks"><span>Off</span><span>Low</span><span>High</span><span>Max</span></div>
         </div>
         <label class="check span-2"><input id="llm-websearch" type="checkbox"> 联网搜索 <span class="muted">优先使用模型自带搜索；不支持时用 Bing 兜底</span></label>
+        <label class="check span-2"><input id="workspace-inherent-enabled" type="checkbox"> 启用战斗固有技能（通用性选项） <span class="muted">默认关闭：战斗固有并入天赋、剧情叙事用技能卡「剧情叙事」；开启后草稿区出现 1 张槽位固定「固有技能」的卡</span></label>
         <div class="field settings-actions">
           <span>&nbsp;</span>
           <div class="row">
@@ -108,7 +109,7 @@
           <h1>从角色建立到角色对话</h1>
           <p>本地评估、LLM 共创、工作区文件工具、世界观选择、角色卡与沉浸式对话。</p>
           <div class="home-version-row">
-            <span class="version-pill">Harness <strong id="home-app-version">2.4.9</strong></span>
+            <span class="version-pill">Release <strong id="home-app-version">1.0.0</strong></span>
             <span class="version-note">版本号按数字分段递增，不强制 1.9.9 → 2.0</span>
           </div>
           <div class="home-actions">
@@ -176,7 +177,7 @@
           </label>
           <input id="character-search" class="search" placeholder="输入角色名过滤…">
         </div>
-        <div id="character-detail" class="empty">选择角色后显示评分、代际、技能简评与充能。</div>
+            <div id="character-detail" class="empty">选择角色后显示评分、代际、技能原文（原稿）与充能。</div>
         <p id="coverage-hint" class="hint">角色覆盖自检：加载中…</p>
         <div class="actions export-actions">
           <button id="export-character" class="btn ghost" type="button" disabled>导出 Markdown</button>
@@ -279,6 +280,8 @@
               <label class="field"><span>发色</span><input id="custom-hair" placeholder="例如：银白"></label>
               <label class="field"><span>瞳色</span><input id="custom-eyes" placeholder="例如：琥珀金"></label>
               <label class="field span-2"><span>服装</span><input id="custom-clothing" placeholder="例如：CCRF 制式长风衣、黑色战术靴"></label>
+              <label class="field"><span>生日</span><input id="custom-birthday" placeholder="例如：07-26 / ACCOUNT_CREATED"></label>
+              <label class="field span-2"><span>权限</span><input id="custom-permission" placeholder="例如：CCRF·SITE14（临时）、暴风眼·创始联合会"></label>
             </div>
 
             <div class="section-label">剧情人设</div>
@@ -300,22 +303,25 @@
             <div class="section-label">常规技能 <span class="muted">回能 / 耗能写在技能卡内</span></div>
             <div id="skills" class="skill-list"></div>
 
-            <div class="section-label">剧情叙事技能 / 战斗固有技能
-              <span class="muted">技能位置可选「剧情叙事」或「战斗固有」；剧情叙事不计入战斗评分</span>
-              <button id="add-inherent-skill" class="btn ghost small inline-add" type="button">＋ 添加</button>
+            <div id="inherent-section" class="hidden">
+              <div class="section-label">战斗固有技能（通用性选项）
+                <span class="muted">槽位固定「固有技能」，不再编号；剧情叙事请用常规技能卡「剧情叙事」槽位</span>
+                <button id="add-inherent-skill" class="btn ghost small inline-add" type="button">＋ 添加</button>
+              </div>
+              <div id="inherents" class="skill-list"></div>
             </div>
-            <div id="inherents" class="skill-list"></div>
 
             <div class="section-label">权阶 <span class="muted">1~6 权，逐阶效果 / 提升</span></div>
             <div id="eidolons" class="growth-editor"></div>
 
-            <div class="section-label">专武 <span class="muted">名称、主副词条、覆写 1~5 阶</span></div>
+            <div class="section-label">专武 <span class="muted">名称、主副属性、特效（自然语言）与覆写 1~5 阶</span></div>
             <div class="weapon-editor">
               <div class="grid-3">
                 <label class="field"><span>专武名称</span><input id="weapon-name" placeholder="例如：长夏余生"></label>
                 <label class="field"><span>主属性</span><input id="weapon-main" placeholder="例如：能量恢复效率 15%"></label>
                 <label class="field"><span>副属性</span><input id="weapon-sub" placeholder="例如：攻击力 +520"></label>
               </div>
+              <label class="field"><span>专武特效（自然语言）</span><textarea id="weapon-effect" class="auto-grow" rows="3" placeholder="填写完整自然语言特效：触发条件、常驻效果、限制与每阶变化（无需单列触发 / 常驻 / 限制 / 初始覆写）"></textarea></label>
               <div id="weapon-overrides" class="growth-editor"></div>
             </div>
 
@@ -330,11 +336,9 @@
             <div class="energy-row">
               <label class="check"><input id="no-energy" type="checkbox"> 无能量系统</label>
               <label class="field"><span>能量上限</span><input id="energy-max" type="number" value="100" min="0"></label>
-              <label class="field"><span>终结技消耗</span><input id="energy-cost" type="number" value="100" min="0"></label>
-              <label class="field"><span>能量恢复效率 %</span><input id="energy-regen" type="number" value="0" min="0" step="1"></label>
-              <label class="field"><span>命中额外回能</span><input id="energy-onhit" type="number" value="0" min="0" step="0.1"></label>
             </div>
-            <p class="hint">每个技能的实际回能填在对应技能卡；模型按各动作回能估算循环，不再用全局平均。勾选“无能量系统”后，能量字段清零并禁用。</p>
+            <p class="hint" id="energy-hint" role="status" aria-live="polite"></p>
+            <p class="hint">充能参数只保留「无能量系统」+「能量上限」：终结技耗能写在终结技技能卡的「耗能」里，每个技能的回能写在对应技能卡；能量上限在未手改时自动跟随终结技耗能（多个终结技取最大），手改低于耗能会被拒绝，手改更高可保留（可溢出/储存多个终结技）且不回写技能卡。勾选“无能量系统”后能量上限清零并禁用。</p>
             <p class="hint">设计代际用于设计对照：只有同定位、同 i+j、同星级之间比较代际才有意义；跨条件不比较。</p>
 
             <div class="actions">
@@ -345,6 +349,7 @@
               <button id="save-world-character" class="btn ghost" type="button" disabled>加入当前世界观角色库</button>
               <button id="reset-custom" class="btn ghost" type="button">清空草稿</button>
             </div>
+            <p class="hint" id="evaluate-custom-status" role="status" aria-live="polite"></p>
             <p class="hint" id="export-custom-status"></p>
             <p class="hint" id="export-profile-status"></p>
             <p class="hint" id="export-skills-status"></p>
@@ -390,7 +395,8 @@
             <p id="card-status" class="hint"></p>
           </div>
 
-          <div id="custom-result-card" class="card result-card">
+          <!-- 2.4.13：无评审结果时整卡隐藏（由 updateCustomResultVisibility 控制），有结果后才显示。 -->
+          <div id="custom-result-card" class="card result-card hidden">
             <div id="custom-result-head" class="result-head hidden">
               <div>
                 <h3>评审结果</h3>
@@ -400,7 +406,7 @@
                 <select id="custom-build-select"></select>
               </label>
             </div>
-            <div id="custom-result" class="empty">填写技能后，这里会显示技能简评、三轴分、团队依赖、参考等级与建议代际。</div>
+            <div id="custom-result"></div>
           </div>
         </div>
       </section>
@@ -587,7 +593,7 @@
           <h2>版本记录</h2>
         </div>
         <div class="changelog-actions">
-          <span id="changelog-version" class="version-pill">1.8.4</span>
+          <span id="changelog-version" class="version-pill">Release 1.0.0</span>
           <button id="changelog-close" class="btn ghost small" type="button">关闭</button>
         </div>
       </div>
@@ -613,6 +619,7 @@
 
   <script src="changelog.js"></script>
   <script src="dsml-classic.js"></script>
+  <script src="/charge-link.js"></script>
   <script src="/app.js"></script>
 </body>
 </html>

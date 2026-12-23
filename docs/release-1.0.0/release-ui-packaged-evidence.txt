@@ -1,0 +1,58 @@
+﻿
+electron.exe : (electron) 'console-message' arguments are deprecated and will be removed. Please use Event<WebContentsC
+onsoleMessageEventParams> object instead.
+所在位置 行:1 字符: 2108
++ ... d-dom.log'; & $electron '<repo>\DCCH\dsh-balance-cl ...
++                 ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+    + CategoryInfo          : NotSpecified: ((electron) 'con...object instead.:String) [], RemoteException
+    + FullyQualifiedErrorId : NativeCommandError
+ 
+PASS 查询页：18 人年龄三项 + 年龄备注原文 + 无独立「年龄」行（正/待补/备注全对） :: 18/18 
+PASS 查询页：18 人「性格 / 行为逻辑」合并含 traits+behavior，无「性格关键词」「场外技能」独立行 :: 18/18 
+PASS 查询页：13 实装专武=名称+主副+特效（无 触发/常驻/限制/初始覆写/实现注记 行；覆写折叠默认收起）、场外并入剧情、技能原文原稿仍在；5 未实装原稿未动 :: 18/18 
+PASS 查询页：星见爱乃旧 inherent1/2 槽位显示「固有技能」（2 条），不露 inherent/战斗固有/编号 :: ["普攻","元素共鸣","天赋","终结技","元素绽放","元素绽放","固有技能","固有技能"]
+PASS 查询页：爱乃场外技能 fs-sugar-supply-party 并入「剧情技能」显示 :: 温柔的叛逆者、fs-sugar-supply-party
+shot 01-query-age-persona-merged.png
+shot 02-query-weapon-effect.png
+PASS 固有技能默认关：复选框未勾选、整区隐藏、0 张卡、无「战斗固有」文字、默认 3 张常规卡 :: {"cb":false,"hidden":true,"rows":0,"skillRows":3}
+PASS 默认关闭时草稿仍单栏中置（中心误差 ≤2px） :: {"diff":0.000030517578125,"splitWidth":1328.024169921875,"draftWidth":787.1975708007812,"hasResult":false}
+shot 05-inherent-off-default.png
+PASS 工作区读取：permission / birthday / age 三项 / weapon.effect / 性格 均进入 draft :: {"permission":"测试权限 · CCRF SITE14","birthday":"12-24","weaponEffect":"装备者释放终结技后，全队伤害 +20%，持续 2 回合；仅长"}
+PASS 导出角色档案：含 权限/生日/专武特效/性格合并/剧情技能 行 :: # Release字段测试 · 角色档案
+
+> 导出时间：2026/12/24 06:05:43  
+
+## 基础档案
+
+| 项目 | 内容 |
+| --- |
+shot 03-custom-fields-permission-birthday.png
+shot 04-custom-weapon-effect.png
+PASS 字段 roundtrip：readCustomForm → applyImport → 再读回 permission/birthday/age/武器特效/性格 完全一致 :: {"p":"测试权限 · CCRF SITE14","b":"12-24","w":"装备者释放终结技后，全队伤害 +20%，持续 2"}
+PASS 导入守约人：权限/生日/年龄三项/性格合并/专武特效/剧情技能 全部带入草稿；剧情叙事「断线」为正式技能卡 剧情叙事 槽位（不在固有区） :: {"p":"CCRF·SITE14（临时）、暴风眼·创始联合会","b":"ACCOUNT_CREATED","ages":["20（男）/ 16（女）","","未知"],"we":"装备者（仅单刀类）释放**终结技**后：","slots":["普攻","元素共鸣","天赋","终结技","强化共鸣","剧情叙事"]}
+PASS 导入守约人 DOM：输入框填入 权限/生日/三项年龄/专武特效/合并性格/剧情技能 :: {"p":"CCRF·SITE14（临时）、暴风眼·创始联合会","b":"ACCOUNT_CREATED","w":"装备者（仅单刀类）释放**终结技**后：**暴击"}
+PASS 开启固有技能：区块可见、默认恰好 1 张、槽位=固有技能且不可改（disabled）、无编号/战斗固有文字、localStorage=1 :: {"rows":1,"slots":["固有技能"],"disabled":[true],"stored":"1"}
+PASS 开启后草稿仍中置（中心误差 ≤2px） :: {"diff":0.000030517578125,"splitWidth":1328.024169921875,"draftWidth":787.1975708007812,"hasResult":false}
+shot 06-inherent-on-one-card.png
+PASS 「＋ 添加」再加 1 张：2 张卡全部槽位=固有技能（disabled）、仍无 1/2/3 编号 :: ["固有技能","固有技能"]
+PASS 开启状态下清空草稿：重来仍默认 1 张空固有技能卡（不累加） :: {"rows":1,"slots":["固有技能"]}
+PASS 开启时导入爱乃（旧 inherent1/2）：固有区 2 张均固定 固有技能（disabled）、无编号；旧技能名保留 :: {"rows":2,"names":["温柔的叛逆者","未竟的追光者"],"slots":["固有技能","固有技能"]}
+PASS 导入爱乃：旧固有不再进正式技能区（常规区无 固有技能）；爱乃场外技能并入剧情技能输入 :: {"skillSlots":["普攻","元素共鸣","天赋","终结技","元素绽放","元素绽放","剧情叙事"],"narrative":"温柔的叛逆者、fs-sugar-supply-party"}
+PASS 导入爱乃字段：权限(1-0-0…)/生日 01-13/年龄 19·待补·19/专武特效原文 进入输入框 :: {"perm":"1-0-0（原稿小传的「3 级权限」按结构化字段取 1-0-0）","birth":"01-13","ages":["19","","19"]}
+PASS 爱乃导出档案：技能组含「固有技能」，无 战斗固有1/2/3 / inherent :: md
+shot 07-import-aino-enabled-inherent.png
+PASS 关闭开关：区块隐藏；draft/导出不含固有技能（无战斗固有）；DOM 保留 2 张以便重新开启恢复 :: {"rows":2,"draftSlots":["普攻","元素共鸣","天赋","终结技","元素绽放","元素绽放","剧情叙事"],"stored":"0"}
+PASS 重新开启：原 2 张固有技能卡恢复显示并重新计入 draft（不丢） :: {"rows":2,"names":["温柔的叛逆者","未竟的追光者"]}
+PASS 关闭开关时导入爱乃（旧 inherent）：不丢——2 条以「固有技能」正式卡保留在常规技能区（无编号），固有区保持隐藏 :: {"rows":0,"skillSlots":["普攻","元素共鸣","天赋","终结技","元素绽放","元素绽放","剧情叙事","固有技能","固有技能"]}
+PASS 2.4.14 回归：新增字段/固有区不破坏——重置仍中置，生成成功后 2 次 WAAPI 动画 + 两栏（草稿左、评审右、无 inline 残留） :: {"resetDiff":0.000030517578125,"animSeen":true,"animEnded":true,"calls":2,"left":512,"right":1299,"cardLeft":1315,"inline":"","opacity":"1","cardInline":"","len":1161,"status":""}
+shot 08-result-two-col.png
+PASS 重载页面（localStorage=1）：开关保持开启、区块可见、默认 1 张 固有技能 卡（无编号） :: {"cb":true,"rows":1,"slots":["固有技能"]}
+PASS 重载页面（关闭）：默认关闭 → 区块隐藏、0 张固有卡 :: {"cb":false,"rows":0,"hidden":true}
+PASS 首页版本：pill 显示 Release 1.0.0 / 1.0.0；changelog appVersion=1.0.0、releaseName=Release 1.0.0、updatedAt=2026-12-24 :: {"pill":"Release 1.0.0","appVersion":"1.0.0","updatedAt":"2026-12-24"}
+PASS 更新日志数据：首条=Release 1.0.0（2026-12-24，非 earlyTest）；旧条目全部标 earlyTest（50 条）；页面不出现 旧内部号 :: {"total":51,"early":50,"first":"Release 1.0.0","has2415":false}
+PASS 更新日志 UI：弹窗版本 Release 1.0.0；首条 Release 1.0.0 + 2026-12-24；旧条目带「早期测试版本号」徽标+分组标题；不含 旧内部号 :: {"pill":"Release 1.0.0","first":"Release 1.0.0","badges":50,"old2414":true}
+capturePage failed (UnknownVizError), CDP fallback for 09-changelog-release-1.0.0.png
+shot 09-changelog-release-1.0.0.png
+PASS 全程无 console error / 页面 error（含 18 人切换、导入、固有开关、重载、评估动画） :: {"console":[],"page":[]}
+
+=== Release 1.0.0 DOM 验收：30/30 通过，失败 0 ===

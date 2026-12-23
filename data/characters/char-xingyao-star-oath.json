@@ -94,7 +94,7 @@
       ],
       "hits": [
         {
-          "multiplier": 0.05,
+          "multiplier": 0.16,
           "target": "all",
           "element": "physical"
         }
@@ -156,7 +156,7 @@
       "cost": {
         "energy": 0,
         "stack": "starMem",
-        "stackAmount": 10
+        "stackAmount": 12
       },
       "gain": {
         "resonanceIndex": 0,
@@ -197,7 +197,7 @@
       },
       "hits": [
         {
-          "multiplier": 0.2,
+          "multiplier": 0.45,
           "target": "all",
           "element": "physical"
         }

@@ -26,7 +26,7 @@ export const SKILL_TYPES = [
 ]
 export const SKILL_SLOTS = [
   '普攻', '元素共鸣', '终结技', '二段终结技', '元素绽放',
-  '强化普攻', '强化共鸣', '天赋', '战斗固有', '战斗固有1', '战斗固有2', '战斗固有3',
+  '强化普攻', '强化共鸣', '天赋', '固有技能',
   '剧情叙事', '权阶',
 ]
 
@@ -84,6 +84,8 @@ function skillSlotWeight(slot) {
     强化普攻: 1.0,
     强化共鸣: 0.95,
     天赋: 0.55,
+    固有技能: 0.5,
+    // 旧数据兼容（不改 data）：旧 inherent1..3 权重仍按 0.5；UI 一律显示「固有技能」。
     战斗固有: 0.5,
     战斗固有1: 0.5,
     战斗固有2: 0.5,
@@ -129,6 +131,8 @@ function normalizeGrowth(input = {}) {
       name: String(rawWeapon.name || ''),
       mainStat: String(rawWeapon.mainStat || ''),
       subStat: String(rawWeapon.subStat || ''),
+      // Release 1.0.0：专武特效（自然语言；主副属性 + 特效，不再拆触发/常驻/限制）。
+      effect: String(rawWeapon.effect || rawWeapon.description || ''),
       overrides,
     },
   }
@@ -148,12 +152,14 @@ function growthForOutput(growth) {
       summary: item.effect || item.improvement || '无说明',
       enabled: true,
     })),
-    weapon: growth.weapon.name || growth.weapon.overrides.length
+    weapon: growth.weapon.name || growth.weapon.overrides.length || growth.weapon.effect
       ? {
         name: growth.weapon.name || '未命名专武',
         rank: growth.weapon.overrides.length,
         mainStat: growth.weapon.mainStat || '未填写',
         subStat: growth.weapon.subStat || '未填写',
+        description: growth.weapon.effect || '',
+        effect: growth.weapon.effect || '',
         tiers: growth.weapon.overrides.map(item => ({
           rank: item.rank,
           summary: item.effect || item.improvement || '无说明',
@@ -174,12 +180,20 @@ function chargeFrom(input, skills) {
   const allText = skills.map(s => `${s.name || ''} ${s.details || ''}`).join(' ')
   const noEnergy = Boolean(input.noEnergy)
     || /无能量系统|没有能量系统|不消耗能量|无充能|没有充能/.test(allText)
-  const ultimate = (skills || []).find(s => s.slot === '终结技' || s.slot === '二段终结技')
-  const cost = n(ultimate?.energyCost)
-    || n(energy.ultimateCost)
-    || energyCostFromText(ultimate?.details)
-    || 100
-  const energyMax = noEnergy ? 0 : (n(energy.energyMax) || cost + 20)
+  // 2.4.11：充能参数只留「无能量系统 + 能量上限」。
+  // 终结技耗能只来自终结技/二段终结技技能卡（energyCost，缺省时从技能描述兜底），
+  // 多个终结技行取最大耗能；不再读取已删除的 energy.ultimateCost / energyRegen / energyOnHit。
+  const ultimateCosts = (skills || [])
+    .filter(skill => /终结技/.test(String(skill.slot || '')))
+    .map(skill => {
+      const explicit = n(skill.energyCost)
+      return explicit > 0 ? explicit : energyCostFromText(skill.details)
+    })
+    .filter(cost => cost > 0)
+  const cost = noEnergy ? 0 : (ultimateCosts.length ? Math.max(...ultimateCosts) : 0)
+  // 不变量：能量上限 ≥ 所有终结技耗能最大值；未给上限时用默认 100（有耗能则至少等于耗能）。
+  const rawMax = n(energy.energyMax)
+  const energyMax = noEnergy ? 0 : Math.max(cost, rawMax > 0 ? rawMax : 100)
   const skillGains = skills.map(skill => ({
     name: skill.name || '未命名技能',
     slot: skill.slot || '其他',
@@ -190,28 +204,29 @@ function chargeFrom(input, skills) {
     .map(skill => skill.gain)
     .filter(gain => gain > 0)
   const avgGain = gains.length ? gains.reduce((a, b) => a + b, 0) / gains.length : 15
-  const regen = n(energy.energyRegen) / 100
-  const onHit = n(energy.energyOnHit)
-  const effectiveGain = avgGain * (1 + regen) + onHit * 0.5
-  const actionsPerUltimate = noEnergy ? null : Math.max(1, cost / Math.max(1, effectiveGain))
+  // 有效回能 = 技能卡平均回能（不再乘全局恢复效率 / 加命中额外回能）。
+  const effectiveGain = avgGain
+  const actionsPerUltimate = (!noEnergy && cost > 0) ? Math.max(1, cost / Math.max(1, effectiveGain)) : null
   const targetActions = ['主C', '副C'].includes(input.role) ? 3 : 2
+  const score = (noEnergy || actionsPerUltimate == null)
+    ? null
+    : Math.round(clamp(100 * targetActions / actionsPerUltimate, 0, 120) * 10) / 10
   return {
     energyMax,
-    ultimateCost: noEnergy ? 0 : cost,
+    ultimateCost: cost,
     noEnergy,
     skillGains,
     avgGainPerAction: avgGain,
-    energyRegen: Math.round(regen * 1000) / 1000,
-    energyOnHit: onHit,
-    effectiveGainPerAction: Math.round(effectiveGain * 100) / 100,
     actionsPerUltimate: actionsPerUltimate == null ? null : Math.round(actionsPerUltimate * 100) / 100,
     targetActions,
-    score: noEnergy ? null : Math.round(clamp(100 * targetActions / actionsPerUltimate, 0, 120) * 10) / 10,
+    score,
     label: noEnergy
       ? '无能量系统'
-      : actionsPerUltimate <= targetActions
-        ? '充能达标'
-        : `需 ${Math.round(actionsPerUltimate * 10) / 10} 动/大`,
+      : cost <= 0
+        ? '待填终结技耗能'
+        : actionsPerUltimate <= targetActions
+          ? '充能达标'
+          : `需 ${Math.round(actionsPerUltimate * 10) / 10} 动/大`,
   }
 }
 
