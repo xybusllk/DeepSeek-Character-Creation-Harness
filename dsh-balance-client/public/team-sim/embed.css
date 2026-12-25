@@ -1,0 +1,144 @@
+/* task-68 · DCCH 嵌入层样式（只作用于 iframe 嵌入模式 html.embedded；不改原型 style.css / app.js）
+   目的：让队伍模拟战在 DCCH「队伍模拟战」tab 的窄屏 iframe 里可读、可点、可滚动。
+   - 桌面 / 1024 宽：沿用原型自身布局，本文件只在 iframe 视口 <= 920px 时生效。
+   - 手机（DCCH 底部导航断点 <= 640，iframe 全宽）：把原型的桌面两栏布局改为单列堆叠。
+   - 纯 CSS；不改任何逻辑 / DOM / 资源；不覆盖原型 embedded 的 .topbar 隐藏 / .embedded-note 规则。 */
+
+/* iframe 视口 <= 920px：原型的 1fr + 440px 双栏 / 4 人一排会挤到不可用，改为单列堆叠。 */
+@media (max-width: 920px) {
+  html.embedded .app { padding: 6px 8px 14px; gap: 8px; }
+  html.embedded .embedded-note { margin: 0 0 6px; padding: 4px 8px; gap: 4px 6px; border-radius: 8px; font-size: 10px; line-height: 1.45; }
+  html.embedded .embedded-note strong { font-size: 10.5px; }
+  html.embedded .embedded-note span { font-size: 9.5px; }
+
+  /* 页头 / 步骤 */
+  html.embedded .view { gap: 8px; }
+  html.embedded .page-head { flex-direction: column; align-items: flex-start; gap: 5px; padding: 2px 2px 0; }
+  html.embedded .page-head h1 { font-size: 19px; }
+  html.embedded .page-head .sub { font-size: 10.5px; line-height: 1.5; }
+  html.embedded .steps { flex-wrap: wrap; gap: 3px 4px; white-space: normal; }
+  html.embedded .step { font-size: 10px; padding: 3px 6px; }
+
+  /* 配置页：单列堆叠 */
+  html.embedded .setup-grid { grid-template-columns: minmax(0, 1fr); gap: 8px; }
+  html.embedded .setup-side { gap: 8px; }
+  html.embedded .panel { border-radius: 12px; }
+  html.embedded .roster-panel { padding: 9px 9px 6px; }
+  html.embedded .panel-head { flex-wrap: wrap; align-items: flex-start; gap: 5px 8px; margin-bottom: 6px; }
+  html.embedded .panel-head h2 { font-size: 14px; }
+  html.embedded .filter-row { justify-content: flex-start; gap: 4px; }
+  html.embedded .filter-btn { font-size: 10px; padding: 3px 8px; }
+  html.embedded .roster-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 6px; }
+  html.embedded .roster-card { gap: 6px; padding: 6px 6px; align-items: flex-start; }
+  html.embedded .roster-avatar { width: 34px; height: 42px; }
+  html.embedded .roster-name { font-size: 11.5px; white-space: normal; overflow: visible; text-overflow: clip; line-height: 1.25; }
+  html.embedded .roster-meta { font-size: 9.5px; white-space: normal; overflow: visible; text-overflow: clip; line-height: 1.35; }
+  html.embedded .roster-pick { width: 17px; height: 17px; font-size: 10px; margin-top: 1px; }
+  html.embedded .panel-foot.hint { font-size: 10px; line-height: 1.55; }
+
+  html.embedded .team-panel, html.embedded .settings-panel { padding: 9px 9px 8px; }
+  html.embedded .team-slot { min-height: 50px; padding: 4px 6px; gap: 6px; }
+  html.embedded .team-mode { max-width: 92px; font-size: 9.5px; }
+  html.embedded .team-actions { flex-wrap: wrap; }
+  html.embedded .setting-label { width: 48px; font-size: 11px; }
+  html.embedded .setting-row { gap: 4px 6px; margin-bottom: 6px; }
+  html.embedded .settings-panel .seg button { padding: 3px 7px; font-size: 10.5px; }
+  html.embedded .setting-notes { font-size: 10px; line-height: 1.65; padding-left: 14px; }
+
+  /* 战场：控制条 / 木桩 / 队伍 / 行动区 单列 */
+  html.embedded .control-bar { gap: 6px 10px; padding: 6px 8px; border-radius: 10px; }
+  html.embedded .ctl-group { gap: 5px; flex-wrap: wrap; }
+  html.embedded .ctl-label { font-size: 11px; }
+  html.embedded .control-bar .grow { display: none; }
+  html.embedded .ctl-actions { margin-left: auto; }
+  html.embedded .control-bar .btn { padding: 5px 9px; font-size: 11px; }
+  html.embedded .seg button { padding: 3px 7px; font-size: 11px; }
+
+  html.embedded .battlefield { min-height: 0; padding: 8px 8px 6px; border-radius: 12px; }
+  html.embedded .battle-head { flex-wrap: wrap; gap: 4px 8px; padding: 0 2px; }
+  html.embedded .battle-head h1 { font-size: 16px; }
+  html.embedded .battle-head .sub { font-size: 10px; line-height: 1.45; }
+  html.embedded .target-readout { font-size: 10.5px; padding: 3px 8px; }
+  html.embedded .targets { flex-wrap: wrap; justify-content: center; gap: 6px; padding: 8px 0 4px; }
+  html.embedded .dummy { flex: 0 0 calc(33.333% - 4px); min-width: 0; max-width: none; padding: 20px 4px 5px; border-radius: 12px; }
+  html.embedded .dummy-no { top: 5px; left: 6px; font-size: 9px; }
+  html.embedded .dummy-tag { top: 4px; right: 5px; font-size: 8.5px; padding: 1px 5px; }
+  html.embedded .robot { width: 66%; max-width: 128px; max-height: 132px; margin-top: 2px; }
+  html.embedded .dummy-caption { font-size: 9px; padding-top: 1px; text-align: center; line-height: 1.35; }
+  html.embedded .battle-foot { flex-wrap: wrap; gap: 4px 8px; padding: 2px; }
+  html.embedded .battle-foot .hint { font-size: 9.5px; }
+  html.embedded .range-hint { max-width: 100%; white-space: normal; font-size: 9.5px; line-height: 1.4; }
+
+  html.embedded .dock { grid-template-columns: minmax(0, 1fr); gap: 6px; }
+  html.embedded .team-row { flex-wrap: wrap; gap: 6px; }
+  html.embedded .team-row .member { flex: 1 1 calc(50% - 3px); max-width: none; }
+  html.embedded .member { padding: 5px 6px 4px; gap: 3px; border-radius: 11px; }
+  html.embedded .member-head { gap: 4px; }
+  html.embedded .slot-badge { width: 17px; height: 17px; font-size: 10px; }
+  html.embedded .member-name { font-size: 11.5px; }
+  html.embedded .member-body { gap: 4px; min-height: 58px; }
+  html.embedded .portrait { width: 46px; height: 56px; border-radius: 8px; }
+  html.embedded .portrait-mark { font-size: 13px; }
+  html.embedded .portrait-label { display: none; }
+  html.embedded .ult-btn { width: 62px; height: 62px; }
+  html.embedded .ult-btn .ult-main { font-size: 10px; max-width: 56px; }
+  html.embedded .ult-btn .ult-sub { font-size: 8px; max-width: 56px; }
+  html.embedded .member-foot { font-size: 9px; min-height: 16px; }
+  html.embedded .energy-row { font-size: 8.5px; gap: 3px; }
+  html.embedded .buff-chip { font-size: 8px; line-height: 13px; padding: 0 4px; }
+  html.embedded .action-area { padding: 6px 8px; gap: 4px; border-radius: 11px; }
+  html.embedded .action-buttons { gap: 16px; }
+  html.embedded .action-btn { width: 76px; height: 76px; }
+  html.embedded .action-btn .action-glyph { font-size: 16px; }
+  html.embedded .action-btn .action-main { font-size: 12px; }
+  html.embedded .action-btn .action-sub { font-size: 8px; max-width: 64px; }
+  html.embedded .resonance { gap: 4px 7px; font-size: 10px; }
+  html.embedded .res-rule { display: none; }
+  html.embedded .confirm-btn { font-size: 10.5px; padding: 5px 8px; }
+  html.embedded .ult-exec-hint { font-size: 9.5px; }
+
+  html.embedded .timeline-wrap { padding: 6px 8px 6px; border-radius: 11px; }
+  html.embedded .timeline-head { flex-wrap: wrap; gap: 3px 8px; margin-bottom: 4px; }
+  html.embedded .tl-title { font-size: 11px; }
+  html.embedded .tl-current { font-size: 10.5px; }
+  html.embedded .timeline { gap: 5px; }
+  html.embedded .tl-card { flex: 1 0 120px; min-width: 104px; padding: 3px 6px; min-height: 34px; }
+  html.embedded .tl-name { font-size: 10.5px; max-width: 82px; }
+
+  html.embedded .logbar { flex-wrap: wrap; gap: 3px 7px; padding: 0 2px; }
+  html.embedded .log-chips { flex: 1 1 100%; overflow-x: auto; padding-bottom: 3px; }
+  html.embedded .log-chip { font-size: 10px; padding: 1px 7px; }
+  html.embedded .footnote { font-size: 9.5px; line-height: 1.55; padding: 0 2px; gap: 4px 10px; }
+  html.embedded .toast { bottom: 12px; font-size: 11.5px; max-width: 92%; padding: 7px 11px; }
+  html.embedded .cast-banner { top: 8px; font-size: 11.5px; padding: 6px 10px; }
+
+  /* 结算弹窗 */
+  html.embedded .modal-backdrop { padding: 8px; }
+  html.embedded .modal-card { padding: 12px 11px 10px; border-radius: 14px; max-height: 94%; }
+  html.embedded .modal-head { gap: 8px; margin-bottom: 8px; }
+  html.embedded .modal-head h2 { font-size: 18px; }
+  html.embedded .modal-head .hint { font-size: 10px; line-height: 1.5; }
+  html.embedded .modal-close { width: 28px; height: 28px; font-size: 16px; }
+  html.embedded .result-summary { grid-template-columns: 1fr 1fr; gap: 6px; margin: 8px 0 9px; }
+  html.embedded .summary-card { padding: 7px 9px; border-radius: 10px; }
+  html.embedded .summary-card .lbl { font-size: 10px; }
+  html.embedded .summary-card .val { font-size: 20px; }
+  html.embedded .summary-card .sub { font-size: 9px; line-height: 1.4; }
+  html.embedded .result-note { font-size: 9.5px; line-height: 1.5; }
+  html.embedded .result-table { font-size: 11px; min-width: 700px; }
+  html.embedded .result-table th, html.embedded .result-table td { padding: 5px 7px; }
+  html.embedded .modal-foot { gap: 8px; margin-top: 9px; }
+  html.embedded .modal-foot .note { font-size: 9.5px; }
+  html.embedded .modal-foot .actions { flex-wrap: wrap; width: 100%; gap: 6px; }
+  html.embedded .modal-foot .actions .btn { flex: 1 1 auto; padding: 6px 8px; font-size: 11px; }
+  html.embedded .ult-cine-meta { bottom: 16px; }
+  html.embedded .ult-cine-name { font-size: 26px; }
+  html.embedded .ult-cine-skill { font-size: 13px; }
+  html.embedded .ult-cine-kicker { font-size: 10px; }
+  html.embedded .ult-cine-art { height: 66vh; }
+}
+
+/* 平板宽度（iframe 640~920px）：roster 用 3 列，避免 2 列卡片过宽。 */
+@media (min-width: 640px) and (max-width: 920px) {
+  html.embedded .roster-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+}

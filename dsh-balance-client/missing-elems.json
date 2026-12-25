@@ -26,9 +26,10 @@
       "eidolonRank": 2,
       "eidolonName": "行囊先藏魂两缕",
       "missingField": "effects",
-      "displayText": "进入战斗时初始拥有 2 层「归溟」；首次释放「永寂交响诗」后获得 2 层「归溟」",
+      "displayText": "进入战斗时，千语星遥·至暗长夜将初始拥有2层「归溟」，首次释放强化普攻「永寂交响诗」后获得2层「归溟」。",
       "source": "策划案/07-角色数据表.md §4.4 权阶协议 · Ⅱ 行",
-      "behaviorImplementedIn": "eidolons[1].triggers（onBattleStart / onSkillCast:enhanced_basic，各 +2 层归溟）"
+      "behaviorImplementedIn": "eidolons[1].triggers（onBattleStart / onSkillCast:enhanced_basic，各 +2 层归溟）",
+      "displayName": "行囊先藏魂两缕"
     },
     {
       "characterId": "char-lin-jingyuan",
@@ -36,9 +37,10 @@
       "eidolonRank": 2,
       "eidolonName": "非常时期",
       "missingField": "effects",
-      "displayText": "释放终结技后，林靖远立即插入一个额外回合行动一次",
+      "displayText": "释放终结技后，林靖远立即插入一个额外回合，可行动一次",
       "source": "策划案/07-角色数据表.md §7.3 权阶协议 · Ⅱ 行",
-      "behaviorImplementedIn": "eidolons[1].triggers（onUltimateCast + skillKind:ultimate → extraTurn）"
+      "behaviorImplementedIn": "eidolons[1].triggers（onUltimateCast + skillKind:ultimate → extraTurn）",
+      "displayName": "非常时期"
     },
     {
       "characterId": "char-qianyu-jingxing",
@@ -46,9 +48,10 @@
       "eidolonRank": 6,
       "eidolonName": "我为君影",
       "missingField": "effects",
-      "displayText": "终结技释放后自身暴击率 +20%；终结技额外使我方全体攻击力 +300 点，持续 2 回合",
+      "displayText": "终结技释放后，自身暴击率提高 20%；终结技额外使我方全体攻击力提高 300 点，持续 2 回合。",
       "source": "策划案/07-角色数据表.md §5.3 权阶协议 · Ⅵ 行",
-      "behaviorImplementedIn": "eidolons[5].triggers（onUltimateCast → 自身暴击率 +20%、我方全体攻击力 +300，持续 2 回合）"
+      "behaviorImplementedIn": "eidolons[5].triggers（onUltimateCast → 自身暴击率 +20%、我方全体攻击力 +300，持续 2 回合）",
+      "displayName": "我为君影"
     },
     {
       "characterId": "char-rolanda",
@@ -56,9 +59,10 @@
       "eidolonRank": 1,
       "eidolonName": "战备等级",
       "missingField": "effects",
-      "displayText": "进入战斗时初始拥有 2 层「转速」",
+      "displayText": "进入战斗时，初始拥有 2 层「转速」。",
       "source": "策划案/07-角色数据表.md §13.3 权阶协议 · Ⅰ 行",
-      "behaviorImplementedIn": "eidolons[0].triggers（onBattleStart → 获得 2 层「转速」）"
+      "behaviorImplementedIn": "eidolons[0].triggers（onBattleStart → 获得 2 层「转速」）",
+      "displayName": "战备等级"
     },
     {
       "characterId": "char-hoshimi-aino",
@@ -66,10 +70,11 @@
       "eidolonRank": 2,
       "eidolonName": "和声描谱",
       "missingField": "effects",
-      "displayText": "元素绽放「祈愿星光交响」释放后回复 1 点共鸣指数；命中的敌方单位均额外获得 1 层「星光印记」。",
+      "displayText": "元素绽放 「祈愿星光交响」释放后回复1点共鸣指数。元素绽放 「祈愿星光交响」命中的敌方单位均额外获得一层「星光印记」",
       "source": "策划案/07-角色数据表.md L1264（task-39 报告 §3.2 补漏）",
       "behaviorImplementedIn": "eidolons[1].triggers（onResonanceCast 后回复共鸣/挂星光印记）",
-      "note": "DCCH 本地补漏：111-dcch-missing-elems.json 原 4 条漏了本条；待角色组同步 111。"
+      "note": "DCCH 本地补漏：111-dcch-missing-elems.json 原 4 条漏了本条；待角色组同步 111。",
+      "displayName": "和声描谱"
     }
   ]
 }

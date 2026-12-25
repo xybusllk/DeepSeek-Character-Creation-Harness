@@ -97,8 +97,8 @@ async function pack() {
 
   fs.mkdirSync(RELEASE, { recursive: true })
   const appVersion = JSON.parse(fs.readFileSync(path.join(APP, 'package.json'), 'utf8')).version
-  // Release 1.0.0 起正式版产物目录/zip 用「Release-1.0.0」命名；appVersion 仍为语义化 1.0.0。
-  const releaseTag = /^\d+\.\d+\.\d+$/.test(appVersion) && appVersion === '1.0.0' ? 'Release-1.0.0' : appVersion
+  // Release 1.0.0 起正式版产物目录/zip 统一用「Release-<version>」命名（如 Release-1.1.0）；appVersion 仍为语义化版本号。
+  const releaseTag = /^\d+\.\d+\.\d+$/.test(appVersion) ? `Release-${appVersion}` : appVersion
   console.log(`packaging Electron ${electronPackage.version} ...`)
   const out = await packager({
     dir: APP,

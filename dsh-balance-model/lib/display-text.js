@@ -193,10 +193,10 @@ export function weaponDisplay(weapon, rank = 5) {
   const tiers = Array.isArray(effect.tiers) ? effect.tiers : []
   const current = tiers.find(tier => Number(tier.rank) === Number(rank)) || null
   const tierText = current
-    ? Object.entries(current)
+    ? (current.effect || current.description || Object.entries(current)
       .filter(([key]) => key !== 'rank' && key !== 'description')
       .map(([key, value]) => `${labelWeaponTier(key)} ${formatByUnit(value, ZH_LABELS[key]?.unit || 'none')}`)
-      .join(' / ')
+      .join(' / '))
     : ''
   const implNotes = []
   const cleanNote = line => translateMechanismKeys(stripMd(line).replace(/^⚠️\s*/, '')).trim()

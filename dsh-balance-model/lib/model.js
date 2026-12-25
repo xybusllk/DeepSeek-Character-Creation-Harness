@@ -81,17 +81,17 @@ const CALIBRATION = {
 // the client only shows it as a reference / suggested band.
 export const DECLARED_GENERATIONS = {
   'char-shouyueren': {
-    generation: 'G1', role: '主C', note: '风涌 · 1代开荒主C',
+    generation: 'G1', role: '副C', note: '重制稿：副C · 风涌 / 风蚀 双模态（设计代际 G1）',
     modes: {
-      windsurge: { generation: 'G1', role: '主C', note: '风涌 · 1代开荒主C' },
-      winderosion: { generation: 'G2', role: '副C', note: '风蚀 · 2代风蚀dot副C' },
+      windsurge: { generation: 'G1', role: '副C', note: '风涌 · 重制稿副C（设计代际 G1）' },
+      winderosion: { generation: 'G1', role: '副C', note: '风蚀 · 重制稿副C（设计代际 G1）' },
     },
   },
   'char-lin-jingyuan': {
-    generation: 'G1', role: '副C', note: '物理 · 1代击破副C / 雷 · 1代对单主C',
+    generation: 'G1', role: '主C', note: '重制稿：主C · 征战 / 肃清 双模态（设计代际 G1）',
     modes: {
-      physical: { generation: 'G1', role: '副C', note: '物理 · 1代击破副C' },
-      lightning: { generation: 'G1', role: '主C', note: '雷 · 1代对单主C' },
+      physical: { generation: 'G1', role: '主C', note: '征战状态 · 军令·战火升腾（重制稿主C）' },
+      lightning: { generation: 'G1', role: '主C', note: '肃清状态 · 举头三尺有神明（重制稿主C）' },
     },
   },
   'char-belrand': { generation: 'G1', role: '主C', note: '1代主C · 开荒' },
@@ -104,7 +104,7 @@ export const DECLARED_GENERATIONS = {
   'char-qianyu-jingxing': { generation: 'G1', role: '辅助', note: '1代辅助/生存 · 召唤/专拐' },
   'char-hoshimi-aino': { generation: 'G2', role: '生存/治疗', note: '2代生存/治疗位' },
   'char-valeria': { generation: 'G2', role: '副C', note: '2代副C · 可燃 DoT/协同' },
-  'char-rolanda': { generation: 'G2', role: '生存/治疗', note: '2代生存/治疗 · 嘲讽反击 · 致命保护' },
+  'char-rolanda': { generation: 'G1', role: '生存/治疗', note: '1代生存/治疗 · 嘲讽反击 · 致命保护（重制稿）' },
 }
 
 export const REFERENCE_LEVEL = '80级 / 0权 / 10级技能 / 角色本体'

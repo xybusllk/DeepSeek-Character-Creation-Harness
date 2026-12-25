@@ -8,14 +8,24 @@
       "pieces": 2,
       "description": "装备者的生命上限提高 12%",
       "effects": [
-        { "type": "modifyStat", "stat": "hpPct", "value": 0.12, "target": "self" }
+        {
+          "type": "modifyStat",
+          "stat": "hpPct",
+          "value": 0.12,
+          "target": "self"
+        }
       ]
     },
     {
       "pieces": 4,
       "description": "装备者反击造成的伤害提高 25%",
       "effects": [
-        { "type": "modifyStat", "stat": "counterDamageBonus", "value": 0.25, "target": "self" }
+        {
+          "type": "modifyStat",
+          "stat": "counterDamageBonus",
+          "value": 0.25,
+          "target": "self"
+        }
       ]
     }
   ],

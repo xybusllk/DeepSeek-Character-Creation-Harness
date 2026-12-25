@@ -5,6 +5,23 @@
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
   <title>DeepSeek Character Creation Harness</title>
   <link rel="stylesheet" href="/style.css">
+  <style>
+    /* 队伍模拟战（team-sim）tab 的 iframe 嵌入样式；只加局部规则，不改全局 style.css */
+    .tab .tab-new { display: inline-block; margin-left: 4px; padding: 0 4px; border-radius: 4px; background: var(--accent); color: #fff; font-size: 8px; font-weight: 750; line-height: 13px; letter-spacing: .03em; vertical-align: 1px; }
+    .tabs { flex-wrap: wrap; }
+    #tab-team { padding: 0; }
+    .team-sim-frame { display: block; width: 100%; height: calc(100vh - 130px); min-height: 700px; border: 0; border-radius: 12px; background: #f4f6fb; }
+    /* 高屏桌面（如 1920×1080 的实际浏览器视口约 988px 高）：给足高度，让配置页「开始模拟」首屏可见（lead 建议的 900 下限） */
+    @media (min-width: 1101px) and (min-height: 980px) { .team-sim-frame { min-height: 900px; } }
+    @media (min-width: 641px) and (max-width: 860px) {
+      .tabs { gap: 2px; }
+      .tab { padding: 7px 9px; font-size: 12.5px; }
+    }
+    @media (max-width: 640px) {
+      #tab-team { position: fixed; top: 52px; left: 0; right: 0; bottom: calc(62px + env(safe-area-inset-bottom)); z-index: 5; margin: 0; overflow: hidden; }
+      .team-sim-frame { height: 100%; min-height: 0; border-radius: 0; }
+    }
+  </style>
 </head>
 <body>
   <div class="shell">
@@ -84,6 +101,7 @@
     <nav class="tabs">
       <button class="tab active" data-tab="home">开始</button>
       <button class="tab" data-tab="query">查询角色</button>
+      <button class="tab" data-tab="team">队伍模拟战 <span class="tab-new">NEW</span></button>
       <button class="tab" data-tab="custom">创作工作区</button>
       <button class="tab" data-tab="world">世界创作</button>
       <button class="tab" data-tab="rolechat">角色对话</button>
@@ -95,6 +113,7 @@
     <nav class="mobile-nav" aria-label="移动端导航">
       <button type="button" data-mobile-tab="home" class="active"><span>⌂</span>开始</button>
       <button type="button" data-mobile-tab="query"><span>⌕</span>查询</button>
+      <button type="button" data-mobile-tab="team"><span>⚔</span>模拟</button>
       <button type="button" data-mobile-tab="custom"><span>✦</span>创作</button>
       <button type="button" data-mobile-tab="world"><span>◎</span>世界</button>
       <button type="button" data-mobile-tab="rolechat"><span>◈</span>对话</button>
@@ -109,7 +128,7 @@
           <h1>从角色建立到角色对话</h1>
           <p>本地评估、LLM 共创、工作区文件工具、世界观选择、角色卡与沉浸式对话。</p>
           <div class="home-version-row">
-            <span class="version-pill">Release <strong id="home-app-version">1.0.0</strong></span>
+            <span class="version-pill">Release <strong id="home-app-version">1.1.0</strong></span>
             <span class="version-note">版本号按数字分段递增，不强制 1.9.9 → 2.0</span>
           </div>
           <div class="home-actions">
@@ -183,6 +202,10 @@
           <button id="export-character" class="btn ghost" type="button" disabled>导出 Markdown</button>
           <span id="export-character-status" class="hint"></span>
         </div>
+      </section>
+
+      <section id="tab-team" class="panel">
+        <iframe id="team-frame" class="team-sim-frame" title="队伍模拟战" src="team-sim/index.html?embedded=1" loading="lazy"></iframe>
       </section>
 
       <section id="tab-custom" class="panel">
@@ -593,7 +616,7 @@
           <h2>版本记录</h2>
         </div>
         <div class="changelog-actions">
-          <span id="changelog-version" class="version-pill">Release 1.0.0</span>
+          <span id="changelog-version" class="version-pill">Release 1.1.0</span>
           <button id="changelog-close" class="btn ghost small" type="button">关闭</button>
         </div>
       </div>
@@ -621,5 +644,9 @@
   <script src="dsml-classic.js"></script>
   <script src="/charge-link.js"></script>
   <script src="/app.js"></script>
+  <script>
+    // 深链 ?tab=team：不改 app.js（其 initialTab 白名单不含 team），这里在 app.js 同步执行后补切一次 tab。
+    if (new URLSearchParams(location.search).get('tab') === 'team' && window.__DCCH_TEST__) window.__DCCH_TEST__.activateTab('team');
+  </script>
 </body>
 </html>

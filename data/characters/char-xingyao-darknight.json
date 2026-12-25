@@ -32,407 +32,76 @@
   },
   "skills": {
     "basic": {
-      "id": "skill-manzhushahua-de-qingwen",
+      "id": "skill-remake-char-xingyao-darknight-basic",
       "kind": "basic",
       "name": "曼珠沙华的轻吻",
       "targetType": "single",
       "scalingBase": "hp",
-      "scalingArray": "basic",
       "cost": {
         "energy": 0,
         "resonanceIndex": 0
       },
       "gain": {
-        "resonanceIndex": 1,
-        "energy": 15
+        "energy": 15,
+        "resonanceIndex": 1
       },
-      "hits": [
-        {
-          "multiplier": 0.15,
-          "target": "main",
-          "element": "liye"
-        }
-      ],
-      "onCast": [
-        {
-          "type": "gainStack",
-          "stack": "guiming",
-          "amount": 1,
-          "cap": 6,
-          "target": "self"
-        }
-      ],
-      "description": "造成15%生命上限离谒伤害；获得1层「归溟」；+15能量；+1共鸣指数",
-      "rawText": "造成15%生命上限离谒伤害；获得1层「归溟」；+15能量；+1共鸣指数",
-      "optimization": {
-        "source": "优化稿/千语星遥·至暗长夜-技能组-全部模态.md",
-        "archivedAt": "2026-11-10"
+      "description": "造成千语星遥·至暗长夜15%生命值上限的离谒属性伤。获得一层「归溟」。获得15点能量。回复1点共鸣指数",
+      "rawText": "造成千语星遥·至暗长夜15%生命值上限的离谒属性伤。获得一层「归溟」。获得15点能量。回复1点共鸣指数",
+      "remake": {
+        "mode": "默认",
+        "slot": "普攻",
+        "type": "单攻"
       }
     },
     "resonance": {
-      "id": "skill-zhongmu-yuanwuqu",
+      "id": "skill-remake-char-xingyao-darknight-resonance",
       "kind": "resonance",
       "name": "终幕圆舞曲",
       "targetType": "aoe",
       "scalingBase": "hp",
-      "scalingArray": "resonance",
       "cost": {
         "energy": 0,
-        "resonanceIndex": 1
+        "resonanceIndex": 0
       },
       "gain": {
-        "resonanceIndex": 0,
-        "energy": 30
+        "energy": 30,
+        "resonanceIndex": 0
       },
-      "onCast": [
-        {
-          "type": "gainStack",
-          "stack": "waltz",
-          "amount": 1,
-          "cap": 2,
-          "target": "self"
-        }
-      ],
-      "hits": [
-        {
-          "multiplier": 0.35,
-          "target": "all",
-          "element": "liye"
-        }
-      ],
-      "description": "对敌方全体造成35%生命上限离谒伤害；消耗1共鸣指数；+30能量；获得1层「归溟」",
-      "rawText": "对敌方全体造成35%生命上限离谒伤害；消耗1共鸣指数；+30能量；获得1层「归溟」",
-      "optimization": {
-        "source": "优化稿/千语星遥·至暗长夜-技能组-全部模态.md",
-        "archivedAt": "2026-11-10"
+      "description": "对敌方全体造成45%生命上限离谒伤害；消耗1共鸣指数；获得30能量；获得1层「归溟」",
+      "rawText": "对敌方全体造成45%生命上限离谒伤害；消耗1共鸣指数；获得30能量；获得1层「归溟」",
+      "remake": {
+        "mode": "默认",
+        "slot": "元素共鸣",
+        "type": "群攻"
       }
     },
     "bloom": {
-      "id": "skill-chuanxin-youquan",
+      "id": "skill-remake-char-xingyao-darknight-bloom",
       "kind": "bloom",
       "name": "穿心幽泉",
       "targetType": "single",
       "scalingBase": "hp",
-      "scalingArray": "resonance",
       "cost": {
         "energy": 0,
-        "resonanceIndex": 0,
-        "requires": "stackAtLeast:waltz:2"
-      },
-      "gain": {
-        "resonanceIndex": 0,
-        "energy": 30
-      },
-      "onCast": [
-        {
-          "type": "spendStack",
-          "stack": "waltz",
-          "amount": 2,
-          "target": "self"
-        },
-        {
-          "type": "gainStack",
-          "stack": "guiming",
-          "amount": 2,
-          "cap": 6,
-          "target": "self"
-        }
-      ],
-      "hits": [
-        {
-          "multiplier": 0.45,
-          "target": "main",
-          "element": "liye"
-        }
-      ],
-      "description": "造成45%生命上限离谒伤害；立即获得3层「归溟」；+30能量",
-      "rawText": "造成45%生命上限离谒伤害；立即获得3层「归溟」；+30能量",
-      "optimization": {
-        "source": "优化稿/千语星遥·至暗长夜-技能组-全部模态.md",
-        "archivedAt": "2026-11-10"
-      }
-    },
-    "talent": {
-      "id": "skill-lunhui-de-bian",
-      "kind": "talent",
-      "name": "轮回的彼岸",
-      "scalingBase": "hp",
-      "scalingArray": "none",
-      "triggers": [
-        {
-          "hook": "onDisorder",
-          "scope": "self",
-          "effects": [
-            {
-              "type": "gainStack",
-              "stack": "guiming",
-              "amount": 2,
-              "cap": 6,
-              "target": "self"
-            }
-          ]
-        }
-      ],
-      "description": "释放「终幕圆舞曲」两次后可释放一次「穿心幽泉」；「归溟」达到2/4/6层时，普攻被强化为「永寂交响诗」，单次强化只能释放一次；倍率按触发时的层数分档；权阶0~Ⅲ扣光层数，权阶Ⅳ起只扣2/4/6层并保留余数；当任意属性与离谒属性触发属性紊乱时，自身获得2层「归溟」",
-      "rawText": "释放「终幕圆舞曲」两次后可释放一次「穿心幽泉」；「归溟」达到2/4/6层时，普攻被强化为「永寂交响诗」，单次强化只能释放一次；倍率按触发时的层数分档；权阶0~Ⅲ扣光层数，权阶Ⅳ起只扣2/4/6层并保留余数；当任意属性与离谒属性触发属性紊乱时，自身获得2层「归溟」",
-      "optimization": {
-        "source": "优化稿/千语星遥·至暗长夜-技能组-全部模态.md",
-        "archivedAt": "2026-11-10"
-      },
-      "cost": {
-        "energy": 0
-      },
-      "gain": {
-        "energy": 0
-      },
-      "targetType": "single"
-    },
-    "enhancedBasic": {
-      "id": "skill-yongji-jiaoxiangshi",
-      "kind": "enhanced_basic",
-      "name": "永寂交响诗",
-      "targetType": "aoe",
-      "scalingBase": "hp",
-      "scalingArray": "basic",
-      "cost": {
-        "energy": 0,
-        "resonanceIndex": 0,
-        "requires": "stackAtLeast:guiming:2"
-      },
-      "gain": {
-        "resonanceIndex": 0,
-        "energy": 40
-      },
-      "hits": [
-        {
-          "multiplier": 1.2,
-          "target": "all",
-          "element": "liye"
-        }
-      ],
-      "onCast": [
-        {
-          "type": "conditional",
-          "condition": "stackAtLeast:guiming:6",
-          "then": [
-            {
-              "type": "dealDamage",
-              "multiplier": 0.49,
-              "scalingBase": "hp",
-              "element": "liye",
-              "target": "allEnemies"
-            }
-          ]
-        },
-        {
-          "type": "conditional",
-          "condition": "stackAtLeast:guiming:7",
-          "then": [
-            {
-              "type": "dealDamage",
-              "multiplier": 0.74,
-              "scalingBase": "hp",
-              "element": "liye",
-              "target": "allEnemies"
-            }
-          ]
-        },
-        {
-          "type": "conditional",
-          "condition": "stackExactly:guiming:2",
-          "then": [
-            {
-              "type": "dealDamage",
-              "multiplier": 0.2,
-              "scalingBase": "hp",
-              "element": "liye",
-              "target": "mainTarget"
-            },
-            {
-              "type": "spendStack",
-              "stack": "guiming",
-              "amount": 2,
-              "target": "self"
-            },
-            {
-              "type": "gainStack",
-              "stack": "guiming",
-              "amount": 2,
-              "cap": 6,
-              "target": "self"
-            },
-            {
-              "type": "gainEnergy",
-              "amount": 20,
-              "target": "self"
-            }
-          ]
-        },
-        {
-          "type": "conditional",
-          "condition": "stackExactly:guiming:4",
-          "then": [
-            {
-              "type": "dealDamage",
-              "multiplier": 0.2,
-              "scalingBase": "hp",
-              "element": "liye",
-              "target": "mainTarget"
-            },
-            {
-              "type": "spendStack",
-              "stack": "guiming",
-              "amount": 4,
-              "target": "self"
-            },
-            {
-              "type": "gainStack",
-              "stack": "guiming",
-              "amount": 2,
-              "cap": 6,
-              "target": "self"
-            },
-            {
-              "type": "gainEnergy",
-              "amount": 20,
-              "target": "self"
-            }
-          ]
-        },
-        {
-          "type": "conditional",
-          "condition": "stackExactly:guiming:6",
-          "then": [
-            {
-              "type": "dealDamage",
-              "multiplier": 0.2,
-              "scalingBase": "hp",
-              "element": "liye",
-              "target": "mainTarget"
-            },
-            {
-              "type": "spendStack",
-              "stack": "guiming",
-              "amount": 6,
-              "target": "self"
-            },
-            {
-              "type": "gainStack",
-              "stack": "guiming",
-              "amount": 2,
-              "cap": 6,
-              "target": "self"
-            },
-            {
-              "type": "gainEnergy",
-              "amount": 20,
-              "target": "self"
-            }
-          ]
-        },
-        {
-          "type": "conditional",
-          "condition": "stackAtLeast:guiming:7",
-          "then": [
-            {
-              "type": "spendStack",
-              "stack": "guiming",
-              "amount": 99,
-              "target": "self"
-            }
-          ]
-        }
-      ],
-      "description": "触发时「归溟」2层：120%生命上限离谒伤害，自动释放一次「穿心幽泉」；4层：120%生命上限离谒伤害，自动释放一次「穿心幽泉」；6层：180%生命上限离谒伤害，自动释放一次「穿心幽泉」；>6层（权阶Ⅳ后）：275%生命上限离谒伤害（权阶Ⅵ下改按294%基准+每消耗1层+9%），不自动释放「穿心幽泉」；不回复共鸣指数；额外+40能量",
-      "rawText": "触发时「归溟」2层：120%生命上限离谒伤害，自动释放一次「穿心幽泉」；4层：120%生命上限离谒伤害，自动释放一次「穿心幽泉」；6层：180%生命上限离谒伤害，自动释放一次「穿心幽泉」；>6层（权阶Ⅳ后）：275%生命上限离谒伤害（权阶Ⅵ下改按294%基准+每消耗1层+9%），不自动释放「穿心幽泉」；不回复共鸣指数；额外+40能量",
-      "optimization": {
-        "source": "优化稿/千语星遥·至暗长夜-技能组-全部模态.md",
-        "archivedAt": "2026-11-10"
-      }
-    },
-    "ultimate": {
-      "id": "skill-xifeng-jintou-huaxiang-yongyi",
-      "kind": "ultimate",
-      "name": "西风尽头，花香永溢",
-      "targetType": "aoe",
-      "scalingBase": "hp",
-      "scalingArray": "ultimate",
-      "cost": {
-        "energy": 150,
         "resonanceIndex": 0
       },
       "gain": {
-        "resonanceIndex": 0,
-        "energy": 10
+        "energy": 30,
+        "resonanceIndex": 0
       },
-      "hits": [
-        {
-          "multiplier": 0.48,
-          "target": "all",
-          "element": "liye"
-        }
-      ],
-      "onCast": [
-        {
-          "type": "gainStack",
-          "stack": "guiming",
-          "amount": 3,
-          "cap": 6,
-          "target": "self"
-        },
-        {
-          "type": "deployField",
-          "fieldId": "field-westwind",
-          "duration": 2
-        },
-        {
-          "type": "applyDebuff",
-          "debuffId": "debuff-westwind-flower",
-          "stacks": 1,
-          "duration": 2,
-          "target": "allEnemies"
-        },
-        {
-          "type": "modifyStat",
-          "stat": "critRate",
-          "value": 0.3,
-          "duration": 2,
-          "target": "self"
-        },
-        {
-          "type": "modifyStat",
-          "stat": "critDmg",
-          "value": 0.8,
-          "duration": 2,
-          "target": "self"
-        },
-        {
-          "type": "modifyStat",
-          "stat": "damageReduction",
-          "value": 0.3,
-          "duration": 2,
-          "target": "self"
-        },
-        {
-          "type": "modifyStat",
-          "stat": "anomalyBuildUp",
-          "value": 0.125,
-          "duration": 2,
-          "target": "self"
-        }
-      ],
-      "description": "对敌方全体造成48%生命上限离谒伤害；立即获得3层「归溟」；展开领域「西风尽头的花香」持续2回合；自身在领域内：伤害减免30%、暴击率+30%、暴击伤害+80%、异常积蓄效率+15%（直接加算）；任意敌方单位进入领域时：生命上限-10%、受到的冰属性伤害+20%；当处在领域内的任意敌方目标受到伤害时恢复10点能量",
-      "rawText": "对敌方全体造成48%生命上限离谒伤害；立即获得3层「归溟」；展开领域「西风尽头的花香」持续2回合；自身在领域内：伤害减免30%、暴击率+30%、暴击伤害+80%、异常积蓄效率+15%（直接加算）；任意敌方单位进入领域时：生命上限-10%、受到的冰属性伤害+20%；当处在领域内的任意敌方目标受到伤害时恢复10点能量",
-      "optimization": {
-        "source": "优化稿/千语星遥·至暗长夜-技能组-全部模态.md",
-        "archivedAt": "2026-11-10"
+      "description": "造成65%生命上限离谒伤害；立即获得3层「归溟」；获得30能量",
+      "rawText": "造成65%生命上限离谒伤害；立即获得3层「归溟」；获得30能量",
+      "remake": {
+        "mode": "默认",
+        "slot": "元素绽放",
+        "type": "单攻"
       }
     },
-    "optimized_inherent1_7": {
-      "id": "skill-char-xingyao-darknight-optimized_inherent1_7",
-      "kind": "inherent1",
-      "name": "「花海之下，我们互相道别」",
-      "targetType": "partyAll",
+    "talent": {
+      "id": "skill-remake-char-xingyao-darknight-talent",
+      "kind": "talent",
+      "name": "轮回的彼岸",
+      "targetType": "single",
       "scalingBase": "atk",
       "cost": {
         "energy": 0,
@@ -442,19 +111,107 @@
         "energy": 0,
         "resonanceIndex": 0
       },
-      "hits": [],
-      "description": "当场上的我方目标仅剩自己时，暴击率+35%、暴击伤害+60%",
-      "rawText": "当场上的我方目标仅剩自己时，暴击率+35%、暴击伤害+60%",
-      "optimization": {
-        "source": "优化稿/千语星遥·至暗长夜-技能组-全部模态.md",
-        "archivedAt": "2026-11-10"
+      "description": "当「归溟」达到两层/四层/六层时，普攻「曼珠沙华的轻吻」将被强化为「永寂交响诗」，强化普攻单次强化只能释放一次，随后扣除六层「归溟」。当任意属性与离谒属性触发属性紊乱时千语星遥·至暗长夜获得2层「归溟」",
+      "rawText": "当「归溟」达到两层/四层/六层时，普攻「曼珠沙华的轻吻」将被强化为「永寂交响诗」，强化普攻单次强化只能释放一次，随后扣除六层「归溟」。当任意属性与离谒属性触发属性紊乱时千语星遥·至暗长夜获得2层「归溟」",
+      "remake": {
+        "mode": "默认",
+        "slot": "天赋",
+        "type": "单攻"
       }
     },
-    "optimized_inherent2_8": {
-      "id": "skill-char-xingyao-darknight-optimized_inherent2_8",
-      "kind": "inherent2",
-      "name": "「血河不息，我们以血融歌」",
+    "enhancedBasic": {
+      "id": "skill-remake-char-xingyao-darknight-enhancedBasic",
+      "kind": "enhanced_basic",
+      "name": "永寂交响诗",
       "targetType": "aoe",
+      "scalingBase": "hp",
+      "cost": {
+        "energy": 0,
+        "resonanceIndex": 0
+      },
+      "gain": {
+        "energy": 40,
+        "resonanceIndex": 0
+      },
+      "description": "消耗所有「归溟」，发动强化普攻，对敌方全体在场单位造成千语星遥·至暗长夜40%生命值的离谒属性伤害，若消耗归溟的层数≥4层且＜6层则自动释放一次元素绽放「穿心幽泉」，若消耗归溟的层数＝6层则将斩击倍率提高为60%并自动释放一次元素绽放「穿心幽泉」，若消耗归溟的层数＞6层则将斩击倍率提升为65%，不自动释放元素绽放「穿心幽泉」，额外回复40点能量，此技能不回复共鸣指数",
+      "rawText": "消耗所有「归溟」，发动强化普攻，对敌方全体在场单位造成千语星遥·至暗长夜40%生命值的离谒属性伤害，若消耗归溟的层数≥4层且＜6层则自动释放一次元素绽放「穿心幽泉」，若消耗归溟的层数＝6层则将斩击倍率提高为60%并自动释放一次元素绽放「穿心幽泉」，若消耗归溟的层数＞6层则将斩击倍率提升为65%，不自动释放元素绽放「穿心幽泉」，额外回复40点能量，此技能不回复共鸣指数",
+      "remake": {
+        "mode": "默认",
+        "slot": "强化普攻",
+        "type": "群攻"
+      }
+    },
+    "ultimate": {
+      "id": "skill-remake-char-xingyao-darknight-ultimate",
+      "kind": "ultimate",
+      "name": "西风尽头，花香永溢",
+      "targetType": "aoe",
+      "scalingBase": "hp",
+      "cost": {
+        "energy": 200,
+        "resonanceIndex": 0
+      },
+      "gain": {
+        "energy": 10,
+        "resonanceIndex": 0
+      },
+      "description": "对敌方全体造成68%生命上限离谒伤害；立即获得3层「归溟」；展开领域「西风尽头的花香」持续2回合；自身在领域内：伤害减免30%、暴击率+30%、暴击伤害+80%、异常积蓄效率+15%；任意敌方单位进入领域时：生命上限-10%、受到的冰属性伤害+20%；当处在领域内的任意敌方目标受到伤害时为自身恢复10点能量",
+      "rawText": "对敌方全体造成68%生命上限离谒伤害；立即获得3层「归溟」；展开领域「西风尽头的花香」持续2回合；自身在领域内：伤害减免30%、暴击率+30%、暴击伤害+80%、异常积蓄效率+15%；任意敌方单位进入领域时：生命上限-10%、受到的冰属性伤害+20%；当处在领域内的任意敌方目标受到伤害时为自身恢复10点能量",
+      "remake": {
+        "mode": "默认",
+        "slot": "终结技",
+        "type": "领域"
+      }
+    },
+    "narrative": {
+      "id": "skill-remake-char-xingyao-darknight-narrative",
+      "kind": "剧情叙事",
+      "name": "西风尽头，我们终将重逢",
+      "targetType": "support",
+      "scalingBase": "atk",
+      "cost": {
+        "energy": 0,
+        "resonanceIndex": 0
+      },
+      "gain": {
+        "energy": 0,
+        "resonanceIndex": 0
+      },
+      "description": "任何由千语星遥·至暗长夜杀死的目标的灵魂都将出现在她的领域中，且在不经过她同意的情况下无法正常进入下一场轮回。\n剧情 / 叙事技能；不计入战斗评分。",
+      "rawText": "任何由千语星遥·至暗长夜杀死的目标的灵魂都将出现在她的领域中，且在不经过她同意的情况下无法正常进入下一场轮回。\n剧情 / 叙事技能；不计入战斗评分。",
+      "remake": {
+        "mode": "默认",
+        "slot": "剧情叙事",
+        "type": "其他"
+      }
+    },
+    "inherent": {
+      "id": "skill-remake-char-xingyao-darknight-inherent",
+      "kind": "inherent",
+      "name": "「花海之下，我们互相道别」",
+      "targetType": "support",
+      "scalingBase": "atk",
+      "cost": {
+        "energy": 0,
+        "resonanceIndex": 0
+      },
+      "gain": {
+        "energy": 0,
+        "resonanceIndex": 0
+      },
+      "description": "当场上的我方目标仅剩自己时，暴击率+35%、暴击伤害+60%",
+      "rawText": "当场上的我方目标仅剩自己时，暴击率+35%、暴击伤害+60%",
+      "remake": {
+        "mode": "默认",
+        "slot": "固有技能",
+        "type": "辅助"
+      }
+    },
+    "inherent2": {
+      "id": "skill-remake-char-xingyao-darknight-inherent2",
+      "kind": "inherent",
+      "name": "「血河不息，我们以血融歌」",
+      "targetType": "support",
       "scalingBase": "hp",
       "cost": {
         "energy": 0,
@@ -464,12 +221,12 @@
         "energy": 0,
         "resonanceIndex": 0
       },
-      "hits": [],
-      "description": "在自身独有领域「西风尽头的花香」中，敌方目标生命上限-20%；每减少敌方1,000点生命上限，自身暴击伤害+5%，最多+50%",
-      "rawText": "在自身独有领域「西风尽头的花香」中，敌方目标生命上限-20%；每减少敌方1,000点生命上限，自身暴击伤害+5%，最多+50%",
-      "optimization": {
-        "source": "优化稿/千语星遥·至暗长夜-技能组-全部模态.md",
-        "archivedAt": "2026-11-10"
+      "description": "在自身独有领域「西风尽头的花香」中，敌方目标生命上限-10%；每减少敌方1,000点生命上限，自身暴击伤害+5%，最多+50%",
+      "rawText": "在自身独有领域「西风尽头的花香」中，敌方目标生命上限-10%；每减少敌方1,000点生命上限，自身暴击伤害+5%，最多+50%",
+      "remake": {
+        "mode": "默认",
+        "slot": "固有技能",
+        "type": "领域"
       }
     }
   },
@@ -477,104 +234,32 @@
     {
       "rank": 1,
       "name": "西风不候满弦",
-      "effects": [
-        {
-          "type": "changeEnergyCost",
-          "setTo": 150
-        }
-      ]
+      "description": "释放终结技所需的能量降低至150点，但能量仍可溢出到最高200点。"
     },
     {
       "rank": 2,
       "name": "行囊先藏魂两缕",
-      "triggers": [
-        {
-          "hook": "onBattleStart",
-          "scope": "self",
-          "effects": [
-            {
-              "type": "gainStack",
-              "stack": "guiming",
-              "amount": 2,
-              "cap": 6,
-              "target": "self"
-            }
-          ]
-        },
-        {
-          "hook": "onSkillCast",
-          "scope": "self",
-          "skillKind": "enhanced_basic",
-          "oncePerBattle": 1,
-          "effects": [
-            {
-              "type": "gainStack",
-              "stack": "guiming",
-              "amount": 2,
-              "cap": 6,
-              "target": "self"
-            }
-          ]
-        }
-      ]
+      "description": "进入战斗时，千语星遥·至暗长夜将初始拥有2层「归溟」，首次释放强化普攻「永寂交响诗」后获得2层「归溟」。"
     },
     {
       "rank": 3,
       "name": "血河初涨浸罗裙",
-      "shared": true,
-      "effects": [
-        {
-          "type": "modifyStat",
-          "stat": "skillLevel",
-          "value": 2,
-          "cap": 12
-        }
-      ]
+      "description": "普攻、元素共鸣、终结技等级 +2（上限 12 级）。"
     },
     {
       "rank": 4,
       "name": "魂匣扩容纳百怨",
-      "effects": [
-        {
-          "type": "modifyStat",
-          "stat": "guimingCap",
-          "value": 9
-        }
-      ]
+      "description": "「归溟」层数上限增加为9点，且强化普攻「永寂交响诗」若无特殊说明只会扣除2/4/6层「归溟」，当「归溟」层数为3、5、7、8层（更多层数以此类推）时会留下未扣除的1层、1层、1层、2层「归溟」层数（更多层数以此类推）"
     },
     {
       "rank": 5,
       "name": "花海漫溯掩归途",
-      "shared": true,
-      "effects": [
-        {
-          "type": "modifyStat",
-          "stat": "skillLevel",
-          "value": 2,
-          "cap": 14
-        }
-      ]
+      "description": "普攻、元素共鸣、终结技等级 +2（上限 14 级）。"
     },
     {
       "rank": 6,
       "name": "终焉自启无需召",
-      "effects": [
-        {
-          "type": "modifyStat",
-          "stat": "anomalyBuildUp",
-          "value": 0.2
-        },
-        {
-          "type": "modifyStat",
-          "stat": "enhancedBasicHighMultiplier",
-          "value": 2.94
-        },
-        {
-          "type": "modifyStat",
-          "stat": "enhancedBasicPerStackMultiplier",
-          "value": 0.09
-        }
-      ]
+      "description": "当强化普攻「永寂交响诗」释放时的「归溟」层数>6层，强化普攻「永寂交响诗」的斩击倍率提升为100%，强化普攻「永寂交响诗」将无视权阶IV 魂匣扩容纳百怨的影响消耗所有「归溟」层数，每消耗1层「归溟」强化普攻「永寂交响诗」的斩击倍率额外提高10%，并不消耗能量立即释放一次终结技 「西风尽头，花香永溢」，领域「西风尽头的花香」的异常积蓄效率增加至32.5%"
     }
   ],
   "signatureWeapon": "weap-youya-beige",
@@ -582,20 +267,308 @@
   "lore": {
     "quote": "千年血河映彼岸，孤寂空灵铸终焉。我会在终焉的彼端，等你如约而至～",
     "narrativeSkills": [
-      "西风尽头，我们终将重逢"
+      "西风尽头",
+      "我们终将重逢"
     ],
     "secrets": [
-      "CCRF 标注：裂变级–A–W（已与个体同化、具武器化潜力的高扩散威胁异常）",
-      "所属：CCRF(？)",
-      "瞳色：血红色",
-      "生日：未知",
-      "立绘：无（序章用剪影表现，正式立绘待补 · 100 #51 / 丁8）",
-      "禁则：不得揭示真实身份、与常态星遥的关系、「约定」的具体内容；「三人为何同貌」在主线内不得解释（100 #70③）"
+      "CCRF 标注：裂变级–A–W（已与个体同化、具武器化潜力的高扩散威胁异常）；所属：CCRF(？)；瞳色：血红色；生日：未知；立绘：无（序章用剪影表现，正式立绘待补）；禁则：不得揭示真实身份、与常态星遥的关系、「约定」的具体内容；「三人为何同貌」在主线内不得解释"
     ],
     "speechStyle": "温柔而残忍的从容；把杀戮说成邀约，句尾常带「～」",
-    "relationships": {
-      "守约人": "序章第一位与他对话的存在，说完后消散，只留微笑与「相信你」的口型",
-      "千语星遥": "同貌；真相在主线内不得解释"
-    }
-  }
+    "relationships": {},
+    "personality": "慢、轻、笃定；句尾常带「～」；用最温柔的语气说最绝对的话——她不劝人，她通知；「轻」的来源是隔着一层玻璃的平静，不是俏皮。招牌节拍：把一切都说成「已经发生过的」。",
+    "story": "「现在？你还不能知道哦，亲爱的~」"
+  },
+  "tags": [
+    "终结技伤害较高",
+    "主力输出",
+    "伤害加深"
+  ],
+  "generation": "G3",
+  "remake": {
+    "sourceFile": "千语星遥·至暗长夜-角色档案.md",
+    "exportedAt": "2026/12/24 07:26:50",
+    "source": "已有角色副本「千语星遥·至暗长夜」；仅另存，不覆盖原角色。",
+    "importedAt": "2026-12-26",
+    "missingInDossier": [],
+    "basic": {
+      "项目": "内容",
+      "角色名称": "千语星遥·至暗长夜",
+      "称号": "异妄·彼岸旅人",
+      "所属阵营": "CCRF（？）",
+      "权限": "裂变级–A–W",
+      "生日": "未知",
+      "定位": "主C",
+      "属性": "离谒",
+      "武器类型": "单刀",
+      "星级": "5★",
+      "性别": "女",
+      "身高": "152cm",
+      "体重": "40kg",
+      "服装": "黑红色调哥特风露肩Lolita短裙配黑色过膝袜配有红色蝴蝶结点缀的黑色lo鞋",
+      "年龄（生理）": "15",
+      "年龄（外貌）": "15",
+      "年龄（真实）": "未知",
+      "发色": "银白色",
+      "瞳色": "血红色",
+      "设计代际": "G3"
+    },
+    "tags": [
+      {
+        "name": "**终结技伤害较高**",
+        "description": ""
+      },
+      {
+        "name": "**主力输出**",
+        "description": ""
+      },
+      {
+        "name": "**伤害加深**",
+        "description": ""
+      }
+    ],
+    "lore": {
+      "代表台词": "千年血河映彼岸，孤寂空灵铸终焉。我会在终焉的彼端，等你如约而至～",
+      "剧情技能": "西风尽头、我们终将重逢",
+      "性格 / 行为逻辑": "慢、轻、笃定；句尾常带「～」；用最温柔的语气说最绝对的话——她不劝人，她通知；「轻」的来源是隔着一层玻璃的平静，不是俏皮。招牌节拍：把一切都说成「已经发生过的」。",
+      "秘密 / 关系": "CCRF 标注：裂变级–A–W（已与个体同化、具武器化潜力的高扩散威胁异常）；所属：CCRF(？)；瞳色：血红色；生日：未知；立绘：无（序章用剪影表现，正式立绘待补）；禁则：不得揭示真实身份、与常态星遥的关系、「约定」的具体内容；「三人为何同貌」在主线内不得解释",
+      "说话风格": "温柔而残忍的从容；把杀戮说成邀约，句尾常带「～」",
+      "背景故事": "「现在？你还不能知道哦，亲爱的~」"
+    },
+    "skillRows": [
+      {
+        "mode": "默认",
+        "slot": "普攻",
+        "type": "单攻",
+        "name": "曼珠沙华的轻吻",
+        "energyGain": 15.0,
+        "energyCost": 0.0
+      },
+      {
+        "mode": "默认",
+        "slot": "元素共鸣",
+        "type": "群攻",
+        "name": "终幕圆舞曲",
+        "energyGain": 30.0,
+        "energyCost": 0.0
+      },
+      {
+        "mode": "默认",
+        "slot": "元素绽放",
+        "type": "单攻",
+        "name": "穿心幽泉",
+        "energyGain": 30.0,
+        "energyCost": 0.0
+      },
+      {
+        "mode": "默认",
+        "slot": "天赋",
+        "type": "单攻",
+        "name": "轮回的彼岸",
+        "energyGain": 0.0,
+        "energyCost": 0.0
+      },
+      {
+        "mode": "默认",
+        "slot": "强化普攻",
+        "type": "群攻",
+        "name": "永寂交响诗",
+        "energyGain": 40.0,
+        "energyCost": 0.0
+      },
+      {
+        "mode": "默认",
+        "slot": "终结技",
+        "type": "领域",
+        "name": "西风尽头，花香永溢",
+        "energyGain": 10.0,
+        "energyCost": 200.0
+      },
+      {
+        "mode": "默认",
+        "slot": "剧情叙事",
+        "type": "其他",
+        "name": "西风尽头，我们终将重逢",
+        "energyGain": 0.0,
+        "energyCost": 0.0
+      },
+      {
+        "mode": "默认",
+        "slot": "固有技能",
+        "type": "辅助",
+        "name": "「花海之下，我们互相道别」",
+        "energyGain": 0.0,
+        "energyCost": 0.0
+      },
+      {
+        "mode": "默认",
+        "slot": "固有技能",
+        "type": "领域",
+        "name": "「血河不息，我们以血融歌」",
+        "energyGain": 0.0,
+        "energyCost": 0.0
+      }
+    ],
+    "skillBlocks": [
+      {
+        "name": "曼珠沙华的轻吻",
+        "mode": "默认",
+        "slot": "普攻",
+        "type": "单攻",
+        "energyGain": 15.0,
+        "energyCost": 0.0,
+        "description": "造成千语星遥·至暗长夜15%生命值上限的离谒属性伤。获得一层「归溟」。获得15点能量。回复1点共鸣指数",
+        "extra": {}
+      },
+      {
+        "name": "终幕圆舞曲",
+        "mode": "默认",
+        "slot": "元素共鸣",
+        "type": "群攻",
+        "energyGain": 30.0,
+        "energyCost": 0.0,
+        "description": "对敌方全体造成45%生命上限离谒伤害；消耗1共鸣指数；获得30能量；获得1层「归溟」",
+        "extra": {}
+      },
+      {
+        "name": "穿心幽泉",
+        "mode": "默认",
+        "slot": "元素绽放",
+        "type": "单攻",
+        "energyGain": 30.0,
+        "energyCost": 0.0,
+        "description": "造成65%生命上限离谒伤害；立即获得3层「归溟」；获得30能量",
+        "extra": {}
+      },
+      {
+        "name": "轮回的彼岸",
+        "mode": "默认",
+        "slot": "天赋",
+        "type": "单攻",
+        "energyGain": 0.0,
+        "energyCost": 0.0,
+        "description": "当「归溟」达到两层/四层/六层时，普攻「曼珠沙华的轻吻」将被强化为「永寂交响诗」，强化普攻单次强化只能释放一次，随后扣除六层「归溟」。当任意属性与离谒属性触发属性紊乱时千语星遥·至暗长夜获得2层「归溟」",
+        "extra": {}
+      },
+      {
+        "name": "永寂交响诗",
+        "mode": "默认",
+        "slot": "强化普攻",
+        "type": "群攻",
+        "energyGain": 40.0,
+        "energyCost": 0.0,
+        "description": "消耗所有「归溟」，发动强化普攻，对敌方全体在场单位造成千语星遥·至暗长夜40%生命值的离谒属性伤害，若消耗归溟的层数≥4层且＜6层则自动释放一次元素绽放「穿心幽泉」，若消耗归溟的层数＝6层则将斩击倍率提高为60%并自动释放一次元素绽放「穿心幽泉」，若消耗归溟的层数＞6层则将斩击倍率提升为65%，不自动释放元素绽放「穿心幽泉」，额外回复40点能量，此技能不回复共鸣指数",
+        "extra": {}
+      },
+      {
+        "name": "西风尽头，花香永溢",
+        "mode": "默认",
+        "slot": "终结技",
+        "type": "领域",
+        "energyGain": 10.0,
+        "energyCost": 200.0,
+        "description": "对敌方全体造成68%生命上限离谒伤害；立即获得3层「归溟」；展开领域「西风尽头的花香」持续2回合；自身在领域内：伤害减免30%、暴击率+30%、暴击伤害+80%、异常积蓄效率+15%；任意敌方单位进入领域时：生命上限-10%、受到的冰属性伤害+20%；当处在领域内的任意敌方目标受到伤害时为自身恢复10点能量",
+        "extra": {}
+      },
+      {
+        "name": "西风尽头，我们终将重逢",
+        "mode": "默认",
+        "slot": "剧情叙事",
+        "type": "其他",
+        "energyGain": 0.0,
+        "energyCost": 0.0,
+        "description": "任何由千语星遥·至暗长夜杀死的目标的灵魂都将出现在她的领域中，且在不经过她同意的情况下无法正常进入下一场轮回。\n剧情 / 叙事技能；不计入战斗评分。",
+        "extra": {}
+      },
+      {
+        "name": "「花海之下，我们互相道别」",
+        "mode": "默认",
+        "slot": "固有技能",
+        "type": "辅助",
+        "energyGain": 0.0,
+        "energyCost": 0.0,
+        "description": "当场上的我方目标仅剩自己时，暴击率+35%、暴击伤害+60%",
+        "extra": {}
+      },
+      {
+        "name": "「血河不息，我们以血融歌」",
+        "mode": "默认",
+        "slot": "固有技能",
+        "type": "领域",
+        "energyGain": 0.0,
+        "energyCost": 0.0,
+        "description": "在自身独有领域「西风尽头的花香」中，敌方目标生命上限-10%；每减少敌方1,000点生命上限，自身暴击伤害+5%，最多+50%",
+        "extra": {}
+      }
+    ],
+    "eidolons": [
+      {
+        "rank": 1,
+        "name": "西风不候满弦",
+        "effect": "释放终结技所需的能量降低至150点，但能量仍可溢出到最高200点。"
+      },
+      {
+        "rank": 2,
+        "name": "行囊先藏魂两缕",
+        "effect": "进入战斗时，千语星遥·至暗长夜将初始拥有2层「归溟」，首次释放强化普攻「永寂交响诗」后获得2层「归溟」。"
+      },
+      {
+        "rank": 3,
+        "name": "血河初涨浸罗裙",
+        "effect": "普攻、元素共鸣、终结技等级 +2（上限 12 级）。"
+      },
+      {
+        "rank": 4,
+        "name": "魂匣扩容纳百怨",
+        "effect": "「归溟」层数上限增加为9点，且强化普攻「永寂交响诗」若无特殊说明只会扣除2/4/6层「归溟」，当「归溟」层数为3、5、7、8层（更多层数以此类推）时会留下未扣除的1层、1层、1层、2层「归溟」层数（更多层数以此类推）"
+      },
+      {
+        "rank": 5,
+        "name": "花海漫溯掩归途",
+        "effect": "普攻、元素共鸣、终结技等级 +2（上限 14 级）。"
+      },
+      {
+        "rank": 6,
+        "name": "终焉自启无需召",
+        "effect": "当强化普攻「永寂交响诗」释放时的「归溟」层数>6层，强化普攻「永寂交响诗」的斩击倍率提升为100%，强化普攻「永寂交响诗」将无视权阶IV 魂匣扩容纳百怨的影响消耗所有「归溟」层数，每消耗1层「归溟」强化普攻「永寂交响诗」的斩击倍率额外提高10%，并不消耗能量立即释放一次终结技 「西风尽头，花香永溢」，领域「西风尽头的花香」的异常积蓄效率增加至32.5%"
+      }
+    ],
+    "weapon": {
+      "名称": "优雅悲歌",
+      "主属性": "暴击伤害 +40%",
+      "副属性": "生命上限 +1200",
+      "特效": "装备者的冰属性伤害加深12%，装备者 进行追加攻击后：装备者异常积蓄效率 +17.5/20/22.5/25/27.5%。五段依次对应权限覆写 1~5 阶。"
+    },
+    "weaponTiers": [
+      {
+        "rank": 1,
+        "effect": "属性异常积蓄效率 +17.5%"
+      },
+      {
+        "rank": 2,
+        "effect": "属性异常积蓄效率 +20%"
+      },
+      {
+        "rank": 3,
+        "effect": "属性异常积蓄效率 +22.5%"
+      },
+      {
+        "rank": 4,
+        "effect": "属性异常积蓄效率 +25%"
+      },
+      {
+        "rank": 5,
+        "effect": "属性异常积蓄效率 +27.5%"
+      }
+    ],
+    "gear": {
+      "套装": "彼岸花香",
+      "2 件套": "生命上限 +12%",
+      "4 件套": "每次触发属性紊乱额外获得 1 层「归溟」；领域「西风尽头的花香」持续期间暴击伤害 +30%"
+    },
+    "energy": {
+      "能量上限": "200\n> 本文仅导出角色档案，不包含评分、评审结论、LLM 点评或天梯数据。"
+    },
+    "rawMarkdown": "# 千语星遥·至暗长夜 · 角色档案\n\n> 导出时间：2026/12/24 07:26:50  \n> 来源：已有角色副本「千语星遥·至暗长夜」；仅另存，不覆盖原角色。  \n\n## 基础档案\n\n| 项目 | 内容 |\n| --- | --- |\n| 角色名称 | 千语星遥·至暗长夜 |\n| 称号 | 异妄·彼岸旅人 |\n| 所属阵营 | CCRF（？） |\n| 权限 | 裂变级–A–W |\n| 生日 | 未知 |\n| 定位 | 主C |\n| 属性 | 离谒 |\n| 武器类型 | 单刀 |\n| 星级 | 5★ |\n| 性别 | 女 |\n| 身高 | 152cm |\n| 体重 | 40kg |\n| 服装 | 黑红色调哥特风露肩Lolita短裙配黑色过膝袜配有红色蝴蝶结点缀的黑色lo鞋 |\n| 年龄（生理） | 15 |\n| 年龄（外貌） | 15 |\n| 年龄（真实） | 未知 |\n| 发色 | 银白色 |\n| 瞳色 | 血红色 |\n| 设计代际 | G3 |\n\n## 角色标签\n\n- **终结技伤害较高**：该角色终结技伤害较高\n- **主力输出**：该角色拥有较强输出能力\n- **伤害加深**：该角色可使特定目标伤害加深\n\n## 剧情人设\n\n- 代表台词：千年血河映彼岸，孤寂空灵铸终焉。我会在终焉的彼端，等你如约而至～\n- 剧情技能：西风尽头、我们终将重逢\n- 性格 / 行为逻辑：慢、轻、笃定；句尾常带「～」；用最温柔的语气说最绝对的话——她不劝人，她通知；「轻」的来源是隔着一层玻璃的平静，不是俏皮。招牌节拍：把一切都说成「已经发生过的」。\n- 秘密 / 关系：CCRF 标注：裂变级–A–W（已与个体同化、具武器化潜力的高扩散威胁异常）；所属：CCRF(？)；瞳色：血红色；生日：未知；立绘：无（序章用剪影表现，正式立绘待补）；禁则：不得揭示真实身份、与常态星遥的关系、「约定」的具体内容；「三人为何同貌」在主线内不得解释\n- 说话风格：温柔而残忍的从容；把杀戮说成邀约，句尾常带「～」\n- 背景故事：「现在？你还不能知道哦，亲爱的~」\n\n## 技能组\n\n| 模态 | 位置 | 类型 | 技能 | 回能 | 耗能 |\n| --- | --- | --- | --- | ---: | ---: |\n| 默认 | 普攻 | 单攻 | 曼珠沙华的轻吻 | 15 | 0 |\n| 默认 | 元素共鸣 | 群攻 | 终幕圆舞曲 | 30 | 0 |\n| 默认 | 元素绽放 | 单攻 | 穿心幽泉 | 30 | 0 |\n| 默认 | 天赋 | 单攻 | 轮回的彼岸 | 0 | 0 |\n| 默认 | 强化普攻 | 群攻 | 永寂交响诗 | 40 | 0 |\n| 默认 | 终结技 | 领域 | 西风尽头，花香永溢 | 10 | 200 |\n| 默认 | 剧情叙事 | 其他 | 西风尽头，我们终将重逢 | 0 | 0 |\n| 默认 | 固有技能 | 辅助 | 「花海之下，我们互相道别」 | 0 | 0 |\n| 默认 | 固有技能 | 领域 | 「血河不息，我们以血融歌」 | 0 | 0 |\n\n### 曼珠沙华的轻吻\n\n- 模态：默认\n- 位置 / 类型：普攻 / 单攻\n- 回能 / 耗能：15 / 0\n- 描述：造成千语星遥·至暗长夜15%生命值上限的离谒属性伤。获得一层「归溟」。获得15点能量。回复1点共鸣指数\n\n### 终幕圆舞曲\n\n- 模态：默认\n- 位置 / 类型：元素共鸣 / 群攻\n- 回能 / 耗能：30 / 0\n- 描述：对敌方全体造成45%生命上限离谒伤害；消耗1共鸣指数；获得30能量；获得1层「归溟」\n\n### 穿心幽泉\n\n- 模态：默认\n- 位置 / 类型：元素绽放 / 单攻\n- 回能 / 耗能：30 / 0\n- 描述：造成65%生命上限离谒伤害；立即获得3层「归溟」；获得30能量\n\n### 轮回的彼岸\n\n- 模态：默认\n- 位置 / 类型：天赋 / 单攻\n- 回能 / 耗能：0 / 0\n- 描述：当「归溟」达到两层/四层/六层时，普攻「曼珠沙华的轻吻」将被强化为「永寂交响诗」，强化普攻单次强化只能释放一次，随后扣除六层「归溟」。当任意属性与离谒属性触发属性紊乱时千语星遥·至暗长夜获得2层「归溟」\n\n### 永寂交响诗\n\n- 模态：默认\n- 位置 / 类型：强化普攻 / 群攻\n- 回能 / 耗能：40 / 0\n- 描述：消耗所有「归溟」，发动强化普攻，对敌方全体在场单位造成千语星遥·至暗长夜40%生命值的离谒属性伤害，若消耗归溟的层数≥4层且＜6层则自动释放一次元素绽放「穿心幽泉」，若消耗归溟的层数＝6层则将斩击倍率提高为60%并自动释放一次元素绽放「穿心幽泉」，若消耗归溟的层数＞6层则将斩击倍率提升为65%，不自动释放元素绽放「穿心幽泉」，额外回复40点能量，此技能不回复共鸣指数\n\n### 西风尽头，花香永溢\n\n- 模态：默认\n- 位置 / 类型：终结技 / 领域\n- 回能 / 耗能：10 / 200\n- 描述：对敌方全体造成68%生命上限离谒伤害；立即获得3层「归溟」；展开领域「西风尽头的花香」持续2回合；自身在领域内：伤害减免30%、暴击率+30%、暴击伤害+80%、异常积蓄效率+15%；任意敌方单位进入领域时：生命上限-10%、受到的冰属性伤害+20%；当处在领域内的任意敌方目标受到伤害时为自身恢复10点能量\n\n### 西风尽头，我们终将重逢\n\n- 模态：默认\n- 位置 / 类型：剧情叙事 / 其他\n- 回能 / 耗能：0 / 0\n- 描述：任何由千语星遥·至暗长夜杀死的目标的灵魂都将出现在她的领域中，且在不经过她同意的情况下无法正常进入下一场轮回。\n剧情 / 叙事技能；不计入战斗评分。\n\n### 「花海之下，我们互相道别」\n\n- 模态：默认\n- 位置 / 类型：固有技能 / 辅助\n- 回能 / 耗能：0 / 0\n- 描述：当场上的我方目标仅剩自己时，暴击率+35%、暴击伤害+60%\n\n### 「血河不息，我们以血融歌」\n\n- 模态：默认\n- 位置 / 类型：固有技能 / 领域\n- 回能 / 耗能：0 / 0\n- 描述：在自身独有领域「西风尽头的花香」中，敌方目标生命上限-10%；每减少敌方1,000点生命上限，自身暴击伤害+5%，最多+50%\n\n## 权阶\n\n| 权阶 | 名称 | 效果 |\n| ---: | --- | --- |\n| 1 | 西风不候满弦 | 释放终结技所需的能量降低至150点，但能量仍可溢出到最高200点。 |\n| 2 | 行囊先藏魂两缕 | 进入战斗时，千语星遥·至暗长夜将初始拥有2层「归溟」，首次释放强化普攻「永寂交响诗」后获得2层「归溟」。 |\n| 3 | 血河初涨浸罗裙 | 普攻、元素共鸣、终结技等级 +2（上限 12 级）。 |\n| 4 | 魂匣扩容纳百怨 | 「归溟」层数上限增加为9点，且强化普攻「永寂交响诗」若无特殊说明只会扣除2/4/6层「归溟」，当「归溟」层数为3、5、7、8层（更多层数以此类推）时会留下未扣除的1层、1层、1层、2层「归溟」层数（更多层数以此类推） |\n| 5 | 花海漫溯掩归途 | 普攻、元素共鸣、终结技等级 +2（上限 14 级）。 |\n| 6 | 终焉自启无需召 | 当强化普攻「永寂交响诗」释放时的「归溟」层数>6层，强化普攻「永寂交响诗」的斩击倍率提升为100%，强化普攻「永寂交响诗」将无视权阶IV 魂匣扩容纳百怨的影响消耗所有「归溟」层数，每消耗1层「归溟」强化普攻「永寂交响诗」的斩击倍率额外提高10%，并不消耗能量立即释放一次终结技 「西风尽头，花香永溢」，领域「西风尽头的花香」的异常积蓄效率增加至32.5% |\n\n## 专武\n\n- 名称：优雅悲歌\n- 主属性：暴击伤害 +40%\n- 副属性：生命上限 +1200\n- 特效：装备者的冰属性伤害加深12%，装备者 进行追加攻击后：装备者异常积蓄效率 +17.5/20/22.5/25/27.5%。五段依次对应权限覆写 1~5 阶。\n- 1 阶：属性异常积蓄效率 +17.5%\n- 2 阶：属性异常积蓄效率 +20%\n- 3 阶：属性异常积蓄效率 +22.5%\n- 4 阶：属性异常积蓄效率 +25%\n- 5 阶：属性异常积蓄效率 +27.5%\n\n## 专属装备\n\n- 套装：彼岸花香\n- 2 件套：生命上限 +12%\n- 4 件套：每次触发属性紊乱额外获得 1 层「归溟」；领域「西风尽头的花香」持续期间暴击伤害 +30%\n\n## 充能参数\n\n- 能量上限：200\n\n> 本文仅导出角色档案，不包含评分、评审结论、LLM 点评或天梯数据。\n"
+  },
+  "_remakeImportedAt": "2026-12-26"
 }

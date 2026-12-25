@@ -1,7 +1,7 @@
 @echo off
 setlocal
 cd /d "%~dp0"
-set "EXE=release\DeepSeekCharacterCreationHarness-win32-x64\DeepSeekCharacterCreationHarness.exe"
+set "EXE=release\latest\DeepSeekCharacterCreationHarness.exe"
 if exist "%EXE%" (
   start "" "%EXE%"
 ) else (

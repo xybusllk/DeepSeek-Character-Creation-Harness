@@ -4,14 +4,14 @@
   "title": "无名的守望者",
   "rarity": 5,
   "element": "wind",
-  "path": "dps",
+  "path": "sub_dps",
   "anchorRow": "dps",
   "weaponType": "dao",
   "faction": [
     "CCRF-SITE14",
     "STORM-EYE"
   ],
-  "birthday": "ACCOUNT_CREATED",
+  "birthday": "账号创建日",
   "genderVariant": true,
   "base": {
     "atk": 300,
@@ -38,207 +38,135 @@
       "element": "wind",
       "skills": {
         "basic": {
-          "id": "skill-wuming-fengqi",
+          "id": "skill-remake-char-shouyueren-basic",
           "kind": "basic",
           "name": "无名风起",
           "targetType": "single",
           "scalingBase": "atk",
-          "scalingArray": "basic",
           "cost": {
             "energy": 0,
             "resonanceIndex": 0
           },
           "gain": {
-            "resonanceIndex": 1,
-            "energy": 15
+            "energy": 15,
+            "resonanceIndex": 0
           },
-          "hits": [
-            {
-              "multiplier": 1,
-              "target": "main",
-              "element": "wind"
-            }
-          ],
-          "description": "100% 攻击力风属性；+1 共鸣指数；+15 能量",
-          "rawText": "100% 攻击力风属性；+1 共鸣指数；+15 能量",
-          "optimization": {
-            "source": "优化稿/守约人-技能组-全部模态.md",
-            "archivedAt": "2026-11-10"
+          "description": "对指定敌方单体造成守约人100%攻击力的风属性伤害并回复15点充能",
+          "rawText": "对指定敌方单体造成守约人100%攻击力的风属性伤害并回复15点充能",
+          "remake": {
+            "mode": "升格模态·风涌",
+            "slot": "普攻",
+            "type": "单攻"
           }
         },
         "resonance": {
-          "id": "skill-hengdao-wenlu",
+          "id": "skill-remake-char-shouyueren-resonance",
           "kind": "resonance",
           "name": "横刀问路",
           "targetType": "blast",
           "scalingBase": "atk",
-          "scalingArray": "resonance",
           "cost": {
             "energy": 0,
             "resonanceIndex": 1
           },
           "gain": {
-            "resonanceIndex": 0,
-            "energy": 30
+            "energy": 30,
+            "resonanceIndex": 0
           },
-          "hits": [
-            {
-              "multiplier": 2.5,
-              "target": "main",
-              "element": "wind"
-            },
-            {
-              "multiplier": 1.95,
-              "target": "adjacent",
-              "element": "wind"
-            }
-          ],
-          "description": "主目标 250% / 相邻 195% 攻击力风属性；−1 共鸣指数；+30 能量",
-          "rawText": "主目标 250% / 相邻 195% 攻击力风属性；−1 共鸣指数；+30 能量",
-          "optimization": {
-            "source": "优化稿/守约人-技能组-全部模态.md",
-            "archivedAt": "2026-11-10"
+          "description": "对指定敌方单体造成守约人250%攻击力风属性伤害后对其相邻目标造成195%攻击力的风属性伤害并回复30点能量\n−1 共鸣指数",
+          "rawText": "对指定敌方单体造成守约人250%攻击力风属性伤害后对其相邻目标造成195%攻击力的风属性伤害并回复30点能量\n−1 共鸣指数",
+          "remake": {
+            "mode": "升格模态·风涌",
+            "slot": "元素共鸣",
+            "type": "扩散"
           }
         },
         "talent": {
-          "id": "skill-duanxian-xunhen",
+          "id": "skill-remake-char-shouyueren-talent",
           "kind": "talent",
           "name": "断线寻痕",
-          "scalingArray": "none",
-          "triggers": [
-            {
-              "hook": "onAttack",
-              "scope": "self",
-              "effects": [
-                {
-                  "type": "conditional",
-                  "condition": "targetIsElitePlus",
-                  "then": [
-                    {
-                      "type": "applyBuff",
-                      "buffId": "buff-duanxian-xunhen",
-                      "stacks": 1,
-                      "duration": 2,
-                      "target": "self",
-                      "stackCounter": "perAttack"
-                    }
-                  ],
-                  "onFail": [
-                    {
-                      "type": "chanceCheck",
-                      "chance": 0.01,
-                      "onSuccess": [
-                        {
-                          "type": "execute"
-                        }
-                      ],
-                      "onFail": [
-                        {
-                          "type": "applyBuff",
-                          "buffId": "buff-duanxian-xunhen",
-                          "stacks": 1,
-                          "duration": 2,
-                          "target": "self",
-                          "stackCounter": "perAttack"
-                        }
-                      ]
-                    }
-                  ]
-                }
-              ]
-            }
-          ],
-          "description": "攻击敌人时判定：1% 概率直接秒杀当前敌人（对精英级及以上无效）；99% 概率使自身暴击伤害 +10%，2 回合，最多 3 层，叠加时重置。对精英及以上，1% 秒杀分支不生效，该次判定直接走 99% 的增伤分支。",
-          "rawText": "攻击敌人时判定：1% 概率直接秒杀当前敌人（对精英级及以上无效）；99% 概率使自身暴击伤害 +10%，2 回合，最多 3 层，叠加时重置。对精英及以上，1% 秒杀分支不生效，该次判定直接走 99% 的增伤分支。",
-          "optimization": {
-            "source": "优化稿/守约人-技能组-全部模态.md",
-            "archivedAt": "2026-11-10"
-          },
+          "targetType": "support",
+          "scalingBase": "atk",
           "cost": {
-            "energy": 0
+            "energy": 0,
+            "resonanceIndex": 0
           },
           "gain": {
-            "energy": 0
+            "energy": 0,
+            "resonanceIndex": 0
           },
-          "targetType": "partyAll"
+          "description": "攻击敌人时将触发一次判定，当敌人等阶≤精英时1%的概率将直接秒杀当前敌人，99%概率使自身暴击伤害提高10%，持续2回合，此效果最多叠加三层，叠加时重置持续回合数。若敌人等阶高于精英则必定不能触发秒杀。",
+          "rawText": "攻击敌人时将触发一次判定，当敌人等阶≤精英时1%的概率将直接秒杀当前敌人，99%概率使自身暴击伤害提高10%，持续2回合，此效果最多叠加三层，叠加时重置持续回合数。若敌人等阶高于精英则必定不能触发秒杀。",
+          "remake": {
+            "mode": "升格模态·风涌",
+            "slot": "天赋",
+            "type": "辅助"
+          }
         },
         "ultimate": {
-          "id": "skill-feng-ruyue-erzhi",
+          "id": "skill-remake-char-shouyueren-ultimate",
           "kind": "ultimate",
           "name": "风，如约而至",
           "targetType": "aoe",
           "scalingBase": "atk",
-          "scalingArray": "ultimate",
           "cost": {
-            "energy": 99.6,
+            "energy": 120,
             "resonanceIndex": 0
           },
           "gain": {
-            "resonanceIndex": 0,
-            "energy": 0
+            "energy": 0,
+            "resonanceIndex": 0
           },
-          "hits": [
-            {
-              "multiplier": 11.25,
-              "target": "all",
-              "element": "wind"
-            }
-          ],
-          "onCast": [
-            {
-              "type": "gainStack",
-              "stack": "windSurge",
-              "amount": 2,
-              "cap": 2,
-              "target": "self"
-            },
-            {
-              "type": "extraTurn",
-              "target": "self"
-            }
-          ],
-          "description": "敌方全体 1125% 攻击力风属性；消耗 120 能量；获得 2 层「风涌」（权阶Ⅵ 上限 →3）并立即行动",
-          "rawText": "敌方全体 1125% 攻击力风属性；消耗 120 能量；获得 2 层「风涌」（权阶Ⅵ 上限 →3）并立即行动",
-          "optimization": {
-            "source": "优化稿/守约人-技能组-全部模态.md",
-            "archivedAt": "2026-11-10"
+          "description": "消耗120点能量，对敌方全体造成守约人1125%攻击力的风属性伤害，并获得两层「风涌」并使守约人插入一个额外回合立即行动，「风涌」最多持有2层。在持有「风涌」时，守约人的元素共鸣将被强化",
+          "rawText": "消耗120点能量，对敌方全体造成守约人1125%攻击力的风属性伤害，并获得两层「风涌」并使守约人插入一个额外回合立即行动，「风涌」最多持有2层。在持有「风涌」时，守约人的元素共鸣将被强化",
+          "remake": {
+            "mode": "升格模态·风涌",
+            "slot": "终结技",
+            "type": "群攻"
           }
         },
         "enhancedResonance": {
-          "id": "skill-feng-guoyi-liuhen",
+          "id": "skill-remake-char-shouyueren-enhancedResonance",
           "kind": "enhanced_resonance",
           "name": "风，过亦留痕",
           "targetType": "bounce",
           "scalingBase": "atk",
-          "scalingArray": "resonance",
           "cost": {
             "energy": 0,
-            "resonanceIndex": 1,
-            "stack": "windSurge",
-            "stackAmount": 1
+            "resonanceIndex": 1
           },
           "gain": {
-            "resonanceIndex": 0,
-            "energy": 40
+            "energy": 40,
+            "resonanceIndex": 0
           },
-          "hits": [
-            {
-              "multiplier": 1.8,
-              "target": "main",
-              "element": "wind"
-            },
-            {
-              "multiplier": 0.85,
-              "target": "random",
-              "times": 4,
-              "element": "wind"
-            }
-          ],
-          "description": "指定单体 180% + 随机 4 名敌人各 85% 攻击力风属性；消耗 1 层「风涌」；+ 1 共鸣指数；+40能量",
-          "rawText": "指定单体 180% + 随机 4 名敌人各 85% 攻击力风属性；消耗 1 层「风涌」；+ 1 共鸣指数；+40能量",
-          "optimization": {
-            "source": "优化稿/守约人-技能组-全部模态.md",
-            "archivedAt": "2026-11-10"
+          "description": "消耗1层「风涌」，消耗1点共鸣指数\n对指定敌方单体造成守约人220%的风属性伤害后对随机四名敌人造成守约人90%攻击力的风属性伤害",
+          "rawText": "消耗1层「风涌」，消耗1点共鸣指数\n对指定敌方单体造成守约人220%的风属性伤害后对随机四名敌人造成守约人90%攻击力的风属性伤害",
+          "remake": {
+            "mode": "升格模态·风涌",
+            "slot": "强化共鸣",
+            "type": "弹射"
+          }
+        },
+        "narrative": {
+          "id": "skill-remake-char-shouyueren-narrative",
+          "kind": "剧情叙事",
+          "name": "断线",
+          "targetType": "support",
+          "scalingBase": "atk",
+          "cost": {
+            "energy": 0,
+            "resonanceIndex": 0
+          },
+          "gain": {
+            "energy": 0,
+            "resonanceIndex": 0
+          },
+          "description": "可看到任何等级任何类型的异常事物的弱点之线，将其切断即可立即使其暂时失去异常能力\n剧情 / 叙事技能；不计入战斗评分。",
+          "rawText": "可看到任何等级任何类型的异常事物的弱点之线，将其切断即可立即使其暂时失去异常能力\n剧情 / 叙事技能；不计入战斗评分。",
+          "remake": {
+            "mode": "升格模态·风涌",
+            "slot": "剧情叙事",
+            "type": "其他"
           }
         }
       }
@@ -248,249 +176,113 @@
       "element": "wind",
       "skills": {
         "basic": {
-          "id": "skill-wuming-fengqi-erosion",
+          "id": "skill-remake-char-shouyueren-basic",
           "kind": "basic",
           "name": "无名风起",
           "targetType": "single",
           "scalingBase": "atk",
-          "scalingArray": "basic",
           "cost": {
             "energy": 0,
             "resonanceIndex": 0
           },
           "gain": {
-            "resonanceIndex": 1,
-            "energy": 15
+            "energy": 15,
+            "resonanceIndex": 1
           },
-          "hits": [
-            {
-              "multiplier": 0.85,
-              "target": "main",
-              "element": "wind",
-              "onHit": [
-                {
-                  "type": "applyAnomalyStack",
-                  "element": "wind",
-                  "stacks": 1,
-                  "target": "mainTarget",
-                  "stackCounter": "perHit"
-                }
-              ]
-            }
-          ],
-          "description": "85% 攻击力风属性；+1 共鸣指数；+20 能量；施加 1 层「风蚀」",
-          "rawText": "85% 攻击力风属性；+1 共鸣指数；+20 能量；施加 1 层「风蚀」",
-          "optimization": {
-            "source": "优化稿/守约人-技能组-全部模态.md",
-            "archivedAt": "2026-11-10"
+          "description": "85% 攻击力风属性；+1 共鸣指数；+15 能量；施加 1 层「风蚀」",
+          "rawText": "85% 攻击力风属性；+1 共鸣指数；+15 能量；施加 1 层「风蚀」",
+          "remake": {
+            "mode": "升格模态·风蚀",
+            "slot": "普攻",
+            "type": "单攻"
           }
         },
         "resonance": {
-          "id": "skill-hengdao-wenlu-erosion",
+          "id": "skill-remake-char-shouyueren-resonance",
           "kind": "resonance",
           "name": "横刀问路",
           "targetType": "blast",
           "scalingBase": "atk",
-          "scalingArray": "resonance",
           "cost": {
             "energy": 0,
             "resonanceIndex": 1
           },
           "gain": {
-            "resonanceIndex": 0,
-            "energy": 30
+            "energy": 30,
+            "resonanceIndex": 0
           },
-          "hits": [
-            {
-              "multiplier": 1.8,
-              "target": "main",
-              "element": "wind",
-              "onHit": [
-                {
-                  "type": "applyAnomalyStack",
-                  "element": "wind",
-                  "stacks": 3,
-                  "target": "mainTarget",
-                  "stackCounter": "perHit"
-                }
-              ]
-            },
-            {
-              "multiplier": 1.25,
-              "target": "adjacent",
-              "element": "wind",
-              "onHit": [
-                {
-                  "type": "applyAnomalyStack",
-                  "element": "wind",
-                  "stacks": 1,
-                  "target": "mainTarget",
-                  "stackCounter": "perHit"
-                }
-              ]
-            }
-          ],
-          "description": "主目标 180% / 相邻 125% 攻击力风属性；−1 共鸣指数；+20 能量；主目标 3 层「风蚀」、溅射目标 1 层",
-          "rawText": "主目标 180% / 相邻 125% 攻击力风属性；−1 共鸣指数；+20 能量；主目标 3 层「风蚀」、溅射目标 1 层",
-          "optimization": {
-            "source": "优化稿/守约人-技能组-全部模态.md",
-            "archivedAt": "2026-11-10"
+          "description": "对指定敌方单体造成守约人180%攻击力风属性伤害后对其相邻目标造成125%攻击力的风属性伤害并对主目标施加3层风蚀、对溅射目标施加1层风蚀。回复30点能量；-1共鸣指数",
+          "rawText": "对指定敌方单体造成守约人180%攻击力风属性伤害后对其相邻目标造成125%攻击力的风属性伤害并对主目标施加3层风蚀、对溅射目标施加1层风蚀。回复30点能量；-1共鸣指数",
+          "remake": {
+            "mode": "升格模态·风蚀",
+            "slot": "元素共鸣",
+            "type": "扩散"
           }
         },
         "talent": {
-          "id": "skill-duanxian-xunhen-erosion",
+          "id": "skill-remake-char-shouyueren-talent",
           "kind": "talent",
           "name": "断线寻痕",
-          "scalingArray": "none",
-          "triggers": [
-            {
-              "hook": "onAttack",
-              "scope": "self",
-              "effects": [
-                {
-                  "type": "conditional",
-                  "condition": "targetIsElitePlus",
-                  "then": [
-                    {
-                      "type": "applyAnomalyStack",
-                      "element": "wind",
-                      "stacks": 1,
-                      "target": "mainTarget",
-                      "stackCounter": "perAttack"
-                    }
-                  ],
-                  "onFail": [
-                    {
-                      "type": "chanceCheck",
-                      "chance": 0.01,
-                      "onSuccess": [
-                        {
-                          "type": "execute"
-                        }
-                      ],
-                      "onFail": [
-                        {
-                          "type": "applyAnomalyStack",
-                          "element": "wind",
-                          "stacks": 1,
-                          "target": "mainTarget",
-                          "stackCounter": "perAttack"
-                        }
-                      ]
-                    }
-                  ]
-                }
-              ]
-            }
-          ],
-          "description": "攻击敌人时判定：1% 概率直接秒杀当前敌人（对精英级及以上无效）；99% 概率为被攻击的敌人施加 1 层「风蚀」并在下一回合中使我方全体施加「风蚀」时多施加一层",
-          "rawText": "攻击敌人时判定：1% 概率直接秒杀当前敌人（对精英级及以上无效）；99% 概率为被攻击的敌人施加 1 层「风蚀」并在下一回合中使我方全体施加「风蚀」时多施加一层",
-          "optimization": {
-            "source": "优化稿/守约人-技能组-全部模态.md",
-            "archivedAt": "2026-11-10"
-          },
+          "targetType": "support",
+          "scalingBase": "atk",
           "cost": {
-            "energy": 0
+            "energy": 0,
+            "resonanceIndex": 0
           },
           "gain": {
-            "energy": 0
+            "energy": 0,
+            "resonanceIndex": 0
           },
-          "targetType": "partyAll"
+          "description": "攻击敌人时将触发一次判定，当敌人等阶≤精英时1%的概率将直接秒杀当前敌人，99%概率为被攻击敌人施加1层风蚀，持续2回合，此效果最多叠加三层，叠加时重置持续回合数。若敌人等阶高于精英则必定不能触发秒杀",
+          "rawText": "攻击敌人时将触发一次判定，当敌人等阶≤精英时1%的概率将直接秒杀当前敌人，99%概率为被攻击敌人施加1层风蚀，持续2回合，此效果最多叠加三层，叠加时重置持续回合数。若敌人等阶高于精英则必定不能触发秒杀",
+          "remake": {
+            "mode": "升格模态·风蚀",
+            "slot": "天赋",
+            "type": "辅助"
+          }
         },
         "ultimate": {
-          "id": "skill-feng-ruyue-erzhi-erosion",
+          "id": "skill-remake-char-shouyueren-ultimate",
           "kind": "ultimate",
           "name": "风，如约而至",
           "targetType": "aoe",
           "scalingBase": "atk",
-          "scalingArray": "ultimate",
           "cost": {
-            "energy": 100,
+            "energy": 120,
             "resonanceIndex": 0
           },
           "gain": {
-            "resonanceIndex": 0,
-            "energy": 20
+            "energy": 20,
+            "resonanceIndex": 0
           },
-          "hits": [
-            {
-              "multiplier": 7.25,
-              "target": "all",
-              "element": "wind"
-            }
-          ],
-          "onCast": [
-            {
-              "type": "applyAnomalyStack",
-              "element": "wind",
-              "stacks": 2,
-              "target": "allEnemies"
-            },
-            {
-              "type": "extraTurn",
-              "target": "self"
-            }
-          ],
-          "description": "敌方全体 725% 攻击力风属性；消耗 120 能量；敌方全体 2 层「风蚀」；立即行动。本模态的终结技不给「风涌」。当本技能攻击超过4个敌方或连续释放两次本技能时目标时返还80点能量",
-          "rawText": "敌方全体 725% 攻击力风属性；消耗 120 能量；敌方全体 2 层「风蚀」；立即行动。本模态的终结技不给「风涌」。当本技能攻击超过4个敌方或连续释放两次本技能时目标时返还80点能量",
-          "optimization": {
-            "source": "优化稿/守约人-技能组-全部模态.md",
-            "archivedAt": "2026-11-10"
+          "description": "消耗120点能量，对敌方全体造成守约人725%攻击力的风属性伤害，为敌方全体施加2层风蚀，并使守约人插入一个额外回合立即行动，当场上任意目标持有的风蚀超过8层时且守约人在本场战斗中释放过终结技，守约人的元素共鸣将被强化",
+          "rawText": "消耗120点能量，对敌方全体造成守约人725%攻击力的风属性伤害，为敌方全体施加2层风蚀，并使守约人插入一个额外回合立即行动，当场上任意目标持有的风蚀超过8层时且守约人在本场战斗中释放过终结技，守约人的元素共鸣将被强化",
+          "remake": {
+            "mode": "升格模态·风蚀",
+            "slot": "终结技",
+            "type": "群攻"
           }
         },
         "enhancedResonance": {
-          "id": "skill-feng-guoyi-liuhen-erosion",
+          "id": "skill-remake-char-shouyueren-enhancedResonance",
           "kind": "enhanced_resonance",
           "name": "风，过亦留痕",
           "targetType": "bounce",
           "scalingBase": "atk",
-          "scalingArray": "resonance",
           "cost": {
             "energy": 0,
-            "resonanceIndex": 1,
-            "requires": "usedUltimate AND anomalyStacksAtLeast:wind:9"
+            "resonanceIndex": 1
           },
           "gain": {
-            "resonanceIndex": 0,
-            "energy": 0
+            "energy": 0,
+            "resonanceIndex": 0
           },
-          "hits": [
-            {
-              "multiplier": 1,
-              "target": "main",
-              "element": "wind",
-              "onHit": [
-                {
-                  "type": "applyAnomalyStack",
-                  "element": "wind",
-                  "stacks": 1,
-                  "target": "mainTarget",
-                  "stackCounter": "perHit"
-                }
-              ]
-            },
-            {
-              "multiplier": 0.55,
-              "target": "randomUnhit",
-              "times": 4,
-              "element": "wind",
-              "condition": "enemyCountGE:3",
-              "onHit": [
-                {
-                  "type": "applyAnomalyStack",
-                  "element": "wind",
-                  "stacks": 1,
-                  "target": "mainTarget",
-                  "stackCounter": "perHit"
-                }
-              ]
-            }
-          ],
-          "description": "指定单体 100% + 随机 4 名敌人各 55% 攻击力风属性；消耗 1 共鸣指数（不消耗「风涌」）；每段各施加 1 层「风蚀」；敌人 ≥ 3 人时优先弹射未被本技能攻击过的目标。开启条件：本场战斗中释放过终结技 AND 场上任意目标持有的风蚀 ≥ 9 层（每自然回合检查、条件不满足即收回）",
-          "rawText": "指定单体 100% + 随机 4 名敌人各 55% 攻击力风属性；消耗 1 共鸣指数（不消耗「风涌」）；每段各施加 1 层「风蚀」；敌人 ≥ 3 人时优先弹射未被本技能攻击过的目标。开启条件：本场战斗中释放过终结技 AND 场上任意目标持有的风蚀 ≥ 9 层（每自然回合检查、条件不满足即收回）",
-          "optimization": {
-            "source": "优化稿/守约人-技能组-全部模态.md",
-            "archivedAt": "2026-11-10"
+          "description": "消耗1点共鸣指数\n对指定敌方单体造成守约人110%的风属性伤害后对随机四名敌人造成守约人65%攻击力的风属性伤害，每段攻击均会为被攻击者施加1层风蚀，若在场的敌人数量大于等于3人则此技能优先弹射未被本次技能攻击过的敌方目标",
+          "rawText": "消耗1点共鸣指数\n对指定敌方单体造成守约人110%的风属性伤害后对随机四名敌人造成守约人65%攻击力的风属性伤害，每段攻击均会为被攻击者施加1层风蚀，若在场的敌人数量大于等于3人则此技能优先弹射未被本次技能攻击过的敌方目标",
+          "remake": {
+            "mode": "升格模态·风蚀",
+            "slot": "强化共鸣",
+            "type": "弹射"
           }
         }
       }
@@ -500,70 +292,32 @@
     {
       "rank": 1,
       "name": "启程",
-      "effects": [
-        {
-          "type": "changeEnergyCost",
-          "delta": -10
-        }
-      ]
+      "description": "发动终结技所需的能量降低10点"
     },
     {
       "rank": 2,
       "name": "识途",
-      "effects": [
-        {
-          "type": "modifyStat",
-          "stat": "executeChance",
-          "value": 0.025
-        }
-      ]
+      "description": "天赋的判定秒杀概率提升至2.5%，且增伤层数从3层上限改为6层，强化元素共鸣将不消耗共鸣指数。"
     },
     {
       "rank": 3,
       "name": "行路",
-      "shared": true,
-      "effects": [
-        {
-          "type": "modifyStat",
-          "stat": "skillLevel",
-          "value": 2,
-          "cap": 12
-        }
-      ]
+      "description": "普攻、元素共鸣、终结技等级 +2（上限 12 级）"
     },
     {
       "rank": 4,
       "name": "风眼",
-      "effects": [
-        {
-          "type": "dodge",
-          "chance": 0.25
-        }
-      ]
+      "description": "持有「风涌」时，守约人有25%的固定概率闪避，免疫敌方攻击，若成功闪避，守约人回复等同于自身10%生命上限的生命值"
     },
     {
       "rank": 5,
       "name": "归途",
-      "shared": true,
-      "effects": [
-        {
-          "type": "modifyStat",
-          "stat": "skillLevel",
-          "value": 2,
-          "cap": 14
-        }
-      ]
+      "description": "普攻、元素共鸣、终结技等级再 +2（上限 14 级）"
     },
     {
       "rank": 6,
       "name": "履约",
-      "effects": [
-        {
-          "type": "modifyStat",
-          "stat": "critRate",
-          "value": 0.2
-        }
-      ]
+      "description": "进入战斗时初始拥有2层「风涌」，「风涌」上限增加到3层，强化元素共鸣的弹射次数提高2次，拥有「风涌」时暴击率提高20%、暴击伤害提高30%"
     }
   ],
   "signatureWeapon": "weap-hengdao-yuanchu",
@@ -574,9 +328,345 @@
       "断线"
     ],
     "secrets": [
-      "真实年龄未知",
-      "与「约定」的关系未揭示"
+      "真实年龄未知；与「约定」的关系未揭示"
     ],
-    "speechStyle": "简短、克制、常带疑问句；不主动承诺，但承诺了必做到"
-  }
+    "speechStyle": "简短、克制、常带疑问句；不主动承诺，但承诺了必会尽全力做到",
+    "personality": "简短、克制、常带疑问句；不主动承诺，但承诺了必做到；对自己失忆一事反应平静；情绪都压在动作里——他撑着地面坐起来／沉默地看着她。失忆不是痛苦表演，他对自己是谁并不着急。",
+    "relationships": {},
+    "story": "「失去记忆的守约之人，这一次，你还会如约而至吗？」"
+  },
+  "tags": [
+    "终结技伤害较高",
+    "元素共鸣伤害较高",
+    "主力输出",
+    "风蚀"
+  ],
+  "generation": "G1",
+  "remake": {
+    "sourceFile": "守约人-角色档案.md",
+    "exportedAt": "2026/12/24 07:43:56",
+    "source": "已有角色副本「守约人」；仅另存，不覆盖原角色。",
+    "importedAt": "2026-12-26",
+    "missingInDossier": [],
+    "basic": {
+      "项目": "内容",
+      "角色名称": "守约人",
+      "称号": "无名的守望者",
+      "所属阵营": "CCRF·Site14(临时)、暴风眼·创始联合会",
+      "权限": "无任何组织的直接权限等级",
+      "生日": "账号创建日",
+      "定位": "副C",
+      "属性": "wind",
+      "武器类型": "单刀",
+      "星级": "5★",
+      "性别": "双形态",
+      "身高": "178cm（男）/163cm（女）",
+      "体重": "56kg(男)/44kg(女)",
+      "服装": "深蓝色机能风长外套内搭浅灰色毛衫下配黑色长裤和黑色机能风运动鞋(男)/深蓝色机能风长外套内搭浅灰色一字肩露背毛衫下搭裙摆些许露出毛衫下摆的深蓝色百褶短裙，右腿大腿上带着机能风深蓝色腿环，配深蓝色洛丽塔小高跟",
+      "年龄（生理）": "20（男）/ 16（女）",
+      "年龄（外貌）": "20（男）/ 16（女）",
+      "年龄（真实）": "未知",
+      "发色": "银白色",
+      "瞳色": "湖蓝色",
+      "设计代际": "G1"
+    },
+    "tags": [
+      {
+        "name": "**终结技伤害较高**",
+        "description": ""
+      },
+      {
+        "name": "**元素共鸣伤害较高**",
+        "description": ""
+      },
+      {
+        "name": "**主力输出**",
+        "description": ""
+      },
+      {
+        "name": "**风蚀**",
+        "description": ""
+      }
+    ],
+    "lore": {
+      "代表台词": "无论这般终焉往复多少次，我保证我会如约而至。",
+      "剧情技能": "断线",
+      "性格 / 行为逻辑": "简短、克制、常带疑问句；不主动承诺，但承诺了必做到；对自己失忆一事反应平静；情绪都压在动作里——他撑着地面坐起来／沉默地看着她。失忆不是痛苦表演，他对自己是谁并不着急。",
+      "秘密 / 关系": "真实年龄未知；与「约定」的关系未揭示",
+      "说话风格": "简短、克制、常带疑问句；不主动承诺，但承诺了必会尽全力做到",
+      "背景故事": "「失去记忆的守约之人，这一次，你还会如约而至吗？」"
+    },
+    "skillRows": [
+      {
+        "mode": "升格模态·风涌",
+        "slot": "普攻",
+        "type": "单攻",
+        "name": "无名风起",
+        "energyGain": 15.0,
+        "energyCost": 0.0
+      },
+      {
+        "mode": "升格模态·风涌",
+        "slot": "元素共鸣",
+        "type": "扩散",
+        "name": "横刀问路",
+        "energyGain": 30.0,
+        "energyCost": 0.0
+      },
+      {
+        "mode": "升格模态·风涌",
+        "slot": "天赋",
+        "type": "辅助",
+        "name": "断线寻痕",
+        "energyGain": 0.0,
+        "energyCost": 0.0
+      },
+      {
+        "mode": "升格模态·风涌",
+        "slot": "终结技",
+        "type": "群攻",
+        "name": "风，如约而至",
+        "energyGain": 0.0,
+        "energyCost": 120.0
+      },
+      {
+        "mode": "升格模态·风涌",
+        "slot": "强化共鸣",
+        "type": "弹射",
+        "name": "风，过亦留痕",
+        "energyGain": 40.0,
+        "energyCost": 0.0
+      },
+      {
+        "mode": "升格模态·风蚀",
+        "slot": "普攻",
+        "type": "单攻",
+        "name": "无名风起",
+        "energyGain": 15.0,
+        "energyCost": 0.0
+      },
+      {
+        "mode": "升格模态·风蚀",
+        "slot": "元素共鸣",
+        "type": "扩散",
+        "name": "横刀问路",
+        "energyGain": 30.0,
+        "energyCost": 0.0
+      },
+      {
+        "mode": "升格模态·风蚀",
+        "slot": "天赋",
+        "type": "辅助",
+        "name": "断线寻痕",
+        "energyGain": 0.0,
+        "energyCost": 0.0
+      },
+      {
+        "mode": "升格模态·风蚀",
+        "slot": "终结技",
+        "type": "群攻",
+        "name": "风，如约而至",
+        "energyGain": 20.0,
+        "energyCost": 120.0
+      },
+      {
+        "mode": "升格模态·风蚀",
+        "slot": "强化共鸣",
+        "type": "弹射",
+        "name": "风，过亦留痕",
+        "energyGain": 0.0,
+        "energyCost": 0.0
+      },
+      {
+        "mode": "升格模态·风涌",
+        "slot": "剧情叙事",
+        "type": "其他",
+        "name": "断线",
+        "energyGain": 0.0,
+        "energyCost": 0.0
+      }
+    ],
+    "skillBlocks": [
+      {
+        "name": "无名风起",
+        "mode": "升格模态·风涌",
+        "slot": "普攻",
+        "type": "单攻",
+        "energyGain": 15.0,
+        "energyCost": 0.0,
+        "description": "对指定敌方单体造成守约人100%攻击力的风属性伤害并回复15点充能",
+        "extra": {}
+      },
+      {
+        "name": "横刀问路",
+        "mode": "升格模态·风涌",
+        "slot": "元素共鸣",
+        "type": "扩散",
+        "energyGain": 30.0,
+        "energyCost": 0.0,
+        "description": "对指定敌方单体造成守约人250%攻击力风属性伤害后对其相邻目标造成195%攻击力的风属性伤害并回复30点能量\n−1 共鸣指数",
+        "extra": {}
+      },
+      {
+        "name": "断线寻痕",
+        "mode": "升格模态·风涌",
+        "slot": "天赋",
+        "type": "辅助",
+        "energyGain": 0.0,
+        "energyCost": 0.0,
+        "description": "攻击敌人时将触发一次判定，当敌人等阶≤精英时1%的概率将直接秒杀当前敌人，99%概率使自身暴击伤害提高10%，持续2回合，此效果最多叠加三层，叠加时重置持续回合数。若敌人等阶高于精英则必定不能触发秒杀。",
+        "extra": {}
+      },
+      {
+        "name": "风，如约而至",
+        "mode": "升格模态·风涌",
+        "slot": "终结技",
+        "type": "群攻",
+        "energyGain": 0.0,
+        "energyCost": 120.0,
+        "description": "消耗120点能量，对敌方全体造成守约人1125%攻击力的风属性伤害，并获得两层「风涌」并使守约人插入一个额外回合立即行动，「风涌」最多持有2层。在持有「风涌」时，守约人的元素共鸣将被强化",
+        "extra": {}
+      },
+      {
+        "name": "风，过亦留痕",
+        "mode": "升格模态·风涌",
+        "slot": "强化共鸣",
+        "type": "弹射",
+        "energyGain": 40.0,
+        "energyCost": 0.0,
+        "description": "消耗1层「风涌」，消耗1点共鸣指数\n对指定敌方单体造成守约人220%的风属性伤害后对随机四名敌人造成守约人90%攻击力的风属性伤害",
+        "extra": {}
+      },
+      {
+        "name": "无名风起",
+        "mode": "升格模态·风蚀",
+        "slot": "普攻",
+        "type": "单攻",
+        "energyGain": 15.0,
+        "energyCost": 0.0,
+        "description": "85% 攻击力风属性；+1 共鸣指数；+15 能量；施加 1 层「风蚀」",
+        "extra": {}
+      },
+      {
+        "name": "横刀问路",
+        "mode": "升格模态·风蚀",
+        "slot": "元素共鸣",
+        "type": "扩散",
+        "energyGain": 30.0,
+        "energyCost": 0.0,
+        "description": "对指定敌方单体造成守约人180%攻击力风属性伤害后对其相邻目标造成125%攻击力的风属性伤害并对主目标施加3层风蚀、对溅射目标施加1层风蚀。回复30点能量；-1共鸣指数",
+        "extra": {}
+      },
+      {
+        "name": "断线寻痕",
+        "mode": "升格模态·风蚀",
+        "slot": "天赋",
+        "type": "辅助",
+        "energyGain": 0.0,
+        "energyCost": 0.0,
+        "description": "攻击敌人时将触发一次判定，当敌人等阶≤精英时1%的概率将直接秒杀当前敌人，99%概率为被攻击敌人施加1层风蚀，持续2回合，此效果最多叠加三层，叠加时重置持续回合数。若敌人等阶高于精英则必定不能触发秒杀",
+        "extra": {}
+      },
+      {
+        "name": "风，如约而至",
+        "mode": "升格模态·风蚀",
+        "slot": "终结技",
+        "type": "群攻",
+        "energyGain": 20.0,
+        "energyCost": 120.0,
+        "description": "消耗120点能量，对敌方全体造成守约人725%攻击力的风属性伤害，为敌方全体施加2层风蚀，并使守约人插入一个额外回合立即行动，当场上任意目标持有的风蚀超过8层时且守约人在本场战斗中释放过终结技，守约人的元素共鸣将被强化",
+        "extra": {}
+      },
+      {
+        "name": "风，过亦留痕",
+        "mode": "升格模态·风蚀",
+        "slot": "强化共鸣",
+        "type": "弹射",
+        "energyGain": 0.0,
+        "energyCost": 0.0,
+        "description": "消耗1点共鸣指数\n对指定敌方单体造成守约人110%的风属性伤害后对随机四名敌人造成守约人65%攻击力的风属性伤害，每段攻击均会为被攻击者施加1层风蚀，若在场的敌人数量大于等于3人则此技能优先弹射未被本次技能攻击过的敌方目标",
+        "extra": {}
+      },
+      {
+        "name": "断线",
+        "mode": "升格模态·风涌",
+        "slot": "剧情叙事",
+        "type": "其他",
+        "energyGain": 0.0,
+        "energyCost": 0.0,
+        "description": "可看到任何等级任何类型的异常事物的弱点之线，将其切断即可立即使其暂时失去异常能力\n剧情 / 叙事技能；不计入战斗评分。",
+        "extra": {}
+      }
+    ],
+    "eidolons": [
+      {
+        "rank": 1,
+        "name": "启程",
+        "effect": "发动终结技所需的能量降低10点"
+      },
+      {
+        "rank": 2,
+        "name": "识途",
+        "effect": "天赋的判定秒杀概率提升至2.5%，且增伤层数从3层上限改为6层，强化元素共鸣将不消耗共鸣指数。"
+      },
+      {
+        "rank": 3,
+        "name": "行路",
+        "effect": "普攻、元素共鸣、终结技等级 +2（上限 12 级）"
+      },
+      {
+        "rank": 4,
+        "name": "风眼",
+        "effect": "持有「风涌」时，守约人有25%的固定概率闪避，免疫敌方攻击，若成功闪避，守约人回复等同于自身10%生命上限的生命值"
+      },
+      {
+        "rank": 5,
+        "name": "归途",
+        "effect": "普攻、元素共鸣、终结技等级再 +2（上限 14 级）"
+      },
+      {
+        "rank": 6,
+        "name": "履约",
+        "effect": "进入战斗时初始拥有2层「风涌」，「风涌」上限增加到3层，强化元素共鸣的弹射次数提高2次，拥有「风涌」时暴击率提高20%、暴击伤害提高30%"
+      }
+    ],
+    "weapon": {
+      "名称": "横刀·原初",
+      "主属性": "攻击力 +30%",
+      "副属性": "攻击力 +520",
+      "特效": "装备者释放终结技后：暴击率 +18/20/21/23/25%、暴击伤害 +35/40/44/47/50%、风属性伤害 +20/23/26/28/30%，持续 2 回合。五段依次对应权限覆写 1~5 阶。"
+    },
+    "weaponTiers": [
+      {
+        "rank": 1,
+        "effect": "暴击率 +18%；暴击伤害 +35%；风属性增伤 +20%"
+      },
+      {
+        "rank": 2,
+        "effect": "暴击率 +20%；暴击伤害 +40%；风属性增伤 +23%"
+      },
+      {
+        "rank": 3,
+        "effect": "暴击率 +21%；暴击伤害 +44%；风属性增伤 +26%"
+      },
+      {
+        "rank": 4,
+        "effect": "暴击率 +23%；暴击伤害 +47%；风属性增伤 +28%"
+      },
+      {
+        "rank": 5,
+        "effect": "暴击率 +25%；暴击伤害 +50%；风属性增伤 +30%"
+      }
+    ],
+    "gear": {
+      "套装": "如约之证",
+      "2 件套": "风属性伤害提高 10%",
+      "4 件套": "持有「风涌」时自身暴击伤害提高 30%；强化元素共鸣的弹射次数 +1"
+    },
+    "energy": {
+      "能量上限": "120\n> 本文仅导出角色档案，不包含评分、评审结论、LLM 点评或天梯数据。"
+    },
+    "rawMarkdown": "# 守约人 · 角色档案\n\n> 导出时间：2026/12/24 07:43:56  \n> 来源：已有角色副本「守约人」；仅另存，不覆盖原角色。  \n\n## 基础档案\n\n| 项目 | 内容 |\n| --- | --- |\n| 角色名称 | 守约人 |\n| 称号 | 无名的守望者 |\n| 所属阵营 | CCRF·Site14(临时)、暴风眼·创始联合会 |\n| 权限 | 无任何组织的直接权限等级 |\n| 生日 | 账号创建日 |\n| 定位 | 副C |\n| 属性 | wind |\n| 武器类型 | 单刀 |\n| 星级 | 5★ |\n| 性别 | 双形态 |\n| 身高 | 178cm（男）/163cm（女） |\n| 体重 | 56kg(男)/44kg(女) |\n| 服装 | 深蓝色机能风长外套内搭浅灰色毛衫下配黑色长裤和黑色机能风运动鞋(男)/深蓝色机能风长外套内搭浅灰色一字肩露背毛衫下搭裙摆些许露出毛衫下摆的深蓝色百褶短裙，右腿大腿上带着机能风深蓝色腿环，配深蓝色洛丽塔小高跟 |\n| 年龄（生理） | 20（男）/ 16（女） |\n| 年龄（外貌） | 20（男）/ 16（女） |\n| 年龄（真实） | 未知 |\n| 发色 | 银白色 |\n| 瞳色 | 湖蓝色 |\n| 设计代际 | G1 |\n\n## 角色标签\n\n- **终结技伤害较高**：该角色终结技伤害较高\n- **元素共鸣伤害较高**：该角色的元素共鸣伤害较高\n- **主力输出**：该角色拥有较强输出能力\n- **风蚀**：可高效运用风蚀异常\n\n## 剧情人设\n\n- 代表台词：无论这般终焉往复多少次，我保证我会如约而至。\n- 剧情技能：断线\n- 性格 / 行为逻辑：简短、克制、常带疑问句；不主动承诺，但承诺了必做到；对自己失忆一事反应平静；情绪都压在动作里——他撑着地面坐起来／沉默地看着她。失忆不是痛苦表演，他对自己是谁并不着急。\n- 秘密 / 关系：真实年龄未知；与「约定」的关系未揭示\n- 说话风格：简短、克制、常带疑问句；不主动承诺，但承诺了必会尽全力做到\n- 背景故事：「失去记忆的守约之人，这一次，你还会如约而至吗？」\n\n## 技能组\n\n| 模态 | 位置 | 类型 | 技能 | 回能 | 耗能 |\n| --- | --- | --- | --- | ---: | ---: |\n| 升格模态·风涌 | 普攻 | 单攻 | 无名风起 | 15 | 0 |\n| 升格模态·风涌 | 元素共鸣 | 扩散 | 横刀问路 | 30 | 0 |\n| 升格模态·风涌 | 天赋 | 辅助 | 断线寻痕 | 0 | 0 |\n| 升格模态·风涌 | 终结技 | 群攻 | 风，如约而至 | 0 | 120 |\n| 升格模态·风涌 | 强化共鸣 | 弹射 | 风，过亦留痕 | 40 | 0 |\n| 升格模态·风蚀 | 普攻 | 单攻 | 无名风起 | 15 | 0 |\n| 升格模态·风蚀 | 元素共鸣 | 扩散 | 横刀问路 | 30 | 0 |\n| 升格模态·风蚀 | 天赋 | 辅助 | 断线寻痕 | 0 | 0 |\n| 升格模态·风蚀 | 终结技 | 群攻 | 风，如约而至 | 20 | 120 |\n| 升格模态·风蚀 | 强化共鸣 | 弹射 | 风，过亦留痕 | 0 | 0 |\n| 升格模态·风涌 | 剧情叙事 | 其他 | 断线 | 0 | 0 |\n\n### 无名风起\n\n- 模态：升格模态·风涌\n- 位置 / 类型：普攻 / 单攻\n- 回能 / 耗能：15 / 0\n- 描述：对指定敌方单体造成守约人100%攻击力的风属性伤害并回复15点充能\n\n### 横刀问路\n\n- 模态：升格模态·风涌\n- 位置 / 类型：元素共鸣 / 扩散\n- 回能 / 耗能：30 / 0\n- 描述：对指定敌方单体造成守约人250%攻击力风属性伤害后对其相邻目标造成195%攻击力的风属性伤害并回复30点能量\n−1 共鸣指数\n\n### 断线寻痕\n\n- 模态：升格模态·风涌\n- 位置 / 类型：天赋 / 辅助\n- 回能 / 耗能：0 / 0\n- 描述：攻击敌人时将触发一次判定，当敌人等阶≤精英时1%的概率将直接秒杀当前敌人，99%概率使自身暴击伤害提高10%，持续2回合，此效果最多叠加三层，叠加时重置持续回合数。若敌人等阶高于精英则必定不能触发秒杀。\n\n### 风，如约而至\n\n- 模态：升格模态·风涌\n- 位置 / 类型：终结技 / 群攻\n- 回能 / 耗能：0 / 120\n- 描述：消耗120点能量，对敌方全体造成守约人1125%攻击力的风属性伤害，并获得两层「风涌」并使守约人插入一个额外回合立即行动，「风涌」最多持有2层。在持有「风涌」时，守约人的元素共鸣将被强化\n\n### 风，过亦留痕\n\n- 模态：升格模态·风涌\n- 位置 / 类型：强化共鸣 / 弹射\n- 回能 / 耗能：40 / 0\n- 描述：消耗1层「风涌」，消耗1点共鸣指数\n对指定敌方单体造成守约人220%的风属性伤害后对随机四名敌人造成守约人90%攻击力的风属性伤害\n\n### 无名风起\n\n- 模态：升格模态·风蚀\n- 位置 / 类型：普攻 / 单攻\n- 回能 / 耗能：15 / 0\n- 描述：85% 攻击力风属性；+1 共鸣指数；+15 能量；施加 1 层「风蚀」\n\n### 横刀问路\n\n- 模态：升格模态·风蚀\n- 位置 / 类型：元素共鸣 / 扩散\n- 回能 / 耗能：30 / 0\n- 描述：对指定敌方单体造成守约人180%攻击力风属性伤害后对其相邻目标造成125%攻击力的风属性伤害并对主目标施加3层风蚀、对溅射目标施加1层风蚀。回复30点能量；-1共鸣指数\n\n### 断线寻痕\n\n- 模态：升格模态·风蚀\n- 位置 / 类型：天赋 / 辅助\n- 回能 / 耗能：0 / 0\n- 描述：攻击敌人时将触发一次判定，当敌人等阶≤精英时1%的概率将直接秒杀当前敌人，99%概率为被攻击敌人施加1层风蚀，持续2回合，此效果最多叠加三层，叠加时重置持续回合数。若敌人等阶高于精英则必定不能触发秒杀\n\n### 风，如约而至\n\n- 模态：升格模态·风蚀\n- 位置 / 类型：终结技 / 群攻\n- 回能 / 耗能：20 / 120\n- 描述：消耗120点能量，对敌方全体造成守约人725%攻击力的风属性伤害，为敌方全体施加2层风蚀，并使守约人插入一个额外回合立即行动，当场上任意目标持有的风蚀超过8层时且守约人在本场战斗中释放过终结技，守约人的元素共鸣将被强化\n\n### 风，过亦留痕\n\n- 模态：升格模态·风蚀\n- 位置 / 类型：强化共鸣 / 弹射\n- 回能 / 耗能：0 / 0\n- 描述：消耗1点共鸣指数\n对指定敌方单体造成守约人110%的风属性伤害后对随机四名敌人造成守约人65%攻击力的风属性伤害，每段攻击均会为被攻击者施加1层风蚀，若在场的敌人数量大于等于3人则此技能优先弹射未被本次技能攻击过的敌方目标\n\n### 断线\n\n- 模态：升格模态·风涌\n- 位置 / 类型：剧情叙事 / 其他\n- 回能 / 耗能：0 / 0\n- 描述：可看到任何等级任何类型的异常事物的弱点之线，将其切断即可立即使其暂时失去异常能力\n剧情 / 叙事技能；不计入战斗评分。\n\n## 权阶\n\n| 权阶 | 名称 | 效果 |\n| ---: | --- | --- |\n| 1 | 启程 | 发动终结技所需的能量降低10点 |\n| 2 | 识途 | 天赋的判定秒杀概率提升至2.5%，且增伤层数从3层上限改为6层，强化元素共鸣将不消耗共鸣指数。 |\n| 3 | 行路 | 普攻、元素共鸣、终结技等级 +2（上限 12 级） |\n| 4 | 风眼 | 持有「风涌」时，守约人有25%的固定概率闪避，免疫敌方攻击，若成功闪避，守约人回复等同于自身10%生命上限的生命值 |\n| 5 | 归途 | 普攻、元素共鸣、终结技等级再 +2（上限 14 级） |\n| 6 | 履约 | 进入战斗时初始拥有2层「风涌」，「风涌」上限增加到3层，强化元素共鸣的弹射次数提高2次，拥有「风涌」时暴击率提高20%、暴击伤害提高30% |\n\n## 专武\n\n- 名称：横刀·原初\n- 主属性：攻击力 +30%\n- 副属性：攻击力 +520\n- 特效：装备者释放终结技后：暴击率 +18/20/21/23/25%、暴击伤害 +35/40/44/47/50%、风属性伤害 +20/23/26/28/30%，持续 2 回合。五段依次对应权限覆写 1~5 阶。\n- 1 阶：暴击率 +18%；暴击伤害 +35%；风属性增伤 +20%\n- 2 阶：暴击率 +20%；暴击伤害 +40%；风属性增伤 +23%\n- 3 阶：暴击率 +21%；暴击伤害 +44%；风属性增伤 +26%\n- 4 阶：暴击率 +23%；暴击伤害 +47%；风属性增伤 +28%\n- 5 阶：暴击率 +25%；暴击伤害 +50%；风属性增伤 +30%\n\n## 专属装备\n\n- 套装：如约之证\n- 2 件套：风属性伤害提高 10%\n- 4 件套：持有「风涌」时自身暴击伤害提高 30%；强化元素共鸣的弹射次数 +1\n\n## 充能参数\n\n- 能量上限：120\n\n> 本文仅导出角色档案，不包含评分、评审结论、LLM 点评或天梯数据。\n"
+  },
+  "_remakeImportedAt": "2026-12-26"
 }

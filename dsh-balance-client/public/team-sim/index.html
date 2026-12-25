@@ -1,0 +1,384 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>队伍模拟战 · 手动排轴（体验版 v3 · 假数据） · DeepSeek Character Creation Harness</title>
+  <link rel="stylesheet" href="style.css">
+  <link rel="stylesheet" href="embed.css">
+</head>
+<body>
+  <div class="app">
+    <div class="embedded-note">
+      <strong>队伍模拟战 · 体验版 v3</strong>
+      <span>伤害 / 治疗 / 护盾为假数据占位 · 非平衡结论 · 正式模拟引擎待接</span>
+    </div>
+    <header class="topbar">
+      <div class="brand">
+        <div class="brand-logo" aria-hidden="true">DC</div>
+        <div>
+          <div class="brand-name">DeepSeek Character Creation Harness</div>
+          <div class="brand-sub">角色评估 / 工作区工具 / 世界观 / 角色对话</div>
+        </div>
+      </div>
+      <nav class="main-tabs" aria-label="主导航">
+        <button type="button" class="main-tab" data-nav="home">开始</button>
+        <button type="button" class="main-tab" data-nav="query">查询角色</button>
+        <button type="button" class="main-tab active" data-nav="team">队伍模拟战 <span class="nav-new">NEW</span></button>
+        <button type="button" class="main-tab" data-nav="custom">创作工作区</button>
+        <button type="button" class="main-tab" data-nav="world">世界创作</button>
+        <button type="button" class="main-tab" data-nav="rolechat">角色对话</button>
+        <button type="button" class="main-tab" data-nav="plain">闲聊</button>
+        <button type="button" class="main-tab" data-nav="board">天梯榜</button>
+        <button type="button" class="main-tab" data-nav="settings">设置</button>
+      </nav>
+      <div class="topbar-right">
+        <span class="pill accent">体验版 v3</span>
+        <span class="pill gold">假数据</span>
+      </div>
+    </header>
+
+    <!-- ============ 入口演示：查询角色页上的入口卡 ============ -->
+    <section class="view" id="viewQuery" hidden>
+      <div class="page-head">
+        <div>
+          <div class="eyebrow">Query · Entry Demo</div>
+          <h1>查询角色</h1>
+          <p class="sub">入口演示：正式版沿用现有「查询角色」页；新增顶部「队伍模拟战」tab，并在这页放一张入口卡。</p>
+        </div>
+      </div>
+
+      <div class="entry-banner">
+        <div>
+          <div class="eyebrow">NEW · TEAM SIMULATION</div>
+          <h2>队伍模拟战</h2>
+          <p>把已归档的角色自由组队，手动排轴，看整队打出来是什么样。</p>
+          <ul>
+            <li>自由组队：13 名角色（含双模态）里选 1–4 人，支持换人 / 看模态</li>
+            <li>手动排轴：Q/E 切换技能，空格或「执行」出手；1–4 终结技可随时插队</li>
+            <li>队伍层结果：全队平均 DPR、队伍代际、每人伤害占比 / 生存占比</li>
+          </ul>
+        </div>
+        <div class="entry-actions">
+          <button type="button" class="btn primary" id="entryStart">进入队伍模拟战 →</button>
+          <span class="hint">或点顶部「队伍模拟战」tab</span>
+        </div>
+      </div>
+
+      <div class="panel muted-panel">
+        <div class="eyebrow">Placeholder</div>
+        <h2>现有查询角色页（本原型未重画）</h2>
+        <p>正式版中，这里保留原来的角色列表 / 评分 / 天梯筛选；不重复实现。入口设计＝顶部新增一级 tab + 本页入口卡，两处都能一步进配置页。</p>
+      </div>
+    </section>
+
+    <!-- ============ 配置页：编队与设置 ============ -->
+    <section class="view" id="viewSetup">
+      <div class="page-head">
+        <div>
+          <div class="eyebrow">Team Setup</div>
+          <h1>队伍模拟战 <span class="title-pill">编队与设置</span></h1>
+          <p class="sub">从角色库自由选 1–4 人 → 设目标数 / 开局能量 / 金数档 → 进入手动模拟（假数据原型）</p>
+        </div>
+        <div class="steps" aria-label="流程步骤">
+          <span class="step active"><b>1</b> 编队与设置</span>
+          <span class="step"><b>2</b> 手动模拟</span>
+          <span class="step"><b>3</b> 结算</span>
+        </div>
+      </div>
+
+      <div class="setup-grid">
+        <section class="panel roster-panel">
+          <div class="panel-head">
+            <div>
+              <div class="eyebrow">Roster</div>
+              <h2>角色库 <span class="count" id="rosterCount">13</span></h2>
+            </div>
+            <div class="filter-row" id="roleFilters" role="group" aria-label="按定位筛选角色">
+              <button type="button" class="filter-btn active" data-filter="all">全部</button>
+              <button type="button" class="filter-btn" data-filter="dps">主C</button>
+              <button type="button" class="filter-btn" data-filter="sub_dps">副C</button>
+              <button type="button" class="filter-btn" data-filter="support">辅助</button>
+              <button type="button" class="filter-btn" data-filter="healer">生存/治疗</button>
+            </div>
+          </div>
+          <div class="roster-grid" id="rosterGrid" aria-label="可选角色"></div>
+          <div class="panel-foot hint">队伍可 <b>1–4 人</b>（不必满 4 人）；点角色卡上阵 / 再点一次移出。点一个队员位再点角色卡可替换该位；右上 × 可移除。</div>
+        </section>
+
+        <aside class="setup-side">
+          <section class="panel team-panel">
+            <div class="panel-head">
+              <div>
+                <div class="eyebrow">Team</div>
+                <h2>出战队伍</h2>
+              </div>
+              <span class="count-pill" id="teamCount">4 / 4</span>
+            </div>
+            <div class="team-slots" id="teamSlots" aria-label="出战队伍四个位置"></div>
+            <div class="team-actions">
+              <button type="button" class="btn" id="btnSample">示例队伍</button>
+              <button type="button" class="btn ghost" id="btnClear">清空</button>
+              <span class="hint">点队员位可选中替换</span>
+            </div>
+          </section>
+
+          <section class="panel settings-panel">
+            <div class="panel-head">
+              <div>
+                <div class="eyebrow">Battle Settings</div>
+                <h2>模拟设置</h2>
+              </div>
+            </div>
+            <div class="setting-row">
+              <span class="setting-label">目标数</span>
+              <div class="seg js-count-group" role="group" aria-label="目标数 1 到 5">
+                <button type="button" data-count="1">1</button>
+                <button type="button" data-count="2">2</button>
+                <button type="button" data-count="3">3</button>
+                <button type="button" data-count="4">4</button>
+                <button type="button" data-count="5" class="active">5</button>
+              </div>
+              <span class="hint">1–5 可切 · 木桩均 100 速度</span>
+            </div>
+            <div class="setting-row">
+              <span class="setting-label">开局能量</span>
+              <div class="seg js-energy-group" role="group" aria-label="开局能量">
+                <button type="button" data-energy="empty">空</button>
+                <button type="button" data-energy="half">半</button>
+                <button type="button" data-energy="full" class="active">满</button>
+              </div>
+              <span class="hint">「满」时无能量角色按终结技所需资源层数开局</span>
+            </div>
+            <div class="setting-row">
+              <span class="setting-label">金数档</span>
+              <div class="seg seg-tiers js-invest-group" role="group" aria-label="金数档 8 档">
+                <button type="button" data-invest="0+0">0+0</button>
+                <button type="button" data-invest="0+1" class="active">0+1</button>
+                <button type="button" data-invest="1+0">1+0</button>
+                <button type="button" data-invest="1+1">1+1</button>
+                <button type="button" data-invest="2+1">2+1</button>
+                <button type="button" data-invest="4+1">4+1</button>
+                <button type="button" data-invest="6+1">6+1</button>
+                <button type="button" data-invest="6+5">6+5</button>
+              </div>
+            </div>
+            <div class="setting-rule"></div>
+            <ul class="setting-notes">
+              <li>队伍 <b>1–4 人</b>；共享标准练度（8 档只差金数，练度同一套）</li>
+              <li>开局能量：空 / 半 / 满；无能量角色仅「满」按终结技所需资源层数开局，其余默认（原型按 0；权阶/天赋初始资源未模拟）</li>
+              <li>手动排轴：Q/E 切换技能（不会直接出招）→ 空格 /「执行」出手；1–4 终结技随时插队、不占回合；A/D 或点击切目标</li>
+              <li><b>金数档仅占位</b>：暂不改变数值 / 能量 / 权阶效果（未接 task-66 与权阶联动）</li>
+              <li>目标数 / 开局能量在战场里也能改（改后模拟重来）；数值、强化触发与代际阈值均为假数据演示</li>
+            </ul>
+            <button type="button" class="btn primary big" id="btnStart" disabled>开始模拟 →</button>
+            <div class="start-hint" id="startHint">至少选择 1 名角色</div>
+          </section>
+        </aside>
+      </div>
+    </section>
+
+    <!-- ============ 战场：按 XD 细化版布局 ============ -->
+    <section class="view" id="viewBattle" hidden>
+      <section class="control-bar" aria-label="模拟设置与操作">
+        <button type="button" class="btn ghost" id="btnBackSetup">← 编队与设置</button>
+        <div class="ctl-group">
+          <span class="ctl-label">目标数</span>
+          <div class="seg js-count-group" role="group" aria-label="目标数 1 到 5">
+            <button type="button" data-count="1">1</button>
+            <button type="button" data-count="2">2</button>
+            <button type="button" data-count="3">3</button>
+            <button type="button" data-count="4">4</button>
+            <button type="button" data-count="5">5</button>
+          </div>
+        </div>
+        <div class="ctl-group">
+          <span class="ctl-label">开局能量</span>
+          <div class="seg js-energy-group" role="group" aria-label="开局能量">
+            <button type="button" data-energy="empty">空</button>
+            <button type="button" data-energy="half">半</button>
+            <button type="button" data-energy="full">满</button>
+          </div>
+          <span class="ctl-note">改后重来</span>
+        </div>
+        <div class="ctl-group">
+          <span class="ctl-label">金数档</span>
+          <span class="pill" id="battleInvest">0+1</span>
+        </div>
+        <span class="grow"></span>
+        <div class="ctl-actions">
+          <button type="button" class="btn ghost" id="btnReset">↺ 重来</button>
+          <button type="button" class="btn primary" id="btnSettle">结束并结算 →</button>
+        </div>
+      </section>
+
+      <section class="battlefield" aria-label="木桩战场">
+        <div class="battle-head">
+          <div>
+            <div class="eyebrow">Battlefield · 假数据</div>
+            <h1>木桩靶场</h1>
+            <p class="sub">占位木桩（矩形硬搓的机器人状）；全部 100 速度、行动时无技能效果；点击 / A·D 切主目标</p>
+          </div>
+          <div class="target-readout">当前目标 <strong id="targetReadout">木桩 1</strong></div>
+        </div>
+
+        <div class="targets" id="targets" role="group" aria-label="木桩目标（点击切换主目标）"></div>
+
+        <div class="battle-foot">
+          <span class="hint"><kbd>A</kbd> / <kbd>D</kbd> 或点击木桩切换主目标 · 高亮 = 当前技能可命中目标</span>
+          <span class="range-hint" id="rangeHint">当前：—</span>
+        </div>
+      </section>
+
+      <section class="dock" aria-label="队伍与动作">
+        <div class="team-row" id="teamRow" aria-label="出战队伍"></div>
+        <div class="action-area" id="actionArea">
+          <div class="action-buttons">
+            <button type="button" class="action-btn selected" id="btnBasic" title="普攻（Q）—— 单击只切换，不直接出招">
+              <span class="action-badge" id="basicBadge" hidden>强化</span>
+              <span class="key-badge">Q</span>
+              <span class="action-glyph" aria-hidden="true">⚔</span>
+              <span class="action-main" id="basicMain">普攻</span>
+              <span class="action-sub" id="basicSub">图标占位</span>
+            </button>
+            <button type="button" class="action-btn" id="btnResonance" title="元素共鸣（E）—— 单击只切换，不直接出招">
+              <span class="action-badge" id="resBadge" hidden>强化</span>
+              <span class="key-badge">E</span>
+              <span class="action-glyph" aria-hidden="true">✦</span>
+              <span class="action-main" id="resMain">元素共鸣</span>
+              <span class="action-sub" id="resSub">图标占位</span>
+            </button>
+          </div>
+          <button type="button" class="confirm-btn" id="btnConfirm" title="执行当前选中的技能（空格 / Enter）">
+            <span class="confirm-label" id="confirmLabel">执行「普攻」→ 木桩 1</span>
+            <kbd>Space</kbd>
+          </button>
+          <div class="resonance" aria-label="共鸣指数">
+            <span class="res-diamond" aria-hidden="true">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round">
+                <path d="M12 2.4 21.6 12 12 21.6 2.4 12Z"/><path d="M12 2.4v19.2M2.4 12h19.2"/>
+              </svg>
+            </span>
+            <span class="res-label">共鸣指数</span>
+            <span class="res-pips" id="resonancePips" aria-hidden="true"></span>
+            <span class="res-readout"><span id="resReadout">3</span> / 5</span>
+            <span class="res-rule">技能各自消耗 / 回复</span>
+          </div>
+          <div class="ult-exec" id="ultExec">
+            <div class="ult-exec-hint" id="ultExecHint">选择终结技目标</div>
+            <button type="button" class="ult-exec-btn" id="ultExecBtn" title="执行终结技">
+              <span id="ultExecLabel">执行终结技</span>
+              <span class="ult-exec-keys"><kbd>Space</kbd><kbd>Enter</kbd></span>
+            </button>
+            <button type="button" class="ult-cancel-btn" id="ultCancelBtn">取消 <kbd>Esc</kbd></button>
+          </div>
+        </div>
+      </section>
+
+      <section class="timeline-wrap" aria-label="行动计时轴">
+        <div class="timeline-head">
+          <span class="tl-title"><span class="eyebrow">Action Timeline</span>行动计时轴</span>
+          <span class="tl-current" id="tlCurrent">当前行动：—</span>
+          <span class="tl-note">角色按速度、木桩均 100 速度；木桩行动无效果，轮到它自动跳过（假数据）</span>
+        </div>
+        <div class="timeline" id="timeline"></div>
+      </section>
+
+      <div class="logbar" aria-live="polite">
+        <span class="log-label">本次记录</span>
+        <span class="log-count" id="logCount">0 步</span>
+        <div class="log-chips" id="logChips"><span class="log-empty">还没有行动 —— 先按 Q / E 切换技能，再按空格或「执行」出手</span></div>
+      </div>
+
+      <div class="footnote">
+        <span><kbd>Q</kbd>/<kbd>E</kbd> 切换技能 · <kbd>Space</kbd>/<kbd>Enter</kbd> 执行 · <kbd>1</kbd>–<kbd>4</kbd> 终结技（插队 · 不占回合） · <kbd>A</kbd>/<kbd>D</kbd> 切目标</span>
+        <span>金边 = 强化技能 / 可释放终结技 · 假数据原型；强化触发、能量/资源与真实倍率部分简化</span>
+      </div>
+    </section>
+  </div>
+
+  <div class="cast-banner" id="castBanner" hidden></div>
+
+  <div class="ult-cine" id="ultCine" hidden aria-hidden="true">
+    <div class="ult-cine-art" id="ultCineArt">
+      <img id="ultCineImg" alt="">
+      <div class="ult-cine-band"></div>
+    </div>
+    <div class="ult-cine-meta">
+      <div class="ult-cine-kicker" id="ultCineKicker"></div>
+      <div class="ult-cine-name" id="ultCineName"></div>
+      <div class="ult-cine-skill" id="ultCineSkill"></div>
+    </div>
+  </div>
+
+  <div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+  <div class="modal-backdrop" id="resultModal" hidden>
+    <div class="modal-card" role="dialog" aria-modal="true" aria-labelledby="resultTitle">
+      <div class="modal-head">
+        <div>
+          <div class="eyebrow">Team Result · Fake Data</div>
+          <h2 id="resultTitle">队伍评估结果</h2>
+          <div class="hint">按 2026-12-26 简化方向演示：平均 DPR 排名 + 每人伤害占比 / 生存占比 → 队伍代际（示例阈值，待标定）</div>
+        </div>
+        <button type="button" class="modal-close" id="modalClose" aria-label="关闭结算">×</button>
+      </div>
+
+      <div class="result-summary">
+        <div class="summary-card gen">
+          <div class="lbl">队伍代际 <span class="pill gold" style="margin-left:4px">示例</span></div>
+          <div class="val" id="resGen">—</div>
+          <div class="sub">仅由全队平均 DPR 划分 · 阈值待标定</div>
+        </div>
+        <div class="summary-card">
+          <div class="lbl">全队平均 DPR</div>
+          <div class="val" id="resDpr">—</div>
+          <div class="sub">总伤害 ÷ 轮数（假数据：每名角色行动约 1 次≈1 轮）</div>
+        </div>
+        <div class="summary-card">
+          <div class="lbl">总伤害</div>
+          <div class="val" id="resTotal">—</div>
+          <div class="sub" id="resRounds">—</div>
+        </div>
+        <div class="summary-card">
+          <div class="lbl">当前设置</div>
+          <div class="val" id="resTargets">—</div>
+          <div class="sub" id="resEnergy">—</div>
+        </div>
+      </div>
+
+      <div class="result-note" id="resNote"></div>
+      <div class="result-table-wrap">
+        <table class="result-table">
+          <thead>
+            <tr>
+              <th>角色</th>
+              <th>伤害</th>
+              <th>伤害占比</th>
+              <th>有效治疗</th>
+              <th>有效护盾</th>
+              <th>生存占比</th>
+              <th>行动</th>
+            </tr>
+          </thead>
+          <tbody id="resRows"></tbody>
+        </table>
+      </div>
+
+      <div class="modal-foot">
+        <div class="note">
+          假数据演示：平均 DPR / 占比 / 代际均为原型口径，不是平衡结论。生存占比 =（有效治疗+有效护盾）÷ 全队合计；不含承伤/减伤/嘲讽。队伍代际阈值需跑标准样本后标定。
+        </div>
+        <div class="actions">
+          <button type="button" class="btn ghost" id="modalBackSetup">← 返回配置</button>
+          <button type="button" class="btn ghost" id="modalAgain">↺ 重新开始</button>
+          <button type="button" class="btn primary" id="modalContinue">继续模拟 →</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script src="meta.js"></script>
+  <script src="app.js"></script>
+</body>
+</html>

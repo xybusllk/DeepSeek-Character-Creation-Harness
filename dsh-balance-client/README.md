@@ -11,7 +11,7 @@ node dsh-balance-client/server.mjs
 
 依赖同级的 `dsh-balance-model/` 与 `data/`。API Key 仅保存在浏览器 localStorage，不在仓库中。
 
-当前正式版：**Release 1.0.0**（2026-12-24；取代此前内部版本号）。更早的 2.4.x 为「早期测试版本号」。
+当前正式版：**Release 1.1.0**（2026-12-26）。此前正式版 Release 1.0.0（2026-12-24）；更早的 2.4.x 为「早期测试版本号」。
 
 ## 维护提示（2.4.6 起）
 
@@ -26,6 +26,7 @@ node dsh-balance-client/server.mjs
 - **草稿区评审框（2.4.13）**：无结果整卡隐藏（`updateCustomResultVisibility`）；成功 `setCustomMatrix` 后显示；切卡模式/切回按结果；无 Key/失败改按钮旁 `#evaluate-custom-status`，旧结果保留；验收 `tools/verify-custom-result-ui/`（Electron，需先起服务；快速模式本地评估 + 页面内 fetch mock 失败）。
 - **草稿区布局/动画（2.4.14）**：默认单栏中置（`#tab-custom .split` 专属，中置轨道=两栏草稿列宽）；`setCustomMatrix` 无→有结果时 FLIP+WAAPI（草稿 500ms 左移、评审 420ms delay 130ms 右侧入场、`has-result` 类）、结束清样式；重置反向 380ms/取消残留；`customEvalSeq` 作废在途评分；≤1120 单栏堆叠、reduced-motion 直接到位；验收 `tools/verify-custom-layout-ui/`（Electron 真窗口，39 项）。
 - **Release 1.0.0**：查询页年龄三项 + 年龄备注、性格/行为合并、场外并入剧情技能、专武主副属性+特效（无 触发/常驻/限制/初始覆写/实现注记 行，覆写折叠）；工作区 `#custom-permission` / `#custom-birthday` / `#weapon-effect`；设置「启用战斗固有技能」默认关（localStorage），开启默认 1 张槽位固定「固有技能」（无编号），旧 inherent → 固有技能，剧情叙事走正式槽位；`SKILL_SLOTS` / `skillSlot()` / importer / LLM 提示同步。回归 `test/release-1.0.0.test.mjs` + `tools/verify-release-1.0.0-ui/`；正式版号 1.0.0 / vc65，产物 `…-Release-1.0.0-*`。
+- **Release 1.1.0**：顶部导航新增「队伍模拟战 NEW」体验版入口（查询角色之后；移动端「模拟」；配置 → 战场 → 结算；13 人角色库 / 1–4 人编队 / 双模态 / 目标数 1–5 / 开局能量 空·半·满 / 金数档 8 档）+ 5 条 v3 体验修复（双模态切换可见可点、友方目标技能还原、技能释放反馈、效果指示器、终结技入场动画 + 准备阶段）。**体验版为假数据占位（页面有提示条），不是真实战斗模拟，不代表真实伤害 / 平衡结论**。正式版号 1.1.0 / vc66（versionName 1.1.0），产物 `…-Release-1.1.0-*`；构建与验收记录见 `docs/release-1.1.0/`。
 
 ## 数据快照（2.4.7 起；2.4.10 更新）
 

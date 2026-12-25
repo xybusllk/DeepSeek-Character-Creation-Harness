@@ -3917,11 +3917,12 @@ async function evaluateCustom() {
 
 const SOURCE_SLOT = {
   basic: '普攻', resonance: '元素共鸣', ultimate: '终结技', bloom: '元素绽放',
-  enhanced_basic: '强化普攻', enhanced_resonance: '强化共鸣', enhanced_ultimate: '强化共鸣',
+  enhanced_basic: '强化普攻', enhanced_resonance: '强化共鸣', enhanced_ultimate: '二段终结技',
   talent: '天赋', inherent: '固有技能', inherent1: '固有技能', inherent2: '固有技能', inherent3: '固有技能',
+  '剧情叙事': '剧情叙事', narrative: '剧情叙事',
 }
-const SOURCE_PATH_ROLE = { dps: '主C', subdps: '副C', support: '辅助', sustain: '生存/治疗', healer: '生存/治疗' }
-const SOURCE_WEAPON = { dao: '单刀', gun: '配枪', sword: '长剑', caster: '施术仪' }
+const SOURCE_PATH_ROLE = { dps: '主C', sub_dps: '副C', subdps: '副C', support: '辅助', sustain: '生存/治疗', healer: '生存/治疗' }
+const SOURCE_WEAPON = { dao: '单刀', gun: '配枪', sword: '长剑', caster: '施术仪', focus: '施术仪' }
 
 function sourceEffectText(effect) {
   if (!effect || typeof effect !== 'object') return ''
@@ -3950,6 +3951,8 @@ function sourceStatText(stat) {
 }
 
 function sourceWeaponTierText(tier = {}) {
+  const text = tier.effect || tier.description
+  if (typeof text === 'string' && text.trim()) return text.trim()
   const parts = Object.entries(tier)
     .filter(([key]) => key !== 'rank')
     .map(([key, value]) => (typeof value === 'number'
@@ -4058,27 +4061,36 @@ function sourceToDraft(source = {}) {
     element: character.element || character.elements?.[0] || '',
     weaponType: SOURCE_WEAPON[character.weaponType] || character.weaponType || '',
     generation: defaultMode.generation || '',
+    rarity: character.rarity || sourcePersona?.star || 0,
     activeMode: defaultMode.label,
     modeRoles,
     skills,
-    title: character.title || '',
-    faction: Array.isArray(character.faction) ? character.faction.join(' / ') : (character.faction || ''),
+    title: character.title || sourcePersona?.title || '',
+    faction: sourcePersona?.faction || (Array.isArray(character.faction) ? character.faction.join(' / ') : (character.faction || '')),
     permission: String(sourcePersonaProfile.permission || ''),
     birthday: String(character.birthday || ''),
+    gender: String(sourcePersonaProfile.gender || ''),
+    height: String(sourcePersonaProfile.height || ''),
+    weight: String(sourcePersonaProfile.weight || ''),
+    clothing: String(sourcePersonaProfile.costume || ''),
+    hairColor: String(sourcePersonaProfile.hair || ''),
+    eyeColor: String(sourcePersonaProfile.eyes || ''),
     agePhysical: String(sourceAgeParts.physical || ''),
     ageAppearance: String(sourceAgeParts.appearance || ''),
     ageReal: String(sourceAgeParts.real || ''),
-    quote: character.lore?.quote || '',
-    speechStyle: character.lore?.speechStyle || '',
-    secrets: Array.isArray(character.lore?.secrets) ? character.lore.secrets.join('；') : (character.lore?.secrets || ''),
+    quote: character.lore?.quote || sourcePersona?.quote || '',
+    speechStyle: character.lore?.speechStyle || sourcePersona?.speechStyle || '',
+    secrets: Array.isArray(character.lore?.secrets)
+      ? character.lore.secrets.join('；')
+      : (character.lore?.secrets || (Array.isArray(sourcePersona?.secrets) ? sourcePersona.secrets.join('；') : (sourcePersona?.secrets || ''))),
     narrativeSkills,
-    story: character.lore?.story || '',
+    story: character.lore?.story || sourcePersona?.background || '',
     personality: sourcePersonality,
     tags: Array.isArray(character.tags) ? character.tags : [],
     eidolons: (character.eidolons || []).map(eidolon => ({
       rank: eidolon.rank,
       name: eidolon.name || '',
-      effect: (eidolon.effects || []).map(sourceEffectText).filter(Boolean).join('；'),
+      effect: eidolon.description || (eidolon.effects || []).map(sourceEffectText).filter(Boolean).join('；'),
     })),
     weapon: {
       name: weapon.name || '',

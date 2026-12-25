@@ -4,7 +4,7 @@
   "title": "共统·潜龙新秩",
   "rarity": 5,
   "element": "physical",
-  "path": "sub_dps",
+  "path": "dps",
   "anchorRow": "subDps",
   "weaponType": "gun",
   "faction": [
@@ -38,278 +38,120 @@
       "element": "physical",
       "skills": {
         "basic": {
-          "id": "skill-jingque-daji",
+          "id": "skill-remake-char-lin-jingyuan-basic",
           "kind": "basic",
           "name": "精确打击",
           "targetType": "single",
           "scalingBase": "atk",
-          "scalingArray": "basic",
           "cost": {
             "energy": 0,
             "resonanceIndex": 0
           },
           "gain": {
-            "resonanceIndex": 1,
-            "energy": 20
+            "energy": 10,
+            "resonanceIndex": 1
           },
-          "hits": [
-            {
-              "multiplier": 1,
-              "target": "main",
-              "element": "physical",
-              "onHit": [
-                {
-                  "type": "applyDebuff",
-                  "debuffId": "debuff-coordinate",
-                  "stacks": 1,
-                  "duration": 2,
-                  "target": "mainTarget",
-                  "stackCounter": "perHit"
-                }
-              ]
-            }
-          ],
-          "onCast": [
-            {
-              "type": "gainStack",
-              "stack": "ammo",
-              "amount": 1,
-              "cap": 3,
-              "target": "self"
-            }
-          ],
           "description": "100%攻击力物理伤害；+1共鸣指数；+10能量；+1层「弹药」；为命中目标挂上「坐标」",
           "rawText": "100%攻击力物理伤害；+1共鸣指数；+10能量；+1层「弹药」；为命中目标挂上「坐标」",
-          "optimization": {
-            "source": "优化稿/林靖远-技能组-全部模态.md",
-            "archivedAt": "2026-11-10"
+          "remake": {
+            "mode": "征战状态 · 军令·战火升腾",
+            "slot": "普攻",
+            "type": "单攻"
           }
         },
         "enhancedBasic": {
-          "id": "skill-lianshe-yazhi",
+          "id": "skill-remake-char-lin-jingyuan-enhancedBasic",
           "kind": "enhanced_basic",
           "name": "连射压制",
           "targetType": "bounce",
           "scalingBase": "atk",
-          "scalingArray": "basic",
           "cost": {
             "energy": 0,
-            "resonanceIndex": 0,
-            "stack": "ammo",
-            "stackAmount": 3,
-            "requires": "stackAtLeast:ammo:3"
+            "resonanceIndex": 0
           },
           "gain": {
-            "resonanceIndex": 0,
-            "energy": 20
+            "energy": 0,
+            "resonanceIndex": 0
           },
-          "hits": [
-            {
-              "multiplier": 1.2,
-              "target": "randomUnhit",
-              "times": 3,
-              "element": "physical"
-            }
-          ],
-          "onCast": [
-            {
-              "type": "decayStatus",
-              "statusId": "debuff-coordinate",
-              "amount": 1,
-              "target": "allEnemies"
-            }
-          ],
-          "description": "选至多3名持「坐标」的目标各120%攻击力物理伤害；消耗3层「弹药」",
-          "rawText": "选至多3名持「坐标」的目标各120%攻击力物理伤害；消耗3层「弹药」",
-          "optimization": {
-            "source": "优化稿/林靖远-技能组-全部模态.md",
-            "archivedAt": "2026-11-10"
+          "description": "选至多3名持「坐标」的目标各120%攻击力物理伤害；消耗3层「弹药」；不获得能量",
+          "rawText": "选至多3名持「坐标」的目标各120%攻击力物理伤害；消耗3层「弹药」；不获得能量",
+          "remake": {
+            "mode": "征战状态 · 军令·战火升腾",
+            "slot": "强化普攻",
+            "type": "弹射"
           }
         },
         "resonance": {
-          "id": "skill-xinhuo-yiti",
+          "id": "skill-remake-char-lin-jingyuan-resonance",
           "kind": "resonance",
           "name": "信火一体",
           "targetType": "aoe",
           "scalingBase": "atk",
-          "scalingArray": "resonance",
           "cost": {
             "energy": 0,
             "resonanceIndex": 1
           },
           "gain": {
-            "resonanceIndex": 0,
-            "energy": 30
+            "energy": 20,
+            "resonanceIndex": 0
           },
-          "hits": [
-            {
-              "multiplier": 2.66,
-              "target": "all",
-              "element": "physical"
-            }
-          ],
-          "onCast": [
-            {
-              "type": "conditional",
-              "condition": "noEnemyHasStatus:坐标",
-              "then": [
-                {
-                  "type": "modifyStat",
-                  "stat": "critRate",
-                  "value": -0.1,
-                  "duration": 1,
-                  "target": "self"
-                }
-              ],
-              "onFail": [
-                {
-                  "type": "modifyStat",
-                  "stat": "critRate",
-                  "value": 0.15,
-                  "duration": 1,
-                  "target": "self"
-                },
-                {
-                  "type": "modifyStat",
-                  "stat": "critDmg",
-                  "value": 0.3,
-                  "duration": 1,
-                  "target": "self"
-                }
-              ]
-            },
-            {
-              "type": "applyAnomalyStack",
-              "element": "physical",
-              "stacks": 1,
-              "chance": 1,
-              "target": "allEnemies"
-            },
-            {
-              "type": "conditional",
-              "condition": "noEnemyHasStatus:坐标",
-              "onFail": [
-                {
-                  "type": "gainStack",
-                  "stack": "ammo",
-                  "amount": 1,
-                  "cap": 3,
-                  "target": "self"
-                }
-              ]
-            }
-          ],
           "description": "对敌方全体造成266%攻击力物理伤害；对携带「坐标」的目标本次攻击暴击率+15%/暴击伤害+30%；对未携带「坐标」的目标本次攻击暴击率-10%；对敌方全体以100%基础概率施加1层「脆弱」；命中携带「坐标」的目标后回收1层「弹药」；-1共鸣指数；+20能量",
           "rawText": "对敌方全体造成266%攻击力物理伤害；对携带「坐标」的目标本次攻击暴击率+15%/暴击伤害+30%；对未携带「坐标」的目标本次攻击暴击率-10%；对敌方全体以100%基础概率施加1层「脆弱」；命中携带「坐标」的目标后回收1层「弹药」；-1共鸣指数；+20能量",
-          "optimization": {
-            "source": "优化稿/林靖远-技能组-全部模态.md",
-            "archivedAt": "2026-11-10"
+          "remake": {
+            "mode": "征战状态 · 军令·战火升腾",
+            "slot": "元素共鸣",
+            "type": "减益"
           }
         },
         "talent": {
-          "id": "skill-shuangguizhi-zhengyi",
+          "id": "skill-remake-char-lin-jingyuan-talent",
           "kind": "talent",
           "name": "双轨制",
-          "scalingArray": "none",
-          "triggers": [
-            {
-              "hook": "onAttack",
-              "scope": "self",
-              "condition": "anomalyStacksAtLeast:physical:1",
-              "effects": [
-                {
-                  "type": "applyAnomalyStack",
-                  "element": "physical",
-                  "stacks": 1,
-                  "target": "adjacentEnemies",
-                  "stackCounter": "perAttack"
-                }
-              ]
-            },
-            {
-              "hook": "onAttack",
-              "scope": "self",
-              "skillKind": "basic",
-              "condition": "anomalyStacksAtLeast:physical:1",
-              "effects": [
-                {
-                  "type": "applyAnomalyStack",
-                  "element": "physical",
-                  "stacks": 1,
-                  "target": "adjacentEnemies",
-                  "stackCounter": "perAttack"
-                }
-              ]
-            }
-          ],
-          "description": "物理模态：任意攻击命中已携带「脆弱」的目标时，其相邻敌人获得1层「脆弱」",
-          "rawText": "物理模态：任意攻击命中已携带「脆弱」的目标时，其相邻敌人获得1层「脆弱」",
-          "optimization": {
-            "source": "优化稿/林靖远-技能组-全部模态.md",
-            "archivedAt": "2026-11-10"
-          },
+          "targetType": "blast",
+          "scalingBase": "atk",
           "cost": {
-            "energy": 0
+            "energy": 0,
+            "resonanceIndex": 0
           },
           "gain": {
-            "energy": 0
+            "energy": 0,
+            "resonanceIndex": 0
           },
-          "targetType": "single"
+          "description": "物理模态：任意攻击命中已携带「脆弱」的目标时，其相邻敌人获得1层「脆弱」",
+          "rawText": "物理模态：任意攻击命中已携带「脆弱」的目标时，其相邻敌人获得1层「脆弱」",
+          "remake": {
+            "mode": "征战状态 · 军令·战火升腾",
+            "slot": "天赋",
+            "type": "减益"
+          }
         },
         "ultimate": {
-          "id": "skill-junling-lailin-zhiri",
+          "id": "skill-remake-char-lin-jingyuan-ultimate",
           "kind": "ultimate",
           "name": "军令·来临之日",
           "targetType": "aoe",
           "scalingBase": "atk",
-          "scalingArray": "ultimate",
           "cost": {
             "energy": 105,
             "resonanceIndex": 0
           },
           "gain": {
-            "resonanceIndex": 0,
-            "energy": 0
+            "energy": 0,
+            "resonanceIndex": 0
           },
-          "hits": [
-            {
-              "multiplier": 3.25,
-              "target": "all",
-              "element": "physical"
-            }
-          ],
-          "onCast": [
-            {
-              "type": "applyAnomalyStack",
-              "element": "physical",
-              "stacks": 1,
-              "target": "allEnemies"
-            },
-            {
-              "type": "conditional",
-              "condition": "targetStatusAtLeast:坐标:1",
-              "then": [
-                {
-                  "type": "dealDamage",
-                  "multiplier": 1,
-                  "element": "physical",
-                  "target": "mainTarget"
-                }
-              ]
-            }
-          ],
           "description": "对敌方全体造成325%攻击力物理伤害；为敌方全体施加1层「脆弱」；若任意敌方目标持有「坐标」，则对持有「坐标」的敌方单位自动追加一次普攻「精确打击」（此攻击不视为发动追加攻击，此伤害视为普攻伤害）；消耗105能量",
           "rawText": "对敌方全体造成325%攻击力物理伤害；为敌方全体施加1层「脆弱」；若任意敌方目标持有「坐标」，则对持有「坐标」的敌方单位自动追加一次普攻「精确打击」（此攻击不视为发动追加攻击，此伤害视为普攻伤害）；消耗105能量",
-          "optimization": {
-            "source": "优化稿/林靖远-技能组-全部模态.md",
-            "archivedAt": "2026-11-10"
+          "remake": {
+            "mode": "征战状态 · 军令·战火升腾",
+            "slot": "终结技",
+            "type": "减益"
           }
         },
-        "optimized_inherent1_11": {
-          "id": "skill-char-lin-jingyuan-optimized_inherent1_11",
-          "kind": "inherent1",
-          "name": "饱和打击",
-          "targetType": "single",
+        "narrative": {
+          "id": "skill-remake-char-lin-jingyuan-narrative",
+          "kind": "剧情叙事",
+          "name": "念力控制",
+          "targetType": "support",
           "scalingBase": "atk",
           "cost": {
             "energy": 0,
@@ -319,12 +161,56 @@
             "energy": 0,
             "resonanceIndex": 0
           },
-          "hits": [],
+          "description": "剧情 / 叙事技能；不计入战斗评分。",
+          "rawText": "剧情 / 叙事技能；不计入战斗评分。",
+          "remake": {
+            "mode": "征战状态 · 军令·战火升腾",
+            "slot": "剧情叙事",
+            "type": "其他"
+          }
+        },
+        "narrative2": {
+          "id": "skill-remake-char-lin-jingyuan-narrative2",
+          "kind": "剧情叙事",
+          "name": "思想矫正",
+          "targetType": "support",
+          "scalingBase": "atk",
+          "cost": {
+            "energy": 0,
+            "resonanceIndex": 0
+          },
+          "gain": {
+            "energy": 0,
+            "resonanceIndex": 0
+          },
+          "description": "剧情 / 叙事技能；不计入战斗评分。",
+          "rawText": "剧情 / 叙事技能；不计入战斗评分。",
+          "remake": {
+            "mode": "征战状态 · 军令·战火升腾",
+            "slot": "剧情叙事",
+            "type": "其他"
+          }
+        },
+        "inherent": {
+          "id": "skill-remake-char-lin-jingyuan-inherent",
+          "kind": "inherent",
+          "name": "饱和打击",
+          "targetType": "blast",
+          "scalingBase": "atk",
+          "cost": {
+            "energy": 0,
+            "resonanceIndex": 0
+          },
+          "gain": {
+            "energy": 0,
+            "resonanceIndex": 0
+          },
           "description": "普攻命中已携带「脆弱」的目标时，其相邻敌人额外获得1层「脆弱」（即共2层），与天赋的1层叠加",
           "rawText": "普攻命中已携带「脆弱」的目标时，其相邻敌人额外获得1层「脆弱」（即共2层），与天赋的1层叠加",
-          "optimization": {
-            "source": "优化稿/林靖远-技能组-全部模态.md",
-            "archivedAt": "2026-11-10"
+          "remake": {
+            "mode": "征战状态 · 军令·战火升腾",
+            "slot": "固有技能",
+            "type": "减益"
           }
         }
       }
@@ -334,236 +220,113 @@
       "element": "lightning",
       "skills": {
         "basic": {
-          "id": "skill-dianyan",
+          "id": "skill-remake-char-lin-jingyuan-basic",
           "kind": "basic",
           "name": "点验",
           "targetType": "single",
           "scalingBase": "atk",
-          "scalingArray": "basic",
           "cost": {
             "energy": 0,
             "resonanceIndex": 0
           },
           "gain": {
-            "resonanceIndex": 1,
-            "energy": 10
+            "energy": 10,
+            "resonanceIndex": 1
           },
-          "hits": [
-            {
-              "multiplier": 1.3,
-              "target": "main",
-              "element": "lightning",
-              "onHit": [
-                {
-                  "type": "applyDebuff",
-                  "debuffId": "debuff-inspect",
-                  "stacks": 1,
-                  "duration": 2,
-                  "baseChance": 1,
-                  "target": "mainTarget",
-                  "stackCounter": "perHit"
-                }
-              ]
-            }
-          ],
-          "description": "130%攻击力雷属性伤害；+1共鸣指数；+10能量；100%基础概率附加1层「审查」（上限1）",
-          "rawText": "130%攻击力雷属性伤害；+1共鸣指数；+10能量；100%基础概率附加1层「审查」（上限1）",
-          "optimization": {
-            "source": "优化稿/林靖远-技能组-全部模态.md",
-            "archivedAt": "2026-11-10"
+          "description": "155%攻击力雷属性伤害；+1共鸣指数；+10能量；100%基础概率附加1层「审查」（上限3）",
+          "rawText": "155%攻击力雷属性伤害；+1共鸣指数；+10能量；100%基础概率附加1层「审查」（上限3）",
+          "remake": {
+            "mode": "肃清状态 · 举头三尺有神明",
+            "slot": "普攻",
+            "type": "单攻"
           }
         },
         "bloom": {
-          "id": "skill-zhengsu-xingdong",
+          "id": "skill-remake-char-lin-jingyuan-bloom",
           "kind": "bloom",
           "name": "整肃行动",
           "targetType": "single",
           "scalingBase": "atk",
-          "scalingArray": "resonance",
           "cost": {
             "energy": 0,
             "resonanceIndex": 0
           },
           "gain": {
-            "resonanceIndex": 0,
-            "energy": 0
+            "energy": 0,
+            "resonanceIndex": 0
           },
-          "hits": [
-            {
-              "multiplier": 2.99,
-              "target": "main",
-              "element": "lightning",
-              "onHit": [
-                {
-                  "type": "applyDebuff",
-                  "debuffId": "debuff-inspect",
-                  "stacks": 1,
-                  "duration": 2,
-                  "target": "mainTarget",
-                  "stackCounter": "perHit"
-                }
-              ]
-            }
-          ],
-          "description": "299%攻击力雷属性伤害；必定为命中目标挂上1层「审查」；只能由元素共鸣「突击搜捕」派生",
-          "rawText": "299%攻击力雷属性伤害；必定为命中目标挂上1层「审查」；只能由元素共鸣「突击搜捕」派生",
-          "optimization": {
-            "source": "优化稿/林靖远-技能组-全部模态.md",
-            "archivedAt": "2026-11-10"
+          "description": "360%攻击力雷属性伤害；必定为命中目标挂上1层「审查」；只能由元素共鸣「突击搜捕」派生",
+          "rawText": "360%攻击力雷属性伤害；必定为命中目标挂上1层「审查」；只能由元素共鸣「突击搜捕」派生",
+          "remake": {
+            "mode": "肃清状态 · 举头三尺有神明",
+            "slot": "元素绽放",
+            "type": "单攻"
           }
         },
         "resonance": {
-          "id": "skill-tuji-soubu",
+          "id": "skill-remake-char-lin-jingyuan-resonance",
           "kind": "resonance",
           "name": "突击搜捕",
           "targetType": "single",
           "scalingBase": "atk",
-          "scalingArray": "resonance",
           "cost": {
             "energy": 0,
             "resonanceIndex": 1
           },
           "gain": {
-            "resonanceIndex": 0,
-            "energy": 25
+            "energy": 25,
+            "resonanceIndex": 0
           },
-          "onCast": [
-            {
-              "type": "conditional",
-              "condition": "targetLacksStatus:审查",
-              "then": [
-                {
-                  "type": "dealDamage",
-                  "multiplier": 2.99,
-                  "element": "lightning",
-                  "target": "mainTarget"
-                },
-                {
-                  "type": "applyDebuff",
-                  "debuffId": "debuff-inspect",
-                  "stacks": 1,
-                  "duration": 2,
-                  "target": "mainTarget"
-                },
-                {
-                  "type": "applyBuff",
-                  "buffId": "buff-crackdown",
-                  "stacks": 1,
-                  "duration": 2,
-                  "target": "self",
-                  "tickSource": "self"
-                },
-                {
-                  "type": "gainEnergy",
-                  "amount": 5
-                }
-              ],
-              "onFail": [
-                {
-                  "type": "dealDamage",
-                  "multiplier": 4.66,
-                  "element": "lightning",
-                  "target": "mainTarget"
-                },
-                {
-                  "type": "gainEnergy",
-                  "amount": 5
-                }
-              ]
-            }
-          ],
-          "description": "仅能对单个敌方目标发动；若目标未持有「审查」，立即对该目标自动发动元素绽放「整肃行动」；若目标持有「审查」，对该目标造成466%攻击力雷属性伤害；-1共鸣指数；+20能量，若造成伤害则额外+5能量",
-          "rawText": "仅能对单个敌方目标发动；若目标未持有「审查」，立即对该目标自动发动元素绽放「整肃行动」；若目标持有「审查」，对该目标造成466%攻击力雷属性伤害；-1共鸣指数；+20能量，若造成伤害则额外+5能量",
-          "optimization": {
-            "source": "优化稿/林靖远-技能组-全部模态.md",
-            "archivedAt": "2026-11-10"
-          },
-          "hits": [
-            {
-              "multiplier": 4.66,
-              "target": "main",
-              "element": "physical"
-            }
-          ]
+          "description": "仅能对单个敌方目标发动；若目标未持有「审查」，立即对该目标自动发动元素绽放「整肃行动」；若目标持有「审查」，对该目标造成540%攻击力雷属性伤害；-1共鸣指数；+20能量，若造成伤害则额外+5能量",
+          "rawText": "仅能对单个敌方目标发动；若目标未持有「审查」，立即对该目标自动发动元素绽放「整肃行动」；若目标持有「审查」，对该目标造成540%攻击力雷属性伤害；-1共鸣指数；+20能量，若造成伤害则额外+5能量",
+          "remake": {
+            "mode": "肃清状态 · 举头三尺有神明",
+            "slot": "元素共鸣",
+            "type": "单攻"
+          }
         },
         "talent": {
-          "id": "skill-shuangguizhi-suzhi",
+          "id": "skill-remake-char-lin-jingyuan-talent",
           "kind": "talent",
           "name": "双轨制",
-          "scalingArray": "none",
-          "triggers": [
-            {
-              "hook": "onSkillCast",
-              "scope": "ally",
-              "skillKind": "bloom",
-              "effects": [
-                {
-                  "type": "applyBuff",
-                  "buffId": "buff-crackdown",
-                  "stacks": 1,
-                  "duration": 2,
-                  "target": "self",
-                  "tickSource": "self"
-                }
-              ]
-            }
-          ],
-          "description": "雷模态：队内任意角色（含自身）释放元素绽放时，自身获得24%全属性伤害加深，持续2回合",
-          "rawText": "雷模态：队内任意角色（含自身）释放元素绽放时，自身获得24%全属性伤害加深，持续2回合",
-          "optimization": {
-            "source": "优化稿/林靖远-技能组-全部模态.md",
-            "archivedAt": "2026-11-10"
-          },
+          "targetType": "support",
+          "scalingBase": "atk",
           "cost": {
-            "energy": 0
+            "energy": 0,
+            "resonanceIndex": 0
           },
           "gain": {
-            "energy": 0
+            "energy": 0,
+            "resonanceIndex": 0
           },
-          "targetType": "single"
+          "description": "雷模态：队内任意角色（含自身）释放元素绽放时，自身获得30%全属性伤害加深，持续2回合",
+          "rawText": "雷模态：队内任意角色（含自身）释放元素绽放时，自身获得30%全属性伤害加深，持续2回合",
+          "remake": {
+            "mode": "肃清状态 · 举头三尺有神明",
+            "slot": "天赋",
+            "type": "辅助"
+          }
         },
         "ultimate": {
-          "id": "skill-congzhong-congkuai",
+          "id": "skill-remake-char-lin-jingyuan-ultimate",
           "kind": "ultimate",
           "name": "从重从快",
           "targetType": "aoe",
           "scalingBase": "atk",
-          "scalingArray": "ultimate",
           "cost": {
             "energy": 105,
             "resonanceIndex": 0
           },
           "gain": {
-            "resonanceIndex": 0,
-            "energy": 0
+            "energy": 0,
+            "resonanceIndex": 1
           },
-          "hits": [
-            {
-              "multiplier": 5.77,
-              "target": "all",
-              "element": "lightning"
-            }
-          ],
-          "onCast": [
-            {
-              "type": "conditional",
-              "condition": "targetStatusAtLeast:审查:1",
-              "then": [
-                {
-                  "type": "additionalDamage",
-                  "element": "lightning",
-                  "multiplier": 1.22,
-                  "perTargetStatus": "审查",
-                  "target": "mainTarget"
-                }
-              ]
-            }
-          ],
-          "description": "对敌方全体造成577%攻击力雷属性伤害；若被攻击的目标持有「审查」，则每有1层「审查」额外对其造成122%攻击力雷属性附加伤害；消耗105能量",
-          "rawText": "对敌方全体造成577%攻击力雷属性伤害；若被攻击的目标持有「审查」，则每有1层「审查」额外对其造成122%攻击力雷属性附加伤害；消耗105能量",
-          "optimization": {
-            "source": "优化稿/林靖远-技能组-全部模态.md",
-            "archivedAt": "2026-11-10"
+          "description": "对敌方全体造成640%攻击力雷属性伤害；若被攻击的目标持有「审查」，则每有1层「审查」额外对其造成150%攻击力雷属性附加伤害；命中持有「审查」的目标时回复1点共鸣指数；消耗105能量",
+          "rawText": "对敌方全体造成640%攻击力雷属性伤害；若被攻击的目标持有「审查」，则每有1层「审查」额外对其造成150%攻击力雷属性附加伤害；命中持有「审查」的目标时回复1点共鸣指数；消耗105能量",
+          "remake": {
+            "mode": "肃清状态 · 举头三尺有神明",
+            "slot": "终结技",
+            "type": "群攻"
           }
         }
       },
@@ -576,109 +339,32 @@
     {
       "rank": 1,
       "name": "整军经武",
-      "effects": [
-        {
-          "type": "modifyStat",
-          "stat": "ammoCap",
-          "value": 1
-        },
-        {
-          "type": "modifyStat",
-          "stat": "inspectCap",
-          "value": 1
-        }
-      ],
-      "triggers": [
-        {
-          "hook": "onBattleStart",
-          "scope": "self",
-          "effects": [
-            {
-              "type": "gainStack",
-              "stack": "ammo",
-              "amount": 1,
-              "cap": 4,
-              "target": "self"
-            }
-          ]
-        }
-      ]
+      "description": "「弹药」层数上限 +1 层；「审查」层数上限 +1 层"
     },
     {
       "rank": 2,
       "name": "非常时期",
-      "triggers": [
-        {
-          "hook": "onUltimateCast",
-          "scope": "self",
-          "skillKind": "ultimate",
-          "effects": [
-            {
-              "type": "extraTurn",
-              "target": "self"
-            }
-          ]
-        }
-      ]
+      "description": "释放终结技后，林靖远立即插入一个额外回合，可行动一次"
     },
     {
       "rank": 3,
       "name": "军衔擢升",
-      "shared": true,
-      "effects": [
-        {
-          "type": "modifyStat",
-          "stat": "skillLevel",
-          "value": 2,
-          "cap": 12
-        }
-      ]
+      "description": "技能等级 +2 级（上限 12）"
     },
     {
       "rank": 4,
       "name": "以儆效尤",
-      "effects": [
-        {
-          "type": "modifyStat",
-          "stat": "dmgAmp",
-          "value": 0.15,
-          "target": "allEnemies"
-        }
-      ]
+      "description": "伤害加深 +15%"
     },
     {
       "rank": 5,
       "name": "将星高悬",
-      "shared": true,
-      "effects": [
-        {
-          "type": "modifyStat",
-          "stat": "skillLevel",
-          "value": 2,
-          "cap": 14
-        }
-      ]
+      "description": "技能等级 +2 级（上限 14）"
     },
     {
       "rank": 6,
       "name": "公理得胜",
-      "effects": [
-        {
-          "type": "modifyStat",
-          "stat": "gainResonanceOnUltimateHit",
-          "value": 2
-        },
-        {
-          "type": "modifyStat",
-          "stat": "ultimateMultiplierPhysical",
-          "value": 5.77
-        },
-        {
-          "type": "modifyStat",
-          "stat": "ultimateMultiplierLightning",
-          "value": 6.78
-        }
-      ]
+      "description": "终结技命中时额外回复 2 点共鸣指数；终结技伤害倍率提升——物理模态 577%、雷模态 752%"
     }
   ],
   "signatureWeapon": "weap-gongtong-peiqiang",
@@ -690,11 +376,396 @@
       "思想矫正"
     ],
     "secrets": [
-      "UNEG，权限 1-3-3（行政立法权 1 级 / 异常科研权 3 级 / 军事管理权 3 级，后两者由中央最高议会临时下放）",
-      "升格者 —— 双模态就是她升格能力的两种显现",
-      "生理 29 / 真实 29；身高 185cm；体重保密；发色棕 / 瞳色红",
-      "喜好：甜食"
+      "UNEG；权限 1-3-3（行政立法权 1 级 / 异常科研权 3 级 / 军事管理权 3 级，后两者由中央最高议会临时下放）。升格者——双模态正是她升格能力的两种显现。生理年龄 29 / 真实年龄 29；身高 185cm；体重保密；发色棕 / 瞳色红；喜好：甜食。"
     ],
-    "speechStyle": "军令式短句、报点式精确；谈「公理」时不动摇，谈甜食时会突然卡壳"
-  }
+    "speechStyle": "军令式短句、报点式精确；谈「公理」时不动摇，谈甜食时会突然卡壳",
+    "personality": "军令式短句、报点式精确；谈「公理」时不动摇，谈甜食时会突然卡壳。她对守约人动用过「思想矫正」，失败了。",
+    "relationships": {},
+    "story": "三年前「弥尘」泄露，世界进入异常常态化时代。弥尘引发的人类内战结束后，联合国地球政府（UNEG）正式成立，其中央最高议会掌握行政立法权、异常科研权与军事管理权。此后，最高议会将异常科研权与军事管理权临时下放，签发给林靖远，权限编码 1-3-3 —— 行政立法权 1 级、异常科研权 3 级、军事管理权 3 级。\n她主张异常处置权应由 UNEG 统一收口，说法只有一句：没有理解，没有共存。公理得胜，九死无悔。\n\n弥尘给了她双模态的升格能力。征战状态下的物理模态，以「坐标」锁定目标、「弹药」压制群体，负责把「脆弱」平铺到敌方全阵；肃清状态下的雷模态，以「审查」为落点，负责对单点的爆发。\n\n她曾对守约人动用过一次「思想矫正」。档案里只留下日期与结论：未达成。原因一栏是空的。"
+  },
+  "tags": [
+    "终结技伤害较高",
+    "元素绽放伤害较高",
+    "主力输出",
+    "击破",
+    "绽放响应",
+    "伤害加深",
+    "附加伤害"
+  ],
+  "generation": "G1",
+  "remake": {
+    "sourceFile": "林靖远-角色档案.md",
+    "exportedAt": "2026/12/26 02:07:35",
+    "source": "已有角色副本「林靖远」；仅另存，不覆盖原角色。",
+    "importedAt": "2026-12-26",
+    "missingInDossier": [],
+    "basic": {
+      "项目": "内容",
+      "角色名称": "林靖远",
+      "称号": "共统·潜龙新秩",
+      "所属阵营": "UNEG",
+      "权限": "1-3-3（行政立法权 1 级／异常科研权 3 级／军事管理权 3 级，后两者由中央最高议会临时下放）",
+      "生日": "08-15",
+      "定位": "主C",
+      "属性": "physical",
+      "武器类型": "配枪",
+      "星级": "5★",
+      "性别": "女",
+      "身高": "185cm",
+      "体重": "保密",
+      "服装": "头戴别着 UNEG 徽章的大檐帽，身着双排扣黑红色紧身军服，下装为包臀裙与长筒靴，背后披着一件大衣",
+      "年龄（生理）": "29",
+      "年龄（外貌）": "29",
+      "年龄（真实）": "29",
+      "发色": "棕色",
+      "瞳色": "红色",
+      "设计代际": "G1"
+    },
+    "tags": [
+      {
+        "name": "**终结技伤害较高**",
+        "description": ""
+      },
+      {
+        "name": "**元素绽放伤害较高**",
+        "description": ""
+      },
+      {
+        "name": "**主力输出**",
+        "description": ""
+      },
+      {
+        "name": "**击破**",
+        "description": ""
+      },
+      {
+        "name": "**绽放响应**",
+        "description": ""
+      },
+      {
+        "name": "**伤害加深**",
+        "description": ""
+      },
+      {
+        "name": "**附加伤害**",
+        "description": ""
+      }
+    ],
+    "lore": {
+      "代表台词": "没有理解，没有共存。公理得胜，九死无悔！",
+      "剧情技能": "念力控制、思想矫正",
+      "性格 / 行为逻辑": "军令式短句、报点式精确；谈「公理」时不动摇，谈甜食时会突然卡壳。她对守约人动用过「思想矫正」，失败了。",
+      "秘密 / 关系": "UNEG；权限 1-3-3（行政立法权 1 级 / 异常科研权 3 级 / 军事管理权 3 级，后两者由中央最高议会临时下放）。升格者——双模态正是她升格能力的两种显现。生理年龄 29 / 真实年龄 29；身高 185cm；体重保密；发色棕 / 瞳色红；喜好：甜食。",
+      "说话风格": "军令式短句、报点式精确；谈「公理」时不动摇，谈甜食时会突然卡壳",
+      "背景故事": "三年前「弥尘」泄露，世界进入异常常态化时代。弥尘引发的人类内战结束后，联合国地球政府（UNEG）正式成立，其中央最高议会掌握行政立法权、异常科研权与军事管理权。此后，最高议会将异常科研权与军事管理权临时下放，签发给林靖远，权限编码 1-3-3 —— 行政立法权 1 级、异常科研权 3 级、军事管理权 3 级。\n她主张异常处置权应由 UNEG 统一收口，说法只有一句：没有理解，没有共存。公理得胜，九死无悔。\n\n弥尘给了她双模态的升格能力。征战状态下的物理模态，以「坐标」锁定目标、「弹药」压制群体，负责把「脆弱」平铺到敌方全阵；肃清状态下的雷模态，以「审查」为落点，负责对单点的爆发。\n\n她曾对守约人动用过一次「思想矫正」。档案里只留下日期与结论：未达成。原因一栏是空的。"
+    },
+    "skillRows": [
+      {
+        "mode": "征战状态 · 军令·战火升腾",
+        "slot": "普攻",
+        "type": "单攻",
+        "name": "精确打击",
+        "energyGain": 10.0,
+        "energyCost": 0.0
+      },
+      {
+        "mode": "征战状态 · 军令·战火升腾",
+        "slot": "强化普攻",
+        "type": "弹射",
+        "name": "连射压制",
+        "energyGain": 0.0,
+        "energyCost": 0.0
+      },
+      {
+        "mode": "征战状态 · 军令·战火升腾",
+        "slot": "元素共鸣",
+        "type": "减益",
+        "name": "信火一体",
+        "energyGain": 20.0,
+        "energyCost": 0.0
+      },
+      {
+        "mode": "征战状态 · 军令·战火升腾",
+        "slot": "天赋",
+        "type": "减益",
+        "name": "双轨制",
+        "energyGain": 0.0,
+        "energyCost": 0.0
+      },
+      {
+        "mode": "征战状态 · 军令·战火升腾",
+        "slot": "终结技",
+        "type": "减益",
+        "name": "军令·来临之日",
+        "energyGain": 0.0,
+        "energyCost": 105.0
+      },
+      {
+        "mode": "肃清状态 · 举头三尺有神明",
+        "slot": "普攻",
+        "type": "单攻",
+        "name": "点验",
+        "energyGain": 10.0,
+        "energyCost": 0.0
+      },
+      {
+        "mode": "肃清状态 · 举头三尺有神明",
+        "slot": "元素绽放",
+        "type": "单攻",
+        "name": "整肃行动",
+        "energyGain": 0.0,
+        "energyCost": 0.0
+      },
+      {
+        "mode": "肃清状态 · 举头三尺有神明",
+        "slot": "元素共鸣",
+        "type": "单攻",
+        "name": "突击搜捕",
+        "energyGain": 25.0,
+        "energyCost": 0.0
+      },
+      {
+        "mode": "肃清状态 · 举头三尺有神明",
+        "slot": "天赋",
+        "type": "辅助",
+        "name": "双轨制",
+        "energyGain": 0.0,
+        "energyCost": 0.0
+      },
+      {
+        "mode": "肃清状态 · 举头三尺有神明",
+        "slot": "终结技",
+        "type": "群攻",
+        "name": "从重从快",
+        "energyGain": 0.0,
+        "energyCost": 105.0
+      },
+      {
+        "mode": "征战状态 · 军令·战火升腾",
+        "slot": "剧情叙事",
+        "type": "其他",
+        "name": "念力控制",
+        "energyGain": 0.0,
+        "energyCost": 0.0
+      },
+      {
+        "mode": "征战状态 · 军令·战火升腾",
+        "slot": "剧情叙事",
+        "type": "其他",
+        "name": "思想矫正",
+        "energyGain": 0.0,
+        "energyCost": 0.0
+      },
+      {
+        "mode": "征战状态 · 军令·战火升腾",
+        "slot": "固有技能",
+        "type": "减益",
+        "name": "饱和打击",
+        "energyGain": 0.0,
+        "energyCost": 0.0
+      }
+    ],
+    "skillBlocks": [
+      {
+        "name": "精确打击",
+        "mode": "征战状态 · 军令·战火升腾",
+        "slot": "普攻",
+        "type": "单攻",
+        "energyGain": 10.0,
+        "energyCost": 0.0,
+        "description": "100%攻击力物理伤害；+1共鸣指数；+10能量；+1层「弹药」；为命中目标挂上「坐标」",
+        "extra": {}
+      },
+      {
+        "name": "连射压制",
+        "mode": "征战状态 · 军令·战火升腾",
+        "slot": "强化普攻",
+        "type": "弹射",
+        "energyGain": 0.0,
+        "energyCost": 0.0,
+        "description": "选至多3名持「坐标」的目标各120%攻击力物理伤害；消耗3层「弹药」；不获得能量",
+        "extra": {}
+      },
+      {
+        "name": "信火一体",
+        "mode": "征战状态 · 军令·战火升腾",
+        "slot": "元素共鸣",
+        "type": "减益",
+        "energyGain": 20.0,
+        "energyCost": 0.0,
+        "description": "对敌方全体造成266%攻击力物理伤害；对携带「坐标」的目标本次攻击暴击率+15%/暴击伤害+30%；对未携带「坐标」的目标本次攻击暴击率-10%；对敌方全体以100%基础概率施加1层「脆弱」；命中携带「坐标」的目标后回收1层「弹药」；-1共鸣指数；+20能量",
+        "extra": {}
+      },
+      {
+        "name": "双轨制",
+        "mode": "征战状态 · 军令·战火升腾",
+        "slot": "天赋",
+        "type": "减益",
+        "energyGain": 0.0,
+        "energyCost": 0.0,
+        "description": "物理模态：任意攻击命中已携带「脆弱」的目标时，其相邻敌人获得1层「脆弱」",
+        "extra": {}
+      },
+      {
+        "name": "军令·来临之日",
+        "mode": "征战状态 · 军令·战火升腾",
+        "slot": "终结技",
+        "type": "减益",
+        "energyGain": 0.0,
+        "energyCost": 105.0,
+        "description": "对敌方全体造成325%攻击力物理伤害；为敌方全体施加1层「脆弱」；若任意敌方目标持有「坐标」，则对持有「坐标」的敌方单位自动追加一次普攻「精确打击」（此攻击不视为发动追加攻击，此伤害视为普攻伤害）；消耗105能量",
+        "extra": {}
+      },
+      {
+        "name": "点验",
+        "mode": "肃清状态 · 举头三尺有神明",
+        "slot": "普攻",
+        "type": "单攻",
+        "energyGain": 10.0,
+        "energyCost": 0.0,
+        "description": "155%攻击力雷属性伤害；+1共鸣指数；+10能量；100%基础概率附加1层「审查」（上限3）",
+        "extra": {}
+      },
+      {
+        "name": "整肃行动",
+        "mode": "肃清状态 · 举头三尺有神明",
+        "slot": "元素绽放",
+        "type": "单攻",
+        "energyGain": 0.0,
+        "energyCost": 0.0,
+        "description": "360%攻击力雷属性伤害；必定为命中目标挂上1层「审查」；只能由元素共鸣「突击搜捕」派生",
+        "extra": {}
+      },
+      {
+        "name": "突击搜捕",
+        "mode": "肃清状态 · 举头三尺有神明",
+        "slot": "元素共鸣",
+        "type": "单攻",
+        "energyGain": 25.0,
+        "energyCost": 0.0,
+        "description": "仅能对单个敌方目标发动；若目标未持有「审查」，立即对该目标自动发动元素绽放「整肃行动」；若目标持有「审查」，对该目标造成540%攻击力雷属性伤害；-1共鸣指数；+20能量，若造成伤害则额外+5能量",
+        "extra": {}
+      },
+      {
+        "name": "双轨制",
+        "mode": "肃清状态 · 举头三尺有神明",
+        "slot": "天赋",
+        "type": "辅助",
+        "energyGain": 0.0,
+        "energyCost": 0.0,
+        "description": "雷模态：队内任意角色（含自身）释放元素绽放时，自身获得30%全属性伤害加深，持续2回合",
+        "extra": {}
+      },
+      {
+        "name": "从重从快",
+        "mode": "肃清状态 · 举头三尺有神明",
+        "slot": "终结技",
+        "type": "群攻",
+        "energyGain": 0.0,
+        "energyCost": 105.0,
+        "description": "对敌方全体造成640%攻击力雷属性伤害；若被攻击的目标持有「审查」，则每有1层「审查」额外对其造成150%攻击力雷属性附加伤害；命中持有「审查」的目标时回复1点共鸣指数；消耗105能量",
+        "extra": {}
+      },
+      {
+        "name": "念力控制",
+        "mode": "征战状态 · 军令·战火升腾",
+        "slot": "剧情叙事",
+        "type": "其他",
+        "energyGain": 0.0,
+        "energyCost": 0.0,
+        "description": "剧情 / 叙事技能；不计入战斗评分。",
+        "extra": {}
+      },
+      {
+        "name": "思想矫正",
+        "mode": "征战状态 · 军令·战火升腾",
+        "slot": "剧情叙事",
+        "type": "其他",
+        "energyGain": 0.0,
+        "energyCost": 0.0,
+        "description": "剧情 / 叙事技能；不计入战斗评分。",
+        "extra": {}
+      },
+      {
+        "name": "饱和打击",
+        "mode": "征战状态 · 军令·战火升腾",
+        "slot": "固有技能",
+        "type": "减益",
+        "energyGain": 0.0,
+        "energyCost": 0.0,
+        "description": "普攻命中已携带「脆弱」的目标时，其相邻敌人额外获得1层「脆弱」（即共2层），与天赋的1层叠加",
+        "extra": {}
+      }
+    ],
+    "eidolons": [
+      {
+        "rank": 1,
+        "name": "整军经武",
+        "effect": "「弹药」层数上限 +1 层；「审查」层数上限 +1 层"
+      },
+      {
+        "rank": 2,
+        "name": "非常时期",
+        "effect": "释放终结技后，林靖远立即插入一个额外回合，可行动一次"
+      },
+      {
+        "rank": 3,
+        "name": "军衔擢升",
+        "effect": "技能等级 +2 级（上限 12）"
+      },
+      {
+        "rank": 4,
+        "name": "以儆效尤",
+        "effect": "伤害加深 +15%"
+      },
+      {
+        "rank": 5,
+        "name": "将星高悬",
+        "effect": "技能等级 +2 级（上限 14）"
+      },
+      {
+        "rank": 6,
+        "name": "公理得胜",
+        "effect": "终结技命中时额外回复 2 点共鸣指数；终结技伤害倍率提升——物理模态 577%、雷模态 752%"
+      }
+    ],
+    "weapon": {
+      "名称": "林靖远共统配枪",
+      "主属性": "攻击力 +30%",
+      "副属性": "攻击力 +520",
+      "特效": "装备者施加属性异常时，自身属性异常积蓄效率 +15%（直接加算），持续 2 回合，叠加时刷新；仅配枪角色可触发。"
+    },
+    "weaponTiers": [
+      {
+        "rank": 1,
+        "effect": "属性异常积蓄效率 +15%"
+      },
+      {
+        "rank": 2,
+        "effect": "属性异常积蓄效率 +17.5%"
+      },
+      {
+        "rank": 3,
+        "effect": "属性异常积蓄效率 +20%"
+      },
+      {
+        "rank": 4,
+        "effect": "属性异常积蓄效率 +22.5%"
+      },
+      {
+        "rank": 5,
+        "effect": "属性异常积蓄效率 +25%"
+      }
+    ],
+    "gear": {
+      "套装": "公理序列",
+      "2 件套": "攻击力 +12%",
+      "4 件套": "对携带任意属性异常的敌人造成的伤害 +15%"
+    },
+    "energy": {
+      "能量上限": "105\n> 本文仅导出角色档案，不包含评分、评审结论、LLM 点评或天梯数据。"
+    },
+    "rawMarkdown": "# 林靖远 · 角色档案\n\n> 导出时间：2026/12/26 02:07:35  \n> 来源：已有角色副本「林靖远」；仅另存，不覆盖原角色。  \n\n## 基础档案\n\n| 项目 | 内容 |\n| --- | --- |\n| 角色名称 | 林靖远 |\n| 称号 | 共统·潜龙新秩 |\n| 所属阵营 | UNEG |\n| 权限 | 1-3-3（行政立法权 1 级／异常科研权 3 级／军事管理权 3 级，后两者由中央最高议会临时下放） |\n| 生日 | 08-15 |\n| 定位 | 主C |\n| 属性 | physical |\n| 武器类型 | 配枪 |\n| 星级 | 5★ |\n| 性别 | 女 |\n| 身高 | 185cm |\n| 体重 | 保密 |\n| 服装 | 头戴别着 UNEG 徽章的大檐帽，身着双排扣黑红色紧身军服，下装为包臀裙与长筒靴，背后披着一件大衣 |\n| 年龄（生理） | 29 |\n| 年龄（外貌） | 29 |\n| 年龄（真实） | 29 |\n| 发色 | 棕色 |\n| 瞳色 | 红色 |\n| 设计代际 | G1 |\n\n## 角色标签\n\n- **终结技伤害较高**：该角色终结技伤害较高\n- **元素绽放伤害较高**：该角色的元素绽放伤害较高\n- **主力输出**：该角色拥有较强输出能力\n- **击破**：该角色具有较快速为敌方施加「脆弱」与「畏缩」的能力\n- **绽放响应**：当队内任意其他角色释放元素绽放时，该角色将响应绽放，进行追加攻击或为自身提供增益\n- **伤害加深**：该角色可使特定目标伤害加深\n- **附加伤害**：该角色可造成附加伤害\n\n## 剧情人设\n\n- 代表台词：没有理解，没有共存。公理得胜，九死无悔！\n- 剧情技能：念力控制、思想矫正\n- 性格 / 行为逻辑：军令式短句、报点式精确；谈「公理」时不动摇，谈甜食时会突然卡壳。她对守约人动用过「思想矫正」，失败了。\n- 秘密 / 关系：UNEG；权限 1-3-3（行政立法权 1 级 / 异常科研权 3 级 / 军事管理权 3 级，后两者由中央最高议会临时下放）。升格者——双模态正是她升格能力的两种显现。生理年龄 29 / 真实年龄 29；身高 185cm；体重保密；发色棕 / 瞳色红；喜好：甜食。\n- 说话风格：军令式短句、报点式精确；谈「公理」时不动摇，谈甜食时会突然卡壳\n- 背景故事：三年前「弥尘」泄露，世界进入异常常态化时代。弥尘引发的人类内战结束后，联合国地球政府（UNEG）正式成立，其中央最高议会掌握行政立法权、异常科研权与军事管理权。此后，最高议会将异常科研权与军事管理权临时下放，签发给林靖远，权限编码 1-3-3 —— 行政立法权 1 级、异常科研权 3 级、军事管理权 3 级。\n\n她主张异常处置权应由 UNEG 统一收口，说法只有一句：没有理解，没有共存。公理得胜，九死无悔。\n\n弥尘给了她双模态的升格能力。征战状态下的物理模态，以「坐标」锁定目标、「弹药」压制群体，负责把「脆弱」平铺到敌方全阵；肃清状态下的雷模态，以「审查」为落点，负责对单点的爆发。\n\n她曾对守约人动用过一次「思想矫正」。档案里只留下日期与结论：未达成。原因一栏是空的。\n\n## 技能组\n\n| 模态 | 位置 | 类型 | 技能 | 回能 | 耗能 |\n| --- | --- | --- | --- | ---: | ---: |\n| 征战状态 · 军令·战火升腾 | 普攻 | 单攻 | 精确打击 | 10 | 0 |\n| 征战状态 · 军令·战火升腾 | 强化普攻 | 弹射 | 连射压制 | 0 | 0 |\n| 征战状态 · 军令·战火升腾 | 元素共鸣 | 减益 | 信火一体 | 20 | 0 |\n| 征战状态 · 军令·战火升腾 | 天赋 | 减益 | 双轨制 | 0 | 0 |\n| 征战状态 · 军令·战火升腾 | 终结技 | 减益 | 军令·来临之日 | 0 | 105 |\n| 肃清状态 · 举头三尺有神明 | 普攻 | 单攻 | 点验 | 10 | 0 |\n| 肃清状态 · 举头三尺有神明 | 元素绽放 | 单攻 | 整肃行动 | 0 | 0 |\n| 肃清状态 · 举头三尺有神明 | 元素共鸣 | 单攻 | 突击搜捕 | 25 | 0 |\n| 肃清状态 · 举头三尺有神明 | 天赋 | 辅助 | 双轨制 | 0 | 0 |\n| 肃清状态 · 举头三尺有神明 | 终结技 | 群攻 | 从重从快 | 0 | 105 |\n| 征战状态 · 军令·战火升腾 | 剧情叙事 | 其他 | 念力控制 | 0 | 0 |\n| 征战状态 · 军令·战火升腾 | 剧情叙事 | 其他 | 思想矫正 | 0 | 0 |\n| 征战状态 · 军令·战火升腾 | 固有技能 | 减益 | 饱和打击 | 0 | 0 |\n\n### 精确打击\n\n- 模态：征战状态 · 军令·战火升腾\n- 位置 / 类型：普攻 / 单攻\n- 回能 / 耗能：10 / 0\n- 描述：100%攻击力物理伤害；+1共鸣指数；+10能量；+1层「弹药」；为命中目标挂上「坐标」\n\n### 连射压制\n\n- 模态：征战状态 · 军令·战火升腾\n- 位置 / 类型：强化普攻 / 弹射\n- 回能 / 耗能：0 / 0\n- 描述：选至多3名持「坐标」的目标各120%攻击力物理伤害；消耗3层「弹药」；不获得能量\n\n### 信火一体\n\n- 模态：征战状态 · 军令·战火升腾\n- 位置 / 类型：元素共鸣 / 减益\n- 回能 / 耗能：20 / 0\n- 描述：对敌方全体造成266%攻击力物理伤害；对携带「坐标」的目标本次攻击暴击率+15%/暴击伤害+30%；对未携带「坐标」的目标本次攻击暴击率-10%；对敌方全体以100%基础概率施加1层「脆弱」；命中携带「坐标」的目标后回收1层「弹药」；-1共鸣指数；+20能量\n\n### 双轨制\n\n- 模态：征战状态 · 军令·战火升腾\n- 位置 / 类型：天赋 / 减益\n- 回能 / 耗能：0 / 0\n- 描述：物理模态：任意攻击命中已携带「脆弱」的目标时，其相邻敌人获得1层「脆弱」\n\n### 军令·来临之日\n\n- 模态：征战状态 · 军令·战火升腾\n- 位置 / 类型：终结技 / 减益\n- 回能 / 耗能：0 / 105\n- 描述：对敌方全体造成325%攻击力物理伤害；为敌方全体施加1层「脆弱」；若任意敌方目标持有「坐标」，则对持有「坐标」的敌方单位自动追加一次普攻「精确打击」（此攻击不视为发动追加攻击，此伤害视为普攻伤害）；消耗105能量\n\n### 点验\n\n- 模态：肃清状态 · 举头三尺有神明\n- 位置 / 类型：普攻 / 单攻\n- 回能 / 耗能：10 / 0\n- 描述：155%攻击力雷属性伤害；+1共鸣指数；+10能量；100%基础概率附加1层「审查」（上限3）\n\n### 整肃行动\n\n- 模态：肃清状态 · 举头三尺有神明\n- 位置 / 类型：元素绽放 / 单攻\n- 回能 / 耗能：0 / 0\n- 描述：360%攻击力雷属性伤害；必定为命中目标挂上1层「审查」；只能由元素共鸣「突击搜捕」派生\n\n### 突击搜捕\n\n- 模态：肃清状态 · 举头三尺有神明\n- 位置 / 类型：元素共鸣 / 单攻\n- 回能 / 耗能：25 / 0\n- 描述：仅能对单个敌方目标发动；若目标未持有「审查」，立即对该目标自动发动元素绽放「整肃行动」；若目标持有「审查」，对该目标造成540%攻击力雷属性伤害；-1共鸣指数；+20能量，若造成伤害则额外+5能量\n\n### 双轨制\n\n- 模态：肃清状态 · 举头三尺有神明\n- 位置 / 类型：天赋 / 辅助\n- 回能 / 耗能：0 / 0\n- 描述：雷模态：队内任意角色（含自身）释放元素绽放时，自身获得30%全属性伤害加深，持续2回合\n\n### 从重从快\n\n- 模态：肃清状态 · 举头三尺有神明\n- 位置 / 类型：终结技 / 群攻\n- 回能 / 耗能：0 / 105\n- 描述：对敌方全体造成640%攻击力雷属性伤害；若被攻击的目标持有「审查」，则每有1层「审查」额外对其造成150%攻击力雷属性附加伤害；命中持有「审查」的目标时回复1点共鸣指数；消耗105能量\n\n### 念力控制\n\n- 模态：征战状态 · 军令·战火升腾\n- 位置 / 类型：剧情叙事 / 其他\n- 回能 / 耗能：0 / 0\n- 描述：剧情 / 叙事技能；不计入战斗评分。\n\n### 思想矫正\n\n- 模态：征战状态 · 军令·战火升腾\n- 位置 / 类型：剧情叙事 / 其他\n- 回能 / 耗能：0 / 0\n- 描述：剧情 / 叙事技能；不计入战斗评分。\n\n### 饱和打击\n\n- 模态：征战状态 · 军令·战火升腾\n- 位置 / 类型：固有技能 / 减益\n- 回能 / 耗能：0 / 0\n- 描述：普攻命中已携带「脆弱」的目标时，其相邻敌人额外获得1层「脆弱」（即共2层），与天赋的1层叠加\n\n## 权阶\n\n| 权阶 | 名称 | 效果 |\n| ---: | --- | --- |\n| 1 | 整军经武 | 「弹药」层数上限 +1 层；「审查」层数上限 +1 层 |\n| 2 | 非常时期 | 释放终结技后，林靖远立即插入一个额外回合，可行动一次 |\n| 3 | 军衔擢升 | 技能等级 +2 级（上限 12） |\n| 4 | 以儆效尤 | 伤害加深 +15% |\n| 5 | 将星高悬 | 技能等级 +2 级（上限 14） |\n| 6 | 公理得胜 | 终结技命中时额外回复 2 点共鸣指数；终结技伤害倍率提升——物理模态 577%、雷模态 752% |\n\n## 专武\n\n- 名称：林靖远共统配枪\n- 主属性：攻击力 +30%\n- 副属性：攻击力 +520\n- 特效：装备者施加属性异常时，自身属性异常积蓄效率 +15%（直接加算），持续 2 回合，叠加时刷新；仅配枪角色可触发。\n- 1 阶：属性异常积蓄效率 +15%\n- 2 阶：属性异常积蓄效率 +17.5%\n- 3 阶：属性异常积蓄效率 +20%\n- 4 阶：属性异常积蓄效率 +22.5%\n- 5 阶：属性异常积蓄效率 +25%\n\n## 专属装备\n\n- 套装：公理序列\n- 2 件套：攻击力 +12%\n- 4 件套：对携带任意属性异常的敌人造成的伤害 +15%\n\n## 充能参数\n\n- 能量上限：105\n\n> 本文仅导出角色档案，不包含评分、评审结论、LLM 点评或天梯数据。\n"
+  },
+  "_remakeImportedAt": "2026-12-26"
 }

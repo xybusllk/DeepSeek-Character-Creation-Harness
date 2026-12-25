@@ -40,8 +40,8 @@ const STAGE = path.join(ANDROID, 'build', 'stage')
 const RELEASE = path.join(ROOT, 'release')
 const VERSION_INFO = JSON.parse(fs.readFileSync(path.join(ANDROID, 'app', 'version.json'), 'utf8').replace(/^\uFEFF/, ''))
 const VERSION = VERSION_INFO.version
-// Release 1.0.0：产物文件名用 Release-1.0.0；versionName 仍写 1.0.0。
-const RELEASE_TAG = VERSION === '1.0.0' ? 'Release-1.0.0' : VERSION
+// Release 1.0.0 起：产物文件名统一用 Release-<version>（如 Release-1.1.0）；versionName 仍写语义化版本号。
+const RELEASE_TAG = /^\d+\.\d+\.\d+$/.test(VERSION) ? `Release-${VERSION}` : VERSION
 // versionCode 必须单调递增，否则同版本号的 APK 装不上去（Android 会当成"已安装"）。
 // 旧实现在 AndroidManifest.xml 里写死 versionCode/versionName，版本号改了 APK 里还是旧的；
 // 这里改成从 version.json 盖章进 staged manifest。

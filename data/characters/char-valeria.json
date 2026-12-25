@@ -32,517 +32,117 @@
   "_comment": "07 追加角色。**唯一一个没有能量体系的角色**（energyMax 0，`01 §4.2`）—— 档案写死终结技「仅消耗火种、无能量体系」，所以普攻也不再产能量。倍率口径 = 01 §5.2 裁决 #62 方案 B：下面的倍率就是 1 级最终倍率。三条资源（火种 / 无人机 / 意志）都是**层数计数**，不是状态。",
   "skills": {
     "basic": {
-      "id": "skill-chuandi-xinghuo",
+      "id": "skill-remake-char-valeria-basic",
       "kind": "basic",
       "name": "传递星火",
       "targetType": "single",
       "scalingBase": "atk",
-      "scalingArray": "basic",
       "cost": {
         "energy": 0,
         "resonanceIndex": 0
       },
       "gain": {
-        "resonanceIndex": 1,
-        "energy": 0
+        "energy": 0,
+        "resonanceIndex": 1
       },
-      "onCast": [
-        {
-          "type": "gainStack",
-          "stack": "火种",
-          "amount": 1,
-          "cap": 3,
-          "target": "self"
-        },
-        {
-          "type": "gainStack",
-          "stack": "无人机",
-          "amount": 2,
-          "cap": 5,
-          "target": "self"
-        }
-      ],
-      "hits": [
-        {
-          "multiplier": 1,
-          "target": "main",
-          "element": "fire",
-          "accumulateAnomaly": true,
-          "onHit": [
-            {
-              "_note": "**驱散必须排在施加之前**：施加那条是 unique 的，目标已有「可爆火种」时会整条跳过；若先施加，条件就永远为假，驱散一次都不会发生。",
-              "type": "conditional",
-              "condition": "targetLacksStatus:可爆火种",
-              "then": [
-                {
-                  "type": "dispel",
-                  "count": 1,
-                  "target": "mainTarget"
-                }
-              ]
-            },
-            {
-              "type": "applyDebuff",
-              "debuffId": "debuff-explosive-kindling",
-              "stacks": 1,
-              "target": "mainTarget",
-              "unique": true,
-              "stackCounter": "perAttack"
-            },
-            {
-              "type": "applyAnomalyStack",
-              "element": "fire",
-              "stacks": 1,
-              "chance": 1,
-              "target": "mainTarget",
-              "stackCounter": "perHit"
-            }
-          ]
-        }
-      ],
-      "description": "对指定敌方单体造成100%攻击力火属性伤害；获得1发火种（上限3）和2架无人机（上限5）。若目标未持有「可爆火种」：先驱散目标1个增益，再施加「可爆火种」并附加1层可燃。「可爆火种」全场唯一。",
-      "rawText": "对指定敌方单体造成100%攻击力火属性伤害；获得1发火种（上限3）和2架无人机（上限5）。若目标未持有「可爆火种」：先驱散目标1个增益，再施加「可爆火种」并附加1层可燃。「可爆火种」全场唯一。",
-      "optimization": {
-        "source": "优化稿/瓦列里娅-技能组-全部模态.md",
-        "archivedAt": "2026-11-10"
+      "description": "+1 共鸣指数\n对指定敌方单体造成瓦列里娅 110% 攻击力的火属性伤害，获得 1 发「火种」（上限 3 发）与 2 架「无人机」（上限 5 架）。\n若目标未持有「可爆火种」：先驱散其 1 个增益状态，再为其施加「可爆火种」；若已持有，则改为为其叠加 1 层「可爆火种」。两种情况均附加 1 层「可燃」。敌方单位每持有1层「可爆火种」受到的火属性伤害提高10%\n「可爆火种」：每个敌方目标独立计算，同一目标最多叠加 3 层（权阶Ⅱ 后 5 层）",
+      "rawText": "+1 共鸣指数\n对指定敌方单体造成瓦列里娅 110% 攻击力的火属性伤害，获得 1 发「火种」（上限 3 发）与 2 架「无人机」（上限 5 架）。\n若目标未持有「可爆火种」：先驱散其 1 个增益状态，再为其施加「可爆火种」；若已持有，则改为为其叠加 1 层「可爆火种」。两种情况均附加 1 层「可燃」。敌方单位每持有1层「可爆火种」受到的火属性伤害提高10%\n「可爆火种」：每个敌方目标独立计算，同一目标最多叠加 3 层（权阶Ⅱ 后 5 层）",
+      "remake": {
+        "mode": "默认",
+        "slot": "普攻",
+        "type": "单攻"
       }
     },
     "resonance": {
-      "id": "skill-douzheng-biaoji",
+      "id": "skill-remake-char-valeria-resonance",
       "kind": "resonance",
       "name": "斗争标记",
       "targetType": "single",
       "scalingBase": "atk",
-      "scalingArray": "resonance",
       "cost": {
         "energy": 0,
-        "resonanceIndex": 1,
-        "stack": "火种",
-        "stackAmount": 1,
-        "freeWhen": "stackAtLeast:意志:5"
+        "resonanceIndex": 1
       },
       "gain": {
-        "resonanceIndex": 0,
-        "energy": 0
+        "energy": 0,
+        "resonanceIndex": 0
       },
-      "onCast": [
-        {
-          "_note": "「意志」满 5 层的那一次：不消耗火种（cost.freeWhen），并额外获得 2 架无人机，随后清空意志。",
-          "type": "conditional",
-          "condition": "stackAtLeast:意志:5",
-          "then": [
-            {
-              "type": "gainStack",
-              "stack": "无人机",
-              "amount": 2,
-              "cap": 5,
-              "target": "self"
-            },
-            {
-              "type": "spendStack",
-              "stack": "意志",
-              "amount": 5,
-              "target": "self"
-            }
-          ]
-        }
-      ],
-      "hits": [
-        {
-          "multiplier": 2.2,
-          "target": "main",
-          "element": "fire",
-          "accumulateAnomaly": true,
-          "onHit": [
-            {
-              "type": "applyDebuff",
-              "debuffId": "debuff-strife-mark",
-              "stacks": 1,
-              "duration": 2,
-              "target": "mainTarget",
-              "stackCounter": "perAttack"
-            }
-          ]
-        }
-      ],
-      "description": "消耗1发火种（0发不可放；若「意志」满5层，这一次不消耗火种，并额外获得2架无人机、清空意志）。对指定敌方单体造成220%攻击力火属性伤害，施加「斗争标记」。⚠️「斗争标记」持续3自然回合，或累计被协同攻击5次，先到者消失（每次无人机协同出手计1次；标记期间天赋②⑥ 恒为成立状态）。队友攻击被标记的敌人时，消耗1架无人机进行一次协同攻击，并返还1发火种（上限3）；每次队友攻击都触发，没有每回合上限。她自己攻击持有「斗争标记」的敌人时，同样触发协同攻击，但无人机消耗与伤害按50%结算。",
-      "rawText": "消耗1发火种（0发不可放；若「意志」满5层，这一次不消耗火种，并额外获得2架无人机、清空意志）。对指定敌方单体造成220%攻击力火属性伤害，施加「斗争标记」。⚠️「斗争标记」持续3自然回合，或累计被协同攻击5次，先到者消失（每次无人机协同出手计1次；标记期间天赋②⑥ 恒为成立状态）。队友攻击被标记的敌人时，消耗1架无人机进行一次协同攻击，并返还1发火种（上限3）；每次队友攻击都触发，没有每回合上限。她自己攻击持有「斗争标记」的敌人时，同样触发协同攻击，但无人机消耗与伤害按50%结算。",
-      "optimization": {
-        "source": "优化稿/瓦列里娅-技能组-全部模态.md",
-        "archivedAt": "2026-11-10"
+      "description": "−1 共鸣指数\n消耗 1 发「火种」（无火种时不可释放；「意志」满 5 层时本次不消耗火种，并额外获得 2 架「无人机」，随后清空「意志」层数）\n对指定敌方单体造成 220% 攻击力的火属性伤害，并施加「斗争标记」：持续 3 自然回合，或累计被协同攻击 5 次（权阶Ⅵ 后 8 次），先到者消失。\n队友攻击持有「斗争标记」的敌人时，消耗 1 架「无人机」进行一次协同攻击，并返还 1 发「火种」（上限 3 发）。瓦列里娅自己攻击持有「斗争标记」的敌人时同样触发协同攻击（本次无人机伤害按 100% 结算）。每次攻击均会触发，无每回合次数上限",
+      "rawText": "−1 共鸣指数\n消耗 1 发「火种」（无火种时不可释放；「意志」满 5 层时本次不消耗火种，并额外获得 2 架「无人机」，随后清空「意志」层数）\n对指定敌方单体造成 220% 攻击力的火属性伤害，并施加「斗争标记」：持续 3 自然回合，或累计被协同攻击 5 次（权阶Ⅵ 后 8 次），先到者消失。\n队友攻击持有「斗争标记」的敌人时，消耗 1 架「无人机」进行一次协同攻击，并返还 1 发「火种」（上限 3 发）。瓦列里娅自己攻击持有「斗争标记」的敌人时同样触发协同攻击（本次无人机伤害按 100% 结算）。每次攻击均会触发，无每回合次数上限",
+      "remake": {
+        "mode": "默认",
+        "slot": "元素共鸣",
+        "type": "单攻"
       }
     },
     "ultimate": {
-      "id": "skill-chichao-xinghuo",
+      "id": "skill-remake-char-valeria-ultimate",
       "kind": "ultimate",
       "name": "赤潮涌动·星火燎原",
-      "targetType": "self",
+      "targetType": "aoe",
       "scalingBase": "atk",
-      "scalingArray": "ultimate",
       "cost": {
         "energy": 0,
-        "resonanceIndex": 0,
-        "requires": "stackAtLeast:火种:1",
-        "oncePerRound": true
+        "resonanceIndex": 0
       },
       "gain": {
-        "resonanceIndex": 0,
-        "energy": 0
+        "energy": 0,
+        "resonanceIndex": 0
       },
-      "onCast": [
-        {
-          "_note": "三档**互斥**：≥3 先判、然后恰好 2、恰好 1。消耗写在分支里而不是写 cost.stack —— 因为 cost 在 onCast **之前**扣，扣完再看火种就永远是 0 了。",
-          "type": "conditional",
-          "condition": "stackAtLeast:火种:3",
-          "then": [
-            {
-              "type": "applyBuff",
-              "buffId": "buff-prairie-fire-3",
-              "stacks": 1,
-              "duration": 3,
-              "target": "self"
-            },
-            {
-              "type": "applyBuff",
-              "buffId": "buff-prairie-banner-20",
-              "stacks": 1,
-              "duration": 3,
-              "target": "partyAll"
-            },
-            {
-              "type": "spendStack",
-              "stack": "火种",
-              "amount": 3,
-              "target": "self"
-            }
-          ]
-        },
-        {
-          "type": "conditional",
-          "condition": "stackExactly:火种:2",
-          "then": [
-            {
-              "type": "applyBuff",
-              "buffId": "buff-prairie-fire-2",
-              "stacks": 1,
-              "duration": 3,
-              "target": "self"
-            },
-            {
-              "type": "applyBuff",
-              "buffId": "buff-prairie-banner-10",
-              "stacks": 1,
-              "duration": 3,
-              "target": "partyAll"
-            },
-            {
-              "type": "spendStack",
-              "stack": "火种",
-              "amount": 2,
-              "target": "self"
-            }
-          ]
-        },
-        {
-          "type": "conditional",
-          "condition": "stackExactly:火种:1",
-          "then": [
-            {
-              "type": "applyBuff",
-              "buffId": "buff-prairie-fire-1",
-              "stacks": 1,
-              "duration": 2,
-              "target": "self"
-            },
-            {
-              "type": "spendStack",
-              "stack": "火种",
-              "amount": 1,
-              "target": "self"
-            }
-          ]
-        }
-      ],
-      "description": "消耗火种（≥1才可放，至多消耗3火种）；无能量。三档互斥：1发火种→「燎原」持续2自然回合，无人机伤害+30%，无人机额外可燃+1层；2发火种→持续3自然回合，无人机伤害+50%，无人机额外可燃+1层，全队火伤+20%（「燎原·军旗」）；3发火种→持续3自然回合，无人机伤害+75%，无人机额外可燃+2层，全队火伤+45%（「燎原·军旗」）。「燎原」期间无人机攻击不消耗无人机。",
-      "rawText": "消耗火种（≥1才可放，至多消耗3火种）；无能量。三档互斥：1发火种→「燎原」持续2自然回合，无人机伤害+30%，无人机额外可燃+1层；2发火种→持续3自然回合，无人机伤害+50%，无人机额外可燃+1层，全队火伤+20%（「燎原·军旗」）；3发火种→持续3自然回合，无人机伤害+75%，无人机额外可燃+2层，全队火伤+45%（「燎原·军旗」）。「燎原」期间无人机攻击不消耗无人机。",
-      "optimization": {
-        "source": "优化稿/瓦列里娅-技能组-全部模态.md",
-        "archivedAt": "2026-11-10"
+      "description": "仅消耗「火种」、无能量体系；至少 1 发才可释放，至多消耗 3 发；每自然回合只能发动 1 次\n对敌方全体造成 300% 攻击力的火属性伤害，并按消耗的「火种」数量进入「燎原」状态（三档互斥）：\n· 1 发：持续 2 自然回合，无人机伤害 +30%，无人机额外施加 1 层「可燃」\n· 2 发：持续 3 自然回合，无人机伤害 +50%，无人机额外施加 1 层「可燃」，全队火属性伤害 +20%\n· 3 发：持续 3 自然回合，无人机伤害 +75%，无人机额外施加 2 层「可燃」，全队火属性伤害 +45%\n「燎原」期间：无人机攻击不消耗「无人机」，且普通攻击被替换为强化普攻「燎原·星火连射」",
+      "rawText": "仅消耗「火种」、无能量体系；至少 1 发才可释放，至多消耗 3 发；每自然回合只能发动 1 次\n对敌方全体造成 300% 攻击力的火属性伤害，并按消耗的「火种」数量进入「燎原」状态（三档互斥）：\n· 1 发：持续 2 自然回合，无人机伤害 +30%，无人机额外施加 1 层「可燃」\n· 2 发：持续 3 自然回合，无人机伤害 +50%，无人机额外施加 1 层「可燃」，全队火属性伤害 +20%\n· 3 发：持续 3 自然回合，无人机伤害 +75%，无人机额外施加 2 层「可燃」，全队火属性伤害 +45%\n「燎原」期间：无人机攻击不消耗「无人机」，且普通攻击被替换为强化普攻「燎原·星火连射」",
+      "remake": {
+        "mode": "默认",
+        "slot": "终结技",
+        "type": "群攻"
+      }
+    },
+    "enhancedBasic": {
+      "id": "skill-remake-char-valeria-enhancedBasic",
+      "kind": "enhanced_basic",
+      "name": "燎原·星火连射",
+      "targetType": "blast",
+      "scalingBase": "atk",
+      "cost": {
+        "energy": 0,
+        "resonanceIndex": 0
+      },
+      "gain": {
+        "energy": 0,
+        "resonanceIndex": 1
+      },
+      "description": "「燎原」期间由「传递星火」替换而来\n对指定敌方单体造成 180% 攻击力的火属性伤害，并对相邻目标造成 90% 攻击力的火属性伤害；+1 共鸣指数；额外获得 1 架「无人机」（不获得「火种」）",
+      "rawText": "「燎原」期间由「传递星火」替换而来\n对指定敌方单体造成 180% 攻击力的火属性伤害，并对相邻目标造成 90% 攻击力的火属性伤害；+1 共鸣指数；额外获得 1 架「无人机」（不获得「火种」）",
+      "remake": {
+        "mode": "默认",
+        "slot": "强化普攻",
+        "type": "扩散"
       }
     },
     "talent": {
-      "id": "skill-bingyuan-bumie",
+      "id": "skill-remake-char-valeria-talent",
       "kind": "talent",
       "name": "冰原不灭的意志",
-      "scalingArray": "none",
-      "triggers": [
-        {
-          "_note": "① 未标记任何目标 ⇒ 行动结束 +1 无人机。",
-          "hook": "onTurnEnd",
-          "scope": "self",
-          "condition": "noEnemyHasStatus:斗争标记",
-          "effects": [
-            {
-              "type": "gainStack",
-              "stack": "无人机",
-              "amount": 1,
-              "cap": 5,
-              "target": "self"
-            }
-          ]
-        },
-        {
-          "_note": "② 队友攻击被「斗争标记」的敌人 ⇒ 消耗 1 架无人机协同攻击一次。**每次队友攻击都触发**（作者裁决），没有每回合上限；`allyOther` 把「她自己」排除在外。",
-          "hook": "onAttack",
-          "scope": "allyOther",
-          "condition": "targetStatusAtLeast:斗争标记:1",
-          "effects": [
-            {
-              "_note": "燎原期间不消耗无人机 —— 用 `notStatus:燎原` 包住消耗，而不是把消耗删掉。",
-              "type": "conditional",
-              "condition": "notStatus:燎原",
-              "then": [
-                {
-                  "type": "spendStack",
-                  "stack": "无人机",
-                  "amount": 1,
-                  "target": "self"
-                },
-                {
-                  "type": "gainStack",
-                  "stack": "意志",
-                  "amount": 1,
-                  "cap": 5,
-                  "target": "self"
-                },
-                {
-                  "_note": "权阶Ⅳ「赤潮的意志」：每消耗 1 架无人机，全队火属性伤害 +3%（2 回合，最多 3 层）。闸门读 `dmgBonusFire`；状态本身可叠 3 层。",
-                  "type": "conditional",
-                  "condition": "knobAtLeast:dmgBonusFire:0.001",
-                  "then": [
-                    {
-                      "type": "applyBuff",
-                      "buffId": "buff-red-tide-will",
-                      "stacks": 1,
-                      "duration": 2,
-                      "target": "partyAll",
-                      "stackCounter": "perAttack"
-                    }
-                  ]
-                },
-                {
-                  "_note": "权阶Ⅵ「燎原的黎明」：协同攻击消耗无人机时 50% 返还 1 架。概率从 `droneRefundChance` 旋钮读，不在数据里抄第二遍。",
-                  "type": "conditional",
-                  "condition": "knobAtLeast:droneRefundChance:0.01",
-                  "then": [
-                    {
-                      "type": "chanceCheck",
-                      "chanceKnob": "droneRefundChance",
-                      "onSuccess": [
-                        {
-                          "type": "gainStack",
-                          "stack": "无人机",
-                          "amount": 1,
-                          "cap": 6,
-                          "target": "self"
-                        }
-                      ]
-                    }
-                  ]
-                }
-              ]
-            },
-            {
-              "type": "additionalDamage",
-              "element": "fire",
-              "multiplier": 0.6,
-              "target": "mainTarget",
-              "knob": "droneDamageBonus",
-              "accumulateAnomaly": true,
-              "canCrit": true
-            },
-            {
-              "_note": "「不灭的意志」：生命低于 30% 时无人机伤害 +30%。写成 0.60 × 30% = 0.18 的**追加段**而不是改倍率 —— 0.60 + 0.18 = 0.78 = 0.60 × 1.30，等价，且不需要新钩子。",
-              "type": "conditional",
-              "condition": "hpBelow:0.30",
-              "then": [
-                {
-                  "type": "additionalDamage",
-                  "element": "fire",
-                  "multiplier": 0.18,
-                  "target": "mainTarget",
-                  "knob": "droneDamageBonus",
-                  "accumulateAnomaly": true,
-                  "canCrit": true
-                }
-              ]
-            },
-            {
-              "type": "applyDebuff",
-              "debuffId": "debuff-panic",
-              "stacks": 1,
-              "duration": 2,
-              "target": "mainTarget",
-              "stackCounter": "perAttack"
-            },
-            {
-              "_note": "权阶Ⅳ「辉光校准」：惊慌的减防 −20% → −25%。多出来的 −5% 走一条独立的 defPct（Pct 相加），0 权阶不会出现（闸门读 EidolonKnobs）。",
-              "type": "conditional",
-              "condition": "knobAtLeast:panicDefDown:0.01",
-              "then": [
-                {
-                  "type": "modifyStat",
-                  "stat": "defPct",
-                  "value": -0.05,
-                  "target": "mainTarget",
-                  "duration": 2
-                }
-              ]
-            },
-            {
-              "type": "applyAnomalyStack",
-              "element": "fire",
-              "stacks": 1,
-              "extraStacksKnob": "droneExtraCombust",
-              "chance": 1,
-              "target": "mainTarget",
-              "stackCounter": "perHit"
-            },
-            {
-              "type": "conditional",
-              "condition": "targetStatusAtLeast:可爆火种:1",
-              "then": [
-                {
-                  "type": "applyDebuff",
-                  "debuffId": "debuff-explosive-kindling",
-                  "stacks": 1,
-                  "target": "mainTarget",
-                  "stackCounter": "perAttack"
-                }
-              ]
-            },
-            {
-              "type": "applyDebuff",
-              "debuffId": "debuff-drone-watch",
-              "stacks": 1,
-              "duration": 2,
-              "target": "mainTarget",
-              "stackCounter": "perAttack"
-            }
-          ]
-        },
-        {
-          "_note": "③ 无人机锁定攒到 3 ⇒ 担惊受怕（行动延后 30% + 防御 −30%），随后计数清零。事件行动者是**被叠层的那一方**，所以条件读 actorStatusAtLeast。",
-          "hook": "onStackReach",
-          "scope": "self",
-          "condition": "actorStatusAtLeast:无人机锁定:3",
-          "effects": [
-            {
-              "type": "applyDebuff",
-              "debuffId": "debuff-frightened",
-              "stacks": 1,
-              "duration": 2,
-              "target": "mainTarget",
-              "stackCounter": "perAttack"
-            },
-            {
-              "type": "delayAction",
-              "amount": 0.3,
-              "target": "mainTarget"
-            },
-            {
-              "type": "decayStatus",
-              "statusId": "debuff-drone-watch",
-              "amount": 3,
-              "target": "mainTarget"
-            }
-          ]
-        },
-        {
-          "_note": "④ 权阶Ⅱ 解锁的**引爆**：队友攻击持有「可爆火种」的敌人时引爆，每层 30% 攻击力火伤并施加 1 层可燃。闸门读 `EidolonKnobs.explosiveKindlingDetonate` ⇒ 0/Ⅰ 权阶只挂火种不引爆，Ⅱ 权阶起才引爆（`100` #153/#157）。",
-          "hook": "onAttack",
-          "scope": "allyOther",
-          "condition": "targetStatusAtLeast:可爆火种:1 AND knobAtLeast:explosiveKindlingDetonate:1",
-          "oncePerTurn": 1,
-          "effects": [
-            {
-              "type": "conditional",
-              "condition": "targetStatusAtLeast:可爆火种:1",
-              "then": [
-                {
-                  "type": "additionalDamage",
-                  "element": "fire",
-                  "multiplier": 0.3,
-                  "perTargetStatus": "可爆火种",
-                  "target": "mainTarget",
-                  "accumulateAnomaly": true
-                }
-              ]
-            },
-            {
-              "type": "applyAnomalyStack",
-              "element": "fire",
-              "stacks": 1,
-              "chance": 1,
-              "target": "mainTarget",
-              "stackCounter": "perAttack"
-            },
-            {
-              "type": "decayStatus",
-              "statusId": "debuff-explosive-kindling",
-              "amount": 3,
-              "target": "mainTarget"
-            }
-          ]
-        },
-        {
-          "_note": "⑤「辉光管的节拍」：无人机 ≥3 时她暴击率 +10%。用 1 自然回合时长的增益表达「当前是否满足」，每次无人机数量变化时重算。",
-          "hook": "onStackReach",
-          "scope": "self",
-          "condition": "stackAtLeast:无人机:3",
-          "effects": [
-            {
-              "type": "modifyStat",
-              "stat": "critRate",
-              "value": 0.1,
-              "target": "self",
-              "duration": 1
-            }
-          ]
-        },
-        {
-          "_note": "⑥ 权阶Ⅱ「辉光管的誓言」后半句：天赋①从「未标记时 +1」改为「**每回合必定** +1」。写法是**只在有标记时补一条**，与①互补；两条不会在未标记时叠成 +2。",
-          "hook": "onTurnEnd",
-          "scope": "self",
-          "condition": "enemyHasStatus:斗争标记 AND knobAtLeast:explosiveKindlingDetonate:1",
-          "effects": [
-            {
-              "type": "gainStack",
-              "stack": "无人机",
-              "amount": 1,
-              "cap": 5,
-              "target": "self"
-            }
-          ]
-        }
-      ],
-      "description": "共6条触发：①onTurnEnd：场上没有敌人持有「斗争标记」→获得1架无人机；②onAttack：别的队友攻击持有「斗争标记」的敌人→实际消耗1架无人机→获得1层「意志」；无人机协同攻击一次，并返还1发火种（上限3）；每消耗1架无人机，自身获得1层「冰原护盾」（上限3层，每层吸收12%生命上限，持续2自然回合，获得新层时刷新全部层数持续时间）；③onStackReach：目标「无人机锁定」≥3→施加「担惊受怕」2回合；行动延后30%；「无人机锁定」−3；④onAttack：队友攻击持有「可爆火种」的敌人且权阶≥Ⅱ→引爆「可爆火种」：每层30%攻击力火伤；+1层可燃；层数清零（每单位回合1次）；⑤onStackReach：自身「无人机」≥3→暴击率+10%，1自然回合；⑥onTurnEnd：有敌人持有「斗争标记」且权阶≥Ⅱ→获得1架无人机（与①互补，合起来=每回合必定+1）；⑦onTurnStart：场上存在持有「斗争标记」的敌人→自身获得1层「冰原护盾」（保底来源，不依赖无人机消耗）。无人机攻击：60%攻击力火属性附加伤害；她生命<30%时追加0.18（合计0.78）；施加「惊慌」（防御−20%，2回合）；+1层可燃；若目标持有「可爆火种」则为其+1层（上限3）；对目标叠1层「无人机锁定」（2回合）；3层→「担惊受怕」（行动延后30%、防御−30%，2回合）。",
-      "rawText": "共6条触发：①onTurnEnd：场上没有敌人持有「斗争标记」→获得1架无人机；②onAttack：别的队友攻击持有「斗争标记」的敌人→实际消耗1架无人机→获得1层「意志」；无人机协同攻击一次，并返还1发火种（上限3）；每消耗1架无人机，自身获得1层「冰原护盾」（上限3层，每层吸收12%生命上限，持续2自然回合，获得新层时刷新全部层数持续时间）；③onStackReach：目标「无人机锁定」≥3→施加「担惊受怕」2回合；行动延后30%；「无人机锁定」−3；④onAttack：队友攻击持有「可爆火种」的敌人且权阶≥Ⅱ→引爆「可爆火种」：每层30%攻击力火伤；+1层可燃；层数清零（每单位回合1次）；⑤onStackReach：自身「无人机」≥3→暴击率+10%，1自然回合；⑥onTurnEnd：有敌人持有「斗争标记」且权阶≥Ⅱ→获得1架无人机（与①互补，合起来=每回合必定+1）；⑦onTurnStart：场上存在持有「斗争标记」的敌人→自身获得1层「冰原护盾」（保底来源，不依赖无人机消耗）。无人机攻击：60%攻击力火属性附加伤害；她生命<30%时追加0.18（合计0.78）；施加「惊慌」（防御−20%，2回合）；+1层可燃；若目标持有「可爆火种」则为其+1层（上限3）；对目标叠1层「无人机锁定」（2回合）；3层→「担惊受怕」（行动延后30%、防御−30%，2回合）。",
-      "optimization": {
-        "source": "优化稿/瓦列里娅-技能组-全部模态.md",
-        "archivedAt": "2026-11-10"
-      },
+      "targetType": "single",
+      "scalingBase": "hp",
       "cost": {
-        "energy": 0
+        "energy": 0,
+        "resonanceIndex": 0
       },
       "gain": {
-        "energy": 0
+        "energy": 0,
+        "resonanceIndex": 0
       },
-      "targetType": "partyAll",
-      "scalingBase": "hp"
+      "description": "① 行动结束时：场上没有敌人持有「斗争标记」→ 获得 1 架「无人机」；场上有敌人持有「斗争标记」→ 获得 1 层「冰原护盾」。两条互补，每回合必定获得其一\n② 每次消耗「无人机」时，获得 1 层「意志」（上限 5 层）与 1 层「冰原护盾」（上限 3 层，每层吸收瓦列里娅生命上限 12% 的伤害，持续 2 自然回合；获得新层时刷新全部层数的持续时间）\n③ 「意志」满 5 层时，下一次元素共鸣不消耗「火种」，并额外获得 2 架「无人机」，随后清空「意志」\n④ 「无人机」攻击：造成瓦列里娅 60% 攻击力的火属性附加伤害（不视为追加攻击，不占行动）；施加「惊慌」（防御 −20%，2 自然回合）；叠加 1 层「可燃」；命中持有「可爆火种」的目标时额外为其叠加 1 层「可爆火种」；并对目标叠加 1 层「无人机锁定」（2 自然回合），累计 3 层时目标获得「担惊受怕」（行动延后 30%、防御 −30%，2 自然回合），并清空锁定层数",
+      "rawText": "① 行动结束时：场上没有敌人持有「斗争标记」→ 获得 1 架「无人机」；场上有敌人持有「斗争标记」→ 获得 1 层「冰原护盾」。两条互补，每回合必定获得其一\n② 每次消耗「无人机」时，获得 1 层「意志」（上限 5 层）与 1 层「冰原护盾」（上限 3 层，每层吸收瓦列里娅生命上限 12% 的伤害，持续 2 自然回合；获得新层时刷新全部层数的持续时间）\n③ 「意志」满 5 层时，下一次元素共鸣不消耗「火种」，并额外获得 2 架「无人机」，随后清空「意志」\n④ 「无人机」攻击：造成瓦列里娅 60% 攻击力的火属性附加伤害（不视为追加攻击，不占行动）；施加「惊慌」（防御 −20%，2 自然回合）；叠加 1 层「可燃」；命中持有「可爆火种」的目标时额外为其叠加 1 层「可爆火种」；并对目标叠加 1 层「无人机锁定」（2 自然回合），累计 3 层时目标获得「担惊受怕」（行动延后 30%、防御 −30%，2 自然回合），并清空锁定层数",
+      "remake": {
+        "mode": "默认",
+        "slot": "天赋",
+        "type": "其他"
+      }
     },
-    "optimized_enhanced_resonance_5": {
-      "id": "skill-char-valeria-optimized_enhanced_resonance_5",
+    "enhancedResonance": {
+      "id": "skill-remake-char-valeria-enhancedResonance",
       "kind": "enhanced_resonance",
       "name": "斗争标记·燎原",
       "targetType": "single",
@@ -555,25 +155,19 @@
         "energy": 0,
         "resonanceIndex": 0
       },
-      "hits": [
-        {
-          "multiplier": 3,
-          "target": "main",
-          "element": "fire"
-        }
-      ],
-      "description": "权阶Ⅵ 解锁的强化元素共鸣。消耗1发火种，对持有「斗争标记」的敌方单体造成300%攻击力火属性伤害，并立即触发一次协同攻击（本次协同不消耗无人机、不占用队友攻击次数，且不推进「斗争标记」的协同次数）。若目标未持有「斗争标记」，则改为施加「斗争标记」并造成220%攻击力火属性伤害。",
-      "rawText": "权阶Ⅵ 解锁的强化元素共鸣。消耗1发火种，对持有「斗争标记」的敌方单体造成300%攻击力火属性伤害，并立即触发一次协同攻击（本次协同不消耗无人机、不占用队友攻击次数，且不推进「斗争标记」的协同次数）。若目标未持有「斗争标记」，则改为施加「斗争标记」并造成220%攻击力火属性伤害。",
-      "optimization": {
-        "source": "优化稿/瓦列里娅-技能组-全部模态.md",
-        "archivedAt": "2026-11-10"
+      "description": "权阶Ⅵ 解锁的强化元素共鸣。消耗 1 发「火种」：对持有「斗争标记」的敌方单体造成 380% 攻击力的火属性伤害，并立即触发一次协同攻击（本次协同不消耗「无人机」、不占用队友攻击次数、且不推进「斗争标记」的协同次数）。若目标未持有「斗争标记」，则改为造成 220% 攻击力的火属性伤害并施加「斗争标记」",
+      "rawText": "权阶Ⅵ 解锁的强化元素共鸣。消耗 1 发「火种」：对持有「斗争标记」的敌方单体造成 380% 攻击力的火属性伤害，并立即触发一次协同攻击（本次协同不消耗「无人机」、不占用队友攻击次数、且不推进「斗争标记」的协同次数）。若目标未持有「斗争标记」，则改为造成 220% 攻击力的火属性伤害并施加「斗争标记」",
+      "remake": {
+        "mode": "默认",
+        "slot": "强化共鸣",
+        "type": "单攻"
       }
     },
-    "optimized_inherent1_6": {
-      "id": "skill-char-valeria-optimized_inherent1_6",
-      "kind": "inherent1",
-      "name": "辉光管的节拍",
-      "targetType": "partyAll",
+    "narrative": {
+      "id": "skill-remake-char-valeria-narrative",
+      "kind": "剧情叙事",
+      "name": "冰原星火",
+      "targetType": "support",
       "scalingBase": "atk",
       "cost": {
         "energy": 0,
@@ -583,19 +177,41 @@
         "energy": 0,
         "resonanceIndex": 0
       },
-      "hits": [],
-      "description": "「无人机」数量≥3时，她的暴击率+10%。",
-      "rawText": "「无人机」数量≥3时，她的暴击率+10%。",
-      "optimization": {
-        "source": "优化稿/瓦列里娅-技能组-全部模态.md",
-        "archivedAt": "2026-11-10"
+      "description": "瓦列里娅能感知冰原上所有友方无人机的状态，如同看一张活地图。她可以通过辉光管手表与无人机进行简单通讯，在剧情中用于调度救援和侦察。\n剧情 / 叙事技能；不计入战斗评分。",
+      "rawText": "瓦列里娅能感知冰原上所有友方无人机的状态，如同看一张活地图。她可以通过辉光管手表与无人机进行简单通讯，在剧情中用于调度救援和侦察。\n剧情 / 叙事技能；不计入战斗评分。",
+      "remake": {
+        "mode": "默认",
+        "slot": "剧情叙事",
+        "type": "其他"
       }
     },
-    "optimized_inherent2_7": {
-      "id": "skill-char-valeria-optimized_inherent2_7",
-      "kind": "inherent2",
+    "inherent": {
+      "id": "skill-remake-char-valeria-inherent",
+      "kind": "inherent",
+      "name": "辉光管的节拍",
+      "targetType": "support",
+      "scalingBase": "atk",
+      "cost": {
+        "energy": 0,
+        "resonanceIndex": 0
+      },
+      "gain": {
+        "energy": 0,
+        "resonanceIndex": 0
+      },
+      "description": "「无人机」数量 ≥3 时，瓦列里娅暴击率 +15%、暴击伤害 +20%，且所有「无人机」攻击伤害 +10%。",
+      "rawText": "「无人机」数量 ≥3 时，瓦列里娅暴击率 +15%、暴击伤害 +20%，且所有「无人机」攻击伤害 +10%。",
+      "remake": {
+        "mode": "默认",
+        "slot": "固有技能",
+        "type": "辅助"
+      }
+    },
+    "inherent2": {
+      "id": "skill-remake-char-valeria-inherent2",
+      "kind": "inherent",
       "name": "不灭的意志",
-      "targetType": "partyAll",
+      "targetType": "support",
       "scalingBase": "hp",
       "cost": {
         "energy": 0,
@@ -605,12 +221,12 @@
         "energy": 0,
         "resonanceIndex": 0
       },
-      "hits": [],
-      "description": "生命值低于30%时，所有「无人机」攻击伤害+30%。生命值低于50%时，自身受到的伤害−20%。",
-      "rawText": "生命值低于30%时，所有「无人机」攻击伤害+30%。生命值低于50%时，自身受到的伤害−20%。",
-      "optimization": {
-        "source": "优化稿/瓦列里娅-技能组-全部模态.md",
-        "archivedAt": "2026-11-10"
+      "description": "生命值低于 50% 时，自身受到的伤害 −25%；生命值低于 30% 时，所有「无人机」攻击伤害 +40%。\n每场战斗 1 次：受到致命伤害时免疫该次伤害，回复自身 25% 生命上限，并获得 2 架「无人机」与 1 发「火种」。",
+      "rawText": "生命值低于 50% 时，自身受到的伤害 −25%；生命值低于 30% 时，所有「无人机」攻击伤害 +40%。\n每场战斗 1 次：受到致命伤害时免疫该次伤害，回复自身 25% 生命上限，并获得 2 架「无人机」与 1 发「火种」。",
+      "remake": {
+        "mode": "默认",
+        "slot": "固有技能",
+        "type": "辅助"
       }
     }
   },
@@ -618,94 +234,32 @@
     {
       "rank": 1,
       "name": "冰原的星火",
-      "_note": "「开局 3 架」写成战斗开始时的 gainStack（cap 6 与 droneCap +1 对齐），不再需要 `droneStart` 这个只存不读的旋钮。",
-      "effects": [
-        {
-          "type": "modifyStat",
-          "stat": "droneCap",
-          "value": 1
-        },
-        {
-          "type": "gainStack",
-          "stack": "无人机",
-          "amount": 3,
-          "cap": 6
-        }
-      ]
+      "description": "「无人机」上限由 5 架提高到 6 架；战斗开始时获得 3 架「无人机」与 1 发「火种」"
     },
     {
       "rank": 2,
       "name": "辉光管的誓言",
-      "_note": "解锁「可爆火种」的**引爆**（由 `knobAtLeast:explosiveKindlingDetonate` 读）；同时把天赋①改为「每回合必定 +1 无人机」（天赋⑥，只在有标记时补一条，与①互补）。",
-      "effects": [
-        {
-          "type": "modifyStat",
-          "stat": "explosiveKindlingDetonate",
-          "value": 1
-        }
-      ]
+      "description": "解锁「可爆火种」引爆：队友攻击持有「可爆火种」的敌人时引爆，每层造成瓦列里娅攻击力 30% 的火属性伤害并施加 1 层「可燃」，层数清零（每单位回合 1 次）；「可爆火种」单目标叠层上限 3 → 5 层；每次引爆后为瓦列里娅回复 1 架「无人机」（每自然回合 1 次）"
     },
     {
       "rank": 3,
       "name": "辉光校准",
-      "shared": true,
-      "effects": [
-        {
-          "type": "modifyStat",
-          "stat": "skillLevel",
-          "value": 2,
-          "cap": 12
-        }
-      ]
+      "description": "普攻、强化普攻、元素共鸣、终结技等级 +2（上限 12 级）"
     },
     {
       "rank": 4,
       "name": "赤潮的意志",
-      "_note": "两个旋钮都只是**闸门**：`panicDefDown` 打开「惊慌额外 −5%」（天赋里的 modifyStat），`dmgBonusFire` 打开「每消耗 1 架无人机 → 全队火伤 +3%」（天赋里挂 buff-red-tide-will）。",
-      "effects": [
-        {
-          "type": "modifyStat",
-          "stat": "panicDefDown",
-          "value": 0.05
-        },
-        {
-          "type": "modifyStat",
-          "stat": "dmgBonusFire",
-          "value": 0.03,
-          "cap": 3,
-          "duration": 2
-        }
-      ]
+      "description": "「惊慌」减防效果 −20% → −25%；「冰原护盾」上限 3 → 4 层，每层吸收 12% → 15% 生命上限；每消耗 1 架「无人机」，全队火属性伤害 +3%（持续 2 自然回合，最多 3 层）"
     },
     {
       "rank": 5,
       "name": "燎原将起",
-      "shared": true,
-      "effects": [
-        {
-          "type": "modifyStat",
-          "stat": "skillLevel",
-          "value": 2,
-          "cap": 14
-        }
-      ]
+      "description": "普攻、强化普攻、元素共鸣、终结技等级 +2（上限 14 级）"
     },
     {
       "rank": 6,
       "name": "燎原的黎明",
-      "_note": "`droneRefundChance` 由 `chanceCheck.chanceKnob` 读取（50% 返还），`droneExtraCombust` 由无人机攻击的 `extraStacksKnob` 读取（与燎原的 1/1/2 层相加）。",
-      "effects": [
-        {
-          "type": "modifyStat",
-          "stat": "droneRefundChance",
-          "value": 0.5
-        },
-        {
-          "type": "modifyStat",
-          "stat": "droneExtraCombust",
-          "value": 1
-        }
-      ]
+      "description": "协同攻击消耗「无人机」时 50% 概率返还 1 架；无人机攻击额外施加 1 层「可燃」；「斗争标记」协同次数上限 5 → 8 次；解锁强化共鸣「斗争标记·燎原」；终结技额外对敌方全体造成 580% 攻击力的火属性伤害"
     }
   ],
   "signatureWeapon": "weap-liaoyuanlu",
@@ -717,6 +271,301 @@
     ],
     "secrets": [],
     "speechStyle": "话不多、句子短；下命令时不用问句；被叫「吉祥物」会沉默两秒然后换个话题",
-    "relationships": {}
-  }
+    "relationships": {},
+    "personality": "话不多、句子短；下命令时不用问句；被叫「吉祥物」会沉默两秒然后换个话题；身份上她是西冰原纵队「（名誉）最高指挥」，实际是吉祥物 / 前线队长；称号里那个括号是笑柄，但她真的在干前线队长的活。"
+  },
+  "tags": [
+    "可燃",
+    "协同攻击",
+    "附加伤害"
+  ],
+  "generation": "G2",
+  "remake": {
+    "sourceFile": "瓦列里娅-角色档案.md",
+    "exportedAt": "2026/12/25 22:37:49",
+    "source": "已有角色副本「瓦列里娅」；仅另存，不覆盖原角色。",
+    "importedAt": "2026-12-26",
+    "missingInDossier": [
+      "剧情人设:秘密 / 关系",
+      "剧情人设:背景故事"
+    ],
+    "basic": {
+      "项目": "内容",
+      "角色名称": "瓦列里娅",
+      "称号": "西冰原纵队最高指挥（名誉）",
+      "所属阵营": "掠夺者",
+      "权限": "无权限编码（掠夺者身份，没有 CCRF / UNEG 权限编码）",
+      "生日": "11-07",
+      "定位": "副C",
+      "属性": "fire",
+      "武器类型": "施术仪",
+      "星级": "5★",
+      "性别": "女",
+      "身高": "170cm",
+      "体重": "50kg",
+      "服装": "蓝色军礼服，下摆只过臀部，黑色长筒靴配黑丝，头戴黑色毛绒乌什卡帽（正面呈方形，中央有一枚纵队徽章），左腕戴辉光管手表",
+      "年龄（生理）": "26",
+      "年龄（外貌）": "26",
+      "年龄（真实）": "26",
+      "发色": "红色",
+      "瞳色": "红色",
+      "设计代际": "G2"
+    },
+    "tags": [
+      {
+        "name": "**可燃**",
+        "description": ""
+      },
+      {
+        "name": "**协同攻击**",
+        "description": ""
+      },
+      {
+        "name": "**附加伤害**",
+        "description": ""
+      }
+    ],
+    "lore": {
+      "代表台词": "整片冰原都是我的眼睛，你们只管往前。",
+      "剧情技能": "冰原星火",
+      "性格 / 行为逻辑": "话不多、句子短；下命令时不用问句；被叫「吉祥物」会沉默两秒然后换个话题；身份上她是西冰原纵队「（名誉）最高指挥」，实际是吉祥物 / 前线队长；称号里那个括号是笑柄，但她真的在干前线队长的活。",
+      "说话风格": "话不多、句子短；下命令时不用问句；被叫「吉祥物」会沉默两秒然后换个话题"
+    },
+    "skillRows": [
+      {
+        "mode": "默认",
+        "slot": "普攻",
+        "type": "单攻",
+        "name": "传递星火",
+        "energyGain": 0.0,
+        "energyCost": 0.0
+      },
+      {
+        "mode": "默认",
+        "slot": "元素共鸣",
+        "type": "单攻",
+        "name": "斗争标记",
+        "energyGain": 0.0,
+        "energyCost": 0.0
+      },
+      {
+        "mode": "默认",
+        "slot": "终结技",
+        "type": "群攻",
+        "name": "赤潮涌动·星火燎原",
+        "energyGain": 0.0,
+        "energyCost": 0.0
+      },
+      {
+        "mode": "默认",
+        "slot": "强化普攻",
+        "type": "扩散",
+        "name": "燎原·星火连射",
+        "energyGain": 0.0,
+        "energyCost": 0.0
+      },
+      {
+        "mode": "默认",
+        "slot": "天赋",
+        "type": "其他",
+        "name": "冰原不灭的意志",
+        "energyGain": 0.0,
+        "energyCost": 0.0
+      },
+      {
+        "mode": "默认",
+        "slot": "强化共鸣",
+        "type": "单攻",
+        "name": "斗争标记·燎原",
+        "energyGain": 0.0,
+        "energyCost": 0.0
+      },
+      {
+        "mode": "默认",
+        "slot": "剧情叙事",
+        "type": "其他",
+        "name": "冰原星火",
+        "energyGain": 0.0,
+        "energyCost": 0.0
+      },
+      {
+        "mode": "默认",
+        "slot": "固有技能",
+        "type": "辅助",
+        "name": "辉光管的节拍",
+        "energyGain": 0.0,
+        "energyCost": 0.0
+      },
+      {
+        "mode": "默认",
+        "slot": "固有技能",
+        "type": "辅助",
+        "name": "不灭的意志",
+        "energyGain": 0.0,
+        "energyCost": 0.0
+      }
+    ],
+    "skillBlocks": [
+      {
+        "name": "传递星火",
+        "mode": "默认",
+        "slot": "普攻",
+        "type": "单攻",
+        "energyGain": 0.0,
+        "energyCost": 0.0,
+        "description": "+1 共鸣指数\n对指定敌方单体造成瓦列里娅 110% 攻击力的火属性伤害，获得 1 发「火种」（上限 3 发）与 2 架「无人机」（上限 5 架）。\n若目标未持有「可爆火种」：先驱散其 1 个增益状态，再为其施加「可爆火种」；若已持有，则改为为其叠加 1 层「可爆火种」。两种情况均附加 1 层「可燃」。敌方单位每持有1层「可爆火种」受到的火属性伤害提高10%\n「可爆火种」：每个敌方目标独立计算，同一目标最多叠加 3 层（权阶Ⅱ 后 5 层）",
+        "extra": {}
+      },
+      {
+        "name": "斗争标记",
+        "mode": "默认",
+        "slot": "元素共鸣",
+        "type": "单攻",
+        "energyGain": 0.0,
+        "energyCost": 0.0,
+        "description": "−1 共鸣指数\n消耗 1 发「火种」（无火种时不可释放；「意志」满 5 层时本次不消耗火种，并额外获得 2 架「无人机」，随后清空「意志」层数）\n对指定敌方单体造成 220% 攻击力的火属性伤害，并施加「斗争标记」：持续 3 自然回合，或累计被协同攻击 5 次（权阶Ⅵ 后 8 次），先到者消失。\n队友攻击持有「斗争标记」的敌人时，消耗 1 架「无人机」进行一次协同攻击，并返还 1 发「火种」（上限 3 发）。瓦列里娅自己攻击持有「斗争标记」的敌人时同样触发协同攻击（本次无人机伤害按 100% 结算）。每次攻击均会触发，无每回合次数上限",
+        "extra": {}
+      },
+      {
+        "name": "赤潮涌动·星火燎原",
+        "mode": "默认",
+        "slot": "终结技",
+        "type": "群攻",
+        "energyGain": 0.0,
+        "energyCost": 0.0,
+        "description": "仅消耗「火种」、无能量体系；至少 1 发才可释放，至多消耗 3 发；每自然回合只能发动 1 次\n对敌方全体造成 300% 攻击力的火属性伤害，并按消耗的「火种」数量进入「燎原」状态（三档互斥）：\n· 1 发：持续 2 自然回合，无人机伤害 +30%，无人机额外施加 1 层「可燃」\n· 2 发：持续 3 自然回合，无人机伤害 +50%，无人机额外施加 1 层「可燃」，全队火属性伤害 +20%\n· 3 发：持续 3 自然回合，无人机伤害 +75%，无人机额外施加 2 层「可燃」，全队火属性伤害 +45%\n「燎原」期间：无人机攻击不消耗「无人机」，且普通攻击被替换为强化普攻「燎原·星火连射」",
+        "extra": {}
+      },
+      {
+        "name": "燎原·星火连射",
+        "mode": "默认",
+        "slot": "强化普攻",
+        "type": "扩散",
+        "energyGain": 0.0,
+        "energyCost": 0.0,
+        "description": "「燎原」期间由「传递星火」替换而来\n对指定敌方单体造成 180% 攻击力的火属性伤害，并对相邻目标造成 90% 攻击力的火属性伤害；+1 共鸣指数；额外获得 1 架「无人机」（不获得「火种」）",
+        "extra": {}
+      },
+      {
+        "name": "冰原不灭的意志",
+        "mode": "默认",
+        "slot": "天赋",
+        "type": "其他",
+        "energyGain": 0.0,
+        "energyCost": 0.0,
+        "description": "① 行动结束时：场上没有敌人持有「斗争标记」→ 获得 1 架「无人机」；场上有敌人持有「斗争标记」→ 获得 1 层「冰原护盾」。两条互补，每回合必定获得其一\n② 每次消耗「无人机」时，获得 1 层「意志」（上限 5 层）与 1 层「冰原护盾」（上限 3 层，每层吸收瓦列里娅生命上限 12% 的伤害，持续 2 自然回合；获得新层时刷新全部层数的持续时间）\n③ 「意志」满 5 层时，下一次元素共鸣不消耗「火种」，并额外获得 2 架「无人机」，随后清空「意志」\n④ 「无人机」攻击：造成瓦列里娅 60% 攻击力的火属性附加伤害（不视为追加攻击，不占行动）；施加「惊慌」（防御 −20%，2 自然回合）；叠加 1 层「可燃」；命中持有「可爆火种」的目标时额外为其叠加 1 层「可爆火种」；并对目标叠加 1 层「无人机锁定」（2 自然回合），累计 3 层时目标获得「担惊受怕」（行动延后 30%、防御 −30%，2 自然回合），并清空锁定层数",
+        "extra": {}
+      },
+      {
+        "name": "斗争标记·燎原",
+        "mode": "默认",
+        "slot": "强化共鸣",
+        "type": "单攻",
+        "energyGain": 0.0,
+        "energyCost": 0.0,
+        "description": "权阶Ⅵ 解锁的强化元素共鸣。消耗 1 发「火种」：对持有「斗争标记」的敌方单体造成 380% 攻击力的火属性伤害，并立即触发一次协同攻击（本次协同不消耗「无人机」、不占用队友攻击次数、且不推进「斗争标记」的协同次数）。若目标未持有「斗争标记」，则改为造成 220% 攻击力的火属性伤害并施加「斗争标记」",
+        "extra": {}
+      },
+      {
+        "name": "冰原星火",
+        "mode": "默认",
+        "slot": "剧情叙事",
+        "type": "其他",
+        "energyGain": 0.0,
+        "energyCost": 0.0,
+        "description": "瓦列里娅能感知冰原上所有友方无人机的状态，如同看一张活地图。她可以通过辉光管手表与无人机进行简单通讯，在剧情中用于调度救援和侦察。\n剧情 / 叙事技能；不计入战斗评分。",
+        "extra": {}
+      },
+      {
+        "name": "辉光管的节拍",
+        "mode": "默认",
+        "slot": "固有技能",
+        "type": "辅助",
+        "energyGain": 0.0,
+        "energyCost": 0.0,
+        "description": "「无人机」数量 ≥3 时，瓦列里娅暴击率 +15%、暴击伤害 +20%，且所有「无人机」攻击伤害 +10%。",
+        "extra": {}
+      },
+      {
+        "name": "不灭的意志",
+        "mode": "默认",
+        "slot": "固有技能",
+        "type": "辅助",
+        "energyGain": 0.0,
+        "energyCost": 0.0,
+        "description": "生命值低于 50% 时，自身受到的伤害 −25%；生命值低于 30% 时，所有「无人机」攻击伤害 +40%。\n每场战斗 1 次：受到致命伤害时免疫该次伤害，回复自身 25% 生命上限，并获得 2 架「无人机」与 1 发「火种」。",
+        "extra": {}
+      }
+    ],
+    "eidolons": [
+      {
+        "rank": 1,
+        "name": "冰原的星火",
+        "effect": "「无人机」上限由 5 架提高到 6 架；战斗开始时获得 3 架「无人机」与 1 发「火种」"
+      },
+      {
+        "rank": 2,
+        "name": "辉光管的誓言",
+        "effect": "解锁「可爆火种」引爆：队友攻击持有「可爆火种」的敌人时引爆，每层造成瓦列里娅攻击力 30% 的火属性伤害并施加 1 层「可燃」，层数清零（每单位回合 1 次）；「可爆火种」单目标叠层上限 3 → 5 层；每次引爆后为瓦列里娅回复 1 架「无人机」（每自然回合 1 次）"
+      },
+      {
+        "rank": 3,
+        "name": "辉光校准",
+        "effect": "普攻、强化普攻、元素共鸣、终结技等级 +2（上限 12 级）"
+      },
+      {
+        "rank": 4,
+        "name": "赤潮的意志",
+        "effect": "「惊慌」减防效果 −20% → −25%；「冰原护盾」上限 3 → 4 层，每层吸收 12% → 15% 生命上限；每消耗 1 架「无人机」，全队火属性伤害 +3%（持续 2 自然回合，最多 3 层）"
+      },
+      {
+        "rank": 5,
+        "name": "燎原将起",
+        "effect": "普攻、强化普攻、元素共鸣、终结技等级 +2（上限 14 级）"
+      },
+      {
+        "rank": 6,
+        "name": "燎原的黎明",
+        "effect": "协同攻击消耗「无人机」时 50% 概率返还 1 架；无人机攻击额外施加 1 层「可燃」；「斗争标记」协同次数上限 5 → 8 次；解锁强化共鸣「斗争标记·燎原」；终结技额外对敌方全体造成 580% 攻击力的火属性伤害"
+      }
+    ],
+    "weapon": {
+      "名称": "燎原炉",
+      "主属性": "攻击力 +30%",
+      "副属性": "攻击力 +520",
+      "特效": "装备者（仅施术仪）的「无人机」攻击伤害提高 30%。装备者每次进行协同攻击后，我方全队火属性伤害提高 20 / 22 / 25 / 28 / 30%，持续 3 自然回合（五段依次对应权限覆写 1~5 阶）。"
+    },
+    "weaponTiers": [
+      {
+        "rank": 1,
+        "effect": "全队火属性伤害 +20%"
+      },
+      {
+        "rank": 2,
+        "effect": "全队火属性伤害 +22%"
+      },
+      {
+        "rank": 3,
+        "effect": "全队火属性伤害 +25%"
+      },
+      {
+        "rank": 4,
+        "effect": "全队火属性伤害 +28%"
+      },
+      {
+        "rank": 5,
+        "effect": "全队火属性伤害 +30%"
+      }
+    ],
+    "gear": {
+      "套装": "冰原烽火",
+      "2 件套": "火属性伤害提高 10%",
+      "4 件套": "无人机发起攻击时，瓦列里娅获得 1 层「意志」（上限 5）。每层「意志」使无人机伤害 +10%；「意志」满 5 层时，可消耗全部「意志」额外部署 2 架无人机（不受无人机上限影响）。每次获得「意志」时，刷新她「冰原护盾」的持续时间"
+    },
+    "energy": {
+      "无能量系统": "是（不消耗能量，能量上限 0）\n> 本文仅导出角色档案，不包含评分、评审结论、LLM 点评或天梯数据。"
+    },
+    "rawMarkdown": "# 瓦列里娅 · 角色档案\n\n> 导出时间：2026/12/25 22:37:49  \n> 来源：已有角色副本「瓦列里娅」；仅另存，不覆盖原角色。  \n\n## 基础档案\n\n| 项目 | 内容 |\n| --- | --- |\n| 角色名称 | 瓦列里娅 |\n| 称号 | 西冰原纵队最高指挥（名誉） |\n| 所属阵营 | 掠夺者 |\n| 权限 | 无权限编码（掠夺者身份，没有 CCRF / UNEG 权限编码） |\n| 生日 | 11-07 |\n| 定位 | 副C |\n| 属性 | fire |\n| 武器类型 | 施术仪 |\n| 星级 | 5★ |\n| 性别 | 女 |\n| 身高 | 170cm |\n| 体重 | 50kg |\n| 服装 | 蓝色军礼服，下摆只过臀部，黑色长筒靴配黑丝，头戴黑色毛绒乌什卡帽（正面呈方形，中央有一枚纵队徽章），左腕戴辉光管手表 |\n| 年龄（生理） | 26 |\n| 年龄（外貌） | 26 |\n| 年龄（真实） | 26 |\n| 发色 | 红色 |\n| 瞳色 | 红色 |\n| 设计代际 | G2 |\n\n## 角色标签\n\n- **可燃**：可高效运用可燃异常\n- **协同攻击**：该角色可指定特定我方目标进行协同攻击\n- **附加伤害**：该角色可造成附加伤害\n\n## 剧情人设\n\n- 代表台词：整片冰原都是我的眼睛，你们只管往前。\n- 剧情技能：冰原星火\n- 性格 / 行为逻辑：话不多、句子短；下命令时不用问句；被叫「吉祥物」会沉默两秒然后换个话题；身份上她是西冰原纵队「（名誉）最高指挥」，实际是吉祥物 / 前线队长；称号里那个括号是笑柄，但她真的在干前线队长的活。\n- 说话风格：话不多、句子短；下命令时不用问句；被叫「吉祥物」会沉默两秒然后换个话题\n\n## 技能组\n\n| 模态 | 位置 | 类型 | 技能 | 回能 | 耗能 |\n| --- | --- | --- | --- | ---: | ---: |\n| 默认 | 普攻 | 单攻 | 传递星火 | 0 | 0 |\n| 默认 | 元素共鸣 | 单攻 | 斗争标记 | 0 | 0 |\n| 默认 | 终结技 | 群攻 | 赤潮涌动·星火燎原 | 0 | 0 |\n| 默认 | 强化普攻 | 扩散 | 燎原·星火连射 | 0 | 0 |\n| 默认 | 天赋 | 其他 | 冰原不灭的意志 | 0 | 0 |\n| 默认 | 强化共鸣 | 单攻 | 斗争标记·燎原 | 0 | 0 |\n| 默认 | 剧情叙事 | 其他 | 冰原星火 | 0 | 0 |\n| 默认 | 固有技能 | 辅助 | 辉光管的节拍 | 0 | 0 |\n| 默认 | 固有技能 | 辅助 | 不灭的意志 | 0 | 0 |\n\n### 传递星火\n\n- 模态：默认\n- 位置 / 类型：普攻 / 单攻\n- 回能 / 耗能：0 / 0\n- 描述：+1 共鸣指数\n对指定敌方单体造成瓦列里娅 110% 攻击力的火属性伤害，获得 1 发「火种」（上限 3 发）与 2 架「无人机」（上限 5 架）。\n若目标未持有「可爆火种」：先驱散其 1 个增益状态，再为其施加「可爆火种」；若已持有，则改为为其叠加 1 层「可爆火种」。两种情况均附加 1 层「可燃」。敌方单位每持有1层「可爆火种」受到的火属性伤害提高10%\n「可爆火种」：每个敌方目标独立计算，同一目标最多叠加 3 层（权阶Ⅱ 后 5 层）\n\n### 斗争标记\n\n- 模态：默认\n- 位置 / 类型：元素共鸣 / 单攻\n- 回能 / 耗能：0 / 0\n- 描述：−1 共鸣指数\n消耗 1 发「火种」（无火种时不可释放；「意志」满 5 层时本次不消耗火种，并额外获得 2 架「无人机」，随后清空「意志」层数）\n对指定敌方单体造成 220% 攻击力的火属性伤害，并施加「斗争标记」：持续 3 自然回合，或累计被协同攻击 5 次（权阶Ⅵ 后 8 次），先到者消失。\n队友攻击持有「斗争标记」的敌人时，消耗 1 架「无人机」进行一次协同攻击，并返还 1 发「火种」（上限 3 发）。瓦列里娅自己攻击持有「斗争标记」的敌人时同样触发协同攻击（本次无人机伤害按 100% 结算）。每次攻击均会触发，无每回合次数上限\n\n### 赤潮涌动·星火燎原\n\n- 模态：默认\n- 位置 / 类型：终结技 / 群攻\n- 回能 / 耗能：0 / 0\n- 描述：仅消耗「火种」、无能量体系；至少 1 发才可释放，至多消耗 3 发；每自然回合只能发动 1 次\n对敌方全体造成 300% 攻击力的火属性伤害，并按消耗的「火种」数量进入「燎原」状态（三档互斥）：\n· 1 发：持续 2 自然回合，无人机伤害 +30%，无人机额外施加 1 层「可燃」\n· 2 发：持续 3 自然回合，无人机伤害 +50%，无人机额外施加 1 层「可燃」，全队火属性伤害 +20%\n· 3 发：持续 3 自然回合，无人机伤害 +75%，无人机额外施加 2 层「可燃」，全队火属性伤害 +45%\n「燎原」期间：无人机攻击不消耗「无人机」，且普通攻击被替换为强化普攻「燎原·星火连射」\n\n### 燎原·星火连射\n\n- 模态：默认\n- 位置 / 类型：强化普攻 / 扩散\n- 回能 / 耗能：0 / 0\n- 描述：「燎原」期间由「传递星火」替换而来\n对指定敌方单体造成 180% 攻击力的火属性伤害，并对相邻目标造成 90% 攻击力的火属性伤害；+1 共鸣指数；额外获得 1 架「无人机」（不获得「火种」）\n\n### 冰原不灭的意志\n\n- 模态：默认\n- 位置 / 类型：天赋 / 其他\n- 回能 / 耗能：0 / 0\n- 描述：① 行动结束时：场上没有敌人持有「斗争标记」→ 获得 1 架「无人机」；场上有敌人持有「斗争标记」→ 获得 1 层「冰原护盾」。两条互补，每回合必定获得其一\n② 每次消耗「无人机」时，获得 1 层「意志」（上限 5 层）与 1 层「冰原护盾」（上限 3 层，每层吸收瓦列里娅生命上限 12% 的伤害，持续 2 自然回合；获得新层时刷新全部层数的持续时间）\n③ 「意志」满 5 层时，下一次元素共鸣不消耗「火种」，并额外获得 2 架「无人机」，随后清空「意志」\n④ 「无人机」攻击：造成瓦列里娅 60% 攻击力的火属性附加伤害（不视为追加攻击，不占行动）；施加「惊慌」（防御 −20%，2 自然回合）；叠加 1 层「可燃」；命中持有「可爆火种」的目标时额外为其叠加 1 层「可爆火种」；并对目标叠加 1 层「无人机锁定」（2 自然回合），累计 3 层时目标获得「担惊受怕」（行动延后 30%、防御 −30%，2 自然回合），并清空锁定层数\n\n### 斗争标记·燎原\n\n- 模态：默认\n- 位置 / 类型：强化共鸣 / 单攻\n- 回能 / 耗能：0 / 0\n- 描述：权阶Ⅵ 解锁的强化元素共鸣。消耗 1 发「火种」：对持有「斗争标记」的敌方单体造成 380% 攻击力的火属性伤害，并立即触发一次协同攻击（本次协同不消耗「无人机」、不占用队友攻击次数、且不推进「斗争标记」的协同次数）。若目标未持有「斗争标记」，则改为造成 220% 攻击力的火属性伤害并施加「斗争标记」\n\n### 冰原星火\n\n- 模态：默认\n- 位置 / 类型：剧情叙事 / 其他\n- 回能 / 耗能：0 / 0\n- 描述：瓦列里娅能感知冰原上所有友方无人机的状态，如同看一张活地图。她可以通过辉光管手表与无人机进行简单通讯，在剧情中用于调度救援和侦察。\n剧情 / 叙事技能；不计入战斗评分。\n\n### 辉光管的节拍\n\n- 模态：默认\n- 位置 / 类型：固有技能 / 辅助\n- 回能 / 耗能：0 / 0\n- 描述：「无人机」数量 ≥3 时，瓦列里娅暴击率 +15%、暴击伤害 +20%，且所有「无人机」攻击伤害 +10%。\n\n### 不灭的意志\n\n- 模态：默认\n- 位置 / 类型：固有技能 / 辅助\n- 回能 / 耗能：0 / 0\n- 描述：生命值低于 50% 时，自身受到的伤害 −25%；生命值低于 30% 时，所有「无人机」攻击伤害 +40%。\n每场战斗 1 次：受到致命伤害时免疫该次伤害，回复自身 25% 生命上限，并获得 2 架「无人机」与 1 发「火种」。\n\n## 权阶\n\n| 权阶 | 名称 | 效果 |\n| ---: | --- | --- |\n| 1 | 冰原的星火 | 「无人机」上限由 5 架提高到 6 架；战斗开始时获得 3 架「无人机」与 1 发「火种」 |\n| 2 | 辉光管的誓言 | 解锁「可爆火种」引爆：队友攻击持有「可爆火种」的敌人时引爆，每层造成瓦列里娅攻击力 30% 的火属性伤害并施加 1 层「可燃」，层数清零（每单位回合 1 次）；「可爆火种」单目标叠层上限 3 → 5 层；每次引爆后为瓦列里娅回复 1 架「无人机」（每自然回合 1 次） |\n| 3 | 辉光校准 | 普攻、强化普攻、元素共鸣、终结技等级 +2（上限 12 级） |\n| 4 | 赤潮的意志 | 「惊慌」减防效果 −20% → −25%；「冰原护盾」上限 3 → 4 层，每层吸收 12% → 15% 生命上限；每消耗 1 架「无人机」，全队火属性伤害 +3%（持续 2 自然回合，最多 3 层） |\n| 5 | 燎原将起 | 普攻、强化普攻、元素共鸣、终结技等级 +2（上限 14 级） |\n| 6 | 燎原的黎明 | 协同攻击消耗「无人机」时 50% 概率返还 1 架；无人机攻击额外施加 1 层「可燃」；「斗争标记」协同次数上限 5 → 8 次；解锁强化共鸣「斗争标记·燎原」；终结技额外对敌方全体造成 580% 攻击力的火属性伤害 |\n\n## 专武\n\n- 名称：燎原炉\n- 主属性：攻击力 +30%\n- 副属性：攻击力 +520\n- 特效：装备者（仅施术仪）的「无人机」攻击伤害提高 30%。装备者每次进行协同攻击后，我方全队火属性伤害提高 20 / 22 / 25 / 28 / 30%，持续 3 自然回合（五段依次对应权限覆写 1~5 阶）。\n- 1 阶：全队火属性伤害 +20%\n- 2 阶：全队火属性伤害 +22%\n- 3 阶：全队火属性伤害 +25%\n- 4 阶：全队火属性伤害 +28%\n- 5 阶：全队火属性伤害 +30%\n\n## 专属装备\n\n- 套装：冰原烽火\n- 2 件套：火属性伤害提高 10%\n- 4 件套：无人机发起攻击时，瓦列里娅获得 1 层「意志」（上限 5）。每层「意志」使无人机伤害 +10%；「意志」满 5 层时，可消耗全部「意志」额外部署 2 架无人机（不受无人机上限影响）。每次获得「意志」时，刷新她「冰原护盾」的持续时间\n\n## 充能参数\n\n- 无能量系统：是（不消耗能量，能量上限 0）\n\n> 本文仅导出角色档案，不包含评分、评审结论、LLM 点评或天梯数据。\n"
+  },
+  "_remakeImportedAt": "2026-12-26"
 }
