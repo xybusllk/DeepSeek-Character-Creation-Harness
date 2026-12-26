@@ -152,10 +152,12 @@ battle.autoPlay({ maxTurns?, maxRounds? });         // 用 autoPolicy 自动打�
   默认**消耗该角色当前回合**：结算技能 → `turnEnd` → 按 `tickSource` 递减时长 → AV 重置 → 自动推进到下一个 `awaiting`。
 - **终结技**（`kind: 'ultimate' | 'enhanced_ultimate'`）：默认**插队**（沿用 v3 用户口径「终结技不占回合、可随时插队」）：
   任意存活我方角色、任意 `awaiting` 时刻都可放；**不占回合、不动 AV、不递减任何时长**；资源照扣（能量不足会被拒）。
-  放完 `currentActor` 不变；可以连续放多个终结技。
+  放完 `currentActor` 不变；可以连续放多个终结技（不同角色）。**1.2.2 起：每名我方角色每自然回合最多 1 次基础终结技 + 1 次强化终结技（`maxUltPerRound:1`；见下）**。
   - `options: { consumeTurn: true }` → 强制占回合（01 §9 的「把终结技当作本回合行动」写法）；
   - `insert: true` → 强制插队（即使 kind 不是 ultimate）；
   - `state` 里 `actionKind: 'insert' | 'turn'` 会写进返回值和 `actionHistory`。
+  - **1.2.2 必守规则（`rules.maxUltPerRound` 默认 1）**：每名我方角色每 **自然回合** 最多释放 **1 次基础 `ultimate`** + **1 次 `enhanced_ultimate`**（分桶；薇拉可在同回合先 `ultimate` 进火枪手、再 `enhancedResonance`）；仅统计 `trigger ∈ {insert, turn, extraTurn}` 的主动施放，kit 内部派生（如爱乃 `secondUlt`）不占桶。超限时 `canUseSkill` 返回 `{ok:false, code:'ULT_ROUND_LIMIT', reason:'本自然回合已释放过…（每名角色每自然回合最多 1 次，下回合恢复）'}`；检查位于耗能之后，能量不足仍优先 `NO_ENERGY`。`_executeSkill` 同步拒绝并计数；下个自然回合自动恢复。`autoResolveTurn` / `autoPlay` 到上限时回退非终结技默认动作。
+  - **1.2.2 修复原因**：爱乃「星光迸发」多目标回能（触发者与爱乃各 +25；同一人默认 +50；× energyRegen）可在 0 AV 内把能量回满；终结技插队不占回合且此前无每回合次数上限 → 爱乃 + 星遥可 0 AV 无限连放终结技（E0+1 40 次/同一 AV、约 5,000 万；E6+5 40 次、约 11 万亿）。**能量数值不改**（仍受 max + overflowCap 上限）；封的是「同回合把回能反复兑换为终结技」的通道。回归见 `sim/tests/regression-ult-round.test.mjs`（5 条）。
 - 普通技能要求 `action.actor === battle.awaiting.actorId`；**拒绝时不抛异常、不改任何状态**，返回
   `{ok:false, reason:'…', code:'NOT_CURRENT_ACTOR'|'UNKNOWN_ACTOR'|'UNKNOWN_SKILL'|'DEAD'|'INVALID_TARGET'|'NOT_PLAYABLE'|'NOT_STARTED'|'ENDED'|'NO_AWAITING'|'BAD_ACTION', events:[], snapshot}`。
   **插队终结技**可由任何存活我方角色施放（不要求是当前 actor）。
@@ -1190,7 +1192,7 @@ node --test DCCH/dsh-balance-client/public/team-sim/sim/tests/engine*.mjs
 5. **紊乱「每自然回合 1 次」按全局**（旧引擎一致；Q5）。
 6. **破冰归因**：`sourceKind:'anomaly:break', subtype:'break_ice', unattributed:true, actor:null`（Q6）。
 7. **冻结解除时点**：目标回合开始（AV 归零被消耗时）即时破冰（旧引擎一致；Q7）。
-8. **终结技插队**：v3 用户口径（不占回合）；`consumeTurn:true` 可回到 01 §9 写法（Q8）。
+8. **终结技插队**：v3 用户口径（不占回合）；`consumeTurn:true` 可回到 01 §9 写法（Q8）。**1.2.2 修订**：每名我方角色每自然回合最多 1 次基础终结技 + 1 次强化终结技（`maxUltPerRound:1`；`ULT_ROUND_LIMIT`），防能量回充 0AV 无限连放。
 9. **受击回能 5**：引擎默认自动（`rules.energyOnHit=5`），可关（Q9）。
 10. **领域唯一**：默认全场 1 个新顶旧（Q10）。
 11. **`立即行动` vs `额外回合`**：前者 AV→0 插当前行动后（行动完重置），后者不动 AV；详见 §6.4（Q11）。

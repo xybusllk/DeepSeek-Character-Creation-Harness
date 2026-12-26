@@ -1,13 +1,28 @@
 window.WO_CHANGELOG = {
-  appVersion: '1.2.1',
-  releaseName: 'Release 1.2.1',
+  appVersion: '1.2.2',
+  releaseName: 'Release 1.2.2',
   updatedAt: '2026-12-26',
-  versioning: 'Release 1.0.0（2026-12-24）起使用正式版号；当前为 Release 1.2.1（2026-12-26）。2.4.x 与更早版本均为「早期测试版本号」，仅作历史存档，不指代当前版本。',
-  lost: '早期测试阶段的 1.1.0 ~ 1.1.9 以及个别中间版本（如 1.5.x）的日志已丢失（与 Release 1.1.0 / 1.2.0 / 1.2.1 等正式版号无关）；这里只保留能够确认的版本，未确认的版本不补写具体改动。',
+  versioning: 'Release 1.0.0（2026-12-24）起使用正式版号；当前为 Release 1.2.2（2026-12-26）。2.4.x 与更早版本均为「早期测试版本号」，仅作历史存档，不指代当前版本。',
+  lost: '早期测试阶段的 1.1.0 ~ 1.1.9 以及个别中间版本（如 1.5.x）的日志已丢失（与 Release 1.1.0 / 1.2.0 / 1.2.1 / 1.2.2 等正式版号无关）；这里只保留能够确认的版本，未确认的版本不补写具体改动。',
   entries: [
     {
+      version: '1.2.2',
+      releaseName: 'Release 1.2.2',
+      date: '2026-12-26',
+      title: 'Release 1.2.2：修复 0AV 终结技无限连放（爱乃/星遥能量回充循环）',
+      items: [
+        '修复重大循环 bug：队伍「千语星遥·群星誓约 + 千语星遥 + 千语镜星 + 星见爱乃」满能量开局，爱乃与星遥靠「星光迸发」多目标回能把能量回满后，可在同一 AV 0 行动值内反复插队终结技（实测 E0+1 同一 AV 连放 40 次、约 5,000 万伤害；E6+5 连放 40 次、约 11 万亿），等效 DPR=∞；爱乃单 5 靶也可自循环。',
+        '根因：星光迸发回能（触发者与爱乃各 +25；同一人默认 +50；× energyRegen）在多目标/多次行动中可反复回满能量；而终结技插队不占回合，此前没有「同一角色每回合多少发」的上限，回能可直接兑换为无限终结技。',
+        '修复（引擎规则）：新增 rules.maxUltPerRound=1 → 每名我方角色每自然回合最多 1 次基础终结技（kind ultimate）+ 1 次强化终结技（kind enhanced_ultimate）分桶；只统计主动施放 trigger ∈ {insert, turn, extraTurn}，爱乃 secondUlt 等 kit 内部派生不占桶；超限时 canUseSkill 返回 ULT_ROUND_LIMIT（reason 写明「本自然回合已释放过终结技…下回合恢复」）；耗能检查在前，能量不足仍优先 NO_ENERGY。下回自然回合自动恢复；autoResolveTurn/autoPlay 到达上限回退非终结技默认动作。',
+        '不改任何能量数值（星光迸发回能、星遥追击回能、能量上限/overflowCap 照旧）；封的是「0AV 同回合把回能反复兑换成终结技」的通道。薇拉同回合先 ultimate 进火枪手再 enhancedResonance 仍可（分桶各 1 次）；强化终结技同回合第 2 次也拒绝。',
+        'UI：1–4 终结技按钮/提示与战斗说明补充「每名角色每自然回合最多 1 次终结技」；用尽后按钮 sub 显示 reason、再按弹 toast。',
+        '回归：新增 sim/tests/regression-ult-round.test.mjs（5 条）：E0+1 4 人 5 靶终结技 25 次/8 回合（修复前 40 次同一 AV）、总伤害 56.8M 有限；E6+5 24 次/8 回合、402.2M（修复前 40 次同一 AV、11.18 万亿）；爱乃单 7 次、爱乃+星遥 16 次；每角色每回合基础终结技 ≤1；薇拉 combo 仍过。全部 sim tests 182/182（旧 177 + 新 5）。',
+        '版本：1.2.2（root / electron package / About）；Android versionCode 69 / versionName 1.2.2；data.js 重新生成 dcchVersion=1.2.2；旧 1.2.0 / 1.2.1 资产保留。',
+      ],
+    },
+    {
       version: '1.2.1',
-      releaseName: 'Release 1.2.1',
+      releaseName: 'Release 1.2.2',
       date: '2026-12-26',
       title: 'Release 1.2.1：武器与装备选择显式化（配置页面板 + 直达按钮）',
       items: [
@@ -21,7 +36,7 @@ window.WO_CHANGELOG = {
     },
     {
       version: '1.2.0',
-      releaseName: 'Release 1.2.1',
+      releaseName: 'Release 1.2.2',
       date: '2026-12-26',
       title: 'Release 1.2.0：队伍模拟战升级真战斗模拟 v4',
       items: [

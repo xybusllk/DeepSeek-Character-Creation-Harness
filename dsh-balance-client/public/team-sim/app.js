@@ -725,7 +725,7 @@
     state.pendingFloats = [];
     renderAll();
     if (state.snap && state.snap.ended) handleBattleEnded();
-    else if (!state.demoRunning) toast('进入真实战斗：Q/E 切换技能，空格/执行出手；1–4 终结技随时插队（不占回合）');
+    else if (!state.demoRunning) toast('进入真实战斗：Q/E 切换技能，空格/执行出手；1–4 终结技随时插队（不占回合；每名角色每自然回合最多 1 次）');
   }
   function switchView(view) {
     state.view = view;

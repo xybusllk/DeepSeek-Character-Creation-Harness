@@ -58,3 +58,10 @@
 **关键修复（冻结前）**：raw skills 覆盖 kit execute；星遥 E6 `battle` 未定义；Alice `inherent3` 漏接；AOE 主目标透传（engine v0.1.1 + regress 3）；`autoCowerPursuit` / `cowered.handled`；`startEnergy='full'` 无能量角色门槛（Alice 12/E1 10、群星 10/E1 8、Valeria 1）；有限血 dummy nominal=max=hp；自定义立绘 404；data.js `dcchVersion` 重生成；结算移动端容器。
 
 **已知边界**（详见 `qa-v4-report.md §5`、`audit/coverage-matrix.md §6/§9`、各 `kits-*-notes.md`）：木桩默认不攻击 / 无限血 / 无盾（测试木桩可选）；天陨之翼无来源不生效；终点前拥抱仅 region 开关；薇拉恐惧无源；至暗专武追加攻击恒假；群星 5 层奖励不做；卡尔/罗兰达 RI=0、至暗 RI=1、至暗生命 −20%、群星全冰、林 E4/E6 与星遥 E4 旧限定补全；自定义 details 近似；DPR 轮数近似 / 代际阈值示例；390 战斗页 5 木桩仍横向溢出（P3）；`npm test` 历史旧红未动；APK 真机待星遥/人测；"工坊帮手"是用户要求的多-agent 协作方式（本任务 8 个工坊/子代理），不是产品功能。
+
+---
+
+## 六、1.2.1 / 1.2.2 热修（星遥验收反馈）
+
+- **1.2.1 · 配装入口显式化**：星遥反馈看不到装备/武器选择。1.2.0 实际已把选择放在「⚙ 配装」弹窗，但入口隐蔽。1.2.1 配置页右侧新增「武器与装备选择」面板（逐人当前武器 / 6 件套逐槽 + 「选择武器」「选择装备」「权阶 / 技能等级…」直达），每名队员位新增「武器」「6 件装备」「权阶·等级」；弹窗标签「武器选择」「装备选择（6 件）」；openLoadoutEditor({tab})。详见 docs/release-1.2.1/README.md；E2E：qa-lead/scripts/e2e-loadout-entry.mjs。
+- **1.2.2 · 0AV 终结技无限连放修复**：星遥反馈「群星誓约+常态星遥+镜星+爱乃，爱乃和常态星遥互相放大招可 0 行动值登天、DPR=∞」。复现：E0+1 4 人 5 靶同一 AV 连放 40 次终结技（52.78M）；E6+5 同一 AV 40 次（11.18 万亿）；爱乃单 5 靶也能自循环（星光迸发多目标回能 + 同人 +50 × energyRegen）。**修复**：engine.js 新增 ules.maxUltPerRound:1 —— 每名我方角色每自然回合最多 1 次基础终结技 + 1 次强化终结技（分桶；只计 insert/turn/extraTurn 主动施放；Aino secondUlt 内部派生不占桶）；超限 ULT_ROUND_LIMIT（耗能检查在前，NO_ENERGY 优先）；_executeSkill 计数、auto 回退；下回合恢复。**不改星光迸发/回能数值**。Vera 同回合 ultimate → enhancedResonance 仍可。新增 sim/tests/regression-ult-round.test.mjs 5 条；测试 **182/182**；E0+1 4 人 5 靶 25 次/8 回合/56.8M；E6+5 24 次/8 回合/402M；Aino+星遥 2 人 E0 16 / E6 16；Aino 单 7（E0）/8（E6）。详见 docs/release-1.2.2/README.md、docs/task-76/engine/engine-contract.md 1.2.2 规则。截图：docs/release-1.2.2/screenshots/01-ult-blocked-by-rule.png。
