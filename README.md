@@ -13,16 +13,17 @@ DeepSeek Character Creation Harness 是一个在开发过程中使用 AI 辅助�
 
 角色评估模型不是 DPR / 战斗模拟器，具体边界见 `dsh-balance-model/README.md`。
 
-## 当前版本：Release 1.2.0（2026-12-26）
+## 当前版本：Release 1.2.1（2026-12-26）
 
-> 正式版号 **Release 1.2.0**（上一正式版 Release 1.1.0 / 1.0.0）；2.4.x 及更早均为「早期测试版本号」，保留在 `CHANGELOG.md` 与 `public/changelog.js` 中仅作历史存档。Android versionCode **67** / versionName **1.2.0**；1.1.0 及更早构建产物保留。
+> 正式版号 **Release 1.2.1**（上一正式版 Release 1.2.0 / 1.1.0 / 1.0.0）；2.4.x 及更早均为「早期测试版本号」，保留在 `CHANGELOG.md` 与 `public/changelog.js` 中仅作历史存档。Android versionCode **68** / versionName **1.2.1**；1.2.0 及更早构建产物保留。
 
+- **1.2.1 配装入口显式化**：配置页新增「武器与装备选择」面板（逐人显示当前武器 / 6 件套 / 逐槽标签，含「选择武器 / 选择装备」按钮），每名队员位新增「武器 / 6 件装备 / 权阶·等级」直达按钮，点开直接进对应「武器选择」「装备选择（6 件）」页；解决 1.2.0 只藏在「⚙ 配装」小按钮后、容易被当成没做的问题。
 - **队伍模拟战升级：真战斗模拟 v4**：由 1.1.0 的体验版（假数据）升级为按《01 战斗系统设定》实现的纯 JS 战斗引擎（Electron / Android 离线可跑）。13 名实装角色 15 个模态、94 个战斗技能槽（16 个叙事槽不进战斗）、78 条权阶 E1–E6、13 把专武 5 阶、13 套套装 2 / 4 件、标签（团结一致 / 异常特攻 / 孤胆英雄）全部接入；行动条、暴击 / 防御 / 抗性 / 穿透、护盾、治疗、异常 / 紊乱、追加 / 反击 / 附加 / 召唤物 / 领域由引擎计算。
 - **配装 & 木桩**：逐人「配装」——权阶 E0–E6、任意武器（17 把：13 专武 + 4 通用）、技能等级、6 件装备逐件套装 / 主属性 / 4 副词条 / 5 次强化命中，支持 4+2、2+2+2、3+3、散件；8 档金数快捷（0+0 … 6+5）；测试木桩（普通攻击 / 有限血 10,000 / 开局护盾 3,000，默认关）。
 - **口径**：持续时间按被挂载目标行动递减（tickSource）；终结技仍可 1–4 随时插队、不占回合；结算按全部伤害来源拆分（含属性异常 / 紊乱 / 追加 / 召唤物等）并给出全队汇总 + 每角色 × 来源明细；治疗 / 护盾单独统计。
 - **创作工作区角色临时入队**：支持从创作工作区临时加入新角色（details 自然语言可解释解析，未建模机制明示不支持 / 近似）；同名角色可选「临时覆盖 / 保留原角色（别名）/ 取消」，仅本会话内存，刷新 / 重启恢复，不写 data / worlds / localStorage。
 - **⚠️ 边界**：本版是 DCCH 的纯 JS 木桩模拟（按 01 设定 + 重制稿数据，手工排轴 / 默认策略），**不是游戏内实机引擎，也不是最终平衡结论**；仍有待作者拍板的 open questions 与已知近似（`docs/task-76/engine/open-questions.md`）。不接真实 LLM API。
-- **版本 / 产物**：版本 **1.2.0**（root / electron package、About 显示 Release 1.2.0）；Android versionCode **67** / versionName **1.2.0**；`public/index.html` 静态 fallback 同步 1.2.0 / Release 1.2.0；构建产物沿用 `Release-<version>` 命名：`…-Release-1.2.0-win32-x64/`、`…-win-x64.zip`、`…-release.apk`。build / GitHub release 由 lead 执行；发布说明见 `docs/release-1.2.0/`。
+- **版本 / 产物**：版本 **1.2.1**（root / electron package、About 显示 Release 1.2.1）；Android versionCode **68** / versionName **1.2.1**；`public/index.html` 静态 fallback 同步 1.2.1 / Release 1.2.1；构建产物沿用 `Release-<version>` 命名：`…-Release-1.2.0-win32-x64/`、`…-win-x64.zip`、`…-release.apk`。build / GitHub release 由 lead 执行；发布说明见 `docs/release-1.2.0/`。
 - **沿用 1.1.0**：队伍模拟战入口 / 13 人立绘 / 双模态切换 / 终结技入场演出 + 准备阶段 / Q/E · Space · Enter / A · D 目标 / 行动记录 / 重来 / `?demo=result` 保留；查询角色、创作工作区、评估、角色对话等 1.0.0 功能不变。1.1.0 记录见 `docs/release-1.1.0/`。
 
 ## 目录结构

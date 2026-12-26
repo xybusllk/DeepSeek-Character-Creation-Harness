@@ -891,3 +891,38 @@ html.embedded .embedded-note span { color: #8a6a1f; }
 }
 
 .src-char-grid, .res-char-src { max-width: 100%; overflow-x: auto; }\n
+
+/* 1.2.1 · 装备/武器选择显式化（部署在配置页；不再只藏在「⚙ 配装」小按钮里） */
+.slot-loadout-row { display:flex; flex-wrap:wrap; gap:4px; margin-top:4px; }
+.slot-loadout-btn { border:1px solid #c7d2fe; background:#f8faff; color:#3730a3; border-radius:7px; font:inherit; font-size:10px; font-weight:650; line-height:1.5; padding:2px 8px; cursor:pointer; white-space:nowrap; }
+.slot-loadout-btn:hover { border-color:#3b6fe0; background:#eef2ff; }
+.slot-loadout-btn.primary { background:#3b6fe0; border-color:#3b6fe0; color:#fff; }
+.slot-loadout-btn.primary:hover { background:#2f5bc7; }
+.slot-loadout-note { font-size:9.5px; color:#64748b; }
+.loadout-panel { border-color:#c7d2fe !important; background:linear-gradient(180deg,#f8fbff,#fff) !important; box-shadow:0 6px 18px rgba(59,111,224,.06); }
+.loadout-panel .panel-head h2 { display:flex; align-items:baseline; gap:6px; flex-wrap:wrap; }
+.loadout-overview { display:flex; flex-direction:column; gap:6px; }
+.lo-ov-row { border:1px solid #dbe4ff; border-radius:11px; padding:6px 8px; background:#fff; }
+.lo-ov-row.custom { background:#fbfaff; }
+.lo-ov-row.error { background:#fff7ed; border-color:#fed7aa; }
+.lo-ov-head { display:flex; align-items:center; gap:6px; flex-wrap:wrap; margin-bottom:2px; }
+.lo-ov-head b { font-size:12px; }
+.lo-ov-meta { margin-left:auto; color:#64748b; font-size:9.5px; white-space:nowrap; }
+.lo-ov-line { display:flex; align-items:center; gap:5px; flex-wrap:wrap; font-size:10.5px; line-height:1.65; padding:1px 0; }
+.lo-ov-k { flex:none; width:48px; color:#64748b; font-weight:650; }
+.lo-ov-v { flex:1; min-width:130px; overflow-wrap:anywhere; }
+.lo-ov-v small { color:#64748b; }
+.lo-ov-tier { color:#64748b; font-size:9.5px; }
+.lo-ov-warn { color:#b45309; font-size:9.5px; font-weight:650; }
+.lo-ov-ok { color:#15803d; font-size:9.5px; }
+.lo-ov-muted { color:#94a3b8; }
+.lo-ov-btn { flex:none; border:1px solid #c7d2fe; background:#eef2ff; color:#3730a3; border-radius:7px; font:inherit; font-size:10px; font-weight:650; line-height:1.5; padding:2px 8px; cursor:pointer; white-space:nowrap; }
+.lo-ov-btn:hover { filter:brightness(.97); }
+.lo-ov-btn.primary { background:#3b6fe0; border-color:#3b6fe0; color:#fff; }
+.lo-ov-btn.ghost { background:#fff; border-color:#dbe1ea; color:#475569; font-weight:500; }
+.lo-ov-actions { display:flex; justify-content:flex-end; margin-top:2px; }
+.lo-ov-slots { display:flex; flex-wrap:wrap; gap:3px; margin:2px 0 0 53px; }
+.lo-ov-slot { font-size:9px; border:1px solid #e2e8f0; background:#f8fafc; border-radius:5px; padding:0 4px; color:#475569; white-space:nowrap; }
+.lo-ov-slot small { color:#94a3b8; margin-left:2px; }
+.lo-ov-empty { padding:12px; text-align:center; color:#64748b; font-size:11px; line-height:1.7; border:1px dashed #cbd5e1; border-radius:9px; background:#fbfdff; }
+.lo-ov-note { color:#64748b; font-size:10px; }

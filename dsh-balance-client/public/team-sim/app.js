@@ -316,16 +316,51 @@
       if (!m) return `<div class="team-slot empty${active ? ' active' : ''}" data-team-slot="${i}"><span class="slot-badge">${i + 1}</span><span class="team-empty-hint">${active ? '已选中此位 · 点角色库放入 / 替换' : '＋ 从角色库选一名角色'}</span></div>`;
       const modes = m.modes.length ? `<div class="team-modes" title="切换模态"><span class="mode-label">模态</span>${m.modes.map(mm => `<button type="button" class="mode-chip${mm.id === m.modeId ? ' active' : ''}" data-team-mode="${i}" data-mode-id="${esc(mm.id)}" title="${esc(mm.label)}">${esc(mm.short)}</button>`).join('')}</div>` : '';
       const summary = summaryFor(m);
-      const loadoutBtn = m.isCustom ? `<button type="button" class="slot-loadout disabled" data-slot-loadout="${i}" title="自定义角色按工作区 details 近似编译；不支持配装编辑">配装 · 近似</button>` : `<button type="button" class="slot-loadout" data-slot-loadout="${i}" title="打开配装编辑器：权阶 / 技能等级 / 武器 / 6 件装备">⚙ 配装</button>`;
+      const loadoutBtns = m.isCustom
+        ? `<div class="slot-loadout-row"><span class="slot-loadout-note">自定义角色 · 近似编译（武器/装备来自表单，不可在此编辑）</span></div>`
+        : `<div class="slot-loadout-row"><button type="button" class="slot-loadout-btn primary" data-slot-loadout="${i}" data-tab="weapon" title="选择武器：17 把（含他人专武 / 通用），覆写 1–5 阶">武器</button><button type="button" class="slot-loadout-btn" data-slot-loadout="${i}" data-tab="gear" title="选择 6 件装备：逐件套装 / 主属性 / 4 副词条 / 5 次命中">6 件装备</button><button type="button" class="slot-loadout-btn" data-slot-loadout="${i}" data-tab="basic" title="权阶 E0–E6 / 技能等级">权阶·等级</button></div>`;
       return `<div class="team-slot${active ? ' active' : ''}${m.isCustom ? ' custom' : ''}" data-team-slot="${i}">
         <span class="slot-badge">${i + 1}</span>
         <div class="team-avatar" aria-hidden="true">${m.isCustom ? '' : `<img src="${portraitSrc(m.id)}" alt="" loading="lazy" onerror="this.remove()">`}${esc(m.mark)}</div>
-        <div class="team-info"><div class="team-name">${esc(m.name)} ${m.isCustom ? `<span class="mini-badge custom">${m.override ? '覆盖中' : '临时'}</span>` : ''} ${m.teamLimit === 2 ? '<span class="mini-badge warn">孤胆 ≤2</span>' : ''}</div><div class="team-meta">${esc(m.roleLabel)} · ${esc(m.elementLabel)} · ${m.modeInfo ? esc(m.modeInfo.label) : '标准'} · ${esc(summary)}</div>${loadoutBtn}</div>
+        <div class="team-info"><div class="team-name">${esc(m.name)} ${m.isCustom ? `<span class="mini-badge custom">${m.override ? '覆盖中' : '临时'}</span>` : ''} ${m.teamLimit === 2 ? '<span class="mini-badge warn">孤胆 ≤2</span>' : ''}</div><div class="team-meta">${esc(m.roleLabel)} · ${esc(m.elementLabel)} · ${m.modeInfo ? esc(m.modeInfo.label) : '标准'} · ${esc(summary)}</div>${loadoutBtns}</div>
         ${modes}<button type="button" class="slot-remove" data-remove-slot="${i}" aria-label="移除 ${esc(m.name)}" title="移除">×</button></div>`;
     }).join('');
     const rep = state.ws ? state.ws.teamLimitReport(state.team) : { ok: true };
     const countEl2 = $('#teamCount');
     if (rep && !rep.ok) countEl2.classList.add('bad'); else countEl2.classList.remove('bad');
+  }
+  function renderLoadoutOverview() {
+    const host = $('#loadoutOverview'); if (!host) return;
+    const members = [0, 1, 2, 3].map(resolveMember).filter(Boolean);
+    const cnt = $('#loadoutCount'); if (cnt) cnt.textContent = `${members.length} 人`;
+    if (!members.length) {
+      host.innerHTML = '<div class="lo-ov-empty">还没有队员。先在上方「出战队伍」加入角色，再在这里选择每名角色的<b>武器</b>与<b>6 件装备</b>。</div>';
+      return;
+    }
+    host.innerHTML = members.map(m => {
+      const i = m.slot - 1;
+      if (m.isCustom) {
+        return `<div class="lo-ov-row custom"><div class="lo-ov-head"><b>${i + 1} · ${esc(m.name)}</b><span class="mini-badge custom">${m.override ? '覆盖中' : '临时'}</span><span class="lo-ov-note">创作工作区角色 · 近似编译；武器/装备取自表单，不可在此编辑</span></div></div>`;
+      }
+      const built = buildSafe({ id: m.id, mode: m.modeId, config: configOf(m) });
+      if (!built.ok) {
+        return `<div class="lo-ov-row error"><div class="lo-ov-head"><b>${i + 1} · ${esc(m.name)}</b><span class="lo-ov-note">配装错误：${esc(built.error)}</span></div><div class="lo-ov-actions"><button type="button" class="lo-ov-btn primary" data-loadout-open data-slot="${i}" data-tab="gear">重新编辑装备</button></div></div>`;
+      }
+      const r = built.r; const lv = r.skillLevels || {};
+      const weaponLine = r.weaponId
+        ? `<b>${esc(r.weaponName || '武器')}</b> <span class="lo-ov-tier">覆写 ${r.weaponTier} 阶</span>${r.weaponEffect && r.weaponEffect.matched === false ? ' <span class="lo-ov-warn">类型不契合 · 仅主副属性生效</span>' : ''}${r.weaponEffect && r.weaponEffect.matched === true ? ' <span class="lo-ov-ok">类型契合</span>' : ''}`
+        : '<span class="lo-ov-muted">空武器（0+0 本体；主副属性/特效均不生效）</span>';
+      const sets = (r.setCounts || []).map(x => `${esc(x.setName)}×${x.count}`).join(' + ') || '全散件';
+      const tierTxt = (r.setEffects || []).map(x => x.pieces === 4 ? '4 件套' : (x.pieces === 2 ? '2 件套' : x.pieces + ' 件')).join(' + ') || '无套装效果';
+      const slotChips = (r.gear && r.gear.pieces || []).map(p => `<span class="lo-ov-slot" title="${esc((p.slotName || p.slot) + ' · ' + (p.setName || '散件') + ' · 主属性 ' + p.mainStat)}">${esc(String(p.slotName || p.slot).slice(0, 2))}<small>${esc(p.setName || '散件')}</small></span>`).join('');
+      return `<div class="lo-ov-row">
+        <div class="lo-ov-head"><b>${i + 1} · ${esc(m.name)}</b><span class="lo-ov-meta">E${r.eidolon} · 技 ${lv.basic || 10}/${lv.resonance || 10}/${lv.ultimate || 10}${r.mode && r.mode !== 'default' ? ' · ' + esc(r.mode) : ''}</span></div>
+        <div class="lo-ov-line"><span class="lo-ov-k">武器</span><span class="lo-ov-v">${weaponLine}</span><button type="button" class="lo-ov-btn primary" data-loadout-open data-slot="${i}" data-tab="weapon">选择武器</button></div>
+        <div class="lo-ov-line"><span class="lo-ov-k">6 件装备</span><span class="lo-ov-v">${sets} <small>（${tierTxt}）</small></span><button type="button" class="lo-ov-btn" data-loadout-open data-slot="${i}" data-tab="gear">选择装备</button></div>
+        <div class="lo-ov-slots">${slotChips}</div>
+        <div class="lo-ov-actions"><button type="button" class="lo-ov-btn ghost" data-loadout-open data-slot="${i}" data-tab="basic">权阶 / 技能等级…</button></div>
+      </div>`;
+    }).join('');
   }
   function renderStartState() {
     const members = activeMembers();
@@ -347,7 +382,7 @@
     Object.keys(map).forEach(id => { const el = $('#' + id); if (el) el.checked = Boolean(state[map[id]]); });
   }
   function renderSetup() {
-    renderFilters(); renderRoster(); renderTeamSlots(); renderWsBar(); renderControls(); renderStartState();
+    renderFilters(); renderRoster(); renderTeamSlots(); renderLoadoutOverview(); renderWsBar(); renderControls(); renderStartState();
   }
 
   function dropBattle() {
@@ -362,13 +397,13 @@
   }
 
   /* ================= 配装编辑器入口 ================= */
-  function openLoadoutForSlot(i) {
+  function openLoadoutForSlot(i, tab) {
     const m = resolveMember(i); if (!m) return;
     if (m.isCustom) { toast('自定义角色按创作工作区 details 近似编译；不支持配装编辑器（可在表单改权阶/武器/技能文本）'); return; }
     if (state.view === 'battle') { toast('战斗中不能改配装；请先「← 编队与设置」或「↺ 重来」'); return; }
     try {
       EDIT.openLoadoutEditor({
-        charId: m.id, mode: m.modeId, config: configOf(m),
+        charId: m.id, mode: m.modeId, config: configOf(m), tab: ['basic', 'weapon', 'gear'].indexOf(tab) >= 0 ? tab : 'basic',
         onSave: (cfg) => {
           const entry = state.team[i]; if (!entry) return;
           entry.config = cfg;
@@ -1442,10 +1477,16 @@
       const card = e.target.closest('.roster-card'); if (card) { e.preventDefault(); addOrRemoveRoster(card.dataset.rosterId); }
     });
     $('#teamSlots').addEventListener('click', e => {
-      const lo = e.target.closest('[data-slot-loadout]'); if (lo) { e.stopPropagation(); openLoadoutForSlot(Number(lo.dataset.slotLoadout)); return; }
+      const lo = e.target.closest('[data-slot-loadout]'); if (lo) { e.stopPropagation(); openLoadoutForSlot(Number(lo.dataset.slotLoadout), lo.dataset.tab || 'basic'); return; }
       const tm = e.target.closest('[data-team-mode]'); if (tm) { e.stopPropagation(); setModeFor(state.team[Number(tm.dataset.teamMode)].id, tm.dataset.modeId, Number(tm.dataset.teamMode)); return; }
       const rm = e.target.closest('[data-remove-slot]'); if (rm) { e.stopPropagation(); removeFromSlot(Number(rm.dataset.removeSlot)); return; }
       const slot = e.target.closest('[data-team-slot]'); if (slot) selectSlot(Number(slot.dataset.teamSlot));
+    });
+    const loOverview = $('#loadoutOverview');
+    if (loOverview) loOverview.addEventListener('click', e => {
+      const b = e.target.closest('[data-loadout-open]'); if (!b) return;
+      e.stopPropagation();
+      openLoadoutForSlot(Number(b.dataset.slot), b.dataset.tab || 'basic');
     });
     $('#wsBar').addEventListener('click', e => {
       if (e.target.closest('[data-ws-open]')) { openWsModal(); return; }

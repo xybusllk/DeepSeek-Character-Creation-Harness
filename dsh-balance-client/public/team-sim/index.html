@@ -78,7 +78,7 @@
         <div>
           <div class="eyebrow">Team Setup</div>
           <h1>队伍模拟战 <span class="title-pill">编队与设置</span></h1>
-          <p class="sub">从角色库自由选 1–4 人（可临时加入创作工作区角色）→ 逐人配装 / 权阶 / 技能等级 → 设目标数 / 开局能量 → 真实战斗模拟</p>
+          <p class="sub">从角色库自由选 1–4 人（可临时加入创作工作区角色）→ <b>为每人选择武器与 6 件装备</b>（右侧「武器与装备选择」面板）→ 设目标数 / 开局能量 → 真实战斗模拟</p>
         </div>
         <div class="steps" aria-label="流程步骤">
           <span class="step active"><b>1</b> 编队与设置</span>
@@ -104,7 +104,7 @@
           </div>
           <div class="roster-grid" id="rosterGrid" aria-label="可选角色"></div>
           <div id="wsBar" class="ws-bar"></div>
-          <div class="panel-foot hint">队伍可 <b>1–4 人</b>（不必满 4 人）；点角色卡上阵 / 再点一次移出。点一个队员位再点角色卡可替换该位；右上 × 可移除。每名队员可单独「配装」。</div>
+          <div class="panel-foot hint">队伍可 <b>1–4 人</b>（不必满 4 人）；点角色卡上阵 / 再点一次移出。点一个队员位再点角色卡可替换该位；右上 × 可移除。右侧「武器与装备选择」可给每名队员逐件换武器 / 6 件装备。</div>
         </section>
 
         <aside class="setup-side">
@@ -122,6 +122,18 @@
               <button type="button" class="btn ghost" id="btnClear">清空</button>
               <span class="hint">点队员位可选中替换</span>
             </div>
+          </section>
+
+          <section class="panel loadout-panel" id="loadoutPanel">
+            <div class="panel-head">
+              <div>
+                <div class="eyebrow">Loadout · 装备与武器</div>
+                <h2>武器与装备选择 <span class="count" id="loadoutCount">4 人</span></h2>
+              </div>
+              <span class="hint">逐件可选 · 默认满级</span>
+            </div>
+            <div id="loadoutOverview" class="loadout-overview" aria-label="逐人武器与装备选择"></div>
+            <div class="panel-foot hint">每名队员可单独配装：<b>「选择武器」</b>（17 把：13 专武 + 4 通用）与<b>「选择装备」</b>（6 件逐件：套装 / 主属性 / 4 副词条 / 5 次强化命中）。支持 4+2、<b>2+2+2 三套二件</b>、散件；改动即时预览面板与套装，保存后开战生效。</div>
           </section>
 
           <section class="panel settings-panel">
@@ -173,7 +185,7 @@
             <div class="setting-rule"></div>
             <ul class="setting-notes">
               <li><b>真实模拟</b>：13 人全部实装技能 + E1–E6 + 专武五阶 + 13 套 2/4 件套 + 异常/紊乱/行动条；角色 Lv80，武器/装备默认满级</li>
-              <li>点队员位上的<b>「配装」</b>可改：权阶 / 技能等级 / 任意武器（含他人专武/通用）/ 6 件装备（套装、主属性、4 副词条、5 次命中分配；支持 2+2+2）</li>
+              <li>配装入口：每名队员位上的<b>「武器」「6 件装备」「权阶·等级」</b>，或右侧<b>「武器与装备选择」</b>面板的「选择武器 / 选择装备」。可改任意武器（含他人专武/通用）、6 件装备逐件（套装、主属性、4 副词条、5 次命中；支持 2+2+2）、权阶与技能等级</li>
               <li>金数档快捷：i = 全队权阶 E0–E6；j = 专武覆写 1–5 阶（<b>0+0 = 不装专武</b>）。会覆盖逐人权阶/武器，不动装备与技能等级；逐人改过配装后显示「自定义」</li>
               <li>开局能量：空 / 半 / 满（按 01 的 100% 起始能量锚点折算；无能量角色显示「无能量槽」）；木桩 1–5、Lv80、100 速、不攻击（除非勾选测试木桩）</li>
               <li>手动排轴：Q/E 切换技能（单击只切换）→ 空格 /「执行」出手；1–4 终结技随时插队、不占回合；A/D 或点击切目标；木桩仍占行动条并 tick 自身 DoT</li>

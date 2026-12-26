@@ -79,8 +79,8 @@
       '    <button type="button" class="lo-x" data-lo-act="close" aria-label="关闭配装">×</button></div>' +
       '  <div class="lo-tabs" role="tablist">' +
       '    <button type="button" class="lo-tab' + (tab === 'basic' ? ' active' : '') + '" data-lo-tab="basic">权阶 / 技能等级</button>' +
-      '    <button type="button" class="lo-tab' + (tab === 'weapon' ? ' active' : '') + '" data-lo-tab="weapon">武器</button>' +
-      '    <button type="button" class="lo-tab' + (tab === 'gear' ? ' active' : '') + '" data-lo-tab="gear">装备（6 件）</button>' +
+      '    <button type="button" class="lo-tab' + (tab === 'weapon' ? ' active' : '') + '" data-lo-tab="weapon">武器选择</button>' +
+      '    <button type="button" class="lo-tab' + (tab === 'gear' ? ' active' : '') + '" data-lo-tab="gear">装备选择（6 件）</button>' +
       '  </div>' +
       '  <div class="lo-scroll"><div class="lo-grid"><div class="lo-main">' + body + '</div><aside class="lo-side">' + preview + '</aside></div></div>' +
       '  <div class="lo-foot">' +
@@ -338,7 +338,7 @@
     var char = charOf(opts.charId); if (!char) throw new Error('unknown character ' + opts.charId)
     var mode = opts.mode || char.defaultMode || char.modeIds && char.modeIds[0] || 'default'
     state = {
-      charId: opts.charId, mode: mode, tab: 'basic',
+      charId: opts.charId, mode: mode, tab: ['basic', 'weapon', 'gear'].indexOf(opts.tab) >= 0 ? opts.tab : 'basic',
       config: explicitConfig(opts.charId, mode, opts.config || {}),
       onSave: opts.onSave || null, onClose: opts.onClose || null,
     }
