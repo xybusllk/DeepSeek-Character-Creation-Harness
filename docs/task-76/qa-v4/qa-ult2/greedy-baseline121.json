@@ -1,0 +1,1260 @@
+[
+  {
+    "name": "main4 E0+1 [STAR,XY,JX,AINO]",
+    "team": [
+      "char-xingyao-star-oath",
+      "char-qianyu-xingyao",
+      "char-qianyu-jingxing",
+      "char-hoshimi-aino"
+    ],
+    "config": "E0+1",
+    "steps": 600,
+    "ended": false,
+    "outcome": null,
+    "round": 2,
+    "avElapsed": 133.3333,
+    "hitCap": true,
+    "flagged": false,
+    "error": null,
+    "activeUltCount": 596,
+    "allUltCount": 893,
+    "kitUltCount": 297,
+    "activeByActorRound": {
+      "char-qianyu-xingyao@r2": 295,
+      "char-hoshimi-aino@r2": 294,
+      "char-hoshimi-aino@r1": 3,
+      "char-qianyu-xingyao@r1": 2,
+      "char-xingyao-star-oath@r1": 1,
+      "char-qianyu-jingxing@r1": 1
+    },
+    "allByActorRound": {
+      "char-hoshimi-aino@r2": 588,
+      "char-qianyu-xingyao@r2": 295,
+      "char-hoshimi-aino@r1": 6,
+      "char-qianyu-xingyao@r1": 2,
+      "char-xingyao-star-oath@r1": 1,
+      "char-qianyu-jingxing@r1": 1
+    },
+    "maxSameActorRoundActive": 295,
+    "maxSameActorRoundAll": 588,
+    "maxConsecutiveUltAtSameAV": 589,
+    "sameActorRoundMultiActive": [
+      {
+        "key": "char-qianyu-xingyao@r1",
+        "n": 2
+      },
+      {
+        "key": "char-hoshimi-aino@r1",
+        "n": 3
+      },
+      {
+        "key": "char-qianyu-xingyao@r2",
+        "n": 295
+      },
+      {
+        "key": "char-hoshimi-aino@r2",
+        "n": 294
+      }
+    ],
+    "burstEnergyByActorRound": {
+      "char-qianyu-xingyao@r1": 4,
+      "char-hoshimi-aino@r1": 5,
+      "char-qianyu-xingyao@r2": 787,
+      "char-hoshimi-aino@r2": 588
+    },
+    "burstEnergyGrants": 1384,
+    "burstEnergyGrantMaxPerActorRound": 787,
+    "burstEnergyTotalRaw": 50594.71,
+    "damageTotal": 853262140.8446,
+    "damageFinite": true,
+    "damageInstances": 8038,
+    "badDamageValues": 0,
+    "failures": [],
+    "actionCount": 2187
+  },
+  {
+    "name": "main4 E6+5 [STAR,XY,JX,AINO]",
+    "team": [
+      "char-xingyao-star-oath",
+      "char-qianyu-xingyao",
+      "char-qianyu-jingxing",
+      "char-hoshimi-aino"
+    ],
+    "config": "E6+5",
+    "steps": 600,
+    "ended": false,
+    "outcome": null,
+    "round": 1,
+    "avElapsed": 66.6667,
+    "hitCap": true,
+    "flagged": false,
+    "error": null,
+    "activeUltCount": 600,
+    "allUltCount": 800,
+    "kitUltCount": 200,
+    "activeByActorRound": {
+      "char-qianyu-xingyao@r1": 398,
+      "char-hoshimi-aino@r1": 200,
+      "char-xingyao-star-oath@r1": 1,
+      "char-qianyu-jingxing@r1": 1
+    },
+    "allByActorRound": {
+      "char-hoshimi-aino@r1": 400,
+      "char-qianyu-xingyao@r1": 398,
+      "char-xingyao-star-oath@r1": 1,
+      "char-qianyu-jingxing@r1": 1
+    },
+    "maxSameActorRoundActive": 398,
+    "maxSameActorRoundAll": 400,
+    "maxConsecutiveUltAtSameAV": 600,
+    "sameActorRoundMultiActive": [
+      {
+        "key": "char-qianyu-xingyao@r1",
+        "n": 398
+      },
+      {
+        "key": "char-hoshimi-aino@r1",
+        "n": 200
+      }
+    ],
+    "burstEnergyByActorRound": {
+      "char-qianyu-xingyao@r1": 796,
+      "char-hoshimi-aino@r1": 400
+    },
+    "burstEnergyGrants": 1196,
+    "burstEnergyGrantMaxPerActorRound": 796,
+    "burstEnergyTotalRaw": 37863,
+    "damageTotal": 5.856357364072449e+116,
+    "damageFinite": true,
+    "damageInstances": 8184,
+    "badDamageValues": 0,
+    "failures": [],
+    "actionCount": 1997
+  },
+  {
+    "name": "2p E0+1 [AINO,XY]",
+    "team": [
+      "char-hoshimi-aino",
+      "char-qianyu-xingyao"
+    ],
+    "config": "E0+1",
+    "steps": 600,
+    "ended": false,
+    "outcome": null,
+    "round": 1,
+    "avElapsed": 71.0227,
+    "hitCap": true,
+    "flagged": false,
+    "error": null,
+    "activeUltCount": 600,
+    "allUltCount": 1000,
+    "kitUltCount": 400,
+    "activeByActorRound": {
+      "char-hoshimi-aino@r1": 400,
+      "char-qianyu-xingyao@r1": 200
+    },
+    "allByActorRound": {
+      "char-hoshimi-aino@r1": 800,
+      "char-qianyu-xingyao@r1": 200
+    },
+    "maxSameActorRoundActive": 400,
+    "maxSameActorRoundAll": 800,
+    "maxConsecutiveUltAtSameAV": 600,
+    "sameActorRoundMultiActive": [
+      {
+        "key": "char-hoshimi-aino@r1",
+        "n": 400
+      },
+      {
+        "key": "char-qianyu-xingyao@r1",
+        "n": 200
+      }
+    ],
+    "burstEnergyByActorRound": {
+      "char-hoshimi-aino@r1": 800,
+      "char-qianyu-xingyao@r1": 400
+    },
+    "burstEnergyGrants": 1200,
+    "burstEnergyGrantMaxPerActorRound": 800,
+    "burstEnergyTotalRaw": 49784,
+    "damageTotal": 662068777.1099,
+    "damageFinite": true,
+    "damageInstances": 5801,
+    "badDamageValues": 0,
+    "failures": [],
+    "actionCount": 2400
+  },
+  {
+    "name": "2p E6+5 [AINO,XY]",
+    "team": [
+      "char-hoshimi-aino",
+      "char-qianyu-xingyao"
+    ],
+    "config": "E6+5",
+    "steps": 600,
+    "ended": false,
+    "outcome": null,
+    "round": 1,
+    "avElapsed": 71.0227,
+    "hitCap": true,
+    "flagged": false,
+    "error": null,
+    "activeUltCount": 600,
+    "allUltCount": 1199,
+    "kitUltCount": 599,
+    "activeByActorRound": {
+      "char-hoshimi-aino@r1": 599,
+      "char-qianyu-xingyao@r1": 1
+    },
+    "allByActorRound": {
+      "char-hoshimi-aino@r1": 1198,
+      "char-qianyu-xingyao@r1": 1
+    },
+    "maxSameActorRoundActive": 599,
+    "maxSameActorRoundAll": 1198,
+    "maxConsecutiveUltAtSameAV": 600,
+    "sameActorRoundMultiActive": [
+      {
+        "key": "char-hoshimi-aino@r1",
+        "n": 599
+      }
+    ],
+    "burstEnergyByActorRound": {
+      "char-hoshimi-aino@r1": 1198,
+      "char-qianyu-xingyao@r1": 2
+    },
+    "burstEnergyGrants": 1200,
+    "burstEnergyGrantMaxPerActorRound": 1198,
+    "burstEnergyTotalRaw": 43163.04,
+    "damageTotal": 724686226.6262,
+    "damageFinite": true,
+    "damageInstances": 13983,
+    "badDamageValues": 0,
+    "failures": [],
+    "actionCount": 3594
+  },
+  {
+    "name": "2p E0+1 [XY,AINO]",
+    "team": [
+      "char-qianyu-xingyao",
+      "char-hoshimi-aino"
+    ],
+    "config": "E0+1",
+    "steps": 600,
+    "ended": false,
+    "outcome": null,
+    "round": 2,
+    "avElapsed": 142.0455,
+    "hitCap": true,
+    "flagged": false,
+    "error": null,
+    "activeUltCount": 598,
+    "allUltCount": 897,
+    "kitUltCount": 299,
+    "activeByActorRound": {
+      "char-qianyu-xingyao@r2": 295,
+      "char-hoshimi-aino@r2": 294,
+      "char-hoshimi-aino@r1": 5,
+      "char-qianyu-xingyao@r1": 4
+    },
+    "allByActorRound": {
+      "char-hoshimi-aino@r2": 588,
+      "char-qianyu-xingyao@r2": 295,
+      "char-hoshimi-aino@r1": 10,
+      "char-qianyu-xingyao@r1": 4
+    },
+    "maxSameActorRoundActive": 295,
+    "maxSameActorRoundAll": 588,
+    "maxConsecutiveUltAtSameAV": 589,
+    "sameActorRoundMultiActive": [
+      {
+        "key": "char-qianyu-xingyao@r1",
+        "n": 4
+      },
+      {
+        "key": "char-hoshimi-aino@r1",
+        "n": 5
+      },
+      {
+        "key": "char-qianyu-xingyao@r2",
+        "n": 295
+      },
+      {
+        "key": "char-hoshimi-aino@r2",
+        "n": 294
+      }
+    ],
+    "burstEnergyByActorRound": {
+      "char-qianyu-xingyao@r1": 9,
+      "char-hoshimi-aino@r1": 9,
+      "char-qianyu-xingyao@r2": 787,
+      "char-hoshimi-aino@r2": 588
+    },
+    "burstEnergyGrants": 1393,
+    "burstEnergyGrantMaxPerActorRound": 787,
+    "burstEnergyTotalRaw": 50935.63,
+    "damageTotal": 907726297.2146,
+    "damageFinite": true,
+    "damageInstances": 5683,
+    "badDamageValues": 0,
+    "failures": [],
+    "actionCount": 2195
+  },
+  {
+    "name": "2p E6+5 [XY,AINO]",
+    "team": [
+      "char-qianyu-xingyao",
+      "char-hoshimi-aino"
+    ],
+    "config": "E6+5",
+    "steps": 600,
+    "ended": false,
+    "outcome": null,
+    "round": 1,
+    "avElapsed": 71.0227,
+    "hitCap": true,
+    "flagged": false,
+    "error": null,
+    "activeUltCount": 600,
+    "allUltCount": 801,
+    "kitUltCount": 201,
+    "activeByActorRound": {
+      "char-qianyu-xingyao@r1": 399,
+      "char-hoshimi-aino@r1": 201
+    },
+    "allByActorRound": {
+      "char-hoshimi-aino@r1": 402,
+      "char-qianyu-xingyao@r1": 399
+    },
+    "maxSameActorRoundActive": 399,
+    "maxSameActorRoundAll": 402,
+    "maxConsecutiveUltAtSameAV": 600,
+    "sameActorRoundMultiActive": [
+      {
+        "key": "char-qianyu-xingyao@r1",
+        "n": 399
+      },
+      {
+        "key": "char-hoshimi-aino@r1",
+        "n": 201
+      }
+    ],
+    "burstEnergyByActorRound": {
+      "char-qianyu-xingyao@r1": 797,
+      "char-hoshimi-aino@r1": 402
+    },
+    "burstEnergyGrants": 1199,
+    "burstEnergyGrantMaxPerActorRound": 797,
+    "burstEnergyTotalRaw": 37970.96,
+    "damageTotal": 4.9263890738407605e+116,
+    "damageFinite": true,
+    "damageInstances": 8205,
+    "badDamageValues": 0,
+    "failures": [],
+    "actionCount": 2001
+  },
+  {
+    "name": "solo Aino E0+1",
+    "team": [
+      "char-hoshimi-aino"
+    ],
+    "config": "E0+1",
+    "steps": 600,
+    "ended": false,
+    "outcome": null,
+    "round": 3,
+    "avElapsed": 213.0682,
+    "hitCap": true,
+    "flagged": false,
+    "error": null,
+    "activeUltCount": 598,
+    "allUltCount": 1196,
+    "kitUltCount": 598,
+    "activeByActorRound": {
+      "char-hoshimi-aino@r3": 597,
+      "char-hoshimi-aino@r1": 1
+    },
+    "allByActorRound": {
+      "char-hoshimi-aino@r3": 1194,
+      "char-hoshimi-aino@r1": 2
+    },
+    "maxSameActorRoundActive": 597,
+    "maxSameActorRoundAll": 1194,
+    "maxConsecutiveUltAtSameAV": 597,
+    "sameActorRoundMultiActive": [
+      {
+        "key": "char-hoshimi-aino@r3",
+        "n": 597
+      }
+    ],
+    "burstEnergyByActorRound": {
+      "char-hoshimi-aino@r3": 1194
+    },
+    "burstEnergyGrants": 1194,
+    "burstEnergyGrantMaxPerActorRound": 1194,
+    "burstEnergyTotalRaw": 54900.12,
+    "damageTotal": 185256454.8127,
+    "damageFinite": true,
+    "damageInstances": 5579,
+    "badDamageValues": 0,
+    "failures": [],
+    "actionCount": 2393
+  },
+  {
+    "name": "solo Aino E6+5",
+    "team": [
+      "char-hoshimi-aino"
+    ],
+    "config": "E6+5",
+    "steps": 600,
+    "ended": false,
+    "outcome": null,
+    "round": 1,
+    "avElapsed": 71.0227,
+    "hitCap": true,
+    "flagged": false,
+    "error": null,
+    "activeUltCount": 600,
+    "allUltCount": 1200,
+    "kitUltCount": 600,
+    "activeByActorRound": {
+      "char-hoshimi-aino@r1": 600
+    },
+    "allByActorRound": {
+      "char-hoshimi-aino@r1": 1200
+    },
+    "maxSameActorRoundActive": 600,
+    "maxSameActorRoundAll": 1200,
+    "maxConsecutiveUltAtSameAV": 600,
+    "sameActorRoundMultiActive": [
+      {
+        "key": "char-hoshimi-aino@r1",
+        "n": 600
+      }
+    ],
+    "burstEnergyByActorRound": {
+      "char-hoshimi-aino@r1": 1200
+    },
+    "burstEnergyGrants": 1200,
+    "burstEnergyGrantMaxPerActorRound": 1200,
+    "burstEnergyTotalRaw": 43176,
+    "damageTotal": 311375514.2215,
+    "damageFinite": true,
+    "damageInstances": 11601,
+    "badDamageValues": 0,
+    "failures": [],
+    "actionCount": 1800
+  },
+  {
+    "name": "Aino+Vera E0+1",
+    "team": [
+      "char-hoshimi-aino",
+      "char-vera"
+    ],
+    "config": "E0+1",
+    "steps": 600,
+    "ended": false,
+    "outcome": null,
+    "round": 2,
+    "avElapsed": 142.0455,
+    "hitCap": true,
+    "flagged": false,
+    "error": null,
+    "activeUltCount": 598,
+    "allUltCount": 1195,
+    "kitUltCount": 597,
+    "activeByActorRound": {
+      "char-hoshimi-aino@r2": 596,
+      "char-hoshimi-aino@r1": 1,
+      "char-vera@r1": 1
+    },
+    "allByActorRound": {
+      "char-hoshimi-aino@r2": 1192,
+      "char-hoshimi-aino@r1": 2,
+      "char-vera@r1": 1
+    },
+    "maxSameActorRoundActive": 596,
+    "maxSameActorRoundAll": 1192,
+    "maxConsecutiveUltAtSameAV": 596,
+    "sameActorRoundMultiActive": [
+      {
+        "key": "char-hoshimi-aino@r2",
+        "n": 596
+      }
+    ],
+    "burstEnergyByActorRound": {
+      "char-vera@r2": 1,
+      "char-hoshimi-aino@r2": 1193
+    },
+    "burstEnergyGrants": 1194,
+    "burstEnergyGrantMaxPerActorRound": 1193,
+    "burstEnergyTotalRaw": 54876.81,
+    "damageTotal": 184948956.7748,
+    "damageFinite": true,
+    "damageInstances": 5572,
+    "badDamageValues": 0,
+    "failures": [],
+    "actionCount": 2389
+  },
+  {
+    "name": "Aino+Vera E6+5",
+    "team": [
+      "char-hoshimi-aino",
+      "char-vera"
+    ],
+    "config": "E6+5",
+    "steps": 600,
+    "ended": false,
+    "outcome": null,
+    "round": 1,
+    "avElapsed": 71.0227,
+    "hitCap": true,
+    "flagged": false,
+    "error": null,
+    "activeUltCount": 600,
+    "allUltCount": 1200,
+    "kitUltCount": 600,
+    "activeByActorRound": {
+      "char-hoshimi-aino@r1": 600
+    },
+    "allByActorRound": {
+      "char-hoshimi-aino@r1": 1200
+    },
+    "maxSameActorRoundActive": 600,
+    "maxSameActorRoundAll": 1200,
+    "maxConsecutiveUltAtSameAV": 600,
+    "sameActorRoundMultiActive": [
+      {
+        "key": "char-hoshimi-aino@r1",
+        "n": 600
+      }
+    ],
+    "burstEnergyByActorRound": {
+      "char-hoshimi-aino@r1": 1200
+    },
+    "burstEnergyGrants": 1200,
+    "burstEnergyGrantMaxPerActorRound": 1200,
+    "burstEnergyTotalRaw": 43176,
+    "damageTotal": 311375514.2215,
+    "damageFinite": true,
+    "damageInstances": 11601,
+    "badDamageValues": 0,
+    "failures": [],
+    "actionCount": 1800
+  },
+  {
+    "name": "Aino+XY+Lin E0+1",
+    "team": [
+      "char-hoshimi-aino",
+      "char-qianyu-xingyao",
+      "char-lin-jingyuan"
+    ],
+    "config": "E0+1",
+    "steps": 600,
+    "ended": false,
+    "outcome": null,
+    "round": 1,
+    "avElapsed": 71.0227,
+    "hitCap": true,
+    "flagged": false,
+    "error": null,
+    "activeUltCount": 600,
+    "allUltCount": 1000,
+    "kitUltCount": 400,
+    "activeByActorRound": {
+      "char-hoshimi-aino@r1": 400,
+      "char-qianyu-xingyao@r1": 200
+    },
+    "allByActorRound": {
+      "char-hoshimi-aino@r1": 800,
+      "char-qianyu-xingyao@r1": 200
+    },
+    "maxSameActorRoundActive": 400,
+    "maxSameActorRoundAll": 800,
+    "maxConsecutiveUltAtSameAV": 600,
+    "sameActorRoundMultiActive": [
+      {
+        "key": "char-hoshimi-aino@r1",
+        "n": 400
+      },
+      {
+        "key": "char-qianyu-xingyao@r1",
+        "n": 200
+      }
+    ],
+    "burstEnergyByActorRound": {
+      "char-hoshimi-aino@r1": 800,
+      "char-qianyu-xingyao@r1": 400
+    },
+    "burstEnergyGrants": 1200,
+    "burstEnergyGrantMaxPerActorRound": 800,
+    "burstEnergyTotalRaw": 49784,
+    "damageTotal": 662068777.1099,
+    "damageFinite": true,
+    "damageInstances": 5801,
+    "badDamageValues": 0,
+    "failures": [],
+    "actionCount": 2400
+  },
+  {
+    "name": "Aino+XY+Lin E6+5",
+    "team": [
+      "char-hoshimi-aino",
+      "char-qianyu-xingyao",
+      "char-lin-jingyuan"
+    ],
+    "config": "E6+5",
+    "steps": 600,
+    "ended": false,
+    "outcome": null,
+    "round": 1,
+    "avElapsed": 71.0227,
+    "hitCap": true,
+    "flagged": false,
+    "error": null,
+    "activeUltCount": 600,
+    "allUltCount": 1199,
+    "kitUltCount": 599,
+    "activeByActorRound": {
+      "char-hoshimi-aino@r1": 599,
+      "char-qianyu-xingyao@r1": 1
+    },
+    "allByActorRound": {
+      "char-hoshimi-aino@r1": 1198,
+      "char-qianyu-xingyao@r1": 1
+    },
+    "maxSameActorRoundActive": 599,
+    "maxSameActorRoundAll": 1198,
+    "maxConsecutiveUltAtSameAV": 600,
+    "sameActorRoundMultiActive": [
+      {
+        "key": "char-hoshimi-aino@r1",
+        "n": 599
+      }
+    ],
+    "burstEnergyByActorRound": {
+      "char-hoshimi-aino@r1": 1198,
+      "char-qianyu-xingyao@r1": 2
+    },
+    "burstEnergyGrants": 1200,
+    "burstEnergyGrantMaxPerActorRound": 1198,
+    "burstEnergyTotalRaw": 43163.04,
+    "damageTotal": 724686226.6262,
+    "damageFinite": true,
+    "damageInstances": 13983,
+    "badDamageValues": 0,
+    "failures": [],
+    "actionCount": 3594
+  },
+  {
+    "name": "Aino+XY+JX E0+1",
+    "team": [
+      "char-hoshimi-aino",
+      "char-qianyu-xingyao",
+      "char-qianyu-jingxing"
+    ],
+    "config": "E0+1",
+    "steps": 600,
+    "ended": false,
+    "outcome": null,
+    "round": 1,
+    "avElapsed": 66.6667,
+    "hitCap": true,
+    "flagged": false,
+    "error": null,
+    "activeUltCount": 600,
+    "allUltCount": 1000,
+    "kitUltCount": 400,
+    "activeByActorRound": {
+      "char-hoshimi-aino@r1": 400,
+      "char-qianyu-xingyao@r1": 200
+    },
+    "allByActorRound": {
+      "char-hoshimi-aino@r1": 800,
+      "char-qianyu-xingyao@r1": 200
+    },
+    "maxSameActorRoundActive": 400,
+    "maxSameActorRoundAll": 800,
+    "maxConsecutiveUltAtSameAV": 600,
+    "sameActorRoundMultiActive": [
+      {
+        "key": "char-hoshimi-aino@r1",
+        "n": 400
+      },
+      {
+        "key": "char-qianyu-xingyao@r1",
+        "n": 200
+      }
+    ],
+    "burstEnergyByActorRound": {
+      "char-hoshimi-aino@r1": 800,
+      "char-qianyu-xingyao@r1": 400
+    },
+    "burstEnergyGrants": 1200,
+    "burstEnergyGrantMaxPerActorRound": 800,
+    "burstEnergyTotalRaw": 49784,
+    "damageTotal": 662068777.1099,
+    "damageFinite": true,
+    "damageInstances": 5801,
+    "badDamageValues": 0,
+    "failures": [],
+    "actionCount": 2400
+  },
+  {
+    "name": "Aino+XY+JX E6+5",
+    "team": [
+      "char-hoshimi-aino",
+      "char-qianyu-xingyao",
+      "char-qianyu-jingxing"
+    ],
+    "config": "E6+5",
+    "steps": 600,
+    "ended": false,
+    "outcome": null,
+    "round": 1,
+    "avElapsed": 66.6667,
+    "hitCap": true,
+    "flagged": false,
+    "error": null,
+    "activeUltCount": 600,
+    "allUltCount": 1199,
+    "kitUltCount": 599,
+    "activeByActorRound": {
+      "char-hoshimi-aino@r1": 599,
+      "char-qianyu-xingyao@r1": 1
+    },
+    "allByActorRound": {
+      "char-hoshimi-aino@r1": 1198,
+      "char-qianyu-xingyao@r1": 1
+    },
+    "maxSameActorRoundActive": 599,
+    "maxSameActorRoundAll": 1198,
+    "maxConsecutiveUltAtSameAV": 600,
+    "sameActorRoundMultiActive": [
+      {
+        "key": "char-hoshimi-aino@r1",
+        "n": 599
+      }
+    ],
+    "burstEnergyByActorRound": {
+      "char-hoshimi-aino@r1": 1198,
+      "char-qianyu-xingyao@r1": 2
+    },
+    "burstEnergyGrants": 1200,
+    "burstEnergyGrantMaxPerActorRound": 1198,
+    "burstEnergyTotalRaw": 43163.04,
+    "damageTotal": 724686226.6262,
+    "damageFinite": true,
+    "damageInstances": 13983,
+    "badDamageValues": 0,
+    "failures": [],
+    "actionCount": 3594
+  },
+  {
+    "name": "Aino+XY+STAR E0+1",
+    "team": [
+      "char-hoshimi-aino",
+      "char-qianyu-xingyao",
+      "char-xingyao-star-oath"
+    ],
+    "config": "E0+1",
+    "steps": 600,
+    "ended": false,
+    "outcome": null,
+    "round": 1,
+    "avElapsed": 71.0227,
+    "hitCap": true,
+    "flagged": false,
+    "error": null,
+    "activeUltCount": 600,
+    "allUltCount": 1000,
+    "kitUltCount": 400,
+    "activeByActorRound": {
+      "char-hoshimi-aino@r1": 400,
+      "char-qianyu-xingyao@r1": 200
+    },
+    "allByActorRound": {
+      "char-hoshimi-aino@r1": 800,
+      "char-qianyu-xingyao@r1": 200
+    },
+    "maxSameActorRoundActive": 400,
+    "maxSameActorRoundAll": 800,
+    "maxConsecutiveUltAtSameAV": 600,
+    "sameActorRoundMultiActive": [
+      {
+        "key": "char-hoshimi-aino@r1",
+        "n": 400
+      },
+      {
+        "key": "char-qianyu-xingyao@r1",
+        "n": 200
+      }
+    ],
+    "burstEnergyByActorRound": {
+      "char-hoshimi-aino@r1": 800,
+      "char-qianyu-xingyao@r1": 400
+    },
+    "burstEnergyGrants": 1200,
+    "burstEnergyGrantMaxPerActorRound": 800,
+    "burstEnergyTotalRaw": 49784,
+    "damageTotal": 662068777.1099,
+    "damageFinite": true,
+    "damageInstances": 5801,
+    "badDamageValues": 0,
+    "failures": [],
+    "actionCount": 2400
+  },
+  {
+    "name": "Aino+XY+STAR E6+5",
+    "team": [
+      "char-hoshimi-aino",
+      "char-qianyu-xingyao",
+      "char-xingyao-star-oath"
+    ],
+    "config": "E6+5",
+    "steps": 600,
+    "ended": false,
+    "outcome": null,
+    "round": 1,
+    "avElapsed": 71.0227,
+    "hitCap": true,
+    "flagged": false,
+    "error": null,
+    "activeUltCount": 600,
+    "allUltCount": 1199,
+    "kitUltCount": 599,
+    "activeByActorRound": {
+      "char-hoshimi-aino@r1": 599,
+      "char-qianyu-xingyao@r1": 1
+    },
+    "allByActorRound": {
+      "char-hoshimi-aino@r1": 1198,
+      "char-qianyu-xingyao@r1": 1
+    },
+    "maxSameActorRoundActive": 599,
+    "maxSameActorRoundAll": 1198,
+    "maxConsecutiveUltAtSameAV": 600,
+    "sameActorRoundMultiActive": [
+      {
+        "key": "char-hoshimi-aino@r1",
+        "n": 599
+      }
+    ],
+    "burstEnergyByActorRound": {
+      "char-hoshimi-aino@r1": 1198,
+      "char-qianyu-xingyao@r1": 2
+    },
+    "burstEnergyGrants": 1200,
+    "burstEnergyGrantMaxPerActorRound": 1198,
+    "burstEnergyTotalRaw": 43163.04,
+    "damageTotal": 724686226.6262,
+    "damageFinite": true,
+    "damageInstances": 13983,
+    "badDamageValues": 0,
+    "failures": [],
+    "actionCount": 3594
+  },
+  {
+    "name": "Aino+STAR E0+1",
+    "team": [
+      "char-hoshimi-aino",
+      "char-xingyao-star-oath"
+    ],
+    "config": "E0+1",
+    "steps": 600,
+    "ended": false,
+    "outcome": null,
+    "round": 2,
+    "avElapsed": 142.0455,
+    "hitCap": true,
+    "flagged": false,
+    "error": null,
+    "activeUltCount": 598,
+    "allUltCount": 1195,
+    "kitUltCount": 597,
+    "activeByActorRound": {
+      "char-hoshimi-aino@r2": 596,
+      "char-hoshimi-aino@r1": 1,
+      "char-xingyao-star-oath@r1": 1
+    },
+    "allByActorRound": {
+      "char-hoshimi-aino@r2": 1192,
+      "char-hoshimi-aino@r1": 2,
+      "char-xingyao-star-oath@r1": 1
+    },
+    "maxSameActorRoundActive": 596,
+    "maxSameActorRoundAll": 1192,
+    "maxConsecutiveUltAtSameAV": 596,
+    "sameActorRoundMultiActive": [
+      {
+        "key": "char-hoshimi-aino@r2",
+        "n": 596
+      }
+    ],
+    "burstEnergyByActorRound": {
+      "char-hoshimi-aino@r1": 1,
+      "char-hoshimi-aino@r2": 1192
+    },
+    "burstEnergyGrants": 1193,
+    "burstEnergyGrantMaxPerActorRound": 1192,
+    "burstEnergyTotalRaw": 54846.06,
+    "damageTotal": 184635115.4443,
+    "damageFinite": true,
+    "damageInstances": 5574,
+    "badDamageValues": 0,
+    "failures": [],
+    "actionCount": 2389
+  },
+  {
+    "name": "Aino+STAR E6+5",
+    "team": [
+      "char-hoshimi-aino",
+      "char-xingyao-star-oath"
+    ],
+    "config": "E6+5",
+    "steps": 600,
+    "ended": false,
+    "outcome": null,
+    "round": 1,
+    "avElapsed": 71.0227,
+    "hitCap": true,
+    "flagged": false,
+    "error": null,
+    "activeUltCount": 600,
+    "allUltCount": 1200,
+    "kitUltCount": 600,
+    "activeByActorRound": {
+      "char-hoshimi-aino@r1": 600
+    },
+    "allByActorRound": {
+      "char-hoshimi-aino@r1": 1200
+    },
+    "maxSameActorRoundActive": 600,
+    "maxSameActorRoundAll": 1200,
+    "maxConsecutiveUltAtSameAV": 600,
+    "sameActorRoundMultiActive": [
+      {
+        "key": "char-hoshimi-aino@r1",
+        "n": 600
+      }
+    ],
+    "burstEnergyByActorRound": {
+      "char-hoshimi-aino@r1": 1200
+    },
+    "burstEnergyGrants": 1200,
+    "burstEnergyGrantMaxPerActorRound": 1200,
+    "burstEnergyTotalRaw": 43176,
+    "damageTotal": 311375514.2215,
+    "damageFinite": true,
+    "damageInstances": 11601,
+    "badDamageValues": 0,
+    "failures": [],
+    "actionCount": 1800
+  },
+  {
+    "name": "Aino+JX E0+1",
+    "team": [
+      "char-hoshimi-aino",
+      "char-qianyu-jingxing"
+    ],
+    "config": "E0+1",
+    "steps": 600,
+    "ended": false,
+    "outcome": null,
+    "round": 2,
+    "avElapsed": 133.3333,
+    "hitCap": true,
+    "flagged": false,
+    "error": null,
+    "activeUltCount": 598,
+    "allUltCount": 1195,
+    "kitUltCount": 597,
+    "activeByActorRound": {
+      "char-hoshimi-aino@r2": 596,
+      "char-hoshimi-aino@r1": 1,
+      "char-qianyu-jingxing@r1": 1
+    },
+    "allByActorRound": {
+      "char-hoshimi-aino@r2": 1192,
+      "char-hoshimi-aino@r1": 2,
+      "char-qianyu-jingxing@r1": 1
+    },
+    "maxSameActorRoundActive": 596,
+    "maxSameActorRoundAll": 1192,
+    "maxConsecutiveUltAtSameAV": 596,
+    "sameActorRoundMultiActive": [
+      {
+        "key": "char-hoshimi-aino@r2",
+        "n": 596
+      }
+    ],
+    "burstEnergyByActorRound": {
+      "char-qianyu-jingxing@r1": 1,
+      "char-hoshimi-aino@r1": 1,
+      "char-hoshimi-aino@r2": 1192
+    },
+    "burstEnergyGrants": 1194,
+    "burstEnergyGrantMaxPerActorRound": 1192,
+    "burstEnergyTotalRaw": 54904.36,
+    "damageTotal": 184580965.8266,
+    "damageFinite": true,
+    "damageInstances": 5574,
+    "badDamageValues": 0,
+    "failures": [],
+    "actionCount": 2389
+  },
+  {
+    "name": "Aino+JX E6+5",
+    "team": [
+      "char-hoshimi-aino",
+      "char-qianyu-jingxing"
+    ],
+    "config": "E6+5",
+    "steps": 600,
+    "ended": false,
+    "outcome": null,
+    "round": 1,
+    "avElapsed": 66.6667,
+    "hitCap": true,
+    "flagged": false,
+    "error": null,
+    "activeUltCount": 600,
+    "allUltCount": 1200,
+    "kitUltCount": 600,
+    "activeByActorRound": {
+      "char-hoshimi-aino@r1": 600
+    },
+    "allByActorRound": {
+      "char-hoshimi-aino@r1": 1200
+    },
+    "maxSameActorRoundActive": 600,
+    "maxSameActorRoundAll": 1200,
+    "maxConsecutiveUltAtSameAV": 600,
+    "sameActorRoundMultiActive": [
+      {
+        "key": "char-hoshimi-aino@r1",
+        "n": 600
+      }
+    ],
+    "burstEnergyByActorRound": {
+      "char-hoshimi-aino@r1": 1200
+    },
+    "burstEnergyGrants": 1200,
+    "burstEnergyGrantMaxPerActorRound": 1200,
+    "burstEnergyTotalRaw": 43176,
+    "damageTotal": 311375514.2215,
+    "damageFinite": true,
+    "damageInstances": 11601,
+    "badDamageValues": 0,
+    "failures": [],
+    "actionCount": 1800
+  },
+  {
+    "name": "Aino+VERA+XY+JX E0+1",
+    "team": [
+      "char-hoshimi-aino",
+      "char-vera",
+      "char-qianyu-xingyao",
+      "char-qianyu-jingxing"
+    ],
+    "config": "E0+1",
+    "steps": 600,
+    "ended": false,
+    "outcome": null,
+    "round": 1,
+    "avElapsed": 66.6667,
+    "hitCap": true,
+    "flagged": false,
+    "error": null,
+    "activeUltCount": 600,
+    "allUltCount": 999,
+    "kitUltCount": 399,
+    "activeByActorRound": {
+      "char-hoshimi-aino@r1": 399,
+      "char-qianyu-xingyao@r1": 200,
+      "char-vera@r1": 1
+    },
+    "allByActorRound": {
+      "char-hoshimi-aino@r1": 798,
+      "char-qianyu-xingyao@r1": 200,
+      "char-vera@r1": 1
+    },
+    "maxSameActorRoundActive": 399,
+    "maxSameActorRoundAll": 798,
+    "maxConsecutiveUltAtSameAV": 600,
+    "sameActorRoundMultiActive": [
+      {
+        "key": "char-hoshimi-aino@r1",
+        "n": 399
+      },
+      {
+        "key": "char-qianyu-xingyao@r1",
+        "n": 200
+      }
+    ],
+    "burstEnergyByActorRound": {
+      "char-hoshimi-aino@r1": 798,
+      "char-qianyu-xingyao@r1": 399
+    },
+    "burstEnergyGrants": 1197,
+    "burstEnergyGrantMaxPerActorRound": 798,
+    "burstEnergyTotalRaw": 49659.54,
+    "damageTotal": 661871181.7127,
+    "damageFinite": true,
+    "damageInstances": 5789,
+    "badDamageValues": 0,
+    "failures": [],
+    "actionCount": 2397
+  },
+  {
+    "name": "Aino+VERA+XY+JX E6+5",
+    "team": [
+      "char-hoshimi-aino",
+      "char-vera",
+      "char-qianyu-xingyao",
+      "char-qianyu-jingxing"
+    ],
+    "config": "E6+5",
+    "steps": 600,
+    "ended": false,
+    "outcome": null,
+    "round": 1,
+    "avElapsed": 66.6667,
+    "hitCap": true,
+    "flagged": false,
+    "error": null,
+    "activeUltCount": 600,
+    "allUltCount": 1198,
+    "kitUltCount": 598,
+    "activeByActorRound": {
+      "char-hoshimi-aino@r1": 598,
+      "char-vera@r1": 1,
+      "char-qianyu-xingyao@r1": 1
+    },
+    "allByActorRound": {
+      "char-hoshimi-aino@r1": 1196,
+      "char-vera@r1": 1,
+      "char-qianyu-xingyao@r1": 1
+    },
+    "maxSameActorRoundActive": 598,
+    "maxSameActorRoundAll": 1196,
+    "maxConsecutiveUltAtSameAV": 600,
+    "sameActorRoundMultiActive": [
+      {
+        "key": "char-hoshimi-aino@r1",
+        "n": 598
+      }
+    ],
+    "burstEnergyByActorRound": {
+      "char-hoshimi-aino@r1": 1196,
+      "char-qianyu-xingyao@r1": 2
+    },
+    "burstEnergyGrants": 1198,
+    "burstEnergyGrantMaxPerActorRound": 1196,
+    "burstEnergyTotalRaw": 43091.08,
+    "damageTotal": 723587474.7592,
+    "damageFinite": true,
+    "damageInstances": 13954,
+    "badDamageValues": 0,
+    "failures": [],
+    "actionCount": 3590
+  },
+  {
+    "name": "Aino+DARK E0+1",
+    "team": [
+      "char-hoshimi-aino",
+      "char-xingyao-darknight"
+    ],
+    "config": "E0+1",
+    "steps": 600,
+    "ended": false,
+    "outcome": null,
+    "round": 2,
+    "avElapsed": 100,
+    "hitCap": true,
+    "flagged": false,
+    "error": null,
+    "activeUltCount": 599,
+    "allUltCount": 1197,
+    "kitUltCount": 598,
+    "activeByActorRound": {
+      "char-hoshimi-aino@r2": 597,
+      "char-hoshimi-aino@r1": 1,
+      "char-xingyao-darknight@r1": 1
+    },
+    "allByActorRound": {
+      "char-hoshimi-aino@r2": 1194,
+      "char-hoshimi-aino@r1": 2,
+      "char-xingyao-darknight@r1": 1
+    },
+    "maxSameActorRoundActive": 597,
+    "maxSameActorRoundAll": 1194,
+    "maxConsecutiveUltAtSameAV": 597,
+    "sameActorRoundMultiActive": [
+      {
+        "key": "char-hoshimi-aino@r2",
+        "n": 597
+      }
+    ],
+    "burstEnergyByActorRound": {
+      "char-xingyao-darknight@r1": 1,
+      "char-hoshimi-aino@r1": 1,
+      "char-hoshimi-aino@r2": 1194
+    },
+    "burstEnergyGrants": 1196,
+    "burstEnergyGrantMaxPerActorRound": 1194,
+    "burstEnergyTotalRaw": 54970.17,
+    "damageTotal": 185967536.3846,
+    "damageFinite": true,
+    "damageInstances": 5582,
+    "badDamageValues": 0,
+    "failures": [],
+    "actionCount": 2392
+  },
+  {
+    "name": "Aino+DARK E6+5",
+    "team": [
+      "char-hoshimi-aino",
+      "char-xingyao-darknight"
+    ],
+    "config": "E6+5",
+    "steps": 600,
+    "ended": false,
+    "outcome": null,
+    "round": 1,
+    "avElapsed": 71.0227,
+    "hitCap": true,
+    "flagged": false,
+    "error": null,
+    "activeUltCount": 600,
+    "allUltCount": 1200,
+    "kitUltCount": 600,
+    "activeByActorRound": {
+      "char-hoshimi-aino@r1": 600
+    },
+    "allByActorRound": {
+      "char-hoshimi-aino@r1": 1200
+    },
+    "maxSameActorRoundActive": 600,
+    "maxSameActorRoundAll": 1200,
+    "maxConsecutiveUltAtSameAV": 600,
+    "sameActorRoundMultiActive": [
+      {
+        "key": "char-hoshimi-aino@r1",
+        "n": 600
+      }
+    ],
+    "burstEnergyByActorRound": {
+      "char-hoshimi-aino@r1": 1200
+    },
+    "burstEnergyGrants": 1200,
+    "burstEnergyGrantMaxPerActorRound": 1200,
+    "burstEnergyTotalRaw": 43176,
+    "damageTotal": 311375514.2215,
+    "damageFinite": true,
+    "damageInstances": 11601,
+    "badDamageValues": 0,
+    "failures": [],
+    "actionCount": 1800
+  }
+]

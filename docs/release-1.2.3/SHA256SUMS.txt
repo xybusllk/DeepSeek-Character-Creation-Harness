@@ -1,2 +1,2 @@
-e6a7d21444e9812827ad25f1c7776dc5548dd344d95e0be319007ccde87ebae0  DeepSeekCharacterCreationHarness-Release-1.2.3-win-x64.zip
-b8ab378e21e261df79215920a7b5fb318e217003133018bd7040b628485cf412  DeepSeekCharacterCreationHarness-Release-1.2.3-release.apk
+8063335fb79a94841b806973a61a1f8eca12e268b542d824a4a79c761d37dcf8  DeepSeekCharacterCreationHarness-Release-1.2.3-win-x64.zip
+ca3c87494ca1ca99e5cd090e2bb12dde2faf0781edd9aa52d2e2269dd4a0aca7  DeepSeekCharacterCreationHarness-Release-1.2.3-release.apk

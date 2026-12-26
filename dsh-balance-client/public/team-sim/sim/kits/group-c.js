@@ -1686,6 +1686,12 @@
         if (!f) return;
         if (ev.target && ev.target.side === 'enemy') {
           ensureFieldEnemies(battle, me);
+          // 1.2.3 回能削弱（E6 5 靶多段 → 领域每实例 +10 能 会 0AV 无限终结技）：
+          // 同一行动（一次技能释放）内，领域「西风尽头的花香」回能最多结算 1 次。
+          if (!me.__kit) me.__kit = {};
+          var fieldAct = battle._currentAction;
+          if (fieldAct && me.__kit.fieldEnergyAct === fieldAct) return;
+          if (fieldAct) me.__kit.fieldEnergyAct = fieldAct;
           battle.gainEnergy(me, 10, { reason: '西风尽头的花香' });
         }
       });

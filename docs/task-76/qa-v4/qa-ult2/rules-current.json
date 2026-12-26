@@ -1,0 +1,263 @@
+{
+  "sameRoundRefill": {
+    "startEnergy": 130,
+    "firstUltOk": true,
+    "energyAfterFirst": 38.04,
+    "roundAfterFirst": 1,
+    "avAfterFirst": 71.0227,
+    "ultPlayableBeforeRefill": false,
+    "ultPlayableAfterRefill": true,
+    "energyAtRefill": 130,
+    "secondUltOk": true,
+    "secondUltReason": null,
+    "roundAfterSecond": 1,
+    "sameNaturalRound": true,
+    "ultRecords": 2,
+    "actionTriggers": [
+      "ultimate:insert:ult=true",
+      "enhancedUltimate:secondUlt:ult=true",
+      "bloom:secondUlt-bloom:ult=false",
+      "bloom:extraTurn:ult=false"
+    ],
+    "ended": false
+  },
+  "multiTargetBurst": {
+    "ok": true,
+    "er": 1.802,
+    "targetCount": 3,
+    "marksConsumed": [
+      0,
+      0,
+      0
+    ],
+    "burstDamageCount": 3,
+    "burstTargets": [
+      "dummy-1",
+      "dummy-2",
+      "dummy-3"
+    ],
+    "burstMultipliers": [
+      2.2,
+      2.2,
+      2.2
+    ],
+    "burstValues": [
+      1466.32,
+      1466.32,
+      1466.32
+    ],
+    "burstEnergyEvents": 1,
+    "burstEnergyUnitIds": [
+      "char-hoshimi-aino"
+    ],
+    "burstEnergyDeltas": [
+      27.03
+    ],
+    "expected15xER": 27.03,
+    "oneGrant": true,
+    "deltaEq15xER": true,
+    "allEnergyEvents": [
+      {
+        "round": 1,
+        "unitId": "char-hoshimi-aino",
+        "delta": 36.04,
+        "reason": "skill",
+        "before": 0,
+        "after": 36.04
+      },
+      {
+        "round": 1,
+        "unitId": "char-hoshimi-aino",
+        "delta": 27.03,
+        "reason": "starlight-burst",
+        "before": 36.04,
+        "after": 63.07
+      }
+    ],
+    "energyBefore": 0,
+    "energyAfter": 63.07,
+    "energyMatchesEvents": true,
+    "actionTriggers": [
+      "basic:turn"
+    ]
+  },
+  "crossActorPerRound": {
+    "initialActor": "char-hoshimi-aino",
+    "initialRound": 1,
+    "erA": 1.802,
+    "erX": 1.2,
+    "ainoFirstBasicOk": true,
+    "roundAfterAino": 1,
+    "awaitingAfterAino": "char-qianyu-xingyao",
+    "ainoAfterFirstBurst": 63.07,
+    "xyBasicOk": true,
+    "roundAfterXY": 2,
+    "awaitingAfterXY": "char-hoshimi-aino",
+    "ainoAfterXYBurst": 63.07,
+    "ainoChangedByXYBurst": false,
+    "round2": 2,
+    "awaitingRound2": "char-hoshimi-aino",
+    "ainoRound2BasicOk": true,
+    "burstEnergyEvents": [
+      {
+        "round": 1,
+        "unitId": "char-hoshimi-aino",
+        "delta": 27.03,
+        "reason": "starlight-burst",
+        "before": 36.04,
+        "after": 63.07
+      },
+      {
+        "round": 1,
+        "unitId": "char-qianyu-xingyao",
+        "delta": 18,
+        "reason": "starlight-burst",
+        "before": 12,
+        "after": 30
+      },
+      {
+        "round": 2,
+        "unitId": "char-hoshimi-aino",
+        "delta": 27.03,
+        "reason": "starlight-burst",
+        "before": 99.11,
+        "after": 126.14
+      }
+    ],
+    "xyBurstGrantDelta": [
+      18
+    ],
+    "ainoBurstGrantsByRound": [
+      {
+        "round": 1,
+        "delta": 27.03
+      },
+      {
+        "round": 2,
+        "delta": 27.03
+      }
+    ],
+    "sameRoundDoubleGrantToAino": 1,
+    "resetInRound2": true
+  },
+  "normalGains": {
+    "er": 1.802,
+    "basicOk": true,
+    "energy0": 0,
+    "energyAfterBasic": 36.04,
+    "basicDelta": 36.04,
+    "expectedBasic20xER": 36.04,
+    "awaitingAfterBasic": "char-hoshimi-aino",
+    "roundAfterBasic": 2,
+    "resonanceOk": true,
+    "energyAfterResonance": 90.1,
+    "resonanceDelta": 54.06,
+    "expectedResonance30xER": 54.06,
+    "energyEvents": [
+      {
+        "round": 1,
+        "unitId": "char-hoshimi-aino",
+        "delta": 36.04,
+        "reason": "skill",
+        "before": 0,
+        "after": 36.04
+      },
+      {
+        "round": 2,
+        "unitId": "char-hoshimi-aino",
+        "delta": 54.06,
+        "reason": "skill",
+        "before": 36.04,
+        "after": 90.1
+      }
+    ]
+  },
+  "extraTurnAndBurst": {
+    "ultOk": true,
+    "fieldOn": true,
+    "energyAfterUlt": 38.04,
+    "roundAfterUlt": 1,
+    "avAfterUlt": 71.0227,
+    "basicOk": true,
+    "actionTriggers": [
+      "char-hoshimi-aino:basic:turn:ult=false",
+      "char-hoshimi-aino:basic:extraTurn:ult=false"
+    ],
+    "extraTurnReplayCount": 1,
+    "extraTurnSkills": [
+      "basic"
+    ],
+    "burstDamageCount": 2,
+    "burstTargets": [
+      "dummy-1",
+      "dummy-2"
+    ],
+    "burstMultipliers": [
+      2.2,
+      2.2
+    ],
+    "burstEnergyEvents": [
+      {
+        "round": 1,
+        "unitId": "char-hoshimi-aino",
+        "delta": 28.53,
+        "reason": "starlight-burst",
+        "before": 76.08,
+        "after": 104.61
+      }
+    ],
+    "expected15xER": 27.03,
+    "skillEnergyEvents": [
+      {
+        "round": 1,
+        "unitId": "char-hoshimi-aino",
+        "delta": 38.04,
+        "reason": "skill",
+        "before": 38.04,
+        "after": 76.08
+      },
+      {
+        "round": 1,
+        "unitId": "char-hoshimi-aino",
+        "delta": 25.39,
+        "reason": "skill",
+        "before": 104.61,
+        "after": 130
+      }
+    ],
+    "energyBefore": 38.04,
+    "energyAfter": 130,
+    "roundAfterBasic": 2,
+    "avAfterBasic": 142.0455,
+    "ended": false
+  },
+  "veraCombo": {
+    "initialRound": 2,
+    "initialAv": 100,
+    "ultOk": true,
+    "roundAfterUlt": 2,
+    "avAfterUlt": 100,
+    "energyAfterUlt": 0,
+    "gunslingerOn": true,
+    "refillTo100": true,
+    "enhancedPlayableAfterRefill1": true,
+    "enhancedUlt1Ok": true,
+    "roundAfterEnhanced1": 2,
+    "avAfterEnhanced1": 100,
+    "energyAfterEnhanced1": 62.5,
+    "hpAfterEnhanced1": 12724,
+    "enhancedPlayableAfterRefill2": true,
+    "enhancedUlt2Ok": true,
+    "enhancedUlt2Reason": null,
+    "roundAfterEnhanced2": 2,
+    "energyAfterEnhanced2": 87.5,
+    "sameNaturalRoundAll": true,
+    "ultRecords": [
+      "ultimate:insert:true",
+      "enhancedResonance:insert:true",
+      "enhancedResonance:insert:true"
+    ],
+    "ultRecordCount": 3,
+    "ended": false
+  }
+}

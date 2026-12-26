@@ -19,7 +19,7 @@ await import(url('adapter.js'));
 const A = globalThis.DCCHSimAdapter;
 const E0 = { eidolon: 0, weaponTier: 1, skillLevels: { basic: 10, resonance: 10, ultimate: 10 }, gear: 'default' };
 const E6 = { eidolon: 6, weaponTier: 5, skillLevels: 'max', gear: 'default' };
-const STAR = 'char-xingyao-star-oath', XY = 'char-qianyu-xingyao', JX = 'char-qianyu-jingxing', AINO = 'char-hoshimi-aino';
+const STAR = 'char-xingyao-star-oath', XY = 'char-qianyu-xingyao', JX = 'char-qianyu-jingxing', AINO = 'char-hoshimi-aino', DARK = 'char-xingyao-darknight';
 const TEAM4 = [STAR, XY, JX, AINO];
 
 // 贪心：有可放终结技就插队；否则当前 awaiting 放一个可用非终结技。不设任何次数上限。
@@ -144,4 +144,32 @@ test('1.2.3 · 星光迸发回能规则：同人只 +15 一次、每角色每自
   assert.ok(evs[0].delta >= 15 && evs[0].delta <= 15 * 2.0 + 1e-6, 'one burst grant of raw 15 × energyRegen (≤2.0)');
   const sumDelta = allEvs.reduce((s, e) => s + e.delta, 0);
   assert.ok(Math.abs((u.energy.current - before) - sumDelta) < 1e-6, 'energy delta = basic + one burst (no extra grants)');
+});
+
+test('1.2.3 · E6+5 至暗长夜 4 人 5 靶：领域回能每行动 1 次 → 不再 0AV 无限', () => {
+  // 1.2.2 硬顶撤掉后，至暗 E6 的「领域内敌方受伤 → 每伤害实例 +10 能」在多段 AOE 下会 0AV 无限大；
+  // 1.2.3 一并削为「同一行动最多结算 1 次领域回能」。
+  const b = make([AINO, DARK, XY, JX], E6);
+  const { casts } = greedy(b, 300);
+  assert.ok(casts.length < 65, `Darknight E6 loop should be gone; got ${casts.length} casts`);
+  assert.ok(casts.length >= 20);
+  assert.ok(Number.isFinite(b.damageLedger.summary().total));
+});
+
+test('1.2.3 · 至暗领域回能每行动最多 1 次（星遥 5 靶 AOE 只回一次，不再每实例回能）', () => {
+  const b = make([DARK, XY], E0, 5, 4);
+  const dark = b.getUnit(DARK), xy = b.getUnit(XY);
+  const r1 = b.performPlayerAction({ actor: DARK, skillKey: 'ultimate', target: 'dummy-1', insert: true });
+  assert.equal(r1.ok, true, 'dark ult opens field');
+  assert.ok(b.fields.some((f) => f.id === 'field-westwind'), 'field active');
+  dark.energy.current = 0;
+  const evs = [];
+  b.on('energyChange', (ev) => { if (ev.unit.id === DARK && ev.reason === '西风尽头的花香') evs.push(ev.delta); });
+  xy.energy.current = xy.energy.max;
+  const r2 = b.performPlayerAction({ actor: XY, skillKey: 'ultimate', target: 'dummy-1', insert: true });
+  assert.equal(r2.ok, true, 'XY aoe ult hits 5 targets');
+  // 星遥 AOE 终极技（1 个行动）+ 其天赋追击（另 1 个行动）→ 最多 2 次领域回能；
+  // 旧「每伤害实例」在 5 靶 + 追击下会是 5+ 次（E6 更多）。
+  assert.ok(evs.length >= 1 && evs.length <= 2, `field energy ≤1 per action (got ${evs.length} events for 2 actions)`);
+  assert.ok(evs.every((d) => d > 0 && d <= 15), 'one field grant per action only');
 });
