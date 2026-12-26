@@ -1,0 +1,40 @@
+DCCH Release 1.2.0 — build & runtime evidence
+Date: 2026-12-26  (Asia/Hong_Kong)
+
+== Artifacts (lead build) ==
+Desktop dir : release/DeepSeekCharacterCreationHarness-Release-1.2.0-win32-x64/  (281 files, 381,291,865 bytes)
+Desktop zip : release/DeepSeekCharacterCreationHarness-Release-1.2.0-win-x64.zip  (152,896,979 bytes)
+SHA256(zip) : c30c9295d1e6aabbbc03e958e227e7d3442cec20285678c6edf39fac04589666
+APK         : release/DeepSeekCharacterCreationHarness-Release-1.2.0-release.apk  (4,074,079 bytes)
+SHA256(apk) : 7fe203d1dcb2a2137d50bd79a4f6ceeb73e686e19c12b2bc2168e87e47e2bdc4
+latest      : release/latest junction -> Release-1.2.0-win32-x64
+Old kept    : Release 1.0.0, Release 1.1.0 (dirs/zips/APKs)
+
+== Desktop exe ==
+ProductVersion=1.2.0 FileVersion=1.2.0  size=234,332,672
+zip entries=303; team-sim entries=52; team-sim sim entries=32 (incl. kits/{group-a,group-b,group-c}.js, data.js, loadout.js, engine.js, adapter.js, workspace.js, loadout-editor.js)
+runtime/public/team-sim/sim files: adapter.js 8289; data.js 503465; engine.js 218756; loadout.js 55322; loadout-editor.js 23989; workspace.js 111759; kits/group-a.js 69726; group-b.js 61914; group-c.js 97785
+
+== Android APK ==
+package=com.waningoath.balance  versionCode=67  versionName=1.2.0  minSdk=24  targetSdk=34  compileSdk=34
+apksigner: v2=true v3=true; Signer #1 CN=MD Viewer, O=DSH, C=CN; cert SHA-256=ba7ce62bee8af44b52be08f53ceb42fc73fbd470331535e99cbd340e5988f1aa (same chain as 1.0.0/1.1.0)
+Build log: built via build-apk.ps1 (aapt2/javac/d8/zipalign/apksigner), exit 0; assets/team-sim/sim/** included (32 files)
+
+== Packaged runtime smoke (exe) ==
+GET http://127.0.0.1:18788/api/health -> 200; GET / -> 200
+home fallback: 1.2.0 / Release 1.2.0; window.__DCCH_TEAM_BRIDGE__ = function
+team tab -> iframe team-sim/index.html?embedded=1; iframe runDemoResult() -> resultModal visible; DPR=1,473,940; total=13,265,459; source rows incl. 强化元素共鸣 / 风蚀 / 元素共鸣 / 终结技 / 强化终结技 / 破冰 / 普攻 / 天赋 / 战斗固有 / 复伤; exceptions=0
+
+== Tests on frozen snapshot ==
+node --test DCCH/dsh-balance-client/public/team-sim/sim/tests/*.test.mjs -> 177 pass / 0 fail
+engine 64 (incl. regress 3), kits-a 25, kits-b 75, kits-c 58, adapter 9, loadout 35, loadout.gen 8, workspace 44
+audit: 94/94 combat slots; 78 eidolons / 13 weapons / 13 sets / 13 tags; independent spot 15/15; audit runner 234/234
+npm test: pre-existing red (rework data vs old assertions), not introduced by 1.2.0 — see release README §2.3
+
+== Git ==
+commit/tag: see GitHub release v1.2.0 (tag on main)
+
+== SHA256SUMS ==
+c30c9295d1e6aabbbc03e958e227e7d3442cec20285678c6edf39fac04589666  DeepSeekCharacterCreationHarness-Release-1.2.0-win-x64.zip
+7fe203d1dcb2a2137d50bd79a4f6ceeb73e686e19c12b2bc2168e87e47e2bdc4  DeepSeekCharacterCreationHarness-Release-1.2.0-release.apk
+

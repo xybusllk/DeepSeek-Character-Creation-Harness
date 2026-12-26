@@ -1,0 +1,136 @@
+{
+  "at": "2026-12-26T00:43:19.596Z",
+  "files": {
+    "adapter.test.mjs": {
+      "pass": 9,
+      "fail": 0,
+      "tests": 9,
+      "exit": 0,
+      "failing": []
+    },
+    "engine-anomaly.test.mjs": {
+      "pass": 9,
+      "fail": 0,
+      "tests": 9,
+      "exit": 0,
+      "failing": []
+    },
+    "engine-av.test.mjs": {
+      "pass": 11,
+      "fail": 0,
+      "tests": 11,
+      "exit": 0,
+      "failing": []
+    },
+    "engine-damage.test.mjs": {
+      "pass": 12,
+      "fail": 0,
+      "tests": 12,
+      "exit": 0,
+      "failing": []
+    },
+    "engine-dummy.test.mjs": {
+      "pass": 6,
+      "fail": 0,
+      "tests": 6,
+      "exit": 0,
+      "failing": []
+    },
+    "engine-ledger.test.mjs": {
+      "pass": 6,
+      "fail": 0,
+      "tests": 6,
+      "exit": 0,
+      "failing": []
+    },
+    "engine-regress.test.mjs": {
+      "pass": 3,
+      "fail": 0,
+      "tests": 3,
+      "exit": 0,
+      "failing": []
+    },
+    "engine-status.test.mjs": {
+      "pass": 10,
+      "fail": 0,
+      "tests": 10,
+      "exit": 0,
+      "failing": []
+    },
+    "engine-tick.test.mjs": {
+      "pass": 7,
+      "fail": 0,
+      "tests": 7,
+      "exit": 0,
+      "failing": []
+    },
+    "kits-a.test.mjs": {
+      "pass": 25,
+      "fail": 0,
+      "tests": 25,
+      "exit": 0,
+      "failing": []
+    },
+    "kits-b-integration.test.mjs": {
+      "pass": 4,
+      "fail": 0,
+      "tests": 4,
+      "exit": 0,
+      "failing": []
+    },
+    "kits-b-jx.test.mjs": {
+      "pass": 17,
+      "fail": 0,
+      "tests": 17,
+      "exit": 0,
+      "failing": []
+    },
+    "kits-b-lin.test.mjs": {
+      "pass": 24,
+      "fail": 0,
+      "tests": 24,
+      "exit": 0,
+      "failing": []
+    },
+    "kits-b-xy-qx.test.mjs": {
+      "pass": 30,
+      "fail": 0,
+      "tests": 30,
+      "exit": 0,
+      "failing": []
+    },
+    "kits-c.test.mjs": {
+      "pass": 58,
+      "fail": 0,
+      "tests": 58,
+      "exit": 0,
+      "failing": []
+    },
+    "loadout.gen.test.mjs": {
+      "pass": 1,
+      "fail": 0,
+      "tests": 1,
+      "exit": 0,
+      "failing": []
+    },
+    "loadout.test.mjs": {
+      "pass": 1,
+      "fail": 0,
+      "tests": 1,
+      "exit": 0,
+      "failing": []
+    },
+    "workspace.test.mjs": {
+      "pass": 1,
+      "fail": 0,
+      "tests": 1,
+      "exit": 0,
+      "failing": []
+    }
+  },
+  "totals": {
+    "pass": 234,
+    "fail": 0,
+    "tests": 234
+  }
+}

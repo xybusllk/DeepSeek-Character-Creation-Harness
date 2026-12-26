@@ -1,0 +1,165 @@
+[
+  {
+    "team": "char-xingyao-darknight+char-qianyu-xingyao",
+    "cnt": 1,
+    "energy": "full",
+    "hasDisorder": false,
+    "srcs": [
+      "resonance",
+      "ultimate",
+      "anomaly:break",
+      "follow_up"
+    ]
+  },
+  {
+    "team": "char-xingyao-darknight+char-qianyu-xingyao",
+    "cnt": 3,
+    "energy": "full",
+    "hasDisorder": false,
+    "srcs": [
+      "resonance",
+      "ultimate",
+      "anomaly:break",
+      "follow_up"
+    ]
+  },
+  {
+    "team": "char-xingyao-darknight+char-qianyu-xingyao+char-qianyu-jingxing+char-hoshimi-aino",
+    "cnt": 1,
+    "energy": "full",
+    "hasDisorder": false,
+    "srcs": [
+      "ultimate",
+      "resonance",
+      "follow_up",
+      "anomaly:break",
+      "talent",
+      "enhanced_ultimate",
+      "additional",
+      "bloom"
+    ]
+  },
+  {
+    "team": "char-xingyao-darknight+char-qianyu-xingyao+char-qianyu-jingxing+char-hoshimi-aino",
+    "cnt": 3,
+    "energy": "full",
+    "hasDisorder": false,
+    "srcs": [
+      "ultimate",
+      "resonance",
+      "anomaly:break",
+      "enhanced_ultimate",
+      "follow_up",
+      "talent",
+      "additional",
+      "bloom"
+    ]
+  },
+  {
+    "team": "char-xingyao-darknight+char-hoshimi-aino",
+    "cnt": 1,
+    "energy": "full",
+    "hasDisorder": true,
+    "srcs": [
+      "resonance",
+      "ultimate",
+      "enhanced_ultimate",
+      "bloom",
+      "anomaly:replay",
+      "additional",
+      "disorder"
+    ]
+  },
+  {
+    "team": "char-xingyao-darknight+char-hoshimi-aino",
+    "cnt": 3,
+    "energy": "full",
+    "hasDisorder": false,
+    "srcs": [
+      "enhanced_ultimate",
+      "bloom",
+      "resonance",
+      "additional",
+      "ultimate"
+    ]
+  },
+  {
+    "team": "char-xingyao-darknight+char-qianyu-jingxing",
+    "cnt": 1,
+    "energy": "full",
+    "hasDisorder": false,
+    "srcs": [
+      "resonance",
+      "ultimate",
+      "anomaly:replay",
+      "talent"
+    ]
+  },
+  {
+    "team": "char-xingyao-darknight+char-qianyu-jingxing",
+    "cnt": 3,
+    "energy": "full",
+    "hasDisorder": false,
+    "srcs": [
+      "resonance",
+      "ultimate",
+      "talent",
+      "anomaly:replay"
+    ]
+  },
+  {
+    "team": "char-alice+char-belrand",
+    "cnt": 1,
+    "energy": "full",
+    "hasDisorder": false,
+    "srcs": [
+      "anomaly:wind",
+      "resonance",
+      "enhanced_resonance",
+      "enhanced_ultimate",
+      "ultimate",
+      "inherent",
+      "basic"
+    ]
+  },
+  {
+    "team": "char-alice+char-belrand",
+    "cnt": 3,
+    "energy": "full",
+    "hasDisorder": false,
+    "srcs": [
+      "anomaly:wind",
+      "resonance",
+      "enhanced_ultimate",
+      "enhanced_resonance",
+      "ultimate",
+      "inherent",
+      "additional",
+      "basic"
+    ]
+  },
+  {
+    "team": "char-hoshimi-aino+char-qianyu-jingxing",
+    "cnt": 1,
+    "energy": "full",
+    "hasDisorder": false,
+    "srcs": [
+      "enhanced_ultimate",
+      "bloom",
+      "additional",
+      "ultimate"
+    ]
+  },
+  {
+    "team": "char-hoshimi-aino+char-qianyu-jingxing",
+    "cnt": 3,
+    "energy": "full",
+    "hasDisorder": false,
+    "srcs": [
+      "enhanced_ultimate",
+      "bloom",
+      "additional",
+      "ultimate"
+    ]
+  }
+]

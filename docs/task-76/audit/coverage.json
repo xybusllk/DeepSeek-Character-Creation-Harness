@@ -1,0 +1,1591 @@
+{
+  "alice.basic": {
+    "state": "kit 已接",
+    "spec": "specs/A-爱丽丝-贝尔兰德-爱乃-卡尔.md §3.1（爱丽丝）",
+    "kit": "kits/group-a.js ALICE.skills.basic",
+    "test": "tests/kits-a.test.mjs",
+    "note": "独立核对：key/技能名与 dossier 一致；见 kits 实现与 tests。"
+  },
+  "alice.resonance": {
+    "state": "kit 已接",
+    "spec": "specs/A-爱丽丝-贝尔兰德-爱乃-卡尔.md §3.1（爱丽丝）",
+    "kit": "kits/group-a.js ALICE.skills.resonance",
+    "test": "tests/kits-a.test.mjs",
+    "note": "独立核对：key/技能名与 dossier 一致；见 kits 实现与 tests。"
+  },
+  "alice.enhancedResonance": {
+    "state": "kit 已接",
+    "spec": "specs/A-爱丽丝-贝尔兰德-爱乃-卡尔.md §3.1（爱丽丝）",
+    "kit": "kits/group-a.js ALICE.skills.enhancedResonance",
+    "test": "tests/kits-a.test.mjs",
+    "note": "独立核对：key/技能名与 dossier 一致；见 kits 实现与 tests。"
+  },
+  "alice.talent": {
+    "state": "kit 已接",
+    "spec": "specs/A-爱丽丝-贝尔兰德-爱乃-卡尔.md §3.1（爱丽丝）",
+    "kit": "kits/group-a.js ALICE.setup/aliceExpectation+aliceOath + ultimate.execute(期望→誓言) + enhancedUltimate.execute(oathAmp)",
+    "test": "tests/kits-a.test.mjs",
+    "note": "独立核对：key/技能名与 dossier 一致；见 kits 实现与 tests。"
+  },
+  "alice.ultimate": {
+    "state": "kit 已接",
+    "spec": "specs/A-爱丽丝-贝尔兰德-爱乃-卡尔.md §3.1（爱丽丝）",
+    "kit": "kits/group-a.js ALICE.skills.ultimate",
+    "test": "tests/kits-a.test.mjs",
+    "note": "独立核对：key/技能名与 dossier 一致；见 kits 实现与 tests。"
+  },
+  "alice.enhancedUltimate": {
+    "state": "kit 已接",
+    "spec": "specs/A-爱丽丝-贝尔兰德-爱乃-卡尔.md §3.1（爱丽丝）",
+    "kit": "kits/group-a.js ALICE.skills.enhancedUltimate",
+    "test": "tests/kits-a.test.mjs",
+    "note": "独立核对：key/技能名与 dossier 一致；见 kits 实现与 tests。"
+  },
+  "alice.inherent": {
+    "state": "kit 已接",
+    "spec": "specs/A-爱丽丝-贝尔兰德-爱乃-卡尔.md §3.1（爱丽丝）",
+    "kit": "kits/group-a.js ALICE.setup → aliceFoxSkill()（九尾狐 symbiontSkill）",
+    "test": "tests/kits-a.test.mjs",
+    "note": "独立核对：key/技能名与 dossier 一致；见 kits 实现与 tests。"
+  },
+  "alice.inherent2": {
+    "state": "kit 已接",
+    "spec": "specs/A-爱丽丝-贝尔兰德-爱乃-卡尔.md §3.1（爱丽丝）",
+    "kit": "kits/group-a.js ALICE.setup → aliceFoxSkill() → coop-blessing",
+    "test": "tests/kits-a.test.mjs",
+    "note": "独立核对：key/技能名与 dossier 一致；见 kits 实现与 tests。"
+  },
+  "alice.inherent3": {
+    "state": "kit 已接",
+    "spec": "specs/A-爱丽丝-贝尔兰德-爱乃-卡尔.md §3.1（爱丽丝）",
+    "kit": "kits/group-a.js ALICE.setup damage hook（L451-458：category=anomaly 直伤→+1 风化 + heal 10%HP）",
+    "test": "tests/kits-a.test.mjs",
+    "note": "独立核对：key/技能名与 dossier 一致；见 kits 实现与 tests。"
+  },
+  "alice.inherent4": {
+    "state": "kit 已接",
+    "spec": "specs/A-爱丽丝-贝尔兰德-爱乃-卡尔.md §3.1/§5.4（爱丽丝）",
+    "kit": "kits/group-a.js ALICE.setup region 开关（plateau-1 → env 2.0；默认关）",
+    "test": "tests/kits-a.test.mjs",
+    "note": "独立核对：key/技能名与 dossier 一致；见 kits 实现与 tests。"
+  },
+  "belrand.basic": {
+    "state": "kit 已接",
+    "spec": "specs/A-爱丽丝-贝尔兰德-爱乃-卡尔.md §3.2（贝尔兰德）",
+    "kit": "kits/group-a.js BELRAND.skills.basic",
+    "test": "tests/kits-a.test.mjs",
+    "note": "独立核对：key/技能名与 dossier 一致；见 kits 实现与 tests。"
+  },
+  "belrand.resonance": {
+    "state": "kit 已接",
+    "spec": "specs/A-爱丽丝-贝尔兰德-爱乃-卡尔.md §3.2（贝尔兰德）",
+    "kit": "kits/group-a.js BELRAND.skills.resonance",
+    "test": "tests/kits-a.test.mjs",
+    "note": "独立核对：key/技能名与 dossier 一致；见 kits 实现与 tests。"
+  },
+  "belrand.ultimate": {
+    "state": "kit 已接",
+    "spec": "specs/A-爱丽丝-贝尔兰德-爱乃-卡尔.md §3.2（贝尔兰德）",
+    "kit": "kits/group-a.js BELRAND.skills.ultimate",
+    "test": "tests/kits-a.test.mjs",
+    "note": "独立核对：key/技能名与 dossier 一致；见 kits 实现与 tests。"
+  },
+  "belrand.talent": {
+    "state": "kit 已接",
+    "spec": "specs/A-爱丽丝-贝尔兰德-爱乃-卡尔.md §3.2（贝尔兰德）",
+    "kit": "kits/group-a.js BELRAND.skills.talent",
+    "test": "tests/kits-a.test.mjs",
+    "note": "独立核对：key/技能名与 dossier 一致；见 kits 实现与 tests。"
+  },
+  "belrand.inherent": {
+    "state": "kit 已接",
+    "spec": "specs/A-爱丽丝-贝尔兰德-爱乃-卡尔.md §3.2（贝尔兰德）",
+    "kit": "kits/group-a.js BELRAND.skills.inherent",
+    "test": "tests/kits-a.test.mjs",
+    "note": "独立核对：key/技能名与 dossier 一致；见 kits 实现与 tests。"
+  },
+  "aino.basic": {
+    "state": "kit 已接",
+    "spec": "specs/A-爱丽丝-贝尔兰德-爱乃-卡尔.md §3.3（星见爱乃）",
+    "kit": "kits/group-a.js AINO.skills.basic",
+    "test": "tests/kits-a.test.mjs",
+    "note": "独立核对：key/技能名与 dossier 一致；见 kits 实现与 tests。"
+  },
+  "aino.resonance": {
+    "state": "kit 已接",
+    "spec": "specs/A-爱丽丝-贝尔兰德-爱乃-卡尔.md §3.3（星见爱乃）",
+    "kit": "kits/group-a.js AINO.skills.resonance",
+    "test": "tests/kits-a.test.mjs",
+    "note": "独立核对：key/技能名与 dossier 一致；见 kits 实现与 tests。"
+  },
+  "aino.talent": {
+    "state": "kit 已接",
+    "spec": "specs/A-爱丽丝-贝尔兰德-爱乃-卡尔.md §3.3（星见爱乃）",
+    "kit": "kits/group-a.js AINO.skills.talent",
+    "test": "tests/kits-a.test.mjs",
+    "note": "独立核对：key/技能名与 dossier 一致；见 kits 实现与 tests。"
+  },
+  "aino.ultimate": {
+    "state": "kit 已接",
+    "spec": "specs/A-爱丽丝-贝尔兰德-爱乃-卡尔.md §3.3（星见爱乃）",
+    "kit": "kits/group-a.js AINO.skills.ultimate",
+    "test": "tests/kits-a.test.mjs",
+    "note": "独立核对：key/技能名与 dossier 一致；见 kits 实现与 tests。"
+  },
+  "aino.enhancedUltimate": {
+    "state": "kit 已接",
+    "spec": "specs/A-爱丽丝-贝尔兰德-爱乃-卡尔.md §3.3（星见爱乃）",
+    "kit": "kits/group-a.js AINO.skills.enhancedUltimate",
+    "test": "tests/kits-a.test.mjs",
+    "note": "独立核对：key/技能名与 dossier 一致；见 kits 实现与 tests。"
+  },
+  "aino.bloom": {
+    "state": "kit 已接",
+    "spec": "specs/A-爱丽丝-贝尔兰德-爱乃-卡尔.md §3.3（星见爱乃）",
+    "kit": "kits/group-a.js AINO.skills.bloom",
+    "test": "tests/kits-a.test.mjs",
+    "note": "独立核对：key/技能名与 dossier 一致；见 kits 实现与 tests。"
+  },
+  "aino.inherent": {
+    "state": "kit 已接",
+    "spec": "specs/A-爱丽丝-贝尔兰德-爱乃-卡尔.md §3.3（星见爱乃）",
+    "kit": "kits/group-a.js AINO.skills.inherent",
+    "test": "tests/kits-a.test.mjs",
+    "note": "独立核对：key/技能名与 dossier 一致；见 kits 实现与 tests。"
+  },
+  "aino.inherent2": {
+    "state": "kit 已接",
+    "spec": "specs/A-爱丽丝-贝尔兰德-爱乃-卡尔.md §3.3（星见爱乃）",
+    "kit": "kits/group-a.js AINO.skills.inherent2",
+    "test": "tests/kits-a.test.mjs",
+    "note": "独立核对：key/技能名与 dossier 一致；见 kits 实现与 tests。"
+  },
+  "karni.basic": {
+    "state": "kit 已接",
+    "spec": "specs/A-爱丽丝-贝尔兰德-爱乃-卡尔.md §3.4（卡尔尼菲琪亚）",
+    "kit": "kits/group-a.js KARNI.skills.basic",
+    "test": "tests/kits-a.test.mjs",
+    "note": "独立核对：key/技能名与 dossier 一致；见 kits 实现与 tests。"
+  },
+  "karni.resonance": {
+    "state": "kit 已接",
+    "spec": "specs/A-爱丽丝-贝尔兰德-爱乃-卡尔.md §3.4（卡尔尼菲琪亚）",
+    "kit": "kits/group-a.js KARNI.skills.resonance",
+    "test": "tests/kits-a.test.mjs",
+    "note": "独立核对：key/技能名与 dossier 一致；见 kits 实现与 tests。"
+  },
+  "karni.bloom": {
+    "state": "kit 已接",
+    "spec": "specs/A-爱丽丝-贝尔兰德-爱乃-卡尔.md §3.4（卡尔尼菲琪亚）",
+    "kit": "kits/group-a.js KARNI.skills.bloom",
+    "test": "tests/kits-a.test.mjs",
+    "note": "独立核对：key/技能名与 dossier 一致；见 kits 实现与 tests。"
+  },
+  "karni.ultimate": {
+    "state": "kit 已接",
+    "spec": "specs/A-爱丽丝-贝尔兰德-爱乃-卡尔.md §3.4（卡尔尼菲琪亚）",
+    "kit": "kits/group-a.js KARNI.skills.ultimate",
+    "test": "tests/kits-a.test.mjs",
+    "note": "独立核对：key/技能名与 dossier 一致；见 kits 实现与 tests。"
+  },
+  "karni.talent": {
+    "state": "kit 已接",
+    "spec": "specs/A-爱丽丝-贝尔兰德-爱乃-卡尔.md §3.4（卡尔尼菲琪亚）",
+    "kit": "kits/group-a.js KARNI.skills.talent",
+    "test": "tests/kits-a.test.mjs",
+    "note": "独立核对：key/技能名与 dossier 一致；见 kits 实现与 tests。"
+  },
+  "hid.alice.fox": {
+    "state": "kit 已接",
+    "spec": "specs/A-爱丽丝-贝尔兰德-爱乃-卡尔.md §3.1 + A1（九尾狐生命周期/×2 协同）",
+    "kit": "group-a.js ALICE.setup → aliceFoxSkill()/summon(nine-tailed-fox)/grantExtraTurn/actionEnd",
+    "test": "见对应 kits-*.test.mjs 的 E/领域/协同断言"
+  },
+  "hid.alice.windweather": {
+    "state": "kit 已接",
+    "spec": "specs/A-爱丽丝-贝尔兰德-爱乃-卡尔.md §3.1/§5.2（E6）",
+    "kit": "group-a.js ALICE.setup E6 → setAnomalyCapOverride(wind,30) + hitStack/actionEnd",
+    "test": "见对应 kits-*.test.mjs 的 E/领域/协同断言"
+  },
+  "hid.alice.region": {
+    "state": "kit 已接",
+    "spec": "specs/A-爱丽丝-贝尔兰德-爱乃-卡尔.md §3.1/§5.4（环境开关默认关）",
+    "kit": "group-a.js ALICE.setup → region===\"plateau-1\" env×2（默认关；team-sim 无地区）",
+    "test": "见对应 kits-*.test.mjs 的 E/领域/协同断言"
+  },
+  "hid.belrand.lava": {
+    "state": "kit 已接",
+    "spec": "specs/A-爱丽丝-贝尔兰德-爱乃-卡尔.md §3.2/§5.2",
+    "kit": "group-a.js BELRAND.setup/ultimate → addField lava-terrain + roundStart 驱动",
+    "test": "见对应 kits-*.test.mjs 的 E/领域/协同断言"
+  },
+  "hid.belrand.deflagrate": {
+    "state": "kit 已接",
+    "spec": "specs/A-爱丽丝-贝尔兰德-爱乃-卡尔.md §3.2/§5.2",
+    "kit": "group-a.js BELRAND.skills.resonance.execute → 爆燃判定/附伤",
+    "test": "见对应 kits-*.test.mjs 的 E/领域/协同断言"
+  },
+  "hid.aino.concert": {
+    "state": "kit 已接",
+    "spec": "specs/A-爱丽丝-贝尔兰德-爱乃-卡尔.md §3.3/§5.2",
+    "kit": "group-a.js AINO.setup → 领域/roundStart/actionEnd 治疗/抗性 modifier",
+    "test": "见对应 kits-*.test.mjs 的 E/领域/协同断言"
+  },
+  "hid.aino.mark": {
+    "state": "kit 已接",
+    "spec": "specs/A-爱丽丝-贝尔兰德-爱乃-卡尔.md §3.3/§5.2",
+    "kit": "group-a.js AINO.skills.talent（星光印记/迸发钩子）",
+    "test": "见对应 kits-*.test.mjs 的 E/领域/协同断言"
+  },
+  "hid.aino.shield": {
+    "state": "kit 已接",
+    "spec": "specs/A-爱丽丝-贝尔兰德-爱乃-卡尔.md §3.3/§5.2",
+    "kit": "group-a.js AINO.setup/execute → 星光护盾（one-hit）",
+    "test": "见对应 kits-*.test.mjs 的 E/领域/协同断言"
+  },
+  "hid.aino.fieldsugar": {
+    "state": "不适用",
+    "spec": "specs/A-爱丽丝-贝尔兰德-爱乃-卡尔.md §3.3：新稿已删 → 不进战斗",
+    "note": "新稿无此技能 → 不进战斗（不计漏接）"
+  },
+  "hid.karni.executeline": {
+    "state": "kit 已接",
+    "spec": "specs/A-爱丽丝-贝尔兰德-爱乃-卡尔.md §3.4/§5.2（旧裁定补全 25/35/50%）",
+    "kit": "group-a.js KARNI._threshold / setup（25/35/50）",
+    "test": "见对应 kits-*.test.mjs 的 E/领域/协同断言"
+  },
+  "hid.karni.order": {
+    "state": "kit 已接",
+    "spec": "specs/A-爱丽丝-贝尔兰德-爱乃-卡尔.md §3.4/§5.2（旧裁定补全 10%；E4 15%+10%）",
+    "kit": "group-a.js KARNI.skills.ultimate → buff-order（owner tick）",
+    "test": "见对应 kits-*.test.mjs 的 E/领域/协同断言"
+  },
+  "hid.karni.counter": {
+    "state": "kit 已接",
+    "spec": "specs/A-爱丽丝-贝尔兰德-爱乃-卡尔.md §3.4/§6 R-KA-3（无伤反击 +2 裁决）",
+    "kit": "group-a.js KARNI.setup（E2 onAttacked → +2 裁决）",
+    "test": "见对应 kits-*.test.mjs 的 E/领域/协同断言"
+  },
+  "hid.old.legacy": {
+    "state": "不适用",
+    "spec": "specs/A-爱丽丝-贝尔兰德-爱乃-卡尔.md §1.1 + specs/C-罗兰达-守约人-瓦列里娅-薇拉-至暗.md 读法：旧 effects 不作数值源",
+    "note": "旧 effects 不作数值源；旧技能名/旧值不进 kit"
+  },
+  "rolanda.basic": {
+    "state": "kit 已接",
+    "spec": "specs/C-罗兰达-守约人-瓦列里娅-薇拉-至暗.md §1.3.1/§1.7（罗兰达）",
+    "kit": "kits/group-c.js ROLANDA.skills.basic",
+    "test": "tests/kits-c.test.mjs",
+    "note": "独立核对：key/技能名与 dossier 一致；见 kits 实现与 tests。"
+  },
+  "rolanda.resonance": {
+    "state": "kit 已接",
+    "spec": "specs/C-罗兰达-守约人-瓦列里娅-薇拉-至暗.md §1.3.2/§1.7（罗兰达）",
+    "kit": "kits/group-c.js ROLANDA.skills.resonance",
+    "test": "tests/kits-c.test.mjs",
+    "note": "独立核对：key/技能名与 dossier 一致；见 kits 实现与 tests。"
+  },
+  "rolanda.ultimate": {
+    "state": "kit 已接",
+    "spec": "specs/C-罗兰达-守约人-瓦列里娅-薇拉-至暗.md §1.3.3/§1.7（罗兰达）",
+    "kit": "kits/group-c.js ROLANDA.skills.ultimate",
+    "test": "tests/kits-c.test.mjs",
+    "note": "独立核对：key/技能名与 dossier 一致；见 kits 实现与 tests。"
+  },
+  "rolanda.talent": {
+    "state": "kit 已接",
+    "spec": "specs/C-罗兰达-守约人-瓦列里娅-薇拉-至暗.md §1.3.4/§1.7（罗兰达）",
+    "kit": "kits/group-c.js ROLANDA.setup attack/actionEnd 钩子（反击/转速/装甲）",
+    "test": "tests/kits-c.test.mjs",
+    "note": "独立核对：key/技能名与 dossier 一致；见 kits 实现与 tests。"
+  },
+  "rolanda.inherent": {
+    "state": "kit 已接",
+    "spec": "specs/C-罗兰达-守约人-瓦列里娅-薇拉-至暗.md §1.3.5/§1.7（罗兰达）",
+    "kit": "kits/group-c.js ROLANDA.setup registerLethalGuard(\"rolanda-guard\")",
+    "test": "tests/kits-c.test.mjs",
+    "note": "独立核对：key/技能名与 dossier 一致；见 kits 实现与 tests。"
+  },
+  "shouyueren.windsurge.basic": {
+    "state": "kit 已接",
+    "spec": "specs/C-罗兰达-守约人-瓦列里娅-薇拉-至暗.md §2.3.1/§2.7（风涌）",
+    "kit": "kits/group-c.js SHOUYUE.skills.basic (mode=windsurge)",
+    "test": "tests/kits-c.test.mjs",
+    "note": "独立核对：key/技能名与 dossier 一致；见 kits 实现与 tests。"
+  },
+  "shouyueren.windsurge.resonance": {
+    "state": "kit 已接",
+    "spec": "specs/C-罗兰达-守约人-瓦列里娅-薇拉-至暗.md §2.3.2/§2.7（风涌）",
+    "kit": "kits/group-c.js SHOUYUE.skills.resonance (mode=windsurge)",
+    "test": "tests/kits-c.test.mjs",
+    "note": "独立核对：key/技能名与 dossier 一致；见 kits 实现与 tests。"
+  },
+  "shouyueren.windsurge.talent": {
+    "state": "kit 已接",
+    "spec": "specs/C-罗兰达-守约人-瓦列里娅-薇拉-至暗.md §2.3.3/§2.7（风涌）",
+    "kit": "kits/group-c.js SHOUYUE.skills.talent (mode=windsurge)",
+    "test": "tests/kits-c.test.mjs",
+    "note": "独立核对：key/技能名与 dossier 一致；见 kits 实现与 tests。"
+  },
+  "shouyueren.windsurge.ultimate": {
+    "state": "kit 已接",
+    "spec": "specs/C-罗兰达-守约人-瓦列里娅-薇拉-至暗.md §2.3.4/§2.7（风涌）",
+    "kit": "kits/group-c.js SHOUYUE.skills.ultimate (mode=windsurge)",
+    "test": "tests/kits-c.test.mjs",
+    "note": "独立核对：key/技能名与 dossier 一致；见 kits 实现与 tests。"
+  },
+  "shouyueren.windsurge.enhancedResonance": {
+    "state": "kit 已接",
+    "spec": "specs/C-罗兰达-守约人-瓦列里娅-薇拉-至暗.md §2.3.5/§2.7（风涌）",
+    "kit": "kits/group-c.js SHOUYUE.skills.enhancedResonance (mode=windsurge)",
+    "test": "tests/kits-c.test.mjs",
+    "note": "独立核对：key/技能名与 dossier 一致；见 kits 实现与 tests。"
+  },
+  "shouyueren.winderosion.basic": {
+    "state": "kit 已接",
+    "spec": "specs/C-罗兰达-守约人-瓦列里娅-薇拉-至暗.md §2.4.1/§2.7（风蚀）",
+    "kit": "kits/group-c.js SHOUYUE.skills.basic (mode=winderosion)",
+    "test": "tests/kits-c.test.mjs",
+    "note": "独立核对：key/技能名与 dossier 一致；见 kits 实现与 tests。"
+  },
+  "shouyueren.winderosion.resonance": {
+    "state": "kit 已接",
+    "spec": "specs/C-罗兰达-守约人-瓦列里娅-薇拉-至暗.md §2.4.2/§2.7（风蚀）",
+    "kit": "kits/group-c.js SHOUYUE.skills.resonance (mode=winderosion)",
+    "test": "tests/kits-c.test.mjs",
+    "note": "独立核对：key/技能名与 dossier 一致；见 kits 实现与 tests。"
+  },
+  "shouyueren.winderosion.talent": {
+    "state": "kit 已接",
+    "spec": "specs/C-罗兰达-守约人-瓦列里娅-薇拉-至暗.md §2.4.3/§2.7（风蚀）",
+    "kit": "kits/group-c.js SHOUYUE.skills.talent (mode=winderosion)",
+    "test": "tests/kits-c.test.mjs",
+    "note": "独立核对：key/技能名与 dossier 一致；见 kits 实现与 tests。"
+  },
+  "shouyueren.winderosion.ultimate": {
+    "state": "kit 已接",
+    "spec": "specs/C-罗兰达-守约人-瓦列里娅-薇拉-至暗.md §2.4.4/§2.7（风蚀）",
+    "kit": "kits/group-c.js SHOUYUE.skills.ultimate (mode=winderosion)",
+    "test": "tests/kits-c.test.mjs",
+    "note": "独立核对：key/技能名与 dossier 一致；见 kits 实现与 tests。"
+  },
+  "shouyueren.winderosion.enhancedResonance": {
+    "state": "kit 已接",
+    "spec": "specs/C-罗兰达-守约人-瓦列里娅-薇拉-至暗.md §2.4.5/§2.7（风蚀）",
+    "kit": "kits/group-c.js SHOUYUE.skills.enhancedResonance (mode=winderosion)",
+    "test": "tests/kits-c.test.mjs",
+    "note": "独立核对：key/技能名与 dossier 一致；见 kits 实现与 tests。"
+  },
+  "valeria.basic": {
+    "state": "kit 已接",
+    "spec": "specs/C-罗兰达-守约人-瓦列里娅-薇拉-至暗.md §3.3.1/§3.6（瓦列里娅）",
+    "kit": "kits/group-c.js VALERIA.skills.basic",
+    "test": "tests/kits-c.test.mjs",
+    "note": "独立核对：key/技能名与 dossier 一致；见 kits 实现与 tests。"
+  },
+  "valeria.resonance": {
+    "state": "kit 已接",
+    "spec": "specs/C-罗兰达-守约人-瓦列里娅-薇拉-至暗.md §3.3.2 + §3.3.7A/§3.6（瓦列里娅）",
+    "kit": "kits/group-c.js VALERIA.skills.resonance",
+    "test": "tests/kits-c.test.mjs",
+    "note": "独立核对：key/技能名与 dossier 一致；见 kits 实现与 tests。"
+  },
+  "valeria.ultimate": {
+    "state": "kit 已接",
+    "spec": "specs/C-罗兰达-守约人-瓦列里娅-薇拉-至暗.md §3.3.3/§3.6（瓦列里娅）",
+    "kit": "kits/group-c.js VALERIA.skills.ultimate",
+    "test": "tests/kits-c.test.mjs",
+    "note": "独立核对：key/技能名与 dossier 一致；见 kits 实现与 tests。"
+  },
+  "valeria.enhancedBasic": {
+    "state": "kit 已接",
+    "spec": "specs/C-罗兰达-守约人-瓦列里娅-薇拉-至暗.md §3.3.4/§3.6（瓦列里娅）",
+    "kit": "kits/group-c.js VALERIA.skills.enhancedBasic",
+    "test": "tests/kits-c.test.mjs",
+    "note": "独立核对：key/技能名与 dossier 一致；见 kits 实现与 tests。"
+  },
+  "valeria.enhancedResonance": {
+    "state": "kit 已接",
+    "spec": "specs/C-罗兰达-守约人-瓦列里娅-薇拉-至暗.md §3.3.5/§3.6（瓦列里娅）",
+    "kit": "kits/group-c.js VALERIA.skills.enhancedResonance",
+    "test": "tests/kits-c.test.mjs",
+    "note": "独立核对：key/技能名与 dossier 一致；见 kits 实现与 tests。"
+  },
+  "valeria.talent": {
+    "state": "kit 已接",
+    "spec": "specs/C-罗兰达-守约人-瓦列里娅-薇拉-至暗.md §3.3.6 + §3.3.7/§3.6（瓦列里娅）",
+    "kit": "kits/group-c.js VALERIA.skills.talent",
+    "test": "tests/kits-c.test.mjs",
+    "note": "独立核对：key/技能名与 dossier 一致；见 kits 实现与 tests。"
+  },
+  "valeria.inherent": {
+    "state": "kit 已接",
+    "spec": "specs/C-罗兰达-守约人-瓦列里娅-薇拉-至暗.md §3.3.9/§3.6（瓦列里娅）",
+    "kit": "kits/group-c.js VALERIA.skills.inherent",
+    "test": "tests/kits-c.test.mjs",
+    "note": "独立核对：key/技能名与 dossier 一致；见 kits 实现与 tests。"
+  },
+  "valeria.inherent2": {
+    "state": "kit 已接",
+    "spec": "specs/C-罗兰达-守约人-瓦列里娅-薇拉-至暗.md §3.3.10/§3.6（瓦列里娅）",
+    "kit": "kits/group-c.js VALERIA.skills.inherent2",
+    "test": "tests/kits-c.test.mjs",
+    "note": "独立核对：key/技能名与 dossier 一致；见 kits 实现与 tests。"
+  },
+  "vera.basic": {
+    "state": "kit 已接",
+    "spec": "specs/C-罗兰达-守约人-瓦列里娅-薇拉-至暗.md §4.3.1/§4.6（薇拉）",
+    "kit": "kits/group-c.js VERA.skills.basic",
+    "test": "tests/kits-c.test.mjs",
+    "note": "独立核对：key/技能名与 dossier 一致；见 kits 实现与 tests。"
+  },
+  "vera.resonance": {
+    "state": "kit 已接",
+    "spec": "specs/C-罗兰达-守约人-瓦列里娅-薇拉-至暗.md §4.3.2/§4.6（薇拉）",
+    "kit": "kits/group-c.js VERA.skills.resonance",
+    "test": "tests/kits-c.test.mjs",
+    "note": "独立核对：key/技能名与 dossier 一致；见 kits 实现与 tests。"
+  },
+  "vera.bloom": {
+    "state": "kit 已接",
+    "spec": "specs/C-罗兰达-守约人-瓦列里娅-薇拉-至暗.md §4.3.3/§4.6（薇拉）",
+    "kit": "kits/group-c.js VERA.skills.bloom",
+    "test": "tests/kits-c.test.mjs",
+    "note": "独立核对：key/技能名与 dossier 一致；见 kits 实现与 tests。"
+  },
+  "vera.ultimate": {
+    "state": "kit 已接",
+    "spec": "specs/C-罗兰达-守约人-瓦列里娅-薇拉-至暗.md §4.3.4/§4.6（薇拉）",
+    "kit": "kits/group-c.js VERA.skills.ultimate",
+    "test": "tests/kits-c.test.mjs",
+    "note": "独立核对：key/技能名与 dossier 一致；见 kits 实现与 tests。"
+  },
+  "vera.enhancedBasic": {
+    "state": "kit 已接",
+    "spec": "specs/C-罗兰达-守约人-瓦列里娅-薇拉-至暗.md §4.3.5/§4.6（薇拉）",
+    "kit": "kits/group-c.js VERA.skills.enhancedBasic",
+    "test": "tests/kits-c.test.mjs",
+    "note": "独立核对：key/技能名与 dossier 一致；见 kits 实现与 tests。"
+  },
+  "vera.enhancedResonance": {
+    "state": "kit 已接",
+    "spec": "specs/C-罗兰达-守约人-瓦列里娅-薇拉-至暗.md §4.3.6/§4.6（薇拉）",
+    "kit": "kits/group-c.js VERA.skills.enhancedResonance",
+    "test": "tests/kits-c.test.mjs",
+    "note": "独立核对：key/技能名与 dossier 一致；见 kits 实现与 tests。"
+  },
+  "vera.talent": {
+    "state": "kit 已接",
+    "spec": "specs/C-罗兰达-守约人-瓦列里娅-薇拉-至暗.md §4.3.7/§4.6（薇拉）",
+    "kit": "kits/group-c.js VERA.skills.talent",
+    "test": "tests/kits-c.test.mjs",
+    "note": "独立核对：key/技能名与 dossier 一致；见 kits 实现与 tests。"
+  },
+  "vera.inherent": {
+    "state": "kit 已接",
+    "spec": "specs/C-罗兰达-守约人-瓦列里娅-薇拉-至暗.md §4.3.9/§4.6（薇拉）",
+    "kit": "kits/group-c.js VERA.skills.inherent",
+    "test": "tests/kits-c.test.mjs",
+    "note": "独立核对：key/技能名与 dossier 一致；见 kits 实现与 tests。"
+  },
+  "vera.inherent2": {
+    "state": "kit 已接",
+    "spec": "specs/C-罗兰达-守约人-瓦列里娅-薇拉-至暗.md §4.3.10/§4.6（薇拉）",
+    "kit": "kits/group-c.js VERA.skills.inherent2",
+    "test": "tests/kits-c.test.mjs",
+    "note": "独立核对：key/技能名与 dossier 一致；见 kits 实现与 tests。"
+  },
+  "vera.inherent3": {
+    "state": "kit 已接",
+    "spec": "specs/C-罗兰达-守约人-瓦列里娅-薇拉-至暗.md §4.3.11/§4.6（薇拉）",
+    "kit": "kits/group-c.js VERA.skills.inherent3",
+    "test": "tests/kits-c.test.mjs",
+    "note": "独立核对：key/技能名与 dossier 一致；见 kits 实现与 tests。"
+  },
+  "hid.valeria.drone": {
+    "state": "kit 已接",
+    "spec": "specs/C-罗兰达-守约人-瓦列里娅-薇拉-至暗.md §3.3.6/§3.3.7",
+    "kit": "group-c.js VALERIA._droneAttack/talent",
+    "test": "见对应 kits-*.test.mjs 的 E/领域/协同断言"
+  },
+  "hid.valeria.coop": {
+    "state": "kit 已接",
+    "spec": "specs/C-罗兰达-守约人-瓦列里娅-薇拉-至暗.md §3.3.7A",
+    "kit": "group-c.js VALERIA.setup（onAttack/afterAllyAttack）",
+    "test": "见对应 kits-*.test.mjs 的 E/领域/协同断言"
+  },
+  "hid.valeria.explosive": {
+    "state": "kit 已接",
+    "spec": "specs/C-罗兰达-守约人-瓦列里娅-薇拉-至暗.md §3.3.7B",
+    "kit": "group-c.js VALERIA.setup E2（detonate 钩子）",
+    "test": "见对应 kits-*.test.mjs 的 E/领域/协同断言"
+  },
+  "hid.vera.dragon": {
+    "state": "kit 已接",
+    "spec": "specs/C-罗兰达-守约人-瓦列里娅-薇拉-至暗.md §4.3.2/§4.3.7/§4.3.8",
+    "kit": "group-c.js VERA.setup（summon ember-dragon / 代承 / 鳞隙 / 消失弹射）",
+    "test": "见对应 kits-*.test.mjs 的 E/领域/协同断言"
+  },
+  "hid.vera.wing": {
+    "state": "不适用",
+    "spec": "specs/C-罗兰达-守约人-瓦列里娅-薇拉-至暗.md §4.6/§4.8-6（不生效）",
+    "note": "无战斗内来源 → 速度+5% 不生效（kit 不虚构状态）；按 spec 定稿"
+  },
+  "hid.vera.gunslinger": {
+    "state": "kit 已接",
+    "spec": "specs/C-罗兰达-守约人-瓦列里娅-薇拉-至暗.md §4.3.4/§4.3.8",
+    "kit": "group-c.js VERA.skills.ultimate/setup（火枪手/到期猎印）",
+    "test": "见对应 kits-*.test.mjs 的 E/领域/协同断言"
+  },
+  "lin.physical.basic": {
+    "state": "kit 已接",
+    "spec": "specs/B-林靖远-镜星-星遥-群星.md §1.4.1/§1.8",
+    "kit": "kits/group-b.js linKit.skills.basic (mode=physical)",
+    "test": "tests/kits-b-lin.test.mjs",
+    "note": "独立核对：key/技能名与 dossier 一致；见 kits 实现与 tests。"
+  },
+  "lin.physical.enhancedBasic": {
+    "state": "kit 已接",
+    "spec": "specs/B-林靖远-镜星-星遥-群星.md §1.4.2/§1.8",
+    "kit": "kits/group-b.js linKit.skills.enhancedBasic (mode=physical)",
+    "test": "tests/kits-b-lin.test.mjs",
+    "note": "独立核对：key/技能名与 dossier 一致；见 kits 实现与 tests。"
+  },
+  "lin.physical.resonance": {
+    "state": "kit 已接",
+    "spec": "specs/B-林靖远-镜星-星遥-群星.md §1.4.3/§1.8",
+    "kit": "kits/group-b.js linKit.skills.resonance (mode=physical)",
+    "test": "tests/kits-b-lin.test.mjs",
+    "note": "独立核对：key/技能名与 dossier 一致；见 kits 实现与 tests。"
+  },
+  "lin.physical.talent": {
+    "state": "kit 已接",
+    "spec": "specs/B-林靖远-镜星-星遥-群星.md §1.4.5/§1.8",
+    "kit": "kits/group-b.js linKit.skills.talent (mode=physical)",
+    "test": "tests/kits-b-lin.test.mjs",
+    "note": "独立核对：key/技能名与 dossier 一致；见 kits 实现与 tests。"
+  },
+  "lin.physical.ultimate": {
+    "state": "kit 已接",
+    "spec": "specs/B-林靖远-镜星-星遥-群星.md §1.4.4/§1.8",
+    "kit": "kits/group-b.js linKit.skills.ultimate (mode=physical)",
+    "test": "tests/kits-b-lin.test.mjs",
+    "note": "独立核对：key/技能名与 dossier 一致；见 kits 实现与 tests。"
+  },
+  "lin.physical.inherent": {
+    "state": "kit 已接",
+    "spec": "specs/B-林靖远-镜星-星遥-群星.md §1.4.6/§1.8",
+    "kit": "kits/group-b.js linKit.skills.inherent (mode=physical)",
+    "test": "tests/kits-b-lin.test.mjs",
+    "note": "独立核对：key/技能名与 dossier 一致；见 kits 实现与 tests。"
+  },
+  "lin.lightning.basic": {
+    "state": "kit 已接",
+    "spec": "specs/B-林靖远-镜星-星遥-群星.md §1.4.7/§1.8",
+    "kit": "kits/group-b.js linKit.skills.basic (mode=lightning)",
+    "test": "tests/kits-b-lin.test.mjs",
+    "note": "独立核对：key/技能名与 dossier 一致；见 kits 实现与 tests。"
+  },
+  "lin.lightning.bloom": {
+    "state": "kit 已接",
+    "spec": "specs/B-林靖远-镜星-星遥-群星.md §1.4.8/§1.8",
+    "kit": "kits/group-b.js linKit.skills.bloom (mode=lightning)",
+    "test": "tests/kits-b-lin.test.mjs",
+    "note": "独立核对：key/技能名与 dossier 一致；见 kits 实现与 tests。"
+  },
+  "lin.lightning.resonance": {
+    "state": "kit 已接",
+    "spec": "specs/B-林靖远-镜星-星遥-群星.md §1.4.9/§1.8",
+    "kit": "kits/group-b.js linKit.skills.resonance (mode=lightning)",
+    "test": "tests/kits-b-lin.test.mjs",
+    "note": "独立核对：key/技能名与 dossier 一致；见 kits 实现与 tests。"
+  },
+  "lin.lightning.talent": {
+    "state": "kit 已接",
+    "spec": "specs/B-林靖远-镜星-星遥-群星.md §1.4.10/§1.8",
+    "kit": "kits/group-b.js linKit.skills.talent (mode=lightning)",
+    "test": "tests/kits-b-lin.test.mjs",
+    "note": "独立核对：key/技能名与 dossier 一致；见 kits 实现与 tests。"
+  },
+  "lin.lightning.ultimate": {
+    "state": "kit 已接",
+    "spec": "specs/B-林靖远-镜星-星遥-群星.md §1.4.11/§1.8",
+    "kit": "kits/group-b.js linKit.skills.ultimate (mode=lightning)",
+    "test": "tests/kits-b-lin.test.mjs",
+    "note": "独立核对：key/技能名与 dossier 一致；见 kits 实现与 tests。"
+  },
+  "jingxing.basic": {
+    "state": "kit 已接",
+    "spec": "specs/B-林靖远-镜星-星遥-群星.md §2.4.1/§2.8",
+    "kit": "kits/group-b.js jxKit.skills.basic",
+    "test": "tests/kits-b-jx.test.mjs",
+    "note": "独立核对：key/技能名与 dossier 一致；见 kits 实现与 tests。"
+  },
+  "jingxing.resonance": {
+    "state": "kit 已接",
+    "spec": "specs/B-林靖远-镜星-星遥-群星.md §2.4.2/§2.8",
+    "kit": "kits/group-b.js jxKit.skills.resonance",
+    "test": "tests/kits-b-jx.test.mjs",
+    "note": "独立核对：key/技能名与 dossier 一致；见 kits 实现与 tests。"
+  },
+  "jingxing.talent": {
+    "state": "kit 已接",
+    "spec": "specs/B-林靖远-镜星-星遥-群星.md §2.4.3/§2.8",
+    "kit": "kits/group-b.js jxKit.skills.talent",
+    "test": "tests/kits-b-jx.test.mjs",
+    "note": "独立核对：key/技能名与 dossier 一致；见 kits 实现与 tests。"
+  },
+  "jingxing.ultimate": {
+    "state": "kit 已接",
+    "spec": "specs/B-林靖远-镜星-星遥-群星.md §2.4.4/§2.8",
+    "kit": "kits/group-b.js jxKit.skills.ultimate",
+    "test": "tests/kits-b-jx.test.mjs",
+    "note": "独立核对：key/技能名与 dossier 一致；见 kits 实现与 tests。"
+  },
+  "xingyao.basic": {
+    "state": "kit 已接",
+    "spec": "specs/B-林靖远-镜星-星遥-群星.md §3.4.1/§3.8",
+    "kit": "kits/group-b.js xyKit.skills.basic",
+    "test": "tests/kits-b-xy-qx.test.mjs",
+    "note": "独立核对：key/技能名与 dossier 一致；见 kits 实现与 tests。"
+  },
+  "xingyao.resonance": {
+    "state": "kit 已接",
+    "spec": "specs/B-林靖远-镜星-星遥-群星.md §3.4.2/§3.8",
+    "kit": "kits/group-b.js xyKit.skills.resonance",
+    "test": "tests/kits-b-xy-qx.test.mjs",
+    "note": "独立核对：key/技能名与 dossier 一致；见 kits 实现与 tests。"
+  },
+  "xingyao.talent": {
+    "state": "kit 已接",
+    "spec": "specs/B-林靖远-镜星-星遥-群星.md §3.4.3/§3.8",
+    "kit": "kits/group-b.js xyKit.skills.talent",
+    "test": "tests/kits-b-xy-qx.test.mjs",
+    "note": "独立核对：key/技能名与 dossier 一致；见 kits 实现与 tests。"
+  },
+  "xingyao.ultimate": {
+    "state": "kit 已接",
+    "spec": "specs/B-林靖远-镜星-星遥-群星.md §3.4.4/§3.8",
+    "kit": "kits/group-b.js xyKit.skills.ultimate",
+    "test": "tests/kits-b-xy-qx.test.mjs",
+    "note": "独立核对：key/技能名与 dossier 一致；见 kits 实现与 tests。"
+  },
+  "staroath.basic": {
+    "state": "kit 已接",
+    "spec": "specs/B-林靖远-镜星-星遥-群星.md §4.4.1/§4.8",
+    "kit": "kits/group-b.js qxKit.skills.basic",
+    "test": "tests/kits-b-xy-qx.test.mjs",
+    "note": "独立核对：key/技能名与 dossier 一致；见 kits 实现与 tests。"
+  },
+  "staroath.resonance": {
+    "state": "kit 已接",
+    "spec": "specs/B-林靖远-镜星-星遥-群星.md §4.4.2/§4.8",
+    "kit": "kits/group-b.js qxKit.skills.resonance",
+    "test": "tests/kits-b-xy-qx.test.mjs",
+    "note": "独立核对：key/技能名与 dossier 一致；见 kits 实现与 tests。"
+  },
+  "staroath.talent": {
+    "state": "kit 已接",
+    "spec": "specs/B-林靖远-镜星-星遥-群星.md §4.4.3/§4.8",
+    "kit": "kits/group-b.js qxKit.skills.talent",
+    "test": "tests/kits-b-xy-qx.test.mjs",
+    "note": "独立核对：key/技能名与 dossier 一致；见 kits 实现与 tests。"
+  },
+  "staroath.ultimate": {
+    "state": "kit 已接",
+    "spec": "specs/B-林靖远-镜星-星遥-群星.md §4.4.4/§4.8",
+    "kit": "kits/group-b.js qxKit.skills.ultimate",
+    "test": "tests/kits-b-xy-qx.test.mjs",
+    "note": "独立核对：key/技能名与 dossier 一致；见 kits 实现与 tests。"
+  },
+  "staroath.enhancedBasic": {
+    "state": "kit 已接",
+    "spec": "specs/B-林靖远-镜星-星遥-群星.md §4.4.5/§4.8",
+    "kit": "kits/group-b.js qxKit.skills.enhancedBasic",
+    "test": "tests/kits-b-xy-qx.test.mjs",
+    "note": "独立核对：key/技能名与 dossier 一致；见 kits 实现与 tests。"
+  },
+  "staroath.enhancedResonance": {
+    "state": "kit 已接",
+    "spec": "specs/B-林靖远-镜星-星遥-群星.md §4.4.6/§4.8",
+    "kit": "kits/group-b.js qxKit.skills.enhancedResonance",
+    "test": "tests/kits-b-xy-qx.test.mjs",
+    "note": "独立核对：key/技能名与 dossier 一致；见 kits 实现与 tests。"
+  },
+  "hid.jingxing.mirror": {
+    "state": "kit 已接",
+    "spec": "specs/B-林靖远-镜星-星遥-群星.md §2.4.2/§2.8（静止镜像，两退场分支）",
+    "kit": "group-b.js jxKit.setup（静止镜像 / summonEnd 分支）",
+    "test": "见对应 kits-*.test.mjs 的 E/领域/协同断言"
+  },
+  "hid.jingxing.blades": {
+    "state": "kit 已接",
+    "spec": "specs/B-林靖远-镜星-星遥-群星.md §2.4.4/§2.8（镜面之刃）",
+    "kit": "group-b.js jxKit.setup（镜面之刃 4 类触发）",
+    "test": "见对应 kits-*.test.mjs 的 E/领域/协同断言"
+  },
+  "hid.jingxing.markshare": {
+    "state": "kit 已接",
+    "spec": "specs/B-林靖远-镜星-星遥-群星.md §2.4.3/§2.8（镜印共享）",
+    "kit": "group-b.js jxKit.talent/setup（镜印共享副本）",
+    "test": "见对应 kits-*.test.mjs 的 E/领域/协同断言"
+  },
+  "hid.xingyao.recall": {
+    "state": "kit 已接",
+    "spec": "specs/B-林靖远-镜星-星遥-群星.md §3.4.4/§3.8（E6 忆库回溯）",
+    "kit": "group-b.js xyKit.setup（E6 忆库回溯）",
+    "test": "见对应 kits-*.test.mjs 的 E/领域/协同断言"
+  },
+  "hid.xingyao.slot1": {
+    "state": "kit 已接",
+    "spec": "specs/B-林靖远-镜星-星遥-群星.md §3.9 X-10（一号位 CCRF = faction 以 CCRF 开头）",
+    "kit": "group-b.js xyKit.resonance（faction CCRF / 一号位）",
+    "test": "见对应 kits-*.test.mjs 的 E/领域/协同断言"
+  },
+  "hid.staroath.canxing": {
+    "state": "kit 已接",
+    "spec": "specs/B-林靖远-镜星-星遥-群星.md §4.4.4/§4.8（灿星/终结技状态）",
+    "kit": "group-b.js qxKit.ultimate/setup（灿星/终结技状态/5 次）",
+    "test": "见对应 kits-*.test.mjs 的 E/领域/协同断言"
+  },
+  "darknight.basic": {
+    "state": "kit 已接",
+    "spec": "specs/C-罗兰达-守约人-瓦列里娅-薇拉-至暗.md §5.3.1/§5.6（至暗长夜）",
+    "kit": "kits/group-c.js DARKNIGHT.skills.basic",
+    "test": "tests/kits-c.test.mjs",
+    "note": "独立核对：key/技能名与 dossier 一致；见 kits 实现与 tests。"
+  },
+  "darknight.resonance": {
+    "state": "kit 已接",
+    "spec": "specs/C-罗兰达-守约人-瓦列里娅-薇拉-至暗.md §5.3.2/§5.6（至暗长夜）",
+    "kit": "kits/group-c.js DARKNIGHT.skills.resonance",
+    "test": "tests/kits-c.test.mjs",
+    "note": "独立核对：key/技能名与 dossier 一致；见 kits 实现与 tests。"
+  },
+  "darknight.bloom": {
+    "state": "kit 已接",
+    "spec": "specs/C-罗兰达-守约人-瓦列里娅-薇拉-至暗.md §5.3.3/§5.6（至暗长夜）",
+    "kit": "kits/group-c.js DARKNIGHT.skills.bloom",
+    "test": "tests/kits-c.test.mjs",
+    "note": "独立核对：key/技能名与 dossier 一致；见 kits 实现与 tests。"
+  },
+  "darknight.talent": {
+    "state": "kit 已接",
+    "spec": "specs/C-罗兰达-守约人-瓦列里娅-薇拉-至暗.md §5.3.4/§5.6（至暗长夜）",
+    "kit": "kits/group-c.js DARKNIGHT.skills.talent",
+    "test": "tests/kits-c.test.mjs",
+    "note": "独立核对：key/技能名与 dossier 一致；见 kits 实现与 tests。"
+  },
+  "darknight.enhancedBasic": {
+    "state": "kit 已接",
+    "spec": "specs/C-罗兰达-守约人-瓦列里娅-薇拉-至暗.md §5.3.5/§5.6（至暗长夜）",
+    "kit": "kits/group-c.js DARKNIGHT.skills.enhancedBasic",
+    "test": "tests/kits-c.test.mjs",
+    "note": "独立核对：key/技能名与 dossier 一致；见 kits 实现与 tests。"
+  },
+  "darknight.ultimate": {
+    "state": "kit 已接",
+    "spec": "specs/C-罗兰达-守约人-瓦列里娅-薇拉-至暗.md §5.3.6/§5.6（至暗长夜）",
+    "kit": "kits/group-c.js DARKNIGHT.skills.ultimate",
+    "test": "tests/kits-c.test.mjs",
+    "note": "独立核对：key/技能名与 dossier 一致；见 kits 实现与 tests。"
+  },
+  "darknight.inherent": {
+    "state": "kit 已接",
+    "spec": "specs/C-罗兰达-守约人-瓦列里娅-薇拉-至暗.md §5.3.7/§5.6（至暗长夜）",
+    "kit": "kits/group-c.js DARKNIGHT.skills.inherent",
+    "test": "tests/kits-c.test.mjs",
+    "note": "独立核对：key/技能名与 dossier 一致；见 kits 实现与 tests。"
+  },
+  "darknight.inherent2": {
+    "state": "kit 已接",
+    "spec": "specs/C-罗兰达-守约人-瓦列里娅-薇拉-至暗.md §5.3.8/§5.6（至暗长夜）",
+    "kit": "kits/group-c.js DARKNIGHT.skills.inherent2",
+    "test": "tests/kits-c.test.mjs",
+    "note": "独立核对：key/技能名与 dossier 一致；见 kits 实现与 tests。"
+  },
+  "hid.darknight.field": {
+    "state": "kit 已接",
+    "spec": "specs/C-罗兰达-守约人-瓦列里娅-薇拉-至暗.md §5.3.6/§5.3.8（领域 2 natural；敌减益 owner tick；−20% 上限）",
+    "kit": "group-c.js DARKNIGHT.skills.ultimate/setup（西风领域/减上限/回能）",
+    "test": "见对应 kits-*.test.mjs 的 E/领域/协同断言"
+  },
+  "hid.tags": {
+    "state": "kit 已接",
+    "spec": "specs/A-爱丽丝-贝尔兰德-爱乃-卡尔.md §2.1/§3.5（异常特攻） + specs/B-林靖远-镜星-星遥-群星.md §4.8（团结一致） + specs/C-罗兰达-守约人-瓦列里娅-薇拉-至暗.md §1.1/§1.7（拆垒特攻）",
+    "kit": "engine autoTagEffects + loadout.tagEffects（异常特攻/团结一致/拆垒/teamLimit）",
+    "test": "见对应 kits-*.test.mjs 的 E/领域/协同断言"
+  },
+  "shouyue.windsurge.basic": {
+    "state": "kit 已接",
+    "spec": "",
+    "kit": "kits/group-c.js SHOUYUE.skills.basic (mode=windsurge)",
+    "test": "tests/kits-c.test.mjs",
+    "note": "独立核对：key/技能名与 dossier 一致；见 kits 实现与 tests。"
+  },
+  "shouyue.windsurge.resonance": {
+    "state": "kit 已接",
+    "spec": "",
+    "kit": "kits/group-c.js SHOUYUE.skills.resonance (mode=windsurge)",
+    "test": "tests/kits-c.test.mjs",
+    "note": "独立核对：key/技能名与 dossier 一致；见 kits 实现与 tests。"
+  },
+  "shouyue.windsurge.talent": {
+    "state": "kit 已接",
+    "spec": "",
+    "kit": "kits/group-c.js SHOUYUE.skills.talent (mode=windsurge)",
+    "test": "tests/kits-c.test.mjs",
+    "note": "独立核对：key/技能名与 dossier 一致；见 kits 实现与 tests。"
+  },
+  "shouyue.windsurge.ultimate": {
+    "state": "kit 已接",
+    "spec": "",
+    "kit": "kits/group-c.js SHOUYUE.skills.ultimate (mode=windsurge)",
+    "test": "tests/kits-c.test.mjs",
+    "note": "独立核对：key/技能名与 dossier 一致；见 kits 实现与 tests。"
+  },
+  "shouyue.windsurge.enhancedResonance": {
+    "state": "kit 已接",
+    "spec": "",
+    "kit": "kits/group-c.js SHOUYUE.skills.enhancedResonance (mode=windsurge)",
+    "test": "tests/kits-c.test.mjs",
+    "note": "独立核对：key/技能名与 dossier 一致；见 kits 实现与 tests。"
+  },
+  "shouyue.winderosion.basic": {
+    "state": "kit 已接",
+    "spec": "",
+    "kit": "kits/group-c.js SHOUYUE.skills.basic (mode=winderosion)",
+    "test": "tests/kits-c.test.mjs",
+    "note": "独立核对：key/技能名与 dossier 一致；见 kits 实现与 tests。"
+  },
+  "shouyue.winderosion.resonance": {
+    "state": "kit 已接",
+    "spec": "",
+    "kit": "kits/group-c.js SHOUYUE.skills.resonance (mode=winderosion)",
+    "test": "tests/kits-c.test.mjs",
+    "note": "独立核对：key/技能名与 dossier 一致；见 kits 实现与 tests。"
+  },
+  "shouyue.winderosion.talent": {
+    "state": "kit 已接",
+    "spec": "",
+    "kit": "kits/group-c.js SHOUYUE.skills.talent (mode=winderosion)",
+    "test": "tests/kits-c.test.mjs",
+    "note": "独立核对：key/技能名与 dossier 一致；见 kits 实现与 tests。"
+  },
+  "shouyue.winderosion.ultimate": {
+    "state": "kit 已接",
+    "spec": "",
+    "kit": "kits/group-c.js SHOUYUE.skills.ultimate (mode=winderosion)",
+    "test": "tests/kits-c.test.mjs",
+    "note": "独立核对：key/技能名与 dossier 一致；见 kits 实现与 tests。"
+  },
+  "shouyue.winderosion.enhancedResonance": {
+    "state": "kit 已接",
+    "spec": "",
+    "kit": "kits/group-c.js SHOUYUE.skills.enhancedResonance (mode=winderosion)",
+    "test": "tests/kits-c.test.mjs",
+    "note": "独立核对：key/技能名与 dossier 一致；见 kits 实现与 tests。"
+  },
+  "eid:alice:1": {
+    "state": "kit 已接",
+    "spec": "dossier 权阶；spec §E",
+    "kit": "group-a.js ALICE.setup（eid）；kits-a: Alice E2/E6/专武/4件套",
+    "test": "tests/kits-a.test.mjs"
+  },
+  "eid:alice:2": {
+    "state": "kit 已接",
+    "spec": "dossier 权阶；spec §E",
+    "kit": "group-a.js ALICE.setup（eid）；kits-a: Alice E2/E6/专武/4件套",
+    "test": "tests/kits-a.test.mjs"
+  },
+  "eid:alice:3": {
+    "state": "kit 已接",
+    "spec": "dossier 权阶；spec §E",
+    "kit": "group-a.js ALICE.setup（eid）；kits-a: Alice E2/E6/专武/4件套",
+    "test": "tests/kits-a.test.mjs"
+  },
+  "eid:alice:4": {
+    "state": "kit 已接",
+    "spec": "dossier 权阶；spec §E",
+    "kit": "group-a.js ALICE.setup（eid）；kits-a: Alice E2/E6/专武/4件套",
+    "test": "tests/kits-a.test.mjs"
+  },
+  "eid:alice:5": {
+    "state": "kit 已接",
+    "spec": "dossier 权阶；spec §E",
+    "kit": "group-a.js ALICE.setup（eid）；kits-a: Alice E2/E6/专武/4件套",
+    "test": "tests/kits-a.test.mjs"
+  },
+  "eid:alice:6": {
+    "state": "kit 已接",
+    "spec": "dossier 权阶；spec §E",
+    "kit": "group-a.js ALICE.setup（eid）；kits-a: Alice E2/E6/专武/4件套",
+    "test": "tests/kits-a.test.mjs"
+  },
+  "weapon:alice": {
+    "state": "kit 已接",
+    "spec": "",
+    "kit": "group-a.js ALICE.setup（hasWeapon/wpnTier）",
+    "test": "tests/kits-a.test.mjs"
+  },
+  "gear:alice": {
+    "state": "kit 已接",
+    "spec": "",
+    "kit": "group-a.js ALICE.setup（setCount/knobs）",
+    "test": "tests/kits-a.test.mjs"
+  },
+  "tag:alice": {
+    "state": "kit 已接",
+    "spec": "",
+    "kit": "loadout.tagEffects + engine autoTagEffects + kit 补丁",
+    "test": "tests/kits-a.test.mjs"
+  },
+  "eid:belrand:1": {
+    "state": "kit 已接",
+    "spec": "dossier 权阶；spec §E",
+    "kit": "group-a.js BELRAND.setup（eid）；kits-a: Belrand E1/E4/E6/专武/4件套",
+    "test": "tests/kits-a.test.mjs"
+  },
+  "eid:belrand:2": {
+    "state": "kit 已接",
+    "spec": "dossier 权阶；spec §E",
+    "kit": "group-a.js BELRAND.setup（eid）；kits-a: Belrand E1/E4/E6/专武/4件套",
+    "test": "tests/kits-a.test.mjs"
+  },
+  "eid:belrand:3": {
+    "state": "kit 已接",
+    "spec": "dossier 权阶；spec §E",
+    "kit": "group-a.js BELRAND.setup（eid）；kits-a: Belrand E1/E4/E6/专武/4件套",
+    "test": "tests/kits-a.test.mjs"
+  },
+  "eid:belrand:4": {
+    "state": "kit 已接",
+    "spec": "dossier 权阶；spec §E",
+    "kit": "group-a.js BELRAND.setup（eid）；kits-a: Belrand E1/E4/E6/专武/4件套",
+    "test": "tests/kits-a.test.mjs"
+  },
+  "eid:belrand:5": {
+    "state": "kit 已接",
+    "spec": "dossier 权阶；spec §E",
+    "kit": "group-a.js BELRAND.setup（eid）；kits-a: Belrand E1/E4/E6/专武/4件套",
+    "test": "tests/kits-a.test.mjs"
+  },
+  "eid:belrand:6": {
+    "state": "kit 已接",
+    "spec": "dossier 权阶；spec §E",
+    "kit": "group-a.js BELRAND.setup（eid）；kits-a: Belrand E1/E4/E6/专武/4件套",
+    "test": "tests/kits-a.test.mjs"
+  },
+  "weapon:belrand": {
+    "state": "kit 已接",
+    "spec": "",
+    "kit": "group-a.js BELRAND.setup（hasWeapon/wpnTier）",
+    "test": "tests/kits-a.test.mjs"
+  },
+  "gear:belrand": {
+    "state": "kit 已接",
+    "spec": "",
+    "kit": "group-a.js BELRAND.setup（setCount/knobs）",
+    "test": "tests/kits-a.test.mjs"
+  },
+  "tag:belrand": {
+    "state": "kit 已接",
+    "spec": "",
+    "kit": "loadout.tagEffects + engine autoTagEffects + kit 补丁",
+    "test": "tests/kits-a.test.mjs"
+  },
+  "eid:aino:1": {
+    "state": "kit 已接",
+    "spec": "dossier 权阶；spec §E",
+    "kit": "group-a.js AINO.setup（eid）；kits-a: Aino E1/E4/E5/专武/4件套",
+    "test": "tests/kits-a.test.mjs"
+  },
+  "eid:aino:2": {
+    "state": "kit 已接",
+    "spec": "dossier 权阶；spec §E",
+    "kit": "group-a.js AINO.setup（eid）；kits-a: Aino E1/E4/E5/专武/4件套",
+    "test": "tests/kits-a.test.mjs"
+  },
+  "eid:aino:3": {
+    "state": "kit 已接",
+    "spec": "dossier 权阶；spec §E",
+    "kit": "group-a.js AINO.setup（eid）；kits-a: Aino E1/E4/E5/专武/4件套",
+    "test": "tests/kits-a.test.mjs"
+  },
+  "eid:aino:4": {
+    "state": "kit 已接",
+    "spec": "dossier 权阶；spec §E",
+    "kit": "group-a.js AINO.setup（eid）；kits-a: Aino E1/E4/E5/专武/4件套",
+    "test": "tests/kits-a.test.mjs"
+  },
+  "eid:aino:5": {
+    "state": "kit 已接",
+    "spec": "dossier 权阶；spec §E",
+    "kit": "group-a.js AINO.setup（eid）；kits-a: Aino E1/E4/E5/专武/4件套",
+    "test": "tests/kits-a.test.mjs"
+  },
+  "eid:aino:6": {
+    "state": "kit 已接",
+    "spec": "dossier 权阶；spec §E",
+    "kit": "group-a.js AINO.setup（eid）；kits-a: Aino E1/E4/E5/专武/4件套",
+    "test": "tests/kits-a.test.mjs"
+  },
+  "weapon:aino": {
+    "state": "kit 已接",
+    "spec": "",
+    "kit": "group-a.js AINO.setup（hasWeapon/wpnTier）",
+    "test": "tests/kits-a.test.mjs"
+  },
+  "gear:aino": {
+    "state": "kit 已接",
+    "spec": "",
+    "kit": "group-a.js AINO.setup（setCount/knobs）",
+    "test": "tests/kits-a.test.mjs"
+  },
+  "tag:aino": {
+    "state": "kit 已接",
+    "spec": "",
+    "kit": "loadout.tagEffects + engine autoTagEffects + kit 补丁",
+    "test": "tests/kits-a.test.mjs"
+  },
+  "eid:karni:1": {
+    "state": "kit 已接",
+    "spec": "dossier 权阶；spec §E",
+    "kit": "group-a.js KARNI.setup（eid）；kits-a: Karni E1/E2/E3/E4/E5/E6/专武/套装",
+    "test": "tests/kits-a.test.mjs"
+  },
+  "eid:karni:2": {
+    "state": "kit 已接",
+    "spec": "dossier 权阶；spec §E",
+    "kit": "group-a.js KARNI.setup（eid）；kits-a: Karni E1/E2/E3/E4/E5/E6/专武/套装",
+    "test": "tests/kits-a.test.mjs"
+  },
+  "eid:karni:3": {
+    "state": "kit 已接",
+    "spec": "dossier 权阶；spec §E",
+    "kit": "group-a.js KARNI.setup（eid）；kits-a: Karni E1/E2/E3/E4/E5/E6/专武/套装",
+    "test": "tests/kits-a.test.mjs"
+  },
+  "eid:karni:4": {
+    "state": "kit 已接",
+    "spec": "dossier 权阶；spec §E",
+    "kit": "group-a.js KARNI.setup（eid）；kits-a: Karni E1/E2/E3/E4/E5/E6/专武/套装",
+    "test": "tests/kits-a.test.mjs"
+  },
+  "eid:karni:5": {
+    "state": "kit 已接",
+    "spec": "dossier 权阶；spec §E",
+    "kit": "group-a.js KARNI.setup（eid）；kits-a: Karni E1/E2/E3/E4/E5/E6/专武/套装",
+    "test": "tests/kits-a.test.mjs"
+  },
+  "eid:karni:6": {
+    "state": "kit 已接",
+    "spec": "dossier 权阶；spec §E",
+    "kit": "group-a.js KARNI.setup（eid）；kits-a: Karni E1/E2/E3/E4/E5/E6/专武/套装",
+    "test": "tests/kits-a.test.mjs"
+  },
+  "weapon:karni": {
+    "state": "kit 已接",
+    "spec": "",
+    "kit": "group-a.js KARNI.setup（hasWeapon/wpnTier）",
+    "test": "tests/kits-a.test.mjs"
+  },
+  "gear:karni": {
+    "state": "kit 已接",
+    "spec": "",
+    "kit": "group-a.js KARNI.setup（setCount/knobs）",
+    "test": "tests/kits-a.test.mjs"
+  },
+  "tag:karni": {
+    "state": "kit 已接",
+    "spec": "",
+    "kit": "loadout.tagEffects + engine autoTagEffects + kit 补丁",
+    "test": "tests/kits-a.test.mjs"
+  },
+  "eid:lin:1": {
+    "state": "kit 已接",
+    "spec": "dossier 权阶；spec §E",
+    "kit": "group-b.js linKit.setup（eid）；kits-b-lin: E1/E2/E4/E6/专武/4件套",
+    "test": "tests/kits-b-lin.test.mjs"
+  },
+  "eid:lin:2": {
+    "state": "kit 已接",
+    "spec": "dossier 权阶；spec §E",
+    "kit": "group-b.js linKit.setup（eid）；kits-b-lin: E1/E2/E4/E6/专武/4件套",
+    "test": "tests/kits-b-lin.test.mjs"
+  },
+  "eid:lin:3": {
+    "state": "kit 已接",
+    "spec": "dossier 权阶；spec §E",
+    "kit": "group-b.js linKit.setup（eid）；kits-b-lin: E1/E2/E4/E6/专武/4件套",
+    "test": "tests/kits-b-lin.test.mjs"
+  },
+  "eid:lin:4": {
+    "state": "kit 已接",
+    "spec": "dossier 权阶；spec §E",
+    "kit": "group-b.js linKit.setup（eid）；kits-b-lin: E1/E2/E4/E6/专武/4件套",
+    "test": "tests/kits-b-lin.test.mjs"
+  },
+  "eid:lin:5": {
+    "state": "kit 已接",
+    "spec": "dossier 权阶；spec §E",
+    "kit": "group-b.js linKit.setup（eid）；kits-b-lin: E1/E2/E4/E6/专武/4件套",
+    "test": "tests/kits-b-lin.test.mjs"
+  },
+  "eid:lin:6": {
+    "state": "kit 已接",
+    "spec": "dossier 权阶；spec §E",
+    "kit": "group-b.js linKit.setup（eid）；kits-b-lin: E1/E2/E4/E6/专武/4件套",
+    "test": "tests/kits-b-lin.test.mjs"
+  },
+  "weapon:lin": {
+    "state": "kit 已接",
+    "spec": "",
+    "kit": "group-b.js linKit.setup（hasWeapon/wpnTier）",
+    "test": "tests/kits-b-lin.test.mjs"
+  },
+  "gear:lin": {
+    "state": "kit 已接",
+    "spec": "",
+    "kit": "group-b.js linKit.setup（setCount/knobs）",
+    "test": "tests/kits-b-lin.test.mjs"
+  },
+  "tag:lin": {
+    "state": "kit 已接",
+    "spec": "",
+    "kit": "loadout.tagEffects + engine autoTagEffects + kit 补丁",
+    "test": "tests/kits-b-lin.test.mjs"
+  },
+  "eid:jingxing:1": {
+    "state": "kit 已接",
+    "spec": "dossier 权阶；spec §E",
+    "kit": "group-b.js jxKit.setup（eid）；kits-b-jx: E2/E4/E6/专武/4件套",
+    "test": "tests/kits-b-jx.test.mjs"
+  },
+  "eid:jingxing:2": {
+    "state": "kit 已接",
+    "spec": "dossier 权阶；spec §E",
+    "kit": "group-b.js jxKit.setup（eid）；kits-b-jx: E2/E4/E6/专武/4件套",
+    "test": "tests/kits-b-jx.test.mjs"
+  },
+  "eid:jingxing:3": {
+    "state": "kit 已接",
+    "spec": "dossier 权阶；spec §E",
+    "kit": "group-b.js jxKit.setup（eid）；kits-b-jx: E2/E4/E6/专武/4件套",
+    "test": "tests/kits-b-jx.test.mjs"
+  },
+  "eid:jingxing:4": {
+    "state": "kit 已接",
+    "spec": "dossier 权阶；spec §E",
+    "kit": "group-b.js jxKit.setup（eid）；kits-b-jx: E2/E4/E6/专武/4件套",
+    "test": "tests/kits-b-jx.test.mjs"
+  },
+  "eid:jingxing:5": {
+    "state": "kit 已接",
+    "spec": "dossier 权阶；spec §E",
+    "kit": "group-b.js jxKit.setup（eid）；kits-b-jx: E2/E4/E6/专武/4件套",
+    "test": "tests/kits-b-jx.test.mjs"
+  },
+  "eid:jingxing:6": {
+    "state": "kit 已接",
+    "spec": "dossier 权阶；spec §E",
+    "kit": "group-b.js jxKit.setup（eid）；kits-b-jx: E2/E4/E6/专武/4件套",
+    "test": "tests/kits-b-jx.test.mjs"
+  },
+  "weapon:jingxing": {
+    "state": "kit 已接",
+    "spec": "",
+    "kit": "group-b.js jxKit.setup（hasWeapon/wpnTier）",
+    "test": "tests/kits-b-jx.test.mjs"
+  },
+  "gear:jingxing": {
+    "state": "kit 已接",
+    "spec": "",
+    "kit": "group-b.js jxKit.setup（setCount/knobs）",
+    "test": "tests/kits-b-jx.test.mjs"
+  },
+  "tag:jingxing": {
+    "state": "kit 已接",
+    "spec": "",
+    "kit": "loadout.tagEffects + engine autoTagEffects + kit 补丁",
+    "test": "tests/kits-b-jx.test.mjs"
+  },
+  "eid:xingyao:1": {
+    "state": "kit 已接",
+    "spec": "dossier 权阶；spec §E",
+    "kit": "group-b.js xyKit.setup（eid）；kits-b-xy-qx: E1/E2/E4/E5/E6/专武/4件套",
+    "test": "tests/kits-b-xy-qx.test.mjs"
+  },
+  "eid:xingyao:2": {
+    "state": "kit 已接",
+    "spec": "dossier 权阶；spec §E",
+    "kit": "group-b.js xyKit.setup（eid）；kits-b-xy-qx: E1/E2/E4/E5/E6/专武/4件套",
+    "test": "tests/kits-b-xy-qx.test.mjs"
+  },
+  "eid:xingyao:3": {
+    "state": "kit 已接",
+    "spec": "dossier 权阶；spec §E",
+    "kit": "group-b.js xyKit.setup（eid）；kits-b-xy-qx: E1/E2/E4/E5/E6/专武/4件套",
+    "test": "tests/kits-b-xy-qx.test.mjs"
+  },
+  "eid:xingyao:4": {
+    "state": "kit 已接",
+    "spec": "dossier 权阶；spec §E",
+    "kit": "group-b.js xyKit.setup（eid）；kits-b-xy-qx: E1/E2/E4/E5/E6/专武/4件套",
+    "test": "tests/kits-b-xy-qx.test.mjs"
+  },
+  "eid:xingyao:5": {
+    "state": "kit 已接",
+    "spec": "dossier 权阶；spec §E",
+    "kit": "group-b.js xyKit.setup（eid）；kits-b-xy-qx: E1/E2/E4/E5/E6/专武/4件套",
+    "test": "tests/kits-b-xy-qx.test.mjs"
+  },
+  "eid:xingyao:6": {
+    "state": "kit 已接",
+    "spec": "dossier 权阶；spec §E",
+    "kit": "group-b.js xyKit.setup（eid）；kits-b-xy-qx: E1/E2/E4/E5/E6/专武/4件套",
+    "test": "tests/kits-b-xy-qx.test.mjs"
+  },
+  "weapon:xingyao": {
+    "state": "kit 已接",
+    "spec": "",
+    "kit": "group-b.js xyKit.setup（hasWeapon/wpnTier）",
+    "test": "tests/kits-b-xy-qx.test.mjs"
+  },
+  "gear:xingyao": {
+    "state": "kit 已接",
+    "spec": "",
+    "kit": "group-b.js xyKit.setup（setCount/knobs）",
+    "test": "tests/kits-b-xy-qx.test.mjs"
+  },
+  "tag:xingyao": {
+    "state": "kit 已接",
+    "spec": "",
+    "kit": "loadout.tagEffects + engine autoTagEffects + kit 补丁",
+    "test": "tests/kits-b-xy-qx.test.mjs"
+  },
+  "eid:rolanda:1": {
+    "state": "kit 已接",
+    "spec": "dossier 权阶；spec §E",
+    "kit": "group-c.js ROLANDA.setup（eid）；kits-c: E1/E2/E4/E6/专武/4件套",
+    "test": "tests/kits-c.test.mjs"
+  },
+  "eid:rolanda:2": {
+    "state": "kit 已接",
+    "spec": "dossier 权阶；spec §E",
+    "kit": "group-c.js ROLANDA.setup（eid）；kits-c: E1/E2/E4/E6/专武/4件套",
+    "test": "tests/kits-c.test.mjs"
+  },
+  "eid:rolanda:3": {
+    "state": "kit 已接",
+    "spec": "dossier 权阶；spec §E",
+    "kit": "group-c.js ROLANDA.setup（eid）；kits-c: E1/E2/E4/E6/专武/4件套",
+    "test": "tests/kits-c.test.mjs"
+  },
+  "eid:rolanda:4": {
+    "state": "kit 已接",
+    "spec": "dossier 权阶；spec §E",
+    "kit": "group-c.js ROLANDA.setup（eid）；kits-c: E1/E2/E4/E6/专武/4件套",
+    "test": "tests/kits-c.test.mjs"
+  },
+  "eid:rolanda:5": {
+    "state": "kit 已接",
+    "spec": "dossier 权阶；spec §E",
+    "kit": "group-c.js ROLANDA.setup（eid）；kits-c: E1/E2/E4/E6/专武/4件套",
+    "test": "tests/kits-c.test.mjs"
+  },
+  "eid:rolanda:6": {
+    "state": "kit 已接",
+    "spec": "dossier 权阶；spec §E",
+    "kit": "group-c.js ROLANDA.setup（eid）；kits-c: E1/E2/E4/E6/专武/4件套",
+    "test": "tests/kits-c.test.mjs"
+  },
+  "weapon:rolanda": {
+    "state": "kit 已接",
+    "spec": "",
+    "kit": "group-c.js ROLANDA.setup（hasWeapon/wpnTier）",
+    "test": "tests/kits-c.test.mjs"
+  },
+  "gear:rolanda": {
+    "state": "kit 已接",
+    "spec": "",
+    "kit": "group-c.js ROLANDA.setup（setCount/knobs）",
+    "test": "tests/kits-c.test.mjs"
+  },
+  "tag:rolanda": {
+    "state": "kit 已接",
+    "spec": "",
+    "kit": "loadout.tagEffects + engine autoTagEffects + kit 补丁",
+    "test": "tests/kits-c.test.mjs"
+  },
+  "eid:valeria:1": {
+    "state": "kit 已接",
+    "spec": "dossier 权阶；spec §E",
+    "kit": "group-c.js VALERIA.setup（eid）；kits-c: E1/E2/E4/E6/专武/4件套",
+    "test": "tests/kits-c.test.mjs"
+  },
+  "eid:valeria:2": {
+    "state": "kit 已接",
+    "spec": "dossier 权阶；spec §E",
+    "kit": "group-c.js VALERIA.setup（eid）；kits-c: E1/E2/E4/E6/专武/4件套",
+    "test": "tests/kits-c.test.mjs"
+  },
+  "eid:valeria:3": {
+    "state": "kit 已接",
+    "spec": "dossier 权阶；spec §E",
+    "kit": "group-c.js VALERIA.setup（eid）；kits-c: E1/E2/E4/E6/专武/4件套",
+    "test": "tests/kits-c.test.mjs"
+  },
+  "eid:valeria:4": {
+    "state": "kit 已接",
+    "spec": "dossier 权阶；spec §E",
+    "kit": "group-c.js VALERIA.setup（eid）；kits-c: E1/E2/E4/E6/专武/4件套",
+    "test": "tests/kits-c.test.mjs"
+  },
+  "eid:valeria:5": {
+    "state": "kit 已接",
+    "spec": "dossier 权阶；spec §E",
+    "kit": "group-c.js VALERIA.setup（eid）；kits-c: E1/E2/E4/E6/专武/4件套",
+    "test": "tests/kits-c.test.mjs"
+  },
+  "eid:valeria:6": {
+    "state": "kit 已接",
+    "spec": "dossier 权阶；spec §E",
+    "kit": "group-c.js VALERIA.setup（eid）；kits-c: E1/E2/E4/E6/专武/4件套",
+    "test": "tests/kits-c.test.mjs"
+  },
+  "weapon:valeria": {
+    "state": "kit 已接",
+    "spec": "",
+    "kit": "group-c.js VALERIA.setup（hasWeapon/wpnTier）",
+    "test": "tests/kits-c.test.mjs"
+  },
+  "gear:valeria": {
+    "state": "kit 已接",
+    "spec": "",
+    "kit": "group-c.js VALERIA.setup（setCount/knobs）",
+    "test": "tests/kits-c.test.mjs"
+  },
+  "tag:valeria": {
+    "state": "kit 已接",
+    "spec": "",
+    "kit": "loadout.tagEffects + engine autoTagEffects + kit 补丁",
+    "test": "tests/kits-c.test.mjs"
+  },
+  "eid:vera:1": {
+    "state": "kit 已接",
+    "spec": "dossier 权阶；spec §E",
+    "kit": "group-c.js VERA.setup（eid）；kits-c: E1/E2/E4/E6/专武/2p4p",
+    "test": "tests/kits-c.test.mjs"
+  },
+  "eid:vera:2": {
+    "state": "kit 已接",
+    "spec": "dossier 权阶；spec §E",
+    "kit": "group-c.js VERA.setup（eid）；kits-c: E1/E2/E4/E6/专武/2p4p",
+    "test": "tests/kits-c.test.mjs"
+  },
+  "eid:vera:3": {
+    "state": "kit 已接",
+    "spec": "dossier 权阶；spec §E",
+    "kit": "group-c.js VERA.setup（eid）；kits-c: E1/E2/E4/E6/专武/2p4p",
+    "test": "tests/kits-c.test.mjs"
+  },
+  "eid:vera:4": {
+    "state": "kit 已接",
+    "spec": "dossier 权阶；spec §E",
+    "kit": "group-c.js VERA.setup（eid）；kits-c: E1/E2/E4/E6/专武/2p4p",
+    "test": "tests/kits-c.test.mjs"
+  },
+  "eid:vera:5": {
+    "state": "kit 已接",
+    "spec": "dossier 权阶；spec §E",
+    "kit": "group-c.js VERA.setup（eid）；kits-c: E1/E2/E4/E6/专武/2p4p",
+    "test": "tests/kits-c.test.mjs"
+  },
+  "eid:vera:6": {
+    "state": "kit 已接",
+    "spec": "dossier 权阶；spec §E",
+    "kit": "group-c.js VERA.setup（eid）；kits-c: E1/E2/E4/E6/专武/2p4p",
+    "test": "tests/kits-c.test.mjs"
+  },
+  "weapon:vera": {
+    "state": "kit 已接",
+    "spec": "",
+    "kit": "group-c.js VERA.setup（hasWeapon/wpnTier）",
+    "test": "tests/kits-c.test.mjs"
+  },
+  "gear:vera": {
+    "state": "kit 已接",
+    "spec": "",
+    "kit": "group-c.js VERA.setup（setCount/knobs）",
+    "test": "tests/kits-c.test.mjs"
+  },
+  "tag:vera": {
+    "state": "kit 已接",
+    "spec": "",
+    "kit": "loadout.tagEffects + engine autoTagEffects + kit 补丁",
+    "test": "tests/kits-c.test.mjs"
+  },
+  "eid:darknight:1": {
+    "state": "kit 已接",
+    "spec": "dossier 权阶；spec §E",
+    "kit": "group-c.js DARKNIGHT.setup（eid）；kits-c: E1/E2/E4/E6/专武/4件套",
+    "test": "tests/kits-c.test.mjs"
+  },
+  "eid:darknight:2": {
+    "state": "kit 已接",
+    "spec": "dossier 权阶；spec §E",
+    "kit": "group-c.js DARKNIGHT.setup（eid）；kits-c: E1/E2/E4/E6/专武/4件套",
+    "test": "tests/kits-c.test.mjs"
+  },
+  "eid:darknight:3": {
+    "state": "kit 已接",
+    "spec": "dossier 权阶；spec §E",
+    "kit": "group-c.js DARKNIGHT.setup（eid）；kits-c: E1/E2/E4/E6/专武/4件套",
+    "test": "tests/kits-c.test.mjs"
+  },
+  "eid:darknight:4": {
+    "state": "kit 已接",
+    "spec": "dossier 权阶；spec §E",
+    "kit": "group-c.js DARKNIGHT.setup（eid）；kits-c: E1/E2/E4/E6/专武/4件套",
+    "test": "tests/kits-c.test.mjs"
+  },
+  "eid:darknight:5": {
+    "state": "kit 已接",
+    "spec": "dossier 权阶；spec §E",
+    "kit": "group-c.js DARKNIGHT.setup（eid）；kits-c: E1/E2/E4/E6/专武/4件套",
+    "test": "tests/kits-c.test.mjs"
+  },
+  "eid:darknight:6": {
+    "state": "kit 已接",
+    "spec": "dossier 权阶；spec §E",
+    "kit": "group-c.js DARKNIGHT.setup（eid）；kits-c: E1/E2/E4/E6/专武/4件套",
+    "test": "tests/kits-c.test.mjs"
+  },
+  "weapon:darknight": {
+    "state": "kit 已接",
+    "spec": "",
+    "kit": "group-c.js DARKNIGHT.setup（hasWeapon/wpnTier）",
+    "test": "tests/kits-c.test.mjs"
+  },
+  "gear:darknight": {
+    "state": "kit 已接",
+    "spec": "",
+    "kit": "group-c.js DARKNIGHT.setup（setCount/knobs）",
+    "test": "tests/kits-c.test.mjs"
+  },
+  "tag:darknight": {
+    "state": "kit 已接",
+    "spec": "",
+    "kit": "loadout.tagEffects + engine autoTagEffects + kit 补丁",
+    "test": "tests/kits-c.test.mjs"
+  },
+  "eid:staroath:1": {
+    "state": "kit 已接",
+    "spec": "dossier 权阶；spec §E",
+    "kit": "group-b.js qxKit.setup（eid）；kits-b-xy-qx: E1/E2/E4/E6/专武/4件套",
+    "test": "tests/kits-b-xy-qx.test.mjs"
+  },
+  "eid:staroath:2": {
+    "state": "kit 已接",
+    "spec": "dossier 权阶；spec §E",
+    "kit": "group-b.js qxKit.setup（eid）；kits-b-xy-qx: E1/E2/E4/E6/专武/4件套",
+    "test": "tests/kits-b-xy-qx.test.mjs"
+  },
+  "eid:staroath:3": {
+    "state": "kit 已接",
+    "spec": "dossier 权阶；spec §E",
+    "kit": "group-b.js qxKit.setup（eid）；kits-b-xy-qx: E1/E2/E4/E6/专武/4件套",
+    "test": "tests/kits-b-xy-qx.test.mjs"
+  },
+  "eid:staroath:4": {
+    "state": "kit 已接",
+    "spec": "dossier 权阶；spec §E",
+    "kit": "group-b.js qxKit.setup（eid）；kits-b-xy-qx: E1/E2/E4/E6/专武/4件套",
+    "test": "tests/kits-b-xy-qx.test.mjs"
+  },
+  "eid:staroath:5": {
+    "state": "kit 已接",
+    "spec": "dossier 权阶；spec §E",
+    "kit": "group-b.js qxKit.setup（eid）；kits-b-xy-qx: E1/E2/E4/E6/专武/4件套",
+    "test": "tests/kits-b-xy-qx.test.mjs"
+  },
+  "eid:staroath:6": {
+    "state": "kit 已接",
+    "spec": "dossier 权阶；spec §E",
+    "kit": "group-b.js qxKit.setup（eid）；kits-b-xy-qx: E1/E2/E4/E6/专武/4件套",
+    "test": "tests/kits-b-xy-qx.test.mjs"
+  },
+  "weapon:staroath": {
+    "state": "kit 已接",
+    "spec": "",
+    "kit": "group-b.js qxKit.setup（hasWeapon/wpnTier）",
+    "test": "tests/kits-b-xy-qx.test.mjs"
+  },
+  "gear:staroath": {
+    "state": "kit 已接",
+    "spec": "",
+    "kit": "group-b.js qxKit.setup（setCount/knobs）",
+    "test": "tests/kits-b-xy-qx.test.mjs"
+  },
+  "tag:staroath": {
+    "state": "kit 已接",
+    "spec": "",
+    "kit": "loadout.tagEffects + engine autoTagEffects + kit 补丁",
+    "test": "tests/kits-b-xy-qx.test.mjs"
+  },
+  "eid:shouyueren:1": {
+    "state": "kit 已接",
+    "spec": "dossier 权阶；spec §E",
+    "kit": "group-c.js SHOUYUE.setup（eid）；kits-c: E1/E2/E4/E6/专武/4件套",
+    "test": "tests/kits-c.test.mjs"
+  },
+  "eid:shouyueren:2": {
+    "state": "kit 已接",
+    "spec": "dossier 权阶；spec §E",
+    "kit": "group-c.js SHOUYUE.setup（eid）；kits-c: E1/E2/E4/E6/专武/4件套",
+    "test": "tests/kits-c.test.mjs"
+  },
+  "eid:shouyueren:3": {
+    "state": "kit 已接",
+    "spec": "dossier 权阶；spec §E",
+    "kit": "group-c.js SHOUYUE.setup（eid）；kits-c: E1/E2/E4/E6/专武/4件套",
+    "test": "tests/kits-c.test.mjs"
+  },
+  "eid:shouyueren:4": {
+    "state": "kit 已接",
+    "spec": "dossier 权阶；spec §E",
+    "kit": "group-c.js SHOUYUE.setup（eid）；kits-c: E1/E2/E4/E6/专武/4件套",
+    "test": "tests/kits-c.test.mjs"
+  },
+  "eid:shouyueren:5": {
+    "state": "kit 已接",
+    "spec": "dossier 权阶；spec §E",
+    "kit": "group-c.js SHOUYUE.setup（eid）；kits-c: E1/E2/E4/E6/专武/4件套",
+    "test": "tests/kits-c.test.mjs"
+  },
+  "eid:shouyueren:6": {
+    "state": "kit 已接",
+    "spec": "dossier 权阶；spec §E",
+    "kit": "group-c.js SHOUYUE.setup（eid）；kits-c: E1/E2/E4/E6/专武/4件套",
+    "test": "tests/kits-c.test.mjs"
+  },
+  "weapon:shouyueren": {
+    "state": "kit 已接",
+    "spec": "",
+    "kit": "group-c.js SHOUYUE.setup（hasWeapon/wpnTier）",
+    "test": "tests/kits-c.test.mjs"
+  },
+  "gear:shouyueren": {
+    "state": "kit 已接",
+    "spec": "",
+    "kit": "group-c.js SHOUYUE.setup（setCount/knobs）",
+    "test": "tests/kits-c.test.mjs"
+  },
+  "tag:shouyueren": {
+    "state": "kit 已接",
+    "spec": "",
+    "kit": "loadout.tagEffects + engine autoTagEffects + kit 补丁",
+    "test": "tests/kits-c.test.mjs"
+  }
+}

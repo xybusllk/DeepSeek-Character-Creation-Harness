@@ -5529,3 +5529,29 @@ window.__DCCH_TEST__ = {
 }
 
 init()
+
+// task-76：队伍模拟战 iframe 只读桥（同源，不写 data、不持久化）。
+// team-sim 每次打开「从创作工作区临时加入」时才调用；返回当前表单（未保存草稿）/ 上次评审快照 / 世界观列表。
+window.__DCCH_TEAM_BRIDGE__ = () => {
+  try {
+    let form = null
+    try { form = readCustomForm() } catch { form = null }
+    const worlds = (state.world?.worlds || []).map(w => ({ id: w.id, name: w.name, builtin: !!w.builtin }))
+    const clone = value => {
+      try { return value == null ? null : JSON.parse(JSON.stringify(value)) } catch { return null }
+    }
+    return {
+      version: 1,
+      form,
+      lastCustom: clone(state.lastCustom),
+      worldId: state.world?.id || '',
+      worldName: state.world?.worlds?.find(w => w.id === state.world?.id)?.name || '',
+      worlds,
+      modeRoles: Object.fromEntries(customModeRoles),
+      inherentEnabled: workspaceInherentEnabled,
+      at: Date.now(),
+    }
+  } catch (error) {
+    return { version: 1, error: String(error?.message || error) }
+  }
+}

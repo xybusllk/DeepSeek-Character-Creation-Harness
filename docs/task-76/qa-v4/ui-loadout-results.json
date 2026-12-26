@@ -1,0 +1,115 @@
+{
+  "when": "2026-12-26T00:46:59.821Z",
+  "log": [
+    {
+      "k": "UI0 initial page loaded, QA hook present",
+      "ok": true,
+      "detail": "{\"ver\":\"4.0.0\",\"errors\":0}"
+    },
+    {
+      "k": "UI0b initial console errors",
+      "ok": true,
+      "detail": "[\"Images loaded lazily and replaced with placeholders. Load events are deferred. See https://go.microsoft.com/fwlink/?linkid=2048113\",\"Failed to load resource: the server responded with a status of 404 (Not Found)\"]"
+    },
+    {
+      "k": "L1 baseline awaiting = Alice",
+      "ok": true,
+      "detail": "{\"actorId\":\"char-alice\",\"reason\":\"turn\",\"turn\":1}"
+    },
+    {
+      "k": "L2 baseline basic executed & ledger basic hit present",
+      "ok": true,
+      "detail": "basic=2956.560837466694"
+    },
+    {
+      "k": "L3 loadout editor opened",
+      "ok": true,
+      "detail": "配装 · 爱丽丝"
+    },
+    {
+      "k": "L4 2+2+2 preset applied in editor: 3 sets ×2p shown (no 4p)",
+      "ok": true,
+      "detail": "before=[疾驰到终点 ×2 → 2 件套 · 风属性伤害提高 10% 疾驰到终点 ×4 → 4 件套 · 「誓言」上限 +3；共生灵在场期间，装备者与共生灵的风属性伤害 +12%] after=[疾驰到终点 ×2 → 2 件套 · 风属性伤害提高 10% 彼岸花香 ×2 → 2 件套 · 生命上限 +12% 冰原烽火 ×2 → 2 件套 · 火属性伤害提高 10%]"
+    },
+    {
+      "k": "L5 editor preview panel reflects 3 sets & new panel",
+      "ok": true,
+      "detail": "实时预览 爱丽丝 · Lv80 面板 生命 56,152 攻击 1,491 防御 219 速度 100.0 暴击率 65.6% 暴击伤害 271.2% 能量恢复 100.0% 增伤 / 异常 全属性增伤 0.0% 本属性增伤 10.0% 伤害加深 0.0% 异常积蓄效率 0.0% 效果命中 0.0% 效果抵抗 0.0% 治疗加成 0.0% 护盾强度 0.0% 生效套装 疾驰到终点 2件 2p 彼岸花香 2件 2p 冰原烽火 2件 2p 标签 / 限制 主力输出 / 异常特攻 / 风蚀 / 协同攻击 面板口径：角色 "
+    },
+    {
+      "k": "L6 save → team config has 3 sets, invest=自定义, editor closed",
+      "ok": true,
+      "detail": "{\"invest\":\"自定义\",\"sets\":[\"gear-dash-to-the-finish\",\"gear-dash-to-the-finish\",\"gear-bianhua-huaxiang\",\"gear-bianhua-huaxiang\",\"gear-bingyuan-fenghuo\",\"gear-bingyuan-fenghuo\"],\"lv\":{\"basic\":10,\"resonance\":10,\"ultimate\":10},\"wp\":\"weap-wind-and-you\"} meta=主C · 风 · 标准 · E0 · 风与你的约定 1阶 · 技 10/10/10"
+    },
+    {
+      "k": "L7 2+2+2 battle basic damage changed vs 0+1 default (expect ×1.0277 via HP panel)",
+      "ok": true,
+      "detail": "default=2956.560837466694 222=3038.46002963669 ratio=1.02770"
+    },
+    {
+      "k": "L8 result modal opened",
+      "ok": true,
+      "detail": "total=13,910 rounds=共 1 轮 · 1 次角色回合行动 · 2 笔伤害"
+    },
+    {
+      "k": "L9 UI source row sum == #resTotal (within rounding) == ledger bySource sum",
+      "ok": true,
+      "detail": "uiSum=13909 uiTotal=13,910 ledgerSum=13909.5156"
+    },
+    {
+      "k": "L10 UI source rows match ledger sources (count + per-source value)",
+      "ok": true,
+      "detail": "ui=[{\"name\":\"风蚀\",\"value\":10871,\"hits\":1},{\"name\":\"普攻\",\"value\":3038,\"hits\":1}] ledger=[[\"风蚀\",10871.0556],[\"普攻\",3038.46]]"
+    },
+    {
+      "k": "L11 note separates 总伤害/实际HP伤害/盾吸收/治愈/护盾",
+      "ok": true,
+      "detail": "共 1 次角色回合行动 · 5 次木桩回合 · 治愈 0 / 护盾 0 · 实际 HP 伤害 13,910 · 盾吸收 0 · 伤害实例 2 笔 · 木桩不攻击（除非开启测试木桩）"
+    },
+    {
+      "k": "L12 result modal fits at 1440x1200 and close is reachable (scroll needs a separate small-viewport check)",
+      "ok": true,
+      "detail": "{\"mScrollH\":1108,\"mClientH\":1108,\"cardH\":747.984375,\"overflow\":\"visible\",\"scrollable\":false,\"moved\":false,\"closeVisible\":true}"
+    },
+    {
+      "k": "L13 skill level stepper 10→9 & coeff display updates",
+      "ok": true,
+      "detail": "before=10 after=9 meta=上限 10 · 等级系数 ×1.640"
+    },
+    {
+      "k": "L14 E0 skill cap clamps at 10 after +5 clicks",
+      "ok": true,
+      "detail": "after 5 plus = 10"
+    },
+    {
+      "k": "L15 saved skillLevels basic=9 (res/ult 10)",
+      "ok": true,
+      "detail": "{\"basic\":9,\"resonance\":10,\"ultimate\":10}"
+    },
+    {
+      "k": "L16 basic lv9 damage = lv10 × (1.64/1.72=0.95349)",
+      "ok": true,
+      "detail": "lv10=2956.560837466694 lv9=2819.0463799101044 ratio=0.95349 expected=0.95349"
+    },
+    {
+      "k": "L17 0+0 shortcut: eidolon 0, weaponId null, basic still works",
+      "ok": true,
+      "detail": "cfg={\"eidolon\":0,\"weaponId\":null,\"weaponTier\":1,\"skillLevels\":{\"basic\":10,\"resonance\":10,\"ultimate\":10},\"gear\":\"default\"} meta=主C · 风 · 标准 · E0 · 空武器 · 技 10/10/10 basic=2304.733278536718 (0+1 was 2956.560837466694)"
+    },
+    {
+      "k": "L18 6+5 shortcut: eidolon 6, sig weapon tier 5, skill caps raised (basic stays 10), basic works",
+      "ok": true,
+      "detail": "cfg={\"eidolon\":6,\"weaponId\":\"weap-wind-and-you\",\"weaponTier\":5,\"skillLevels\":{\"basic\":10,\"resonance\":10,\"ultimate\":10},\"gear\":\"default\"} meta=主C · 风 · 标准 · E6 · 风与你的约定 5阶 · 技 10/10/10 basic=2956.560837466694"
+    },
+    {
+      "k": "L19 at E6 the skill cap becomes 14 (stepper reaches 14)",
+      "ok": true,
+      "detail": "meta=上限 14 · 等级系数 ×1.720 after +6=14"
+    },
+    {
+      "k": "L20 no real console errors/exceptions in whole loadout flow",
+      "ok": true,
+      "detail": "[]"
+    }
+  ]
+}

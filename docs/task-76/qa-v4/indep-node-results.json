@@ -1,0 +1,825 @@
+{
+  "when": "2026-12-26T00:43:31.649Z",
+  "pass": 51,
+  "fail": 0,
+  "total": 51,
+  "results": [
+    {
+      "id": "A1 data counts: 13 chars / 17 weapons / 13 sets / 6 gear slots",
+      "ok": true,
+      "detail": "chars=13 weapons=17 sets=13 slots=6"
+    },
+    {
+      "id": "A2 skill caps 5★ E0=10/E3=12/E5=14, 4★ E0=10/E3=11/E5=12",
+      "ok": true,
+      "detail": "5★=[{\"basic\":10,\"resonance\":10,\"ultimate\":10},{\"basic\":12,\"resonance\":12,\"ultimate\":12},{\"basic\":14,\"resonance\":14,\"ultimate\":14}] 4★=[{\"basic\":10,\"resonance\":10,\"ultimate\":10},{\"basic\":11,\"resonance\":11,\"ultimate\":11},{\"basic\":12,\"resonance\":12,\"ultimate\":12}]"
+    },
+    {
+      "id": "A3 skill level 1→10: basic coeff 1.000→1.720, resonance 1.720, ultimate 1.737",
+      "ok": true,
+      "detail": "L1={\"basic\":1,\"resonance\":1,\"spread\":1,\"ultimate\":1} L10={\"basic\":1.72,\"resonance\":1.72,\"spread\":1.7714285714285716,\"ultimate\":1.736842105263158}"
+    },
+    {
+      "id": "A4 skillLevels only basic/resonance/ultimate (inherent/talent/bloom not levelled)",
+      "ok": true,
+      "detail": "keys=basic,resonance,ultimate; skillSlots=[\"basic\",\"resonance\",\"enhancedResonance\",\"talent\",\"ultimate\",\"enhancedUltimate\",\"narrative\",\"inherent\",\"inherent2\",\"inherent3\",\"inherent4\"]"
+    },
+    {
+      "id": "A5 6+5: eidolon=6 weaponTier=5 skillLevels at caps 14; 0+0: no weapon",
+      "ok": true,
+      "detail": "e6=6,wt=5,lv={\"basic\":14,\"resonance\":14,\"ultimate\":14},weapon=5"
+    },
+    {
+      "id": "A6 0+0: weaponId=null, weaponEffect=null, atk unaffected / hp loses weapon main; level1",
+      "ok": true,
+      "detail": "weaponId=null effect=null hp=42592.536823 vs base 54638.611553"
+    },
+    {
+      "id": "A7 all 17 weapons equippable by Alice; type-mismatch only drops effect (main/sub still applied)",
+      "ok": true,
+      "detail": "ok=17/17 "
+    },
+    {
+      "id": "A8 mismatched other signature: matched=false, active=false, stats still include weapon main/sub (atk > empty)",
+      "ok": true,
+      "detail": "sword atk=3084.3 hp=44236.0; empty atk=1490.5 hp=42592.5; sig atk=1490.5"
+    },
+    {
+      "id": "A9 other signature same type (Vera gun on Alice): matched=true, active=true, tier=2",
+      "ok": true,
+      "detail": "active=true tier=2 desc=装备者造成普攻伤害或物理属性伤害时，额外回复 10 点能量；装备者释放终结技时暴击伤害提高 60%，持续 3 回合。"
+    },
+    {
+      "id": "A10 general 3★ gun: equippable, main stat applied, no effect",
+      "ok": true,
+      "detail": "effect={\"weaponId\":\"weap-zhishi-geqiang\",\"name\":\"制式配枪\",\"rarity\":3,\"weaponType\":\"gun\",\"weaponTypeName\":\"配枪\",\"owner\":null,\"isSignature\":false,\"matched\":true,\"active\":false,\"tier\":1,\"activeTier\":0,\"maxTier\":0,\"initialOverrideRank\":null,\"tierDescription\":null,\"description\":null,\"appliesWhen\":null,\"constant\":null,\"constantAlwaysOn\":[],\"constantConditional\":[],\"trigger\":null,\"triggers\":null,\"tiers\":[],\"inactiveReason\":\"no-effect (3★ weapon)\",\"note\":\"抽卡 3★ 池的制式武器占位；3★ 按 101 §0.1 只有主属性一个部件。\",\"mainStat\":{\"kind\":\"Atk\",\"op\":\"Pct\",\"value\":0.12,\"note\":\"3★ 满级值（占位档）\"},\"mainStatKey\":\"atkPct\",\"mainStatValue\":0.12,\"subStat\":null,\"subStatKey\":null,\"subStatValue\":null,\"hasSubStat\":false} atk=1559.0"
+    },
+    {
+      "id": "A11 2+2+2: 3 distinct sets ×2p → 3 two-piece effects, no 4p",
+      "ok": true,
+      "detail": "疾驰到终点×2 | 彼岸花香×2 | 冰原烽火×2"
+    },
+    {
+      "id": "A12 2+2+2 actually changes panel vs default 4+2 (hp/… )",
+      "ok": true,
+      "detail": "222 hp=56152.1 atk=1490.5; default hp=54638.6 atk=1490.5"
+    },
+    {
+      "id": "A13 2+2+2 → battle basic damage changes (expected via HP panel)",
+      "ok": true,
+      "detail": "default basic=2956.56 → 222 basic=3038.46 (ratio 1.0277)"
+    },
+    {
+      "id": "A14 custom substat hit redistribution (piece0: all 5 hits → critRate) changes critRate",
+      "ok": true,
+      "detail": "critRate 0.6560 → 0.7640 (+0.1080; piece critRate cap 0.18 → 1 roll wasted)"
+    },
+    {
+      "id": "A15 invalid substat hits (sum 4≠5) rejected",
+      "ok": true,
+      "detail": "throws on build"
+    },
+    {
+      "id": "A16 per-piece main stat edit valid (piece6 critRate→atkPct changes atk/crit)",
+      "ok": true,
+      "detail": "atk 1490.5→1753.0 crit 0.656→0.446"
+    },
+    {
+      "id": "B1 团结一致: 4-person team → Star basic ×(1+baseIce+0.10)/(1+baseIce) vs 3-person (same seed, no crit)",
+      "ok": true,
+      "detail": "4p basic=6457.801 3p basic=5919.651 ratio=1.09091 expected=1.09091 (baseIce dmgBonus=0.1)"
+    },
+    {
+      "id": "B2 teamTagEffects: unityActive true for 4, false for 3; dmgBonusAll 0.1/0",
+      "ok": true,
+      "detail": "4p=true/0.1 3p=false/0"
+    },
+    {
+      "id": "B3 异常特攻: Alice basic vs anomaly dummy ×1.10 vs normal-category dummy",
+      "ok": true,
+      "detail": "anomaly=2956.561 normal=2687.783 ratio=1.10000"
+    },
+    {
+      "id": "B4 孤胆英雄: partySizeLimit=2 with Vera; 4 without; 3-person with Vera rejected by workspace",
+      "ok": true,
+      "detail": "limit with Vera=2 without=4"
+    },
+    {
+      "id": "B5 workspace teamLimitReport: Vera+3 rejected, Vera+2 ok, 3 non-Vera ok",
+      "ok": true,
+      "detail": "3={\"ok\":false,\"cap\":2,\"current\":3,\"hardCap\":2,\"limit\":2,\"limiting\":[{\"id\":\"char-vera\",\"name\":\"薇拉·约克\",\"limit\":2}],\"limits\":[{\"id\":\"char-vera\",\"name\":\"薇拉·约克\",\"limit 2=true noVera=true"
+    },
+    {
+      "id": "C1 initial A/B wind 2 stacks each (tickSource=owner/unit)",
+      "ok": true,
+      "detail": "A={\"stacks\":2,\"remaining\":2,\"tick\":\"unit\"} B={\"stacks\":2,\"remaining\":2,\"tick\":\"unit\"}"
+    },
+    {
+      "id": "C2 after A acts: A wind 2→1, B untouched (2); awaiting = B (same-AV ally order)",
+      "ok": true,
+      "detail": "afterA A={\"stacks\":2,\"remaining\":1,\"tick\":\"unit\"} B={\"stacks\":2,\"remaining\":2,\"tick\":\"unit\"} awaiting=char-belrand"
+    },
+    {
+      "id": "C3 after B acts: B 2→1, A stays 1",
+      "ok": true,
+      "detail": "afterB A={\"stacks\":2,\"remaining\":1,\"tick\":\"unit\"} B={\"stacks\":2,\"remaining\":1,\"tick\":\"unit\"}"
+    },
+    {
+      "id": "D1 dummy shield 3000 applied at battle start",
+      "ok": true,
+      "detail": "dummy shield=3000"
+    },
+    {
+      "id": "D2 ledger: sum(bySource.value)=sum(round4(instances.value))=ΣhpDamage+ΣshieldAbsorbed (every instance balances)",
+      "ok": true,
+      "detail": "sumBy=13534.5960 sumInst=13534.5960 sumInstRound4=13534.5960 hp=10534.5960 shield=3000.0000 instances=2"
+    },
+    {
+      "id": "D3 shield absorption recorded separately from hpDamage (at least one instance with shieldAbsorbed>0)",
+      "ok": true,
+      "detail": "shieldAbsorbed=3000.000 over 2 instances"
+    },
+    {
+      "id": "D4 bySource / byActor / byTarget totals all equal Σinstance value",
+      "ok": true,
+      "detail": "bySource=8803356.23 byActor=8803356.23 byTarget=8803356.23 inst=8803356.23"
+    },
+    {
+      "id": "D5 multi-source demo-like battle yields ≥4 distinct source kinds",
+      "ok": true,
+      "detail": "ultimate, enhanced_resonance, anomaly:wind, resonance, enhanced_ultimate, anomaly:break, basic, talent, inherent, anomaly:replay"
+    },
+    {
+      "id": "E1.char-alice/default smoke (has basic+resonance actions, no error/NaN, >0 dmg, 30 actions)",
+      "ok": true,
+      "detail": "total=14213663 src=[anomaly:wind,enhanced_resonance,enhanced_ultimate,resonance,inherent,basic]"
+    },
+    {
+      "id": "E1.char-belrand/default smoke (has basic+resonance actions, no error/NaN, >0 dmg, 30 actions)",
+      "ok": true,
+      "detail": "total=2188399 src=[resonance,ultimate,basic,additional]"
+    },
+    {
+      "id": "E1.char-hoshimi-aino/default smoke (has basic+resonance actions, no error/NaN, >0 dmg, 30 actions)",
+      "ok": true,
+      "detail": "total=1656857 src=[enhanced_ultimate,basic,additional,bloom,anomaly:replay]"
+    },
+    {
+      "id": "E1.char-karni/default smoke (has basic+resonance actions, no error/NaN, >0 dmg, 30 actions)",
+      "ok": true,
+      "detail": "total=4224378 src=[ultimate,bloom,resonance,basic]"
+    },
+    {
+      "id": "E1.char-lin-jingyuan/physical smoke (has basic+resonance actions, no error/NaN, >0 dmg, 27 actions)",
+      "ok": true,
+      "detail": "total=2918563 src=[resonance,ultimate,basic,enhanced_basic]"
+    },
+    {
+      "id": "E1.char-lin-jingyuan/lightning smoke (has basic+resonance actions, no error/NaN, >0 dmg, 30 actions)",
+      "ok": true,
+      "detail": "total=2017654 src=[resonance,ultimate,basic,additional,anomaly:shock,bloom]"
+    },
+    {
+      "id": "E1.char-qianyu-jingxing/default smoke (has basic+resonance actions, no error/NaN, >0 dmg, 30 actions)",
+      "ok": true,
+      "detail": "total=108020 src=[ultimate,anomaly:replay,basic]"
+    },
+    {
+      "id": "E1.char-qianyu-xingyao/default smoke (has basic+resonance actions, no error/NaN, >0 dmg, 30 actions)",
+      "ok": true,
+      "detail": "total=2236297 src=[ultimate,resonance,basic,follow_up,anomaly:break]"
+    },
+    {
+      "id": "E1.char-rolanda/default smoke (has basic+resonance actions, no error/NaN, >0 dmg, 30 actions)",
+      "ok": true,
+      "detail": "total=22060 src=[basic,ultimate]"
+    },
+    {
+      "id": "E1.char-shouyueren/windsurge smoke (has basic+resonance actions, no error/NaN, >0 dmg, 13 actions)",
+      "ok": true,
+      "detail": "total=1341008 src=[ultimate,enhanced_resonance,resonance,basic,anomaly:wind]"
+    },
+    {
+      "id": "E1.char-shouyueren/winderosion smoke (has basic+resonance actions, no error/NaN, >0 dmg, 30 actions)",
+      "ok": true,
+      "detail": "total=2952330 src=[anomaly:wind,enhanced_resonance,ultimate,basic,resonance]"
+    },
+    {
+      "id": "E1.char-valeria/default smoke (has basic+resonance actions, no error/NaN, >0 dmg, 30 actions)",
+      "ok": true,
+      "detail": "total=27181339 src=[anomaly:combust,enhanced_basic,ultimate,resonance,additional,basic]"
+    },
+    {
+      "id": "E1.char-vera/default smoke (has basic+resonance actions, no error/NaN, >0 dmg, 30 actions)",
+      "ok": true,
+      "detail": "total=2316128 src=[enhanced_basic,basic]"
+    },
+    {
+      "id": "E1.char-xingyao-darknight/default smoke (has basic+resonance actions, no error/NaN, >0 dmg, 21 actions)",
+      "ok": true,
+      "detail": "total=9377820 src=[enhanced_basic,resonance,ultimate,bloom,basic]"
+    },
+    {
+      "id": "E1.char-xingyao-star-oath/default smoke (has basic+resonance actions, no error/NaN, >0 dmg, 30 actions)",
+      "ok": true,
+      "detail": "total=18015252 src=[enhanced_resonance,ultimate,anomaly:break,resonance,enhanced_basic,basic]"
+    },
+    {
+      "id": "F1 dummyAttack=basic: dummy attacks (source \"dummy\"), Rolandda counters (source \"counter\")",
+      "ok": true,
+      "detail": "sources=[basic, counter, dummy]"
+    },
+    {
+      "id": "F2 dummyHp=10000/dummyShield=3000: finite HP (not infinite), initial shield 3000, hp drops",
+      "ok": true,
+      "detail": "hp 10000/10000 shield 3000 → hp 0 shield 0 alive=false"
+    },
+    {
+      "id": "F3 拆垒特攻: Rolandda basic vs shielded dummy ≈ ×1.30 vs unshielded",
+      "ok": true,
+      "detail": "shielded=1490.31 unshielded=1146.39 ratio=1.3000"
+    },
+    {
+      "id": "G1 at least one real-kit team/action sequence triggers disorder",
+      "ok": true,
+      "detail": "teams: char-xingyao-darknight+char-hoshimi-aino/1 targets"
+    },
+    {
+      "id": "H1 char-alice full-energy: 期望=12 and ultimate playable; empty: ultimate not playable",
+      "ok": true,
+      "detail": "full 期望=12 ult=true; empty 期望=0 ult=false (「期望」不足（需 12 层，当前 0）)"
+    },
+    {
+      "id": "H1 char-valeria full-energy: 火种=1 and ultimate playable; empty: ultimate not playable",
+      "ok": true,
+      "detail": "full 火种=1 ult=true; empty 火种=0 ult=false (需要至少 1 发火种，且每自然回合只能发动 1 次)"
+    },
+    {
+      "id": "H1 char-xingyao-star-oath full-energy: 星忆=10 and ultimate playable; empty: ultimate not playable",
+      "ok": true,
+      "detail": "full 星忆=11 ult=true; empty 星忆=1 ult=false (「星忆」不足（需 10 层；E1 后 8 层）)"
+    }
+  ],
+  "charSmoke": [
+    {
+      "id": "char-alice",
+      "name": "爱丽丝",
+      "mode": "default",
+      "hasBasic": true,
+      "hasResonance": true,
+      "playableBasic": true,
+      "playableResonance": true,
+      "skills": [
+        "basic",
+        "resonance",
+        "enhancedResonance",
+        "ultimate",
+        "enhancedUltimate"
+      ],
+      "total": 14213662.922899999,
+      "sources": [
+        "anomaly:wind",
+        "enhanced_resonance",
+        "enhanced_ultimate",
+        "resonance",
+        "inherent",
+        "basic"
+      ],
+      "acts": 30,
+      "errors": 0,
+      "ended": false,
+      "outcome": null,
+      "nan": false,
+      "actKinds": [
+        "resonance",
+        "basic",
+        "ultimate",
+        "enhanced_resonance",
+        "inherent",
+        "enhanced_ultimate"
+      ],
+      "stuck": false
+    },
+    {
+      "id": "char-belrand",
+      "name": "贝尔兰德",
+      "mode": "default",
+      "hasBasic": true,
+      "hasResonance": true,
+      "playableBasic": true,
+      "playableResonance": true,
+      "skills": [
+        "basic",
+        "resonance",
+        "ultimate",
+        "talent",
+        "inherent",
+        "narrative"
+      ],
+      "total": 2188399.0035,
+      "sources": [
+        "resonance",
+        "ultimate",
+        "basic",
+        "additional"
+      ],
+      "acts": 30,
+      "errors": 0,
+      "ended": false,
+      "outcome": null,
+      "nan": false,
+      "actKinds": [
+        "resonance",
+        "basic",
+        "ultimate"
+      ],
+      "stuck": false
+    },
+    {
+      "id": "char-hoshimi-aino",
+      "name": "星见爱乃",
+      "mode": "default",
+      "hasBasic": true,
+      "hasResonance": true,
+      "playableBasic": true,
+      "playableResonance": true,
+      "skills": [
+        "basic",
+        "resonance",
+        "bloom",
+        "ultimate",
+        "enhancedUltimate",
+        "talent",
+        "inherent",
+        "inherent2"
+      ],
+      "total": 1656857.0495000002,
+      "sources": [
+        "enhanced_ultimate",
+        "basic",
+        "additional",
+        "bloom",
+        "anomaly:replay"
+      ],
+      "acts": 30,
+      "errors": 0,
+      "ended": false,
+      "outcome": null,
+      "nan": false,
+      "actKinds": [
+        "resonance",
+        "basic",
+        "ultimate",
+        "enhanced_ultimate",
+        "bloom"
+      ],
+      "stuck": false
+    },
+    {
+      "id": "char-karni",
+      "name": "卡尔尼菲琪亚",
+      "mode": "default",
+      "hasBasic": true,
+      "hasResonance": true,
+      "playableBasic": true,
+      "playableResonance": true,
+      "skills": [
+        "basic",
+        "resonance",
+        "bloom",
+        "ultimate",
+        "talent",
+        "narrative",
+        "narrative2"
+      ],
+      "total": 4224378.331499999,
+      "sources": [
+        "ultimate",
+        "bloom",
+        "resonance",
+        "basic"
+      ],
+      "acts": 30,
+      "errors": 0,
+      "ended": false,
+      "outcome": null,
+      "nan": false,
+      "actKinds": [
+        "resonance",
+        "basic",
+        "bloom",
+        "ultimate"
+      ],
+      "stuck": false
+    },
+    {
+      "id": "char-lin-jingyuan",
+      "name": "林靖远",
+      "mode": "physical",
+      "hasBasic": true,
+      "hasResonance": true,
+      "playableBasic": true,
+      "playableResonance": true,
+      "skills": [
+        "basic",
+        "enhancedBasic",
+        "resonance",
+        "ultimate",
+        "talent",
+        "inherent",
+        "narrative",
+        "narrative2"
+      ],
+      "total": 2918563.3865999994,
+      "sources": [
+        "resonance",
+        "ultimate",
+        "basic",
+        "enhanced_basic"
+      ],
+      "acts": 27,
+      "errors": 0,
+      "ended": true,
+      "outcome": "allyLose",
+      "nan": false,
+      "actKinds": [
+        "resonance",
+        "basic",
+        "ultimate",
+        "enhanced_basic"
+      ],
+      "stuck": false
+    },
+    {
+      "id": "char-lin-jingyuan",
+      "name": "林靖远",
+      "mode": "lightning",
+      "hasBasic": true,
+      "hasResonance": true,
+      "playableBasic": true,
+      "playableResonance": true,
+      "skills": [
+        "basic",
+        "resonance",
+        "bloom",
+        "ultimate",
+        "talent"
+      ],
+      "total": 2017653.8797000002,
+      "sources": [
+        "resonance",
+        "ultimate",
+        "basic",
+        "additional",
+        "anomaly:shock",
+        "bloom"
+      ],
+      "acts": 30,
+      "errors": 0,
+      "ended": false,
+      "outcome": null,
+      "nan": false,
+      "actKinds": [
+        "resonance",
+        "bloom",
+        "basic",
+        "ultimate"
+      ],
+      "stuck": false
+    },
+    {
+      "id": "char-qianyu-jingxing",
+      "name": "千语镜星",
+      "mode": "default",
+      "hasBasic": true,
+      "hasResonance": true,
+      "playableBasic": true,
+      "playableResonance": true,
+      "skills": [
+        "basic",
+        "resonance",
+        "ultimate",
+        "talent",
+        "narrative"
+      ],
+      "total": 108020.11869999999,
+      "sources": [
+        "ultimate",
+        "anomaly:replay",
+        "basic"
+      ],
+      "acts": 30,
+      "errors": 0,
+      "ended": false,
+      "outcome": null,
+      "nan": false,
+      "actKinds": [
+        "resonance",
+        "basic",
+        "ultimate"
+      ],
+      "stuck": false
+    },
+    {
+      "id": "char-qianyu-xingyao",
+      "name": "千语星遥",
+      "mode": "default",
+      "hasBasic": true,
+      "hasResonance": true,
+      "playableBasic": true,
+      "playableResonance": true,
+      "skills": [
+        "basic",
+        "resonance",
+        "ultimate",
+        "follow_up",
+        "talent",
+        "narrative",
+        "narrative2"
+      ],
+      "total": 2236296.6199000003,
+      "sources": [
+        "ultimate",
+        "resonance",
+        "basic",
+        "follow_up",
+        "anomaly:break"
+      ],
+      "acts": 30,
+      "errors": 0,
+      "ended": false,
+      "outcome": null,
+      "nan": false,
+      "actKinds": [
+        "resonance",
+        "basic",
+        "ultimate",
+        "follow_up"
+      ],
+      "stuck": false
+    },
+    {
+      "id": "char-rolanda",
+      "name": "罗兰达",
+      "mode": "default",
+      "hasBasic": true,
+      "hasResonance": true,
+      "playableBasic": true,
+      "playableResonance": true,
+      "skills": [
+        "basic",
+        "resonance",
+        "ultimate"
+      ],
+      "total": 22060.3646,
+      "sources": [
+        "basic",
+        "ultimate"
+      ],
+      "acts": 30,
+      "errors": 0,
+      "ended": false,
+      "outcome": null,
+      "nan": false,
+      "actKinds": [
+        "resonance",
+        "basic",
+        "ultimate"
+      ],
+      "stuck": false
+    },
+    {
+      "id": "char-shouyueren",
+      "name": "守约人",
+      "mode": "windsurge",
+      "hasBasic": true,
+      "hasResonance": true,
+      "playableBasic": true,
+      "playableResonance": true,
+      "skills": [
+        "basic",
+        "resonance",
+        "ultimate",
+        "enhancedResonance",
+        "talent",
+        "narrative"
+      ],
+      "total": 1341008.3628,
+      "sources": [
+        "ultimate",
+        "enhanced_resonance",
+        "resonance",
+        "basic",
+        "anomaly:wind"
+      ],
+      "acts": 13,
+      "errors": 0,
+      "ended": true,
+      "outcome": "allyLose",
+      "nan": false,
+      "actKinds": [
+        "resonance",
+        "basic",
+        "ultimate",
+        "enhanced_resonance"
+      ],
+      "stuck": false
+    },
+    {
+      "id": "char-shouyueren",
+      "name": "守约人",
+      "mode": "winderosion",
+      "hasBasic": true,
+      "hasResonance": true,
+      "playableBasic": true,
+      "playableResonance": true,
+      "skills": [
+        "basic",
+        "resonance",
+        "ultimate",
+        "enhancedResonance",
+        "talent",
+        "narrative"
+      ],
+      "total": 2952329.9960000003,
+      "sources": [
+        "anomaly:wind",
+        "enhanced_resonance",
+        "ultimate",
+        "basic",
+        "resonance"
+      ],
+      "acts": 30,
+      "errors": 0,
+      "ended": false,
+      "outcome": null,
+      "nan": false,
+      "actKinds": [
+        "resonance",
+        "basic",
+        "ultimate",
+        "enhanced_resonance"
+      ],
+      "stuck": false
+    },
+    {
+      "id": "char-valeria",
+      "name": "瓦列里娅",
+      "mode": "default",
+      "hasBasic": true,
+      "hasResonance": true,
+      "playableBasic": true,
+      "playableResonance": true,
+      "skills": [
+        "basic",
+        "resonance",
+        "ultimate",
+        "enhancedBasic",
+        "enhancedResonance",
+        "talent",
+        "inherent",
+        "inherent2"
+      ],
+      "total": 27181339.105,
+      "sources": [
+        "anomaly:combust",
+        "enhanced_basic",
+        "ultimate",
+        "resonance",
+        "additional",
+        "basic"
+      ],
+      "acts": 30,
+      "errors": 0,
+      "ended": false,
+      "outcome": null,
+      "nan": false,
+      "actKinds": [
+        "resonance",
+        "basic",
+        "ultimate",
+        "enhanced_basic"
+      ],
+      "stuck": false
+    },
+    {
+      "id": "char-vera",
+      "name": "薇拉·约克",
+      "mode": "default",
+      "hasBasic": true,
+      "hasResonance": true,
+      "playableBasic": true,
+      "playableResonance": true,
+      "skills": [
+        "basic",
+        "resonance",
+        "bloom",
+        "ultimate",
+        "enhancedBasic",
+        "enhancedResonance",
+        "talent",
+        "inherent",
+        "inherent2",
+        "inherent3"
+      ],
+      "total": 2316128.1894,
+      "sources": [
+        "enhanced_basic",
+        "basic"
+      ],
+      "acts": 30,
+      "errors": 0,
+      "ended": false,
+      "outcome": null,
+      "nan": false,
+      "actKinds": [
+        "resonance",
+        "basic",
+        "ultimate",
+        "enhanced_basic"
+      ],
+      "stuck": false
+    },
+    {
+      "id": "char-xingyao-darknight",
+      "name": "千语星遥·至暗长夜",
+      "mode": "default",
+      "hasBasic": true,
+      "hasResonance": true,
+      "playableBasic": true,
+      "playableResonance": true,
+      "skills": [
+        "basic",
+        "resonance",
+        "bloom",
+        "ultimate",
+        "enhancedBasic",
+        "talent",
+        "inherent",
+        "inherent2"
+      ],
+      "total": 9377820.0019,
+      "sources": [
+        "enhanced_basic",
+        "resonance",
+        "ultimate",
+        "bloom",
+        "basic"
+      ],
+      "acts": 21,
+      "errors": 0,
+      "ended": true,
+      "outcome": "allyLose",
+      "nan": false,
+      "actKinds": [
+        "resonance",
+        "basic",
+        "ultimate",
+        "enhanced_basic",
+        "bloom"
+      ],
+      "stuck": false
+    },
+    {
+      "id": "char-xingyao-star-oath",
+      "name": "千语星遥·群星誓约",
+      "mode": "default",
+      "hasBasic": true,
+      "hasResonance": true,
+      "playableBasic": true,
+      "playableResonance": true,
+      "skills": [
+        "basic",
+        "resonance",
+        "ultimate",
+        "enhancedBasic",
+        "enhancedResonance",
+        "talent",
+        "narrative",
+        "narrative2"
+      ],
+      "total": 18015252.407300003,
+      "sources": [
+        "enhanced_resonance",
+        "ultimate",
+        "anomaly:break",
+        "resonance",
+        "enhanced_basic",
+        "basic"
+      ],
+      "acts": 30,
+      "errors": 0,
+      "ended": false,
+      "outcome": null,
+      "nan": false,
+      "actKinds": [
+        "resonance",
+        "basic",
+        "ultimate",
+        "enhanced_resonance",
+        "enhanced_basic"
+      ],
+      "stuck": false
+    }
+  ]
+}

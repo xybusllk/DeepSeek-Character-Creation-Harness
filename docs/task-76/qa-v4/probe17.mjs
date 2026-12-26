@@ -1,0 +1,13 @@
+﻿const SIMURL = new URL('../../DCCH/dsh-balance-client/public/team-sim/sim/', import.meta.url);
+const imp = (p) => import(new URL(p, SIMURL).href);
+await imp('data.js'); await imp('loadout.js'); await imp('engine.js'); await imp('adapter.js'); await imp('kits/group-a.js'); await imp('kits/group-b.js'); await imp('kits/group-c.js');
+const ADP=globalThis.DCCHSimAdapter, L=globalThis.DCCHSimLoadout;
+const cfg={eidolon:0,weaponId:null,weaponTier:0,skillLevels:{basic:1,resonance:1,ultimate:1},gear:'default'};
+const r=L.buildLoadout('char-karni',cfg); console.log('atk',r.stats.atk,'crit',r.stats.critRate,r.stats.critDmg,'dmgBonus',JSON.stringify(r.stats.dmgBonus),'amp',r.stats.dmgAmp,'setEffects',r.setEffects.map(x=>x.setName+':'+x.pieces).join(','));
+const info=ADP.createBattleFromTeam({team:[{charId:'char-karni',mode:'',config:cfg}],targetCount:1,startEnergy:'empty',seed:20261226,maxRounds:20,dummyAttack:'none',dummyHp:10000,dummyShield:3000});
+const b=info.battle; b.start();
+b.performPlayerAction({actor:'char-karni',skillKey:'resonance',target:'dummy-1'});
+b.performPlayerAction({actor:'char-karni',skillKey:'basic',target:'dummy-1'});
+const inst=b.damageLedger.instances[1];
+console.log(JSON.stringify(inst.breakdown,null,1).slice(0,3000));
+console.log('statuses on dummy', b.getUnit('dummy-1').statuses.map(s=>s.id+':'+s.stacks));

@@ -1,0 +1,15 @@
+﻿const SIMURL = new URL('../../DCCH/dsh-balance-client/public/team-sim/sim/', import.meta.url);
+const imp = (p) => import(new URL(p, SIMURL).href);
+await imp('data.js'); await imp('loadout.js'); await imp('engine.js'); await imp('adapter.js'); await imp('kits/group-a.js'); await imp('kits/group-b.js'); await imp('kits/group-c.js');
+const ADP=globalThis.DCCHSimAdapter;
+const b = ADP.createBattleFromTeam({team:[{charId:'char-vera', mode:'', config:{eidolon:0,weaponTier:1,skillLevels:10,gear:'default'}}], targetCount:3, startEnergy:'full', seed:20261226, maxRounds:40}).battle;
+b.start();
+console.log('awaiting', JSON.stringify(b.awaiting));
+console.log('acts0', b.availableActions('char-vera').map(a=>`${a.skillKey}:${a.kind}:${a.playable}:${a.reason||''}`).join(' | '));
+let r = b.performPlayerAction({actor:'char-vera', skillKey:'ultimate', target: undefined, insert:true});
+console.log('ult ok', r.ok, 'reason', r.reason, 'actionKind', r.actionKind, 'ended', b.ended, 'awaiting', JSON.stringify(b.awaiting));
+console.log('acts1', (b.availableActions('char-vera')||[]).map(a=>`${a.skillKey}:${a.kind}:${a.playable}:${a.reason||''}`).join(' | '));
+console.log('snap res', JSON.stringify(b.snapshot().units.find(u=>u.id==='char-vera').resources), 'buffs', b.snapshot().units.find(u=>u.id==='char-vera').buffs.map(x=>x.name+'/'+x.remaining));
+console.log('events tail', b.events.slice(-12).map(e=>e.type).join(','));
+const r2 = b.performPlayerAction({actor:'char-vera', skillKey:'basic', target:'dummy-1'});
+console.log('basic ok', r2.ok, r2.reason, 'dmg', r2.damage, 'awaiting', JSON.stringify(b.awaiting));

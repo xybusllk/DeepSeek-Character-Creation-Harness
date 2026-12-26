@@ -1,0 +1,27 @@
+[
+  {
+    "k": "EM1 real server: 队伍模拟战 tab activates, iframe visible & team-sim booted (13 roster)",
+    "ok": true,
+    "detail": "{\"active\":[\"tab-team\"],\"frameVisible\":true,\"frameRect\":{\"w\":1328,\"h\":978,\"top\":146},\"iframeHasHook\":true,\"embedClass\":true,\"view\":\"setup\",\"rosterCount\":13,\"title\":\"队伍模拟战 · 真战斗模拟（v4） · DeepSeek Character Creation Harness\",\"headerHidden\":\"none\"}"
+  },
+  {
+    "k": "EM2 real parent bridge returns draft form",
+    "ok": true,
+    "detail": "{\"version\":1,\"hasForm\":true,\"formName\":\"\",\"worlds\":1,\"keys\":[\"version\",\"form\",\"lastCustom\",\"worldId\",\"worldName\",\"worlds\",\"modeRoles\",\"inherentEnabled\",\"at\"]}"
+  },
+  {
+    "k": "EM3 workspace modal in iframe reads real parent bridge (no error)",
+    "ok": true,
+    "detail": "{\"modalOpen\":true,\"text\":\"WORKSPACE → TEAM SIM 从创作工作区临时加入 只读当前表单草稿 / 最近评审快照 / 已保存世界观角色；临时角色仅本会话有效，刷新或重启 DCCH 恢复原样，不写 data / worlds / localStorage。 × 未命名角色 不完整 当前草稿（未保存） · 未尽之誓 · 全部模态 主C · 风 · 0 个技能 · 未保存临时来源 角色名称为空；没有战斗技能（至少填一个普攻/共鸣/终结技等） 临时加入 刷新来源 同名角色会在加入时提示：临时覆盖（原位替换、原槽位重绑，可撤销）/ 保留原角色（以「名（创作）」别名加入）/ 取消。覆盖后原角色技能与 kit 不参与；自\",\"cands\":1,\"warnings\":[]}"
+  },
+  {
+    "k": "EM4 iframe starts a real battle with default sample team",
+    "ok": true,
+    "detail": "{\"view\":\"battle\",\"aw\":\"char-qianyu-jingxing\",\"team\":[\"char-alice\",\"char-xingyao-star-oath\",\"char-qianyu-jingxing\",\"char-rolanda\"]}"
+  },
+  {
+    "k": "EM5 embedded main page console errors",
+    "ok": true,
+    "detail": "[]"
+  }
+]

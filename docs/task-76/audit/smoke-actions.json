@@ -1,0 +1,801 @@
+[
+  {
+    "id": "char-alice",
+    "mode": null,
+    "steps": 12,
+    "errors": [],
+    "used": [
+      "resonance",
+      "resonance",
+      "resonance",
+      "resonance",
+      "resonance",
+      "resonance",
+      "ultimate",
+      "enhancedResonance",
+      "enhancedResonance",
+      "enhancedResonance",
+      "enhancedResonance",
+      "enhancedResonance"
+    ],
+    "damage": 2837253.9006945877,
+    "sources": [
+      {
+        "key": "anomaly:wind",
+        "name": "风蚀",
+        "value": 1895948.9378,
+        "hpDamage": 1895948.9378,
+        "shieldAbsorbed": 0,
+        "hits": 44,
+        "crits": 0,
+        "share": 0.668234
+      },
+      {
+        "key": "enhanced_resonance",
+        "name": "强化元素共鸣",
+        "value": 553700.1134,
+        "hpDamage": 553700.1134,
+        "shieldAbsorbed": 0,
+        "hits": 14,
+        "crits": 10,
+        "share": 0.195154
+      },
+      {
+        "key": "resonance",
+        "name": "元素共鸣",
+        "value": 212741.3819,
+        "hpDamage": 212741.3819,
+        "shieldAbsorbed": 0,
+        "hits": 12,
+        "crits": 6,
+        "share": 0.074981
+      },
+      {
+        "key": "enhanced_ultimate",
+        "name": "强化终结技",
+        "value": 117446.7318,
+        "hpDamage": 117446.7318,
+        "shieldAbsorbed": 0,
+        "hits": 2,
+        "crits": 2,
+        "share": 0.041395
+      },
+      {
+        "key": "inherent",
+        "name": "战斗固有",
+        "value": 57416.7358,
+        "hpDamage": 57416.7358,
+        "shieldAbsorbed": 0,
+        "hits": 4,
+        "crits": 3,
+        "share": 0.020237
+      }
+    ]
+  },
+  {
+    "id": "char-belrand",
+    "mode": null,
+    "steps": 9,
+    "errors": [],
+    "used": [
+      "ultimate",
+      "resonance",
+      "resonance",
+      "resonance",
+      "resonance",
+      "resonance",
+      "resonance",
+      "ultimate",
+      "resonance"
+    ],
+    "damage": 504731.75580665807,
+    "sources": [
+      {
+        "key": "ultimate",
+        "name": "终结技",
+        "value": 348893.7591,
+        "hpDamage": 348893.7591,
+        "shieldAbsorbed": 0,
+        "hits": 5,
+        "crits": 3,
+        "share": 0.691246
+      },
+      {
+        "key": "resonance",
+        "name": "元素共鸣",
+        "value": 155837.9967,
+        "hpDamage": 155837.9967,
+        "shieldAbsorbed": 0,
+        "hits": 6,
+        "crits": 2,
+        "share": 0.308754
+      }
+    ]
+  },
+  {
+    "id": "char-hoshimi-aino",
+    "mode": null,
+    "steps": 12,
+    "errors": [],
+    "used": [
+      "ultimate",
+      "resonance",
+      "resonance",
+      "ultimate",
+      "ultimate",
+      "ultimate",
+      "ultimate",
+      "ultimate",
+      "ultimate",
+      "ultimate",
+      "ultimate",
+      "ultimate"
+    ],
+    "damage": 1403875.063648528,
+    "sources": [
+      {
+        "key": "enhanced_ultimate",
+        "name": "强化终结技",
+        "value": 975185.5963,
+        "hpDamage": 975185.5963,
+        "shieldAbsorbed": 0,
+        "hits": 20,
+        "crits": 4,
+        "share": 0.694638
+      },
+      {
+        "key": "bloom",
+        "name": "元素绽放",
+        "value": 290452.2167,
+        "hpDamage": 290452.2167,
+        "shieldAbsorbed": 0,
+        "hits": 19,
+        "crits": 1,
+        "share": 0.206893
+      },
+      {
+        "key": "talent",
+        "name": "天赋",
+        "value": 138237.2507,
+        "hpDamage": 138237.2507,
+        "shieldAbsorbed": 0,
+        "hits": 12,
+        "crits": 4,
+        "share": 0.098468
+      }
+    ]
+  },
+  {
+    "id": "char-karni",
+    "mode": null,
+    "steps": 12,
+    "errors": [],
+    "used": [
+      "ultimate",
+      "resonance",
+      "resonance",
+      "resonance",
+      "ultimate",
+      "resonance",
+      "resonance",
+      "resonance",
+      "ultimate",
+      "resonance",
+      "resonance",
+      "ultimate"
+    ],
+    "damage": 1588303.188608063,
+    "sources": [
+      {
+        "key": "ultimate",
+        "name": "终结技",
+        "value": 840300.5386,
+        "hpDamage": 840300.5386,
+        "shieldAbsorbed": 0,
+        "hits": 8,
+        "crits": 2,
+        "share": 0.529056
+      },
+      {
+        "key": "resonance",
+        "name": "元素共鸣",
+        "value": 484815.0267,
+        "hpDamage": 484815.0267,
+        "shieldAbsorbed": 0,
+        "hits": 8,
+        "crits": 5,
+        "share": 0.305241
+      },
+      {
+        "key": "bloom",
+        "name": "元素绽放",
+        "value": 263187.6233,
+        "hpDamage": 263187.6233,
+        "shieldAbsorbed": 0,
+        "hits": 6,
+        "crits": 4,
+        "share": 0.165704
+      }
+    ]
+  },
+  {
+    "id": "char-lin-jingyuan",
+    "mode": "physical",
+    "steps": 10,
+    "errors": [],
+    "used": [
+      "ultimate",
+      "resonance",
+      "resonance",
+      "resonance",
+      "resonance",
+      "resonance",
+      "resonance",
+      "ultimate",
+      "resonance",
+      "resonance"
+    ],
+    "damage": 929057.3096368228,
+    "sources": [
+      {
+        "key": "resonance",
+        "name": "元素共鸣",
+        "value": 685279.6135,
+        "hpDamage": 685279.6135,
+        "shieldAbsorbed": 0,
+        "hits": 18,
+        "crits": 6,
+        "share": 0.737607
+      },
+      {
+        "key": "ultimate",
+        "name": "终结技",
+        "value": 243777.6961,
+        "hpDamage": 243777.6961,
+        "shieldAbsorbed": 0,
+        "hits": 4,
+        "crits": 3,
+        "share": 0.262393
+      }
+    ]
+  },
+  {
+    "id": "char-lin-jingyuan",
+    "mode": "lightning",
+    "steps": 11,
+    "errors": [],
+    "used": [
+      "ultimate",
+      "resonance",
+      "resonance",
+      "resonance",
+      "resonance",
+      "resonance",
+      "ultimate",
+      "resonance",
+      "resonance",
+      "resonance",
+      "resonance"
+    ],
+    "damage": 857769.8753353381,
+    "sources": [
+      {
+        "key": "resonance",
+        "name": "元素共鸣",
+        "value": 569538.1221,
+        "hpDamage": 569538.1221,
+        "shieldAbsorbed": 0,
+        "hits": 7,
+        "crits": 4,
+        "share": 0.663975
+      },
+      {
+        "key": "ultimate",
+        "name": "终结技",
+        "value": 239636.7117,
+        "hpDamage": 239636.7117,
+        "shieldAbsorbed": 0,
+        "hits": 4,
+        "crits": 1,
+        "share": 0.279372
+      },
+      {
+        "key": "bloom",
+        "name": "元素绽放",
+        "value": 34683.9438,
+        "hpDamage": 34683.9438,
+        "shieldAbsorbed": 0,
+        "hits": 1,
+        "crits": 1,
+        "share": 0.040435
+      },
+      {
+        "key": "anomaly:shock",
+        "name": "引雷",
+        "value": 7949.1987,
+        "hpDamage": 7949.1987,
+        "shieldAbsorbed": 0,
+        "hits": 1,
+        "crits": 0,
+        "share": 0.009267
+      },
+      {
+        "key": "additional",
+        "name": "附加伤害",
+        "value": 5961.899,
+        "hpDamage": 5961.899,
+        "shieldAbsorbed": 0,
+        "hits": 1,
+        "crits": 0,
+        "share": 0.00695
+      }
+    ]
+  },
+  {
+    "id": "char-qianyu-jingxing",
+    "mode": null,
+    "steps": 12,
+    "errors": [],
+    "used": [
+      "ultimate",
+      "resonance",
+      "resonance",
+      "resonance",
+      "ultimate",
+      "resonance",
+      "resonance",
+      "resonance",
+      "ultimate",
+      "resonance",
+      "resonance",
+      "ultimate"
+    ],
+    "damage": 40704.48598224497,
+    "sources": [
+      {
+        "key": "ultimate",
+        "name": "终结技",
+        "value": 40704.486,
+        "hpDamage": 40704.486,
+        "shieldAbsorbed": 0,
+        "hits": 13,
+        "crits": 0,
+        "share": 1
+      }
+    ]
+  },
+  {
+    "id": "char-qianyu-xingyao",
+    "mode": null,
+    "steps": 10,
+    "errors": [],
+    "used": [
+      "ultimate",
+      "resonance",
+      "resonance",
+      "resonance",
+      "resonance",
+      "ultimate",
+      "resonance",
+      "resonance",
+      "resonance",
+      "resonance"
+    ],
+    "damage": 830342.8160652658,
+    "sources": [
+      {
+        "key": "resonance",
+        "name": "元素共鸣",
+        "value": 452002.5934,
+        "hpDamage": 452002.5934,
+        "shieldAbsorbed": 0,
+        "hits": 14,
+        "crits": 9,
+        "share": 0.544357
+      },
+      {
+        "key": "ultimate",
+        "name": "终结技",
+        "value": 326397.1346,
+        "hpDamage": 326397.1346,
+        "shieldAbsorbed": 0,
+        "hits": 14,
+        "crits": 6,
+        "share": 0.393087
+      },
+      {
+        "key": "anomaly:break",
+        "name": "破冰",
+        "value": 36385.4293,
+        "hpDamage": 36385.4293,
+        "shieldAbsorbed": 0,
+        "hits": 1,
+        "crits": 0,
+        "share": 0.04382
+      },
+      {
+        "key": "follow_up",
+        "name": "追加攻击",
+        "value": 15557.6588,
+        "hpDamage": 15557.6588,
+        "shieldAbsorbed": 0,
+        "hits": 2,
+        "crits": 0,
+        "share": 0.018736
+      }
+    ]
+  },
+  {
+    "id": "char-rolanda",
+    "mode": null,
+    "steps": 12,
+    "errors": [],
+    "used": [
+      "ultimate",
+      "resonance",
+      "resonance",
+      "ultimate",
+      "resonance",
+      "resonance",
+      "ultimate",
+      "resonance",
+      "resonance",
+      "ultimate",
+      "resonance",
+      "resonance"
+    ],
+    "damage": 0,
+    "sources": []
+  },
+  {
+    "id": "char-shouyueren",
+    "mode": "windsurge",
+    "steps": 9,
+    "errors": [],
+    "used": [
+      "ultimate",
+      "enhancedResonance",
+      "enhancedResonance",
+      "resonance",
+      "resonance",
+      "ultimate",
+      "enhancedResonance",
+      "enhancedResonance",
+      "resonance"
+    ],
+    "damage": 1422461.3660035576,
+    "sources": [
+      {
+        "key": "ultimate",
+        "name": "终结技",
+        "value": 637420.2991,
+        "hpDamage": 637420.2991,
+        "shieldAbsorbed": 0,
+        "hits": 4,
+        "crits": 2,
+        "share": 0.448111
+      },
+      {
+        "key": "enhanced_resonance",
+        "name": "强化元素共鸣",
+        "value": 567748.7118,
+        "hpDamage": 567748.7118,
+        "shieldAbsorbed": 0,
+        "hits": 24,
+        "crits": 18,
+        "share": 0.399131
+      },
+      {
+        "key": "resonance",
+        "name": "元素共鸣",
+        "value": 211513.7603,
+        "hpDamage": 211513.7603,
+        "shieldAbsorbed": 0,
+        "hits": 4,
+        "crits": 4,
+        "share": 0.148696
+      },
+      {
+        "key": "anomaly:wind",
+        "name": "风蚀",
+        "value": 5778.5947,
+        "hpDamage": 5778.5947,
+        "shieldAbsorbed": 0,
+        "hits": 3,
+        "crits": 0,
+        "share": 0.004062
+      }
+    ]
+  },
+  {
+    "id": "char-shouyueren",
+    "mode": "winderosion",
+    "steps": 8,
+    "errors": [],
+    "used": [
+      "ultimate",
+      "resonance",
+      "resonance",
+      "enhancedResonance",
+      "enhancedResonance",
+      "enhancedResonance",
+      "enhancedResonance",
+      "enhancedResonance"
+    ],
+    "damage": 891280.2132693196,
+    "sources": [
+      {
+        "key": "enhanced_resonance",
+        "name": "强化元素共鸣",
+        "value": 281525.656,
+        "hpDamage": 281525.656,
+        "shieldAbsorbed": 0,
+        "hits": 24,
+        "crits": 15,
+        "share": 0.315867
+      },
+      {
+        "key": "anomaly:wind",
+        "name": "风蚀",
+        "value": 257395.1174,
+        "hpDamage": 257395.1174,
+        "shieldAbsorbed": 0,
+        "hits": 10,
+        "crits": 0,
+        "share": 0.288793
+      },
+      {
+        "key": "ultimate",
+        "name": "终结技",
+        "value": 195439.9737,
+        "hpDamage": 195439.9737,
+        "shieldAbsorbed": 0,
+        "hits": 2,
+        "crits": 1,
+        "share": 0.21928
+      },
+      {
+        "key": "resonance",
+        "name": "元素共鸣",
+        "value": 156919.4662,
+        "hpDamage": 156919.4662,
+        "shieldAbsorbed": 0,
+        "hits": 4,
+        "crits": 4,
+        "share": 0.176061
+      }
+    ]
+  },
+  {
+    "id": "char-valeria",
+    "mode": null,
+    "steps": 12,
+    "errors": [],
+    "used": [
+      "basic",
+      "ultimate",
+      "enhancedBasic",
+      "enhancedBasic",
+      "enhancedBasic",
+      "basic",
+      "ultimate",
+      "enhancedBasic",
+      "enhancedBasic",
+      "enhancedBasic",
+      "basic",
+      "ultimate"
+    ],
+    "damage": 542651.2589626266,
+    "sources": [
+      {
+        "key": "ultimate",
+        "name": "终结技",
+        "value": 281818.4508,
+        "hpDamage": 281818.4508,
+        "shieldAbsorbed": 0,
+        "hits": 6,
+        "crits": 3,
+        "share": 0.519336
+      },
+      {
+        "key": "enhanced_basic",
+        "name": "强化普攻",
+        "value": 223787.8271,
+        "hpDamage": 223787.8271,
+        "shieldAbsorbed": 0,
+        "hits": 12,
+        "crits": 6,
+        "share": 0.412397
+      },
+      {
+        "key": "basic",
+        "name": "普攻",
+        "value": 28545.1116,
+        "hpDamage": 28545.1116,
+        "shieldAbsorbed": 0,
+        "hits": 3,
+        "crits": 0,
+        "share": 0.052603
+      },
+      {
+        "key": "anomaly:combust",
+        "name": "可燃",
+        "value": 8499.8695,
+        "hpDamage": 8499.8695,
+        "shieldAbsorbed": 0,
+        "hits": 1,
+        "crits": 0,
+        "share": 0.015664
+      }
+    ]
+  },
+  {
+    "id": "char-vera",
+    "mode": null,
+    "steps": 12,
+    "errors": [],
+    "used": [
+      "ultimate",
+      "enhancedBasic",
+      "enhancedBasic",
+      "enhancedBasic",
+      "enhancedBasic",
+      "ultimate",
+      "enhancedBasic",
+      "enhancedBasic",
+      "enhancedBasic",
+      "enhancedBasic",
+      "ultimate",
+      "enhancedBasic"
+    ],
+    "damage": 862520.4451722864,
+    "sources": [
+      {
+        "key": "enhanced_basic",
+        "name": "强化普攻",
+        "value": 862520.4452,
+        "hpDamage": 862520.4452,
+        "shieldAbsorbed": 0,
+        "hits": 18,
+        "crits": 10,
+        "share": 1
+      }
+    ]
+  },
+  {
+    "id": "char-xingyao-darknight",
+    "mode": null,
+    "steps": 12,
+    "errors": [],
+    "used": [
+      "ultimate",
+      "enhancedBasic",
+      "resonance",
+      "resonance",
+      "enhancedBasic",
+      "resonance",
+      "ultimate",
+      "enhancedBasic",
+      "enhancedBasic",
+      "resonance",
+      "resonance",
+      "enhancedBasic"
+    ],
+    "damage": 2563002.796578678,
+    "sources": [
+      {
+        "key": "resonance",
+        "name": "元素共鸣",
+        "value": 970447.7594,
+        "hpDamage": 970447.7594,
+        "shieldAbsorbed": 0,
+        "hits": 10,
+        "crits": 10,
+        "share": 0.378637
+      },
+      {
+        "key": "enhanced_basic",
+        "name": "强化普攻",
+        "value": 928975.6329,
+        "hpDamage": 928975.6329,
+        "shieldAbsorbed": 0,
+        "hits": 10,
+        "crits": 10,
+        "share": 0.362456
+      },
+      {
+        "key": "ultimate",
+        "name": "终结技",
+        "value": 569543.7687,
+        "hpDamage": 569543.7687,
+        "shieldAbsorbed": 0,
+        "hits": 4,
+        "crits": 4,
+        "share": 0.222217
+      },
+      {
+        "key": "bloom",
+        "name": "元素绽放",
+        "value": 94035.6356,
+        "hpDamage": 94035.6356,
+        "shieldAbsorbed": 0,
+        "hits": 1,
+        "crits": 1,
+        "share": 0.03669
+      }
+    ]
+  },
+  {
+    "id": "char-xingyao-star-oath",
+    "mode": null,
+    "steps": 12,
+    "errors": [],
+    "used": [
+      "resonance",
+      "resonance",
+      "resonance",
+      "ultimate",
+      "enhancedBasic",
+      "enhancedResonance",
+      "enhancedResonance",
+      "enhancedResonance",
+      "enhancedResonance",
+      "resonance",
+      "resonance",
+      "resonance"
+    ],
+    "damage": 4915722.618028189,
+    "sources": [
+      {
+        "key": "enhanced_resonance",
+        "name": "强化元素共鸣",
+        "value": 3630963.0583,
+        "hpDamage": 3630963.0583,
+        "shieldAbsorbed": 0,
+        "hits": 36,
+        "crits": 29,
+        "share": 0.738643
+      },
+      {
+        "key": "resonance",
+        "name": "元素共鸣",
+        "value": 398355.037,
+        "hpDamage": 398355.037,
+        "shieldAbsorbed": 0,
+        "hits": 12,
+        "crits": 7,
+        "share": 0.081037
+      },
+      {
+        "key": "ultimate",
+        "name": "终结技",
+        "value": 350962.1061,
+        "hpDamage": 350962.1061,
+        "shieldAbsorbed": 0,
+        "hits": 2,
+        "crits": 2,
+        "share": 0.071396
+      },
+      {
+        "key": "anomaly:break",
+        "name": "破冰",
+        "value": 284427.701,
+        "hpDamage": 284427.701,
+        "shieldAbsorbed": 0,
+        "hits": 3,
+        "crits": 0,
+        "share": 0.057861
+      },
+      {
+        "key": "enhanced_basic",
+        "name": "强化普攻",
+        "value": 251014.7157,
+        "hpDamage": 251014.7157,
+        "shieldAbsorbed": 0,
+        "hits": 2,
+        "crits": 2,
+        "share": 0.051064
+      }
+    ]
+  }
+]

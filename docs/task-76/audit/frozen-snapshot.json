@@ -1,0 +1,58 @@
+{
+  "at": "2026-12-26T08:44:00+08:00",
+  "note": "lead 冻结快照；audit 复算 sha256",
+  "files": {
+    "public/team-sim/sim/engine.js": {
+      "bytes": 218756,
+      "sha256": "f67a978afe102dc6200a10393dd11c2f68f3aa992aa4e3ff8edb024963f5757c"
+    },
+    "public/team-sim/sim/kits/group-a.js": {
+      "bytes": 69726,
+      "sha256": "d20062bad19d2bffb03ecd92520fd0c12edc5b4f36b49eb82d834ced3a069b99"
+    },
+    "public/team-sim/sim/kits/group-b.js": {
+      "bytes": 61914,
+      "sha256": "db6b60d793f92f3c90ee787d9a2cf9e05adee95079e3fb0a1955fb81f4af0ec1"
+    },
+    "public/team-sim/sim/kits/group-c.js": {
+      "bytes": 97785,
+      "sha256": "9284440af1cc0d7c3d98b13669019fc01a4399652e5ecfb7ba2247971f64dd30"
+    },
+    "public/team-sim/sim/data.js": {
+      "bytes": 503465,
+      "sha256": "d99bc25a5dbc913f67d3cb56cc18f16be8071a43b45bd2e6fe337d462fb7f7e9"
+    },
+    "public/team-sim/sim/loadout.js": {
+      "bytes": 55322,
+      "sha256": "25764dd5dd00dd96c9662d7fcd699fd27443fd4e69b20264012c580b00b6deef"
+    },
+    "public/team-sim/sim/workspace.js": {
+      "bytes": 111759,
+      "sha256": "2d91b9bdbee62bf271d500bfa3de67cdf68d93add77499433cd8a5b7e770433d"
+    },
+    "public/team-sim/sim/adapter.js": {
+      "bytes": 8289,
+      "sha256": "1d3bed9314144f182317b80550f32b1c5c58c3dfeb4f0bdb63e5fcdb01edc280"
+    },
+    "public/team-sim/app.js": {
+      "bytes": 103500,
+      "sha256": "804bdc40e293e8bce0d65cbea42bea8795483fdbb80f99dd3198b460d2cd1938"
+    },
+    "public/team-sim/index.html": {
+      "bytes": 21727,
+      "sha256": "de183bb696a9af23d6ddd40cc7c4026f1c7c25dd4b3676ce8da3396387e4c089"
+    },
+    "public/team-sim/style.css": {
+      "bytes": 61832,
+      "sha256": "b977e162f86db45d49164b64b60682f9213e9fd8c9ab6a573c8bb76b501e44df"
+    },
+    "public/app.js": {
+      "bytes": 242041,
+      "sha256": "5fc668d7a6e4b0c0beb1204dc10cc3ab435a9073abbbfe3abc15e2db48c57b57"
+    }
+  },
+  "tests": {
+    "official": "node --test sim/tests/*.test.mjs → 177 pass / 0 fail (18 files)",
+    "auditRunner": "234 pass / 0 fail (test-summary.json 2026-12-26T00:44Z)"
+  }
+}

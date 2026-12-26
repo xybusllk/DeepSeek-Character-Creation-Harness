@@ -1,1393 +1,797 @@
-/* task-68 · 队伍模拟战 · 入口 / 编队配置 / 手动排轴战场 / 结算 UI 体验版 v3（假数据）
-   2026-12-26 体验反馈修正版：
-   - 扩散/群攻目标高亮（读取 meta.js 的真实 targetType）
-   - 终结技随时插队、不占回合、不重置当前行动者
-   - 强化普攻 / 强化元素共鸣 / 二段终结技：金边 + 文字变化 + 倒计时
-   - Q/E 只切换技能；空格 / 确认按钮才出手；每名角色回合开始默认普攻
-   - 终结技能量 / 资源显示与门槛（能量 / 期望 / 火种 / 星忆）
-   - 开局能量：空 / 半 / 满（去掉无能量；无能量角色只有「满」按资源门槛开局）
-   - 1–4 人可开始（非必须 4 人）
-   - 木桩全部 100 速度，进入行动计时轴，行动无效果，自动跳过
-   - 金数档 8 档：0+0,0+1,1+0,1+1,2+1,4+1,6+1,6+5
-   仍为假数据原型：不读正式引擎、不写回 DCCH 数据。 */
+/* task-76 · 队伍模拟战 · 真战斗模拟 v4
+ * 数据：sim/data.js → loadout.js → engine.js + kits/group-*.js → workspace.js / adapter.js / loadout-editor.js
+ * 本文件只做 UI 控制器：配置页、逐人配装、创作工作区临时角色、引擎行动/目标/动画、伤害来源结算。
+ * 规则真源：策划案/01 战斗系统设定；数值/配装：02 + M7 gear 表 + sim/loadout.js。
+ */
 (() => {
   'use strict';
 
+  const DATA = window.DCCHSimData;
+  const LOAD = window.DCCHSimLoadout;
+  const SIM = window.DCCHSim;
+  const ADP = window.DCCHSimAdapter;
+  const WS = window.DCCHWorkspace;
+  const EDIT = window.DCCHSimLoadoutEditor;
+  const $ = (sel, root = document) => root.querySelector(sel);
+  const $$ = (sel, root = document) => Array.from(root.querySelectorAll(sel));
+
   const ROLE_LABEL = { dps: '主C', sub_dps: '副C', support: '辅助', healer: '生存/治疗' };
   const ELEMENT_LABEL = { wind: '风', fire: '火', ice: '冰', lightning: '雷', physical: '物理', resonance: '共振', liye: '离谒', aria: '咏叹' };
-  const ENERGY_LABEL = { empty: '空能量', half: '半能量', full: '满能量' };
-  const KIND_LABEL = { basic: '普攻', resonance: '元素共鸣', ult: '终结技' };
-  const TARGET_TYPE_NAME = { single: '单体', blast: '扩散', aoe: '群攻', bounce: '弹射', ally: '我方', support: '支援', none: '无直接目标' };
-  // 属性主题色：§7 代表色板；咏叹按星遥口径取品红、离谒取血红（大老师专属共振暂不实现）。
   const ELEMENT_COLOR = { wind: '#58D6C0', fire: '#FF6A2B', ice: '#7FD6F2', lightning: '#B98BFF', physical: '#C9CDD4', resonance: '#E255A8', liye: '#C41E2E', aria: '#FF4D9A' };
+  const MARKS = { 'char-alice': '丽', 'char-belrand': '贝', 'char-hoshimi-aino': '乃', 'char-karni': '卡', 'char-lin-jingyuan': '林', 'char-qianyu-jingxing': '镜', 'char-qianyu-xingyao': '遥', 'char-rolanda': '罗', 'char-shouyueren': '守', 'char-valeria': '瓦', 'char-vera': '薇', 'char-xingyao-darknight': '暗', 'char-xingyao-star-oath': '群' };
+  const MODE_SHORT = { physical: '征战', lightning: '肃清', windsurge: '风涌', winderosion: '风蚀' };
   const PORTRAIT_BASE = window.TEAM_SIM_PORTRAIT_BASE || 'portraits/';
-  // 六槽里选择对象为友方/自身的技能（targetType 不一定标 ally）：plan = all / self / single
-  const ALLY_PLANS = {
-    '星轨漫步': 'all',            // 星见爱乃 E：我方全体治疗
-    '相位镜像': 'self',           // 千语镜星 E：自身镜像/减伤
-    '死亡并不会飞翔': 'self',     // 薇拉 E：召唤余烬天龙 + 自身增益
-    '区域封锁': 'self',           // 罗兰达 E：自身嘲讽/装甲
-    '晨星咏叹·开幕追光': 'all',   // 星见爱乃 ult：全队追光者/领域
-    '再度并肩': 'self',           // 爱丽丝 ult：召唤九尾狐（自身）
-    '龙与火枪手': 'self',         // 薇拉 ult：自身进入火枪手状态
-  };
-  const STATUS_INFO = {
-    '风蚀': { color: '#2f9e44', icon: '🍃', desc: '风蚀异常层数（示例；3 回合后到期）' },
-    '易伤': { color: '#d9480f', icon: '⚠', desc: '受到伤害提高 30%（示例）' },
-    '火力压制': { color: '#c92a2a', icon: '⛔', desc: '攻击力降低 15%，无法获得护盾（示例）' },
-  };
-  function portraitSrc(member) { return `${PORTRAIT_BASE}${member.id}.png`; }
-  // 规则组核对出的「targetType 与文字语义不一致」例外（targetType 高亮用 override，不改 meta 数据）。
-  const TARGET_HIGHLIGHT_OVERRIDES = {
-    '诸神黄昏': 'aoe',            // 贝尔兰德终结技：targetType=support（领域），实际对全体 400% 火伤 → 全体高亮
-    '龙与火枪手': 'none',          // 薇拉终结技：aoe 只是后续结算；施放瞬间不攻击 → 不高亮
-    '再度并肩': 'none',            // 爱丽丝终结技：single 只是召唤九尾狐，无直接伤害 → 不高亮
-    '晨星咏叹·开幕追光': 'none',    // 爱乃终结技：领域/追光者，无直接伤害 → 高亮二段时才有 aoe
-    '为了，下一个明天': 'aoe',     // 薇拉强化终结技：数据槽 enhancedResonance，实际全体 1132%
-  };
-  const GOLD_TIERS = ['0+0', '0+1', '1+0', '1+1', '2+1', '4+1', '6+1', '6+5'];
-
-  // 13 名已归档角色（姓名 / 星级 / 定位 / 属性 / 速度 / 能量上限 / 双模态均为 DCCH/data 现数据）
-  const ROSTER = [
-    { id: 'char-alice', name: '爱丽丝', mark: '丽', rarity: 5, path: 'dps', element: 'wind', speed: 100, energyMax: 0, modes: [] },
-    { id: 'char-belrand', name: '贝尔兰德', mark: '贝', rarity: 5, path: 'dps', element: 'fire', speed: 100, energyMax: 120, modes: [] },
-    { id: 'char-hoshimi-aino', name: '星见爱乃', mark: '乃', rarity: 5, path: 'healer', element: 'aria', speed: 100, energyMax: 130, modes: [] },
-    { id: 'char-karni', name: '卡尔尼菲琪亚', mark: '卡', rarity: 5, path: 'dps', element: 'physical', speed: 105, energyMax: 120, modes: [] },
-    { id: 'char-lin-jingyuan', name: '林靖远', mark: '林', rarity: 5, path: 'dps', element: 'physical', speed: 105, energyMax: 105, modes: [
-      { id: 'physical', label: '征战状态 · 军令·战火升腾', short: '征战' },
-      { id: 'lightning', label: '肃清状态 · 举头三尺有神明', short: '肃清' },
-    ] },
-    { id: 'char-qianyu-jingxing', name: '千语镜星', mark: '镜', rarity: 4, path: 'support', element: 'resonance', speed: 102, energyMax: 110, modes: [] },
-    { id: 'char-qianyu-xingyao', name: '千语星遥', mark: '遥', rarity: 5, path: 'sub_dps', element: 'ice', speed: 105, energyMax: 105, modes: [] },
-    { id: 'char-rolanda', name: '罗兰达', mark: '罗', rarity: 5, path: 'healer', element: 'physical', speed: 95, energyMax: 100, modes: [] },
-    { id: 'char-shouyueren', name: '守约人', mark: '守', rarity: 5, path: 'sub_dps', element: 'wind', speed: 100, energyMax: 120, modes: [
-      { id: 'windsurge', label: '升格模态·风涌', short: '风涌' },
-      { id: 'winderosion', label: '升格模态·风蚀', short: '风蚀' },
-    ] },
-    { id: 'char-valeria', name: '瓦列里娅', mark: '瓦', rarity: 5, path: 'sub_dps', element: 'fire', speed: 100, energyMax: 0, modes: [] },
-    { id: 'char-vera', name: '薇拉·约克', mark: '薇', rarity: 5, path: 'dps', element: 'lightning', speed: 100, energyMax: 100, modes: [] },
-    { id: 'char-xingyao-darknight', name: '千语星遥·至暗长夜', mark: '暗', rarity: 5, path: 'dps', element: 'liye', speed: 100, energyMax: 200, modes: [] },
-    { id: 'char-xingyao-star-oath', name: '千语星遥·群星誓约', mark: '群', rarity: 5, path: 'dps', element: 'ice', speed: 100, energyMax: 0, modes: [] },
-  ];
-
-  // 假数据倍率：只按定位给演示用底稿（不是角色真实技能数值）。
-  const MOCK_BY_PATH = {
-    dps: { dmg: { basic: 2300, resonance: 5600, ult: 12500 }, heal: { basic: 0, resonance: 0, ult: 0 }, shield: { basic: 0, resonance: 0, ult: 0 } },
-    sub_dps: { dmg: { basic: 1800, resonance: 4200, ult: 9600 }, heal: { basic: 0, resonance: 0, ult: 0 }, shield: { basic: 0, resonance: 0, ult: 0 } },
-    support: { dmg: { basic: 500, resonance: 1500, ult: 2600 }, heal: { basic: 0, resonance: 0, ult: 0 }, shield: { basic: 0, resonance: 1300, ult: 2500 } },
-    healer: { dmg: { basic: 900, resonance: 2100, ult: 3800 }, heal: { basic: 0, resonance: 3000, ult: 1200 }, shield: { basic: 0, resonance: 0, ult: 3200 } },
-  };
-
-  // 无能量角色的「终结技资源」（能量上限 = 0 时使用；数值来自新稿终结技条件）。
-  const RESOURCE_DEF = {
-    'char-alice': { name: '期望', max: 12, threshold: 12, basicGain: 1, resonanceGain: 2 },
-    'char-valeria': { name: '火种', max: 3, threshold: 1, basicGain: 1, resonanceGain: 0, resonanceCost: 1 },
-    'char-xingyao-star-oath': { name: '星忆', max: 10, threshold: 10, basicGain: 0, resonanceGain: 2 },
-  };
-
-  // 默认示例队：爱丽丝 / 群星誓约 / 千语镜星 / 罗兰达 —— 能同时演示强化普攻、强化共鸣、二段终结技与生存占比。
   const SAMPLE_TEAM_IDS = ['char-alice', 'char-xingyao-star-oath', 'char-qianyu-jingxing', 'char-rolanda'];
+  const ANOMALY_LABEL = { wind: '风蚀', fire: '可燃', lightning: '引雷', physical: '脆弱', ice: '冻结', resonance: '复伤', liye: '离谒', aria: '咏叹' };
+  const ANOMALY_COLOR = { wind: '#2f9e44', fire: '#e8590c', lightning: '#7048e8', physical: '#868e96', ice: '#1c7ed6', resonance: '#c2255c', liye: '#c92a2a', aria: '#d6336c' };
+  const BANNER_LABEL = { basic: '普攻', resonance: '元素共鸣', ultimate: '终结技', bloom: '元素绽放', talent: '天赋', inherent: '固有', follow_up: '追加攻击', counter: '反击', additional: '附加伤害' };
+  const ROBOT_SVG = `<svg class="robot" viewBox="0 0 130 150" aria-hidden="true"><defs><linearGradient id="rb-g" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#c8d3e1"/><stop offset="1" stop-color="#8f9eb0"/></linearGradient></defs><rect x="27" y="13" width="76" height="69" rx="15" fill="url(#rb-g)" stroke="#4d5b6d" stroke-width="2.5"/><rect x="39" y="28" width="52" height="34" rx="8" fill="#1e293b"/><circle cx="55" cy="45" r="7" fill="#5eead4"/><circle cx="77" cy="45" r="7" fill="#5eead4"/><path d="M56 71h18" stroke="#334155" stroke-width="3" stroke-linecap="round"/><rect x="44" y="88" width="42" height="47" rx="11" fill="url(#rb-g)" stroke="#4d5b6d" stroke-width="2.5"/><rect x="20" y="93" width="18" height="38" rx="9" fill="#aab6c5" stroke="#4d5b6d" stroke-width="2.5"/><rect x="92" y="93" width="18" height="38" rx="9" fill="#aab6c5" stroke="#4d5b6d" stroke-width="2.5"/><circle cx="65" cy="108" r="8" fill="#f97316"/><rect x="52" y="136" width="8" height="11" rx="3" fill="#64748b"/><rect x="70" y="136" width="8" height="11" rx="3" fill="#64748b"/><path d="M25 22 16 10M105 22l9-12" stroke="#4d5b6d" stroke-width="3" stroke-linecap="round"/></svg>`;
 
   const state = {
     view: 'setup',
+    filter: 'all',
     team: [null, null, null, null],
     activeSlot: null,
-    filter: 'all',
     targetCount: 5,
-    target: 0,
-    energy: 'full',
+    startEnergy: 'full',
     invest: '0+1',
-    resonance: 3,
-    actions: [],
-    units: [],
-    charStates: [],
-    selectedSkill: 'basic',
-    preview: null,
-    dummyTimer: null,
-    modalOpenedAt: 0,
     modeChoice: {},
-    allyTarget: null,
-    enemyStatus: [],
+    roster: [],
+    ws: null,
+    wsSources: null,
+    wsLoading: false,
+    wsModalOpen: false,
+    wsCandidates: [],
+    pendingCandidate: null,
+    pendingPreview: null,
+    dummyAttack: false,
+    dummyFinite: false,
+    dummyShield: false,
+    // battle
+    battle: null,
+    battleInfo: null,
+    snap: null,
+    awaiting: null,
+    actions: { basic: null, resonance: null },
+    ultOptions: {},
+    targetInfo: null,
     ultPhase: null,
     ultPrep: null,
+    selectedSkill: 'basic',
+    enemyTargetId: '',
+    allyTargetId: '',
+    eventPos: 0,
+    logShown: 0,
+    healByActor: {},
+    shieldByActor: {},
+    turnByActor: {},
+    pendingFloats: [],
     ultTimers: [],
+    bannerTimer: 0,
     demoQuiet: false,
+    demoRunning: false,
+    startedAt: 0,
   };
-
-  const $ = (sel, root = document) => root.querySelector(sel);
-  const $$ = (sel, root = document) => [...root.querySelectorAll(sel)];
-
-  const targetsEl = $('#targets');
-  const teamRow = $('#teamRow');
-  const timelineEl = $('#timeline');
-  const resPips = $('#resonancePips');
-  const resultModal = $('#resultModal');
-  const toastEl = $('#toast');
-  const rosterGrid = $('#rosterGrid');
-  const teamSlotsEl = $('#teamSlots');
-  const roleFilters = $('#roleFilters');
   let toastTimer = 0;
-  let bannerTimer = 0;
 
   function toast(message) {
-    toastEl.textContent = message;
-    toastEl.classList.add('show');
+    const el = $('#toast');
+    if (!el) return;
+    el.textContent = message;
+    el.classList.add('show');
     clearTimeout(toastTimer);
-    toastTimer = setTimeout(() => toastEl.classList.remove('show'), 2200);
+    toastTimer = setTimeout(() => el.classList.remove('show'), 2400);
   }
-  function fmt(n) { return Math.round(n).toLocaleString('zh-CN'); }
-
-  /* ================= 队伍解析 / meta ================= */
-  function pickFor(id) {
-    const base = ROSTER.find((r) => r.id === id);
-    const chosen = state.modeChoice && state.modeChoice[id];
-    const mode = base && base.modes.length ? (base.modes.find((m) => m.id === chosen) || base.modes[0]) : null;
-    return { id, mode: mode ? mode.id : '' };
+  function fmt(n) { return Math.round(Number(n) || 0).toLocaleString('zh-CN'); }
+  function pct(v, d = 1) { return (Number(v) * 100).toFixed(d) + '%'; }
+  function esc(v) { return String(v == null ? '' : v).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c])); }
+  function clone(v) { try { return JSON.parse(JSON.stringify(v)); } catch { return v; } }
+  function portraitSrc(id) { return `${PORTRAIT_BASE}${id}.png`; }
+  function charRaw(id) { return DATA.characters[id] || null; }
+  function rosterEntry(id) { return state.roster.find(e => e.id === id) || null; }
+  function buildSafe(entry) {
+    try { return { ok: true, r: LOAD.buildLoadout(entry.id, Object.assign({}, entry.config || {}, entry.mode ? { mode: entry.mode } : {})) }; }
+    catch (e) { return { ok: false, error: String(e && e.message || e) }; }
   }
-  function resolveSlot(i) {
+  function defaultConfigFor(id) {
+    return { eidolon: 0, weaponTier: 1, skillLevels: { basic: 10, resonance: 10, ultimate: 10 }, gear: 'default' };
+  }
+  function modeListFor(entry) {
+    const raw = entry && entry.character || charRaw(entry && entry.id);
+    if (!raw) return [];
+    const ids = Array.isArray(raw.modeIds) ? raw.modeIds : [];
+    if (ids.length <= 1) return [];
+    return ids.map(id => {
+      const md = raw.modeDetails && raw.modeDetails[id] || {};
+      return { id, label: md.name || id, short: MODE_SHORT[id] || String(md.name || id).split('·').pop().trim() || id, element: md.element || raw.element };
+    });
+  }
+  function memberMeta(entry) {
+    if (!entry) return null;
+    const raw = entry.character || charRaw(entry.id) || {};
+    const path = entry.path || raw.path || 'dps';
+    return {
+      id: entry.id, name: entry.name || raw.name || entry.id, raw,
+      path, roleLabel: ROLE_LABEL[path] || path,
+      element: entry.element || raw.element || 'physical',
+      elementLabel: ELEMENT_LABEL[entry.element || raw.element] || (entry.element || raw.element || ''),
+      rarity: entry.rarity || raw.rarity || 5,
+      mark: MARKS[entry.id] || String(entry.name || raw.name || '?').slice(0, 1),
+      isCustom: Boolean(entry.isCustom), override: Boolean(entry.override), temp: Boolean(entry.temp),
+      teamLimit: entry.teamLimit || raw.teamLimit || 0,
+      tags: entry.tags || raw.tags || [],
+      modes: modeListFor(entry),
+    };
+  }
+  function resolveMember(i) {
     const pick = state.team[i];
     if (!pick) return null;
-    const base = ROSTER.find((r) => r.id === pick.id);
-    if (!base) return null;
-    const mode = base.modes.find((m) => m.id === pick.mode) || base.modes[0] || null;
-    return {
-      ...base,
-      slot: i + 1,
-      roleLabel: ROLE_LABEL[base.path] || base.path,
-      elementLabel: ELEMENT_LABEL[base.element] || base.element,
-      modeId: mode ? mode.id : '',
-      modeLabel: mode ? mode.label : '',
-      modeShort: mode ? (mode.short || mode.label) : '',
-      ...MOCK_BY_PATH[base.path],
-    };
+    const entry = rosterEntry(pick.id);
+    if (!entry) return null;
+    const meta = memberMeta(entry);
+    const modeId = (meta.modes.find(m => m.id === pick.mode) || meta.modes[0] || {}).id || '';
+    const modeInfo = meta.modes.find(m => m.id === modeId) || null;
+    if (modeInfo && modeInfo.element) { meta.element = modeInfo.element; meta.elementLabel = ELEMENT_LABEL[modeInfo.element] || modeInfo.element; }
+    return Object.assign({}, meta, { slot: i + 1, entry, pick, modeId, modeInfo, modeLabel: modeInfo ? modeInfo.label : '', config: pick.config || null });
   }
-  function activeTeam() { return [0, 1, 2, 3].map(resolveSlot); }
-  function teamHasAnyXingyao() {
-    return activeTeam().some((m) => m && ['char-qianyu-xingyao', 'char-xingyao-star-oath', 'char-xingyao-darknight'].includes(m.id));
+  function activeMembers() { return [0, 1, 2, 3].map(resolveMember).filter(Boolean); }
+  function configOf(member) { return member && member.config ? member.config : defaultConfigFor(member && member.id); }
+  function summaryFor(member) {
+    if (!member) return '';
+    if (member.isCustom) return '自定义 · 近似';
+    const r = buildSafe({ id: member.id, mode: member.modeId, config: configOf(member) });
+    if (!r.ok) return '配装错误';
+    const rr = r.r;
+    const lv = rr.skillLevels || {};
+    return `E${rr.eidolon} · ${rr.weaponId ? (rr.weaponName || '武器') + ' ' + rr.weaponTier + '阶' : '空武器'} · 技 ${lv.basic}/${lv.resonance}/${lv.ultimate}`;
   }
-  function metaFor(member) {
-    const data = window.PROTO_META && window.PROTO_META[member.id];
-    if (!data) return null;
-    if (data.variants.base) return data.variants.base;
-    const key = member.modeId || (member.modes && member.modes[0] && member.modes[0].id);
-    return data.variants[key] || Object.values(data.variants)[0];
+  function teamIds() { return state.team.map(t => t && t.id).filter(Boolean); }
+  function withTeam(next) {
+    const rep = state.ws.teamLimitReport(next);
+    if (!rep.ok) { toast(rep.message || '队伍人数不符合限制'); return false; }
+    state.team = next;
+    return true;
   }
+  function ensureTeamLimit() { return state.ws.teamLimitReport(state.team); }
 
-  /* ================= 行动值 / 行动计时轴（含木桩） ================= */
-  function makeCharState(member) {
-    const energyMax = member.energyMax || 0;
-    const def = RESOURCE_DEF[member.id] || null;
-    let energy = 0;
-    let resource = 0;
-    if (energyMax > 0) {
-      if (state.energy === 'full') energy = energyMax;
-      else if (state.energy === 'half') energy = Math.floor(energyMax / 2);
-    } else if (state.energy === 'full' && def) {
-      resource = def.threshold;
-    }
-    return {
-      energy, energyMax,
-      resource,
-      resourceName: def ? def.name : '资源',
-      resourceMax: def ? def.max : 1,
-      resourceThreshold: def ? def.threshold : 1,
-      enhBasicLeft: 0, enhResLeft: 0,
-      ultCountdown: 0, enhUltReady: false,
-      ammo: 0, guiming: 0,
-      shield: 0, shieldTurns: 0, jingyin: 0, spin: 0,
-    };
+  /* ================= 创作工作区（临时角色 / 同名覆盖） ================= */
+  function initWorkspace() {
+    if (!WS) return;
+    state.ws = WS.createWorkspaceSession({
+      builtinRoster: Object.values(DATA.characters).map(c => ({
+        id: c.id, name: c.name, path: c.path, element: c.element, rarity: c.rarity,
+        tags: c.tags || [], teamLimit: c.teamLimit || 0, finalDamageVsShielded: c.finalDamageVsShielded || 0,
+      })),
+    });
+    refreshRoster();
   }
-
-  function buildUnits() {
-    const units = [];
-    for (let i = 0; i < 4; i += 1) {
-      const m = resolveSlot(i);
-      if (m) {
-        const full = Math.round(10000 / m.speed);
-        units.push({ kind: 'character', slot: i + 1, name: m.name, speed: m.speed, av: full, full });
-      }
-    }
-    for (let i = 0; i < state.targetCount; i += 1) {
-      units.push({ kind: 'dummy', dummyIndex: i + 1, name: `木桩 ${i + 1}`, speed: 100, av: 100, full: 100 });
-    }
-    return units;
+  function refreshRoster() { state.roster = state.ws ? state.ws.roster() : Object.values(DATA.characters).map(c => ({ id: c.id, name: c.name, path: c.path, element: c.element, rarity: c.rarity, tags: c.tags || [] })); }
+  async function refreshWsSources() {
+    if (!WS) return;
+    state.wsLoading = true;
+    if (state.wsModalOpen) renderWsModal();
+    try { state.wsSources = await WS.collectWorkspaceSources({}); }
+    catch (e) { state.wsSources = { ok: false, candidates: [], warnings: [String(e && e.message || e)] }; }
+    state.wsLoading = false;
+    state.wsCandidates = state.wsSources && state.wsSources.candidates || [];
+    if (state.wsModalOpen) renderWsModal();
+    renderWsBar();
   }
-
-  function minUnitIndex(av) {
-    let best = 0;
-    for (let i = 1; i < av.length; i += 1) if (av[i] < av[best]) best = i;
-    return best;
+  function openWsModal() {
+    state.wsModalOpen = true;
+    const el = $('#wsModal'); if (!el) return;
+    el.hidden = false;
+    renderWsModal();
+    if (!state.wsSources) refreshWsSources();
   }
-  function currentUnitIndex() { return minUnitIndex(state.units.map((u) => u.av)); }
-  function currentUnit() { return state.units.length ? state.units[currentUnitIndex()] : null; }
-  function consumeUnitTurn(unitIdx) {
-    const u = state.units[unitIdx];
-    if (!u) return;
-    const elapsed = u.av;
-    state.units.forEach((x) => { x.av = Math.max(0, x.av - elapsed); });
-    u.av = u.full;
-  }
-
-  function previewTimeline(count = 8) {
-    if (!state.units.length) return [];
-    const av = state.units.map((u) => u.av);
-    const seq = [];
-    let elapsed = 0;
-    for (let k = 0; k < count; k += 1) {
-      const bi = minUnitIndex(av);
-      const step = av[bi];
-      elapsed += step;
-      for (let i = 0; i < av.length; i += 1) av[i] -= step;
-      seq.push({ unit: state.units[bi], distance: elapsed });
-      av[bi] = state.units[bi].full;
-    }
-    return seq;
-  }
-
-  function clearDummyTimer() {
-    if (state.dummyTimer) { clearTimeout(state.dummyTimer); state.dummyTimer = null; }
-  }
-  function scheduleDummyTurns() {
-    clearDummyTimer();
-    if (state.view !== 'battle' || !resultModal.hidden || state.ultPhase) return;
-    const u = currentUnit();
-    if (!u || u.kind !== 'dummy') return;
-    state.dummyTimer = setTimeout(() => {
-      state.dummyTimer = null;
-      if (state.view !== 'battle' || !resultModal.hidden) return;
-      const cur = currentUnit();
-      if (!cur || cur.kind !== 'dummy') return;
-      state.actions.push({
-        seq: state.actions.length + 1, dummy: true, kind: 'dummy', name: cur.name,
-        label: '木桩行动', target: null, targets: [], damage: 0, heal: 0, shield: 0,
-        resonanceAfter: state.resonance,
-      });
-      consumeUnitTurn(currentUnitIndex());
-      renderAll(); // 会继续安排下一只木桩 / 或停在角色回合
-    }, 620);
-  }
-
-  /* ================= 强化 / 终结技信息 ================= */
-  function isEnhancedBasic(member, cs) {
-    if (!cs) return false;
-    const v = metaFor(member);
-    if (!v || !v.enhancedBasic) return false;
-    if (cs.enhBasicLeft > 0) return true;
-    if (member.id === 'char-lin-jingyuan' && member.modeId === 'physical' && cs.ammo >= 3) return true;
-    if (member.id === 'char-xingyao-darknight' && cs.guiming >= 2) return true; // 归溟 2/4/6 档；原型只做 ≥2 门槛
-    return false;
-  }
-  function isEnhancedResonance(member, cs) {
-    if (!cs) return false;
-    const v = metaFor(member);
-    if (!v || !v.enhancedResonance) return false;
-    return cs.enhResLeft > 0;
-  }
-  function effectiveSkill(member, cs, kind) {
-    const v = metaFor(member);
-    if (!v) return null;
-    const enhanced = kind === 'basic' ? isEnhancedBasic(member, cs) : (kind === 'resonance' ? isEnhancedResonance(member, cs) : false);
-    const skill = enhanced ? v[kind === 'basic' ? 'enhancedBasic' : 'enhancedResonance'] : v[kind];
-    if (!skill) return v[kind] ? { skill: v[kind], enhanced: false } : null;
-    return { skill, enhanced: Boolean(enhanced) };
-  }
-  function ultInfo(member, cs) {
-    const v = metaFor(member);
-    if (!v || !v.ultimate || !cs) return null;
-    if (v.enhancedUltimate && cs.enhUltReady) {
-      const sk = v.enhancedUltimate;
-      const ready = member.energyMax > 0 ? cs.energy >= (sk.energyCost || 0) : true;
-      return { skill: sk, enhanced: true, ready, pending: 0 };
-    }
-    if (v.enhancedUltimate && cs.ultCountdown > 0) {
-      return { skill: v.enhancedUltimate, enhanced: true, ready: false, pending: cs.ultCountdown };
-    }
-    const sk = v.ultimate;
-    let ready;
-    if (member.energyMax > 0) ready = cs.energy >= (sk.energyCost || 0);
+  function closeWsModal() { state.wsModalOpen = false; const el = $('#wsModal'); if (el) el.hidden = true; state.pendingCandidate = null; state.pendingPreview = null; }
+  function renderWsModal() {
+    const el = $('#wsModal'); if (!el) return;
+    const src = state.wsSources;
+    const cands = state.wsCandidates || [];
+    let html = `<div class="modal-card ws-card" role="dialog" aria-modal="true" aria-labelledby="wsTitle"><div class="modal-head"><div><div class="eyebrow">Workspace → Team Sim</div><h2 id="wsTitle">从创作工作区临时加入</h2><div class="hint">只读当前表单草稿 / 最近评审快照 / 已保存世界观角色；<b>临时角色仅本会话有效，刷新或重启 DCCH 恢复原样</b>，不写 data / worlds / localStorage。</div></div><button type="button" class="modal-close" data-ws-close aria-label="关闭">×</button></div>`;
+    if (state.wsLoading) html += `<div class="ws-empty">正在读取创作工作区…</div>`;
+    else if (!src) html += `<div class="ws-empty">尚未读取。 <button type="button" class="btn tiny" data-ws-refresh>读取来源</button></div>`;
     else {
-      const def = RESOURCE_DEF[member.id];
-      ready = cs.resource >= (def ? def.threshold : 1);
-    }
-    return { skill: sk, enhanced: false, ready, pending: 0 };
-  }
-  function resonanceCostFor(member, skill) {
-    let cost = skill.resonanceCost || 0;
-    if (member.id === 'char-qianyu-jingxing' && teamHasAnyXingyao()) cost = 0;
-    // 数据字段 cost=0，但描述/旧稿均为「消耗1共鸣指数」→ 原型按描述 1（规则组建议，待数据侧修）
-    if (member.id === 'char-xingyao-darknight' && skill.kind === 'resonance') cost = 1;
-    return cost;
-  }
-  function energyGainFor(member, skill) {
-    // 至暗终结技 gain.energy=10 是「领域内敌人受伤时」条件回能，不能当施放瞬间回能。
-    if (member.id === 'char-xingyao-darknight' && skill.kind === 'ultimate') return 0;
-    return skill.energyGain || 0;
-  }
-  function resourceView(member, cs) {
-    if (member.energyMax > 0) {
-      const v = metaFor(member);
-      const cost = (v && v.ultimate && v.ultimate.energyCost) || member.energyMax;
-      return { label: '终结技能量', value: Math.round(cs.energy), max: member.energyMax, ready: cs.energy >= cost, title: `终结技消耗 ${cost} 能量` };
-    }
-    const def = RESOURCE_DEF[member.id] || { name: '资源', max: 1, threshold: 1 };
-    return { label: def.name, value: Math.round(cs.resource), max: def.max, ready: cs.resource >= def.threshold, title: `终结技需要 ${def.threshold} 层${def.name}` };
-  }
-
-  /* ================= 目标类型 ================= */
-  function effectiveTargetType(skill) {
-    if (skill && Object.prototype.hasOwnProperty.call(TARGET_HIGHLIGHT_OVERRIDES, skill.name)) return TARGET_HIGHLIGHT_OVERRIDES[skill.name];
-    return skill ? skill.targetType : 'none';
-  }
-  function targetsForType(type, main, count) {
-    const all = [...Array(count).keys()];
-    if (type === 'aoe' || type === 'bounce') return all;
-    if (type === 'blast') return [...new Set([main - 1, main, main + 1].filter((i) => i >= 0 && i < count))].sort((a, b) => a - b);
-    if (type === 'single') return [main];
-    if (type === 'none') return [];
-    return [];
-  }
-  function targetShort(type, main, count) {
-    const ts = targetsForType(type, main, count);
-    if (type === 'single') return `木桩 ${main + 1}`;
-    if (type === 'blast') return ts.length ? `木桩 ${ts.map((i) => i + 1).join('、')}` : '—';
-    if (type === 'aoe') return `全体 ${count} 目标`;
-    if (type === 'bounce') return `弹射候选（随机）${count} 目标`;
-    if (type === 'ally') return '我方';
-    if (type === 'support') return '支援';
-    if (type === 'none') return '无需选敌';
-    return '—';
-  }
-  function targetDescription(type, main, count) {
-    const name = TARGET_TYPE_NAME[type] || '—';
-    if (type === 'single') return `${name} · 木桩 ${main + 1}`;
-    if (type === 'blast') {
-      const ts = targetsForType(type, main, count);
-      return `${name} · 木桩 ${ts.map((i) => i + 1).join('、')}`;
-    }
-    if (type === 'aoe') return `${name} · 全体 ${count} 目标`;
-    if (type === 'bounce') return `${name} · 全体候选（随机，不保证全中）`;
-    if (type === 'none') return `${name}（召唤 / 状态，不选敌）`;
-    return `${name} · 无需选敌`;
-  }
-
-  /* ---- 友方目标 / 行动描述层 ---- */
-  function occupiedSlots() { return [0, 1, 2, 3].filter((i) => state.team[i]); }
-  function actionSpec(skill) {
-    if (!skill) return { side: 'none', type: 'none', plan: null };
-    if (ALLY_PLANS[skill.name]) return { side: 'ally', type: 'ally', plan: ALLY_PLANS[skill.name] };
-    const type = effectiveTargetType(skill);
-    if (type === 'ally' || type === 'support') return { side: 'ally', type: 'ally', plan: 'all' };
-    if (type === 'none') return { side: 'none', type: 'none', plan: null };
-    return { side: 'enemy', type, plan: null };
-  }
-  function allySlotsForPlan(plan, actorIdx) {
-    const occ = occupiedSlots();
-    if (plan === 'all') return occ;
-    if (plan === 'self') return actorIdx != null && state.team[actorIdx] ? [actorIdx] : occ.slice(0, 1);
-    if (state.allyTarget != null && state.team[state.allyTarget]) return [state.allyTarget];
-    if (actorIdx != null && state.team[actorIdx]) return [actorIdx];
-    return occ.slice(0, 1);
-  }
-  function allySelectedForPlan(plan, actorIdx) {
-    if (plan === 'self') return actorIdx;
-    if (state.allyTarget != null && state.team[state.allyTarget]) return state.allyTarget;
-    if (actorIdx != null && state.team[actorIdx]) return actorIdx;
-    return occupiedSlots()[0] ?? null;
-  }
-  function specTargets(spec, actorIdx) {
-    if (!spec || spec.side === 'none') return { enemy: [], ally: [], selected: null, label: '无需选敌' };
-    if (spec.side === 'ally') {
-      const slots = allySlotsForPlan(spec.plan, actorIdx);
-      const sel = allySelectedForPlan(spec.plan, actorIdx);
-      let label;
-      if (spec.plan === 'all') label = `我方全体（${slots.length} 人）`;
-      else if (spec.plan === 'self') label = `${resolveSlot(actorIdx != null ? actorIdx : sel)?.name || '自身'}（自身）`;
-      else label = resolveSlot(sel)?.name || '我方';
-      return { enemy: [], ally: slots, selected: sel, label };
-    }
-    const hit = targetsForType(spec.type, state.target, state.targetCount);
-    return { enemy: hit, ally: [], selected: state.target, label: targetShort(spec.type, state.target, state.targetCount) };
-  }
-  function specDescription(spec, actorIdx) {
-    if (!spec || spec.side === 'none') return '无直接目标（召唤 / 状态，不选敌）';
-    if (spec.side === 'ally') {
-      const t = specTargets(spec, actorIdx);
-      if (spec.plan === 'all') return `我方 · 全体 ${t.ally.length} 人`;
-      if (spec.plan === 'self') return `我方 · ${t.label}`;
-      return `我方 · ${t.label}`;
-    }
-    return targetDescription(spec.type, state.target, state.targetCount);
-  }
-  function makeHighlight(member, kind, skill, enhanced, preview, label) {
-    const spec = actionSpec(skill);
-    return { member, kind, skill, spec, side: spec.side, type: spec.type, enhanced, preview, label };
-  }
-
-  /* ================= 高亮信息 ================= */
-  function highlightInfo() {
-    // 0) 终结技选择目标阶段：显示当前待释放终结技的可命中范围
-    if (state.ultPhase === 'targeting' && state.ultPrep) {
-      const i = state.ultPrep.slot;
-      const m = resolveSlot(i);
-      const cs = state.charStates[i];
-      if (!m || !cs) return null;
-      const info = ultInfo(m, cs);
-      if (!info) return null;
-      return makeHighlight(m, 'ult', info.skill, info.enhanced, false, info.enhanced ? '二段终结技' : '终结技');
-    }
-    // 1) hover 预览
-    if (state.preview) {
-      if (state.preview.kind === 'ult') {
-        const i = Number(state.preview.slot) - 1;
-        const m = resolveSlot(i);
-        const cs = state.charStates[i];
-        if (!m || !cs) return null;
-        const info = ultInfo(m, cs);
-        if (!info) return null;
-        const label = info.enhanced ? '二段终结技' : '终结技';
-        return makeHighlight(m, 'ult', info.skill, info.enhanced, true, label);
+      if (src.warnings && src.warnings.length) html += `<div class="ws-warn">${src.warnings.map(esc).join('<br>')}</div>`;
+      if (!cands.length) html += `<div class="ws-empty">未找到可用角色：请先在「创作工作区」填写角色名字与至少 1 个技能，再回来点「刷新来源」。<br><small>Android 离线 / 无父页 bridge 时仅能读取当前草稿。</small></div>`;
+      else {
+        html += `<div class="ws-cands">` + cands.map((c, i) => {
+          const p = c.preview || {};
+          const dis = !c.usable;
+          return `<div class="ws-cand${dis ? ' disabled' : ''}"><div class="ws-cand-main"><div class="ws-cand-name">${esc(c.name)} ${dis ? '<span class="badge gray">不完整</span>' : ''}</div><div class="ws-cand-meta">${esc(c.label || c.kind)}${c.sublabel ? ' · ' + esc(c.sublabel) : ''}</div><div class="ws-cand-meta">${esc(p.role || '')} · ${esc(p.element || '')} · ${p.skillCount != null ? p.skillCount + ' 个技能' : ''} · ${c.kind === 'saved' ? '已保存角色' : '未保存临时来源'}</div>${dis ? `<div class="ws-cand-issue">${esc((c.issues || []).join('；'))}</div>` : ''}</div><button type="button" class="btn tiny primary" data-ws-add="${i}"${dis ? ' disabled' : ''}>临时加入</button></div>`;
+        }).join('') + `</div>`;
       }
-      const u = currentUnit();
-      if (!u || u.kind !== 'character') return null;
-      const i = u.slot - 1;
-      const m = resolveSlot(i);
-      const cs = state.charStates[i];
-      const info = effectiveSkill(m, cs, state.preview.kind);
-      if (!info) return null;
-      const base = state.preview.kind === 'basic' ? '普攻' : '元素共鸣';
-      return makeHighlight(m, state.preview.kind, info.skill, info.enhanced, true, info.enhanced ? `强化${base}` : base);
+      html += `<div class="ws-foot"><span class="hint">${src.savedStatus === 'unsupported' || src.savedStatus === 'worlds-unavailable' || src.savedStatus === 'fetch-failed' ? '离线：已保存角色列表不可用，仅当前草稿。' : ''}</span><button type="button" class="btn ghost" data-ws-refresh>刷新来源</button></div>`;
     }
-    // 2) 当前角色 + 已选技能
-    const u = currentUnit();
-    if (!u || u.kind !== 'character') return null;
-    const i = u.slot - 1;
-    const m = resolveSlot(i);
-    const cs = state.charStates[i];
-    const info = effectiveSkill(m, cs, state.selectedSkill);
-    if (!info) return null;
-    const base = state.selectedSkill === 'basic' ? '普攻' : '元素共鸣';
-    return makeHighlight(m, state.selectedSkill, info.skill, info.enhanced, false, info.enhanced ? `强化${base}` : base);
+    html += `<div class="modal-foot"><div class="note">同名角色会在加入时提示：<b>临时覆盖</b>（原位替换、原槽位重绑，可撤销）/ <b>保留原角色</b>（以「名（创作）」别名加入）/ 取消。覆盖后原角色技能与 kit 不参与；自定义技能按 details 解析，带「近似 / 不支持」标记。</div><div class="actions"><button type="button" class="btn" data-ws-close>关闭</button></div></div></div>`;
+    el.innerHTML = html;
   }
-
-  /* ================= 渲染：战场 ================= */
-  const ROBOT_SVG = `
-    <svg class="robot" viewBox="0 0 120 210" role="img" aria-label="木桩占位图">
-      <g fill="#fff" stroke="#c4cdd9" stroke-width="2.4" stroke-linejoin="round">
-        <rect x="42" y="7" width="36" height="35" rx="2"/>
-        <rect x="24" y="46" width="72" height="88" rx="2"/>
-        <rect x="6" y="50" width="18" height="52" rx="2"/>
-        <rect x="96" y="50" width="18" height="52" rx="2"/>
-        <rect x="24" y="134" width="27" height="68" rx="2"/>
-        <rect x="69" y="134" width="27" height="68" rx="2"/>
-      </g>
-      <g fill="#a8b4c4"><circle cx="51" cy="23" r="2"/><circle cx="69" cy="23" r="2"/></g>
-      <text x="60" y="94" text-anchor="middle" font-size="10" fill="#a8b4c4" font-family="sans-serif">占位</text>
-      <path d="M60 151v24" stroke="#dfe5ed" stroke-width="2" stroke-linecap="round"/>
-    </svg>`;
-
-  function renderTargets() {
-    const hi = highlightInfo();
-    const spec = hi ? hi.spec : null;
-    const allyMode = Boolean(hi && hi.side === 'ally');
-    const noneMode = Boolean(hi && hi.side === 'none');
-    const hitSet = new Set(spec && spec.side === 'enemy' ? targetsForType(spec.type, state.target, state.targetCount) : []);
-    targetsEl.innerHTML = Array.from({ length: state.targetCount }, (_, i) => {
-      const on = !allyMode && !noneMode && i === state.target;
-      const hit = hitSet.has(i);
-      const tag = allyMode ? '友方技能' : noneMode ? '无目标' : on ? '主目标' : (hit ? '可命中' : '目标占位');
-      const caption = allyMode ? '当前技能选择友方目标' : noneMode ? '当前技能无需选择目标' : on && hit ? '主目标 · 可命中' : on ? '主目标 · 已选中' : hit ? '可命中' : '点击选择主目标';
-      const statusObj = (state.enemyStatus && state.enemyStatus[i]) || {};
-      const statuses = Object.entries(statusObj).map(([name, st]) => {
-        const info = STATUS_INFO[name] || { color: '#57606a', icon: '●', desc: name };
-        const bits = [name];
-        if (st.stacks > 1) bits.push(`×${st.stacks}`);
-        if (st.turns != null) bits.push(`· ${st.turns}回合`);
-        const label = bits.join(' ');
-        return `<span class="status-chip" style="--st-color:${info.color}" title="${info.desc}">${info.icon} ${label}</span>`;
-      }).join('');
-      const statusHtml = statuses ? `<span class="target-status">${statuses}</span>` : '';
-      return `<button type="button" class="dummy${on ? ' selected' : ''}${hit ? ' in-range' : ''}" data-target="${i}" aria-pressed="${on}" aria-label="木桩 ${i + 1}${on ? '（当前主目标）' : ''}${hit ? '（可命中）' : ''}">
-        <span class="dummy-no">木桩 ${i + 1}</span>
-        <span class="dummy-tag">${tag}</span>
-        ${ROBOT_SVG}
-        <span class="dummy-caption">${caption}</span>
-        ${statusHtml}
-      </button>`;
-    }).join('');
-    const readout = hi && hi.side === 'ally' ? specTargets(spec, hi.member.slot - 1).label : `木桩 ${state.target + 1}`;
-    $('#targetReadout').textContent = readout;
-    const u = currentUnit();
-    let rangeText;
-    if (hi) {
-      rangeText = `${hi.preview ? '预览' : '当前'}：${hi.member.name} · ${hi.label}「${hi.skill.name}」· ${specDescription(spec, hi.member.slot - 1)}`;
-    } else if (u && u.kind === 'dummy') {
-      rangeText = `当前：${u.name} · 行动（无技能效果，自动跳过）`;
-    } else {
-      rangeText = '当前：—';
+  function previewCandidate(index) {
+    const c = state.wsCandidates[index]; if (!c) return;
+    state.pendingCandidate = c;
+    let p = null;
+    try { p = state.ws.previewAdd(c); } catch (e) { toast('无法加入：' + (e && e.message || e)); return; }
+    state.pendingPreview = p;
+    if (!p.ok) { toast((p.issues || ['无法加入']).join('；')); return; }
+    if (p.requiresChoice) { openConflictModal(c, p); return; }
+    applyCandidateAdd(c, undefined);
+  }
+  function openConflictModal(candidate, preview) {
+    state.pendingCandidate = candidate; state.pendingPreview = preview;
+    const p = preview.prompt || {};
+    const el = $('#wsConflict'); if (!el) return;
+    const opts = (p.options || []).filter(o => o.value !== 'cancel');
+    el.innerHTML = `<div class="modal-card conflict-card" role="dialog" aria-modal="true" aria-labelledby="conflictTitle"><div class="modal-head"><div><div class="eyebrow">同名角色 · 仅本会话</div><h2 id="conflictTitle">${esc(p.title || ('发现同名角色「' + candidate.name + '」'))}</h2></div><button type="button" class="modal-close" data-ws-close aria-label="关闭">×</button></div><div class="conflict-msg">${esc(p.message || '')}</div><div class="conflict-options">${opts.map(o => `<button type="button" class="conflict-opt${o.value === 'overwrite' ? ' primary' : ''}" data-conflict-choice="${esc(o.value)}"><b>${esc(o.label)}</b><span>${esc(o.hint || '')}</span></button>`).join('')}<button type="button" class="conflict-opt" data-conflict-choice="cancel"><b>取消</b><span>不加入任何角色</span></button></div><div class="modal-foot"><div class="note">临时覆盖/别名只存在内存；刷新页面、重开 DCCH 或重载 iframe 即恢复内置 13 人；不写入 data、世界观角色库或浏览器持久存储。</div></div></div>`;
+    el.hidden = false;
+  }
+  function closeConflictModal() { const el = $('#wsConflict'); if (el) el.hidden = true; }
+  function applyCandidateAdd(candidate, choice) {
+    let res;
+    try { res = state.ws.add(candidate, { choice, team: state.team }); }
+    catch (e) { toast('加入失败：' + (e && e.message || e)); return; }
+    if (!res || !res.ok) {
+      if (res && res.prompt) { openConflictModal(candidate, res); return; }
+      toast((res && (res.issues || []) && (res.issues || []).join('；')) || '加入失败'); return;
     }
-    $('#rangeHint').textContent = rangeText;
-  }
-
-  function renderTeam() {
-    const team = activeTeam();
-    const cur = currentUnit();
-    const curSlot = cur && cur.kind === 'character' ? cur.slot : null;
-    const hi = highlightInfo();
-    const allyInfo = hi && hi.side === 'ally' ? specTargets(hi.spec, hi.member.slot - 1) : null;
-    teamRow.innerHTML = team.map((m, idx) => {
-      if (!m) return '';
-      const cs = state.charStates[idx];
-      if (!cs) return '';
-      const isCur = curSlot === m.slot;
-      const isAllyHit = Boolean(allyInfo && allyInfo.ally.includes(idx));
-      const isAllySel = Boolean(allyInfo && allyInfo.selected === idx);
-      const res = resourceView(m, cs);
-      const pct = res.max > 0 ? Math.max(0, Math.min(100, res.value / res.max * 100)) : 0;
-      const buffs = [];
-      if (m.modeLabel) buffs.push(`模态 · ${m.modeLabel}`);
-      if (cs.enhBasicLeft > 0) buffs.push(`强化普攻 ×${cs.enhBasicLeft}`);
-      if (cs.enhResLeft > 0) buffs.push(`强化共鸣 ×${cs.enhResLeft}`);
-      if (cs.ultCountdown > 0) buffs.push(`二段终结技 ${cs.ultCountdown} 回合后`);
-      if (cs.enhUltReady) buffs.push('二段终结技 就绪');
-      if (m.id === 'char-lin-jingyuan' && m.modeId === 'physical' && cs.ammo > 0) buffs.push(`弹药 ${cs.ammo}/3`);
-      if (m.id === 'char-xingyao-darknight' && cs.guiming > 0) buffs.push(`归溟 ${cs.guiming} / 6${cs.guiming >= 2 ? ' · 强化普攻就绪' : ''}`);
-      if (cs.shield > 0) buffs.push(`护盾 ${fmt(cs.shield)} ×${cs.shieldTurns}`);
-      if (cs.jingyin > 0) buffs.push(`镜印 ×${cs.jingyin}`);
-      if (cs.spin > 0) buffs.push(`转速 ×${cs.spin}`);
-      if (cs.taunt > 0) buffs.push(`嘲讽 ${cs.taunt}回合`);
-      const buffHtml = buffs.length ? `<div class="buff-row">${buffs.map((b) => `<span class="buff-chip${b.includes('就绪') ? ' ready' : ''}">${b}</span>`).join('')}</div>` : '';
-
-      const ui = ultInfo(m, cs);
-      let ultMain = '终结技';
-      let ultSub = '图标占位';
-      let ultClass = '';
-      let ultTitle = `${m.name} 终结技`;
-      if (ui) {
-        ultTitle = `${m.name} ${ui.enhanced ? '二段终结技' : '终结技'}「${ui.skill.name}」`;
-        if (ui.enhanced) {
-          ultMain = '二段终结技';
-          if (ui.ready) { ultSub = '可释放'; ultClass = ' enhanced ready'; }
-          else if (ui.pending > 0) { ultSub = `${ui.pending} 回合后`; ultClass = ' pending'; }
-          else { ultSub = m.energyMax > 0 ? `能量 ${Math.round(cs.energy)}/${m.energyMax}` : '等待解锁'; ultClass = ' pending'; }
-        } else if (ui.ready) {
-          ultMain = '终结技'; ultSub = '可释放'; ultClass = ' ready';
-        } else {
-          ultMain = '终结技';
-          if (m.energyMax > 0) ultSub = `能量 ${Math.round(cs.energy)}/${m.energyMax}`;
-          else {
-            const def = RESOURCE_DEF[m.id] || { threshold: 1 };
-            ultSub = `${cs.resourceName} ${Math.round(cs.resource)}/${def.threshold}`;
-          }
-        }
-      } else {
-        ultSub = '无数据';
-      }
-
-      return `<div class="member${isCur ? ' current' : ''}${isAllyHit ? ' ally-target' : ''}${isAllySel ? ' ally-selected' : ''}" data-slot="${m.slot}">
-        <div class="member-head">
-          <span class="slot-badge">${m.slot}</span>
-          <span class="member-name">${m.name}</span>
-          ${isAllyHit ? `<span class="ally-pick-tag">${isAllySel ? '我方已选' : '友方目标'}</span>` : ''}
-          <span class="member-role">${m.roleLabel} · ${m.elementLabel}</span>
-        </div>
-        <div class="member-body">
-          <div class="portrait" title="${m.name} 立绘">
-            <img src="${portraitSrc(m)}" alt="" loading="lazy" onerror="this.remove()">
-            <span class="portrait-mark">${m.mark}</span>
-            <span class="portrait-label">立绘头像</span>
-          </div>
-          <button type="button" class="ult-btn${ultClass}" data-ult="${m.slot}" title="${ultTitle}" aria-label="${ultTitle}，按 ${m.slot}">
-            <span class="ult-main">${ultMain}</span>
-            <span class="ult-sub">${ultSub}</span>
-            <span class="key-badge">${m.slot}</span>
-          </button>
-        </div>
-        <div class="member-foot">
-          <span>速度 ${m.speed}</span>
-          <span class="actor-tag">${isCur ? '当前行动' : '等待行动'}</span>
-        </div>
-        <div class="energy-row${res.ready ? ' ready' : ''}" title="${res.title}">
-          <span class="energy-label">${res.label}</span>
-          <span class="energy-bar"><i style="width:${pct.toFixed(1)}%"></i></span>
-          <span class="energy-num">${res.value} / ${res.max}</span>
-        </div>
-        ${buffHtml}
-      </div>`;
-    }).join('');
-
-    // hover / focus 预览终结技可命中目标
-    $$('.ult-btn', teamRow).forEach((btn) => {
-      const slot = Number(btn.dataset.ult);
-      // 不在悬停终结技时重渲染 teamRow（会让被聚焦的终结技按钮被替换、Tab 焦点丢失）；友方 ult 的高亮留给选中/准备阶段
-      const enter = () => { if (state.ultPhase) return; state.preview = { kind: 'ult', slot }; renderTargets(); };
-      const leave = () => { if (state.preview && state.preview.kind === 'ult' && state.preview.slot === slot) { state.preview = null; renderTargets(); } };
-      btn.addEventListener('mouseenter', enter);
-      btn.addEventListener('mouseleave', leave);
-      btn.addEventListener('focus', enter);
-      btn.addEventListener('blur', leave);
-    });
-  }
-
-  function renderResonance() {
-    resPips.innerHTML = Array.from({ length: 5 }, (_, i) => `<span class="pip${i < state.resonance ? ' on' : ''}">${i < state.resonance ? '▲' : '△'}</span>`).join('');
-    $('#resReadout').textContent = String(state.resonance);
-  }
-
-  function renderControls() {
-    $$('[data-count]').forEach((b) => {
-      const on = Number(b.dataset.count) === state.targetCount;
-      b.classList.toggle('active', on);
-      b.setAttribute('aria-pressed', String(on));
-    });
-    $$('[data-energy]').forEach((b) => {
-      const on = b.dataset.energy === state.energy;
-      b.classList.toggle('active', on);
-      b.setAttribute('aria-pressed', String(on));
-    });
-    $$('[data-invest]').forEach((b) => {
-      const on = b.dataset.invest === state.invest;
-      b.classList.toggle('active', on);
-      b.setAttribute('aria-pressed', String(on));
-    });
-    const bi = $('#battleInvest');
-    if (bi) bi.textContent = state.invest;
-  }
-
-  function renderActionPanel() {
-    const u = currentUnit();
-    const isChar = Boolean(u && u.kind === 'character');
-    let member = null;
-    let cs = null;
-    if (isChar) { member = resolveSlot(u.slot - 1); cs = state.charStates[u.slot - 1]; }
-    const bInfo = isChar ? effectiveSkill(member, cs, 'basic') : null;
-    const rInfo = isChar ? effectiveSkill(member, cs, 'resonance') : null;
-    const targeting = state.ultPhase === 'targeting' && Boolean(state.ultPrep);
-    $('#actionArea').classList.toggle('ult-targeting', targeting);
-
-    function setButton(kind, info) {
-      const isBasic = kind === 'basic';
-      const mainEl = isBasic ? $('#basicMain') : $('#resMain');
-      const subEl = isBasic ? $('#basicSub') : $('#resSub');
-      const badgeEl = isBasic ? $('#basicBadge') : $('#resBadge');
-      const btn = isBasic ? $('#btnBasic') : $('#btnResonance');
-      const base = isBasic ? '普攻' : '元素共鸣';
-      if (!info) {
-        mainEl.textContent = base;
-        subEl.textContent = '图标占位';
-        badgeEl.hidden = true;
-        btn.classList.remove('enhanced');
-        btn.title = `${base}（${isBasic ? 'Q' : 'E'}）—— 单击只切换，不直接出招`;
-      } else {
-        const main = info.enhanced ? `强化${base}` : base;
-        mainEl.textContent = main;
-        subEl.textContent = info.enhanced ? (info.skill.name || '强化技能') : '图标占位';
-        badgeEl.hidden = !info.enhanced;
-        btn.classList.toggle('enhanced', info.enhanced);
-        btn.title = `${main}「${info.skill.name}」· ${specDescription(actionSpec(info.skill), member ? member.slot - 1 : null)}（${isBasic ? 'Q' : 'E'}）—— 单击只切换，不直接出招`;
-      }
-      btn.classList.toggle('selected', isChar && state.selectedSkill === kind);
-      btn.classList.toggle('disabled', !isChar);
-      btn.setAttribute('aria-disabled', String(!isChar));
+    let nextTeam = res.team || state.team;
+    refreshRoster();
+    const newEntry = res.entry || (res.entryId && rosterEntry(res.entryId));
+    const newId = newEntry && newEntry.id || (res.entry && res.entry.id);
+    const already = newId && nextTeam.some(t => t && t.id === newId);
+    if (newId && !already) {
+      let slot = state.activeSlot;
+      if (slot == null) slot = nextTeam.findIndex(t => !t);
+      if (slot >= 0) {
+        const mem = memberMeta(rosterEntry(newId));
+        nextTeam = nextTeam.slice();
+        nextTeam[slot] = { id: newId, mode: '', config: defaultConfigFor(newId) };
+        if (mem && mem.isCustom) { nextTeam[slot] = { id: newId }; }
+        const rep = state.ws.teamLimitReport(nextTeam);
+        if (!rep.ok) { toast(rep.message + '（临时角色已加入角色库，尚未入队）'); nextTeam = res.team || state.team; }
+      } else toast('队伍已满 4 人：临时角色已加入角色库，先点队员位选中再点角色卡替换');
     }
-    setButton('basic', bInfo);
-    setButton('resonance', rInfo);
-
-    // 当前选中的技能 / 确认按钮
-    const activeInfo = state.selectedSkill === 'basic' ? bInfo : rInfo;
-    const confirmBtn = $('#btnConfirm');
-    const label = $('#confirmLabel');
-    if (!isChar || !activeInfo) {
-      confirmBtn.classList.add('disabled');
-      confirmBtn.setAttribute('aria-disabled', 'true');
-      confirmBtn.title = isChar ? '当前没有可用技能' : '当前是木桩行动（无效果，自动跳过）';
-      label.textContent = isChar ? '当前没有可用技能' : '木桩行动中（无效果，自动跳过）';
-    } else {
-      confirmBtn.classList.remove('disabled');
-      confirmBtn.setAttribute('aria-disabled', 'false');
-      const base = state.selectedSkill === 'basic' ? '普攻' : '元素共鸣';
-      const main = activeInfo.enhanced ? `强化${base}` : base;
-      const ts = specTargets(actionSpec(activeInfo.skill), member ? member.slot - 1 : null);
-      label.textContent = `执行「${main}」→ ${ts.label}`;
-      confirmBtn.title = `执行「${main}」「${activeInfo.skill.name}」（空格 / Enter）`;
+    state.team = nextTeam;
+    if (res.remappedSlots) toast(`已将 ${res.remappedSlots} 个队伍槽位切到临时角色；原角色已临时隐藏，可在角色库上方撤销`);
+    if (res.teamLimit && res.teamLimit.ok === false) toast(res.teamLimit.message || '队伍人数不符合限制');
+    state.pendingCandidate = null; state.pendingPreview = null;
+    closeConflictModal(); closeWsModal();
+    refreshRoster(); renderSetup();
+    if (!newId) toast('已加入临时角色');
+    else if (res.action === 'overwritten' || res.action === 'overwrite') toast(`已临时覆盖同名角色「${candidate.name}」（仅本会话）`);
+    else toast(`已临时加入「${(res.entry && res.entry.name) || candidate.name}」`);
+  }
+  function removeTemp(id) {
+    let res;
+    try { res = state.ws.removeTemp(id, { team: state.team }); } catch (e) { toast(String(e && e.message || e)); return; }
+    if (!res || !res.ok) { toast((res && res.message) || '撤销失败'); return; }
+    state.team = (res.team || state.team).slice(0, 4);
+    refreshRoster(); renderSetup();
+    toast('已撤销临时角色 / 覆盖' + (res.restoredBuiltinIds && res.restoredBuiltinIds.length ? '，原角色已恢复' : ''));
+  }
+  function resetWorkspace() {
+    let res;
+    try { res = state.ws.reset({ team: state.team }); } catch (e) { toast(String(e && e.message || e)); return; }
+    if (!res || !res.ok) { toast((res && res.message) || '恢复失败'); return; }
+    state.team = (res.team || state.team).slice(0, 4);
+    refreshRoster(); renderSetup();
+    toast('已全部恢复为内置角色；临时状态已清除');
+  }
+  function renderWsBar() {
+    const host = $('#wsBar'); if (!host) return;
+    const tempRows = state.roster.filter(e => e.isCustom);
+    const candCount = state.wsSources ? (state.wsSources.candidates || []).length : null;
+    let html = `<div class="ws-bar-head"><div><b>创作工作区临时角色</b><span class="hint">同名可选临时覆盖 · 仅本会话内存 · 刷新/重启恢复 · ${candCount == null ? '来源未读取' : `当前可加入 ${candCount} 个`}</span></div><button type="button" class="btn tiny primary" data-ws-open>＋ 从创作工作区临时加入…</button></div>`;
+    if (tempRows.length) {
+      html += `<div class="ws-temp-list"><span class="ws-temp-label">临时生效（${tempRows.length}）</span>` + tempRows.map(e => `<span class="ws-temp-chip${e.override ? ' override' : ''}"><b>${esc(e.name)}</b>${e.override ? '<i>覆盖中</i>' : '<i>临时</i>'}<button type="button" class="ws-undo" data-remove-temp="${esc(e.id)}" title="撤销并恢复">撤销</button></span>`).join('') + `<button type="button" class="btn tiny ghost" data-ws-reset>全部恢复</button></div>`;
     }
-
-    // 终结技选择目标阶段：Q/E 与普攻执行条隐藏，替换成「终结技执行」按钮 + 取消
-    if (targeting) {
-      const p = state.ultPrep;
-      const m = resolveSlot(p.slot);
-      const c = state.charStates[p.slot];
-      const info = ultInfo(m, c);
-      const hi = highlightInfo();
-      const spec = hi ? hi.spec : actionSpec(info ? info.skill : null);
-      const ts = specTargets(spec, p.slot);
-      const main = info && info.enhanced ? '二段终结技' : '终结技';
-      if (info) {
-        $('#ultExecLabel').textContent = `执行${main}「${info.skill.name}」→ ${ts.label}`;
-        $('#ultExecBtn').title = `执行${main}「${info.skill.name}」（空格 / Enter）`;
-      }
-      let hint = '该终结技无需选择目标';
-      if (spec.side === 'enemy') hint = spec.type === 'single' ? 'A / D 或点击木桩选择终结技目标' : 'A / D 或点击木桩选择主目标 · 高亮 = 可命中';
-      else if (spec.side === 'ally') hint = spec.plan === 'self' ? '自身终结技，无需选敌' : 'A / D 或点击队员选择友方目标';
-      $('#ultExecHint').textContent = hint;
-    }
-  }
-
-  function renderTimeline() {
-    const seq = previewTimeline(8);
-    timelineEl.innerHTML = seq.map((it, i) => {
-      const u = it.unit;
-      const isDummy = u.kind === 'dummy';
-      const isCur = i === 0;
-      const avText = isCur ? '当前行动 · 0 行动值' : `距行动 ${it.distance} 行动值`;
-      return `<div class="tl-card${isCur ? ' current' : ''}${isDummy ? ' dummy' : ''}">
-        <span class="tl-slot">${isDummy ? '桩' : u.slot}</span>
-        <div class="tl-main">
-          <span class="tl-name">${u.name}</span>
-          <span class="tl-av">${avText}${isDummy ? ' · 无效果' : ''}</span>
-        </div>
-      </div>`;
-    }).join('');
-    const cur = currentUnit();
-    $('#tlCurrent').textContent = cur
-      ? (cur.kind === 'dummy' ? `当前行动：${cur.name}（无技能效果，自动跳过）` : `当前行动：${cur.name}（${cur.slot} 号位）`)
-      : '当前行动：—';
-  }
-
-  function actionTargetText(a) {
-    if (a.side === 'ally') return ` → ${a.allyLabel || '我方'}`;
-    if (a.side === 'none') return '';
-    const t = a.targetType;
-    if (t === 'aoe') return ` → 全体${state.targetCount}目标`;
-    if (t === 'bounce') return ` → 弹射候选（随机）${a.targets ? a.targets.length : 0}目标`;
-    if (t === 'none' || t === 'ally' || t === 'support') return '';
-    if (t === 'single') return ` → 木桩${a.target || state.target + 1}`;
-    if (t === 'blast') return a.targets && a.targets.length ? ` → 木桩${a.targets.join('、')}` : '';
-    if (a.targets && a.targets.length === 1) return ` → 木桩${a.targets[0]}`;
-    if (a.targets && a.targets.length) return ` → 木桩${a.targets.join('、')}`;
-    return '';
-  }
-
-  function actionEffectText(a) {
-    let s = '';
-    if (a.heal) s += ` · 治疗${fmt(a.heal)}`;
-    if (a.shield) s += ` · 护盾${fmt(a.shield)}`;
-    return s;
-  }
-
-  function showEffectFeed(notes) {
-    if (state.demoQuiet) return;
-    const list = (notes || []).filter(Boolean);
-    if (!list.length) return;
-    const text = list.slice(0, 6).join('；') + (list.length > 6 ? ' …' : '');
-    toast(`状态变化：${text}`);
-  }
-
-  function addFloatOn(card, text, cls, color, delay = 0) {
-    if (!card) return;
-    const el = document.createElement('span');
-    el.className = `fx-float ${cls}`;
-    el.textContent = text;
-    el.style.setProperty('--fx-color', color);
-    el.style.animationDelay = `${delay}ms`;
-    card.appendChild(el);
-    setTimeout(() => el.remove(), 1250 + delay);
-  }
-
-  function showActionFeedback(action) {
-    if (!action || state.demoQuiet) return;
-    const color = ELEMENT_COLOR[action.element] || '#3b6fe0';
-    const banner = $('#castBanner');
-    if (banner) {
-      banner.innerHTML = `<span class="cb-actor">${action.name}</span><span class="cb-arrow">▸</span><span class="cb-skill">${action.label}「${action.skillName}」</span><span class="cb-target">${actionTargetText(action).replace(' → ', '').replace('→ ', '')}</span>`;
-      banner.style.setProperty('--el-color', color);
-      banner.hidden = false;
-      banner.classList.remove('show');
-      void banner.offsetWidth;
-      banner.classList.add('show');
-      clearTimeout(bannerTimer);
-      bannerTimer = setTimeout(() => banner.classList.remove('show'), 1350);
-    }
-    const actor = document.querySelector(`.member[data-slot="${action.slot}"]`);
-    if (actor) {
-      actor.classList.remove('acting');
-      void actor.offsetWidth;
-      actor.classList.add('acting');
-      setTimeout(() => actor.classList.remove('acting'), 560);
-    }
-    if (action.side === 'enemy') {
-      (action.targets || []).forEach((t, idx) => {
-        const card = document.querySelector(`#targets .dummy[data-target="${t - 1}"]`);
-        if (!card) return;
-        if (action.damage > 0) addFloatOn(card, `-${fmt(action.damage)}`, 'dmg', color, idx * 55);
-        card.classList.add('hit-flash');
-        setTimeout(() => card.classList.remove('hit-flash'), 560);
-      });
-    } else if (action.side === 'ally') {
-      (action.allyTargets || []).forEach((s, idx) => {
-        const card = document.querySelector(`.member[data-slot="${s + 1}"]`);
-        if (!card) return;
-        if (action.heal > 0) addFloatOn(card, `+${fmt(action.heal)}`, 'heal', '#13a06a', idx * 55);
-        if (action.shield > 0) addFloatOn(card, `🛡 ${fmt(action.shield)}`, 'shield', '#3b6fe0', idx * 55 + 90);
-        card.classList.add('heal-flash');
-        setTimeout(() => card.classList.remove('heal-flash'), 620);
-      });
-    }
-    if (action.heal > 0 && action.side !== 'ally') addFloatOn(actor, `+${fmt(action.heal)}`, 'heal', '#13a06a', 0);
-    if (action.shield > 0 && action.side !== 'ally') addFloatOn(actor, `🛡 ${fmt(action.shield)}`, 'shield', '#3b6fe0', 90);
-  }
-
-  function renderLog() {
-    const list = state.actions;
-    $('#logCount').textContent = `${list.length} 步`;
-    if (!list.length) {
-      $('#logChips').innerHTML = '<span class="log-empty">还没有行动 —— 先按 Q / E 切换技能，再按空格或「执行」出手</span>';
-      return;
-    }
-    const shown = list.slice(-7);
-    const prefix = list.length > 7 ? '<span class="log-empty">…</span>' : '';
-    $('#logChips').innerHTML = prefix + shown.map((a) => {
-      if (a.dummy) return `<span class="log-chip dummy"><b>${a.seq}</b>${a.name} · 行动（无效果）</span>`;
-      const instant = a.instant ? ' <span class="tag-instant">插队</span>' : '';
-      return `<span class="log-chip${a.kind === 'ult' ? ' instant' : ''}${a.enhanced ? ' enhanced' : ''}"><b>${a.seq}</b>${a.name} · ${a.label}${instant}${actionTargetText(a)}${actionEffectText(a)}</span>`;
-    }).join('');
-  }
-
-  function renderAll() {
-    renderTargets();
-    renderTeam();
-    renderResonance();
-    renderControls();
-    renderActionPanel();
-    renderTimeline();
-    renderLog();
-    scheduleDummyTurns();
+    host.innerHTML = html;
   }
 
   /* ================= 配置页渲染 ================= */
-  function renderFilters() {
-    $$('.filter-btn', roleFilters).forEach((b) => b.classList.toggle('active', b.dataset.filter === state.filter));
-  }
+  function renderFilters() { $$('.filter-btn', $('#roleFilters')).forEach(b => b.classList.toggle('active', b.dataset.filter === state.filter)); }
   function renderRoster() {
-    const rows = ROSTER.filter((r) => state.filter === 'all' || r.path === state.filter);
-    $('#rosterCount').textContent = state.filter === 'all' ? String(ROSTER.length) : `${rows.length} / ${ROSTER.length}`;
-    rosterGrid.innerHTML = rows.map((entry) => {
-      const pickedEntry = state.team.find((t) => t && t.id === entry.id);
+    const rows = state.roster.filter(r => state.filter === 'all' || r.path === state.filter);
+    $('#rosterCount').textContent = state.filter === 'all' ? String(state.roster.length) : `${rows.length} / ${state.roster.length}`;
+    $('#rosterGrid').innerHTML = rows.map(entry => {
+      const m = memberMeta(entry);
+      const pickedEntry = state.team.find(t => t && t.id === entry.id);
       const picked = Boolean(pickedEntry);
-      const role = ROLE_LABEL[entry.path] || entry.path;
-      const el = ELEMENT_LABEL[entry.element] || entry.element;
-      const dual = entry.modes.length ? '<span class="dual-tag">双模态</span>' : '';
-      const selMode = (pickedEntry && pickedEntry.mode) || state.modeChoice[entry.id] || (entry.modes[0] && entry.modes[0].id) || '';
-      const modesHtml = entry.modes.length
-        ? `<span class="mode-chips" data-mode-for="${entry.id}"><span class="mode-label">模态</span>${entry.modes.map((mm) => `<button type="button" class="mode-chip${mm.id === selMode ? ' active' : ''}" data-mode-pick="${entry.id}" data-mode-id="${mm.id}" title="${mm.label}">${mm.short || mm.label}</button>`).join('')}</span>`
-        : '';
-      return `<div role="button" tabindex="0" class="roster-card${picked ? ' picked' : ''}" data-roster-id="${entry.id}"
-        aria-pressed="${picked}" title="${entry.name} · ${role} · ${el}${entry.modes.length ? ' · 双模态：点模态按钮切换' : ''}">
-        <span class="roster-avatar" aria-hidden="true"><img src="${portraitSrc(entry)}" alt="" loading="lazy" onerror="this.remove()">${entry.mark}</span>
-        <span class="roster-info">
-          <span class="roster-name">${entry.name} <span class="star">${entry.rarity}★</span></span>
-          <span class="roster-meta">${role} · ${el}${dual}${picked ? ' · 已上阵' : ''}</span>
-          ${modesHtml}
-        </span>
+      const selMode = (pickedEntry && pickedEntry.mode) || state.modeChoice[entry.id] || (m.modes[0] && m.modes[0].id) || '';
+      const modesHtml = m.modes.length ? `<span class="mode-chips" data-mode-for="${esc(entry.id)}"><span class="mode-label">模态</span>${m.modes.map(mm => `<button type="button" class="mode-chip${mm.id === selMode ? ' active' : ''}" data-mode-pick="${esc(entry.id)}" data-mode-id="${esc(mm.id)}" title="${esc(mm.label)}">${esc(mm.short)}</button>`).join('')}</span>` : '';
+      const badges = [m.isCustom ? `<span class="mini-badge custom">${m.override ? '覆盖中' : '临时'}</span>` : '', m.modes.length ? '<span class="dual-tag">双模态</span>' : '', m.teamLimit === 2 ? '<span class="mini-badge warn">孤胆 ≤2</span>' : '', m.isCustom ? '<span class="mini-badge approx">近似</span>' : ''].join('');
+      return `<div role="button" tabindex="0" class="roster-card${picked ? ' picked' : ''}${m.isCustom ? ' custom' : ''}" data-roster-id="${esc(entry.id)}" aria-pressed="${picked}" title="${esc(m.name)} · ${esc(m.roleLabel)} · ${esc(m.elementLabel)}${m.isCustom ? ' · 创作工作区临时角色（details 近似解析）' : ''}">
+        <span class="roster-avatar" aria-hidden="true">${m.isCustom ? '' : `<img src="${portraitSrc(entry.id)}" alt="" loading="lazy" onerror="this.remove()">`}${esc(m.mark)}</span>
+        <span class="roster-info"><span class="roster-name">${esc(m.name)} <span class="star">${m.rarity}★</span> ${badges}</span><span class="roster-meta">${esc(m.roleLabel)} · ${esc(m.elementLabel)}${m.override ? ' · 覆盖同名内置' : ''}${picked ? ' · 已上阵' : ''}</span>${modesHtml}</span>
         <span class="roster-pick" aria-hidden="true">${picked ? '✓' : '＋'}</span>
       </div>`;
     }).join('');
   }
   function renderTeamSlots() {
-    const team = activeTeam();
-    const filled = team.filter(Boolean).length;
-    const countEl = $('#teamCount');
-    countEl.textContent = `${filled} / 4`;
-    countEl.classList.toggle('incomplete', filled === 0 || filled < 4);
-    teamSlotsEl.innerHTML = team.map((m, i) => {
+    const members = [0, 1, 2, 3].map(resolveMember);
+    const filled = members.filter(Boolean).length;
+    const countEl = $('#teamCount'); countEl.textContent = `${filled} / 4`; countEl.classList.toggle('incomplete', filled === 0 || filled < 4);
+    $('#teamSlots').innerHTML = members.map((m, i) => {
       const active = state.activeSlot === i;
-      if (!m) {
-        return `<div class="team-slot empty${active ? ' active' : ''}" data-team-slot="${i}">
-          <span class="slot-badge">${i + 1}</span>
-          <span class="team-empty-hint">${active ? '已选中此位 · 点角色库放入 / 替换' : '＋ 从角色库选一名角色'}</span>
-        </div>`;
-      }
-      const modes = m.modes && m.modes.length
-        ? `<div class="team-modes" title="切换模态"><span class="mode-label">模态</span>${m.modes.map((mm) => `<button type="button" class="mode-chip${mm.id === m.modeId ? ' active' : ''}" data-team-mode="${i}" data-mode-id="${mm.id}" title="${mm.label}">${mm.short || mm.label}</button>`).join('')}</div>`
-        : '';
-      return `<div class="team-slot${active ? ' active' : ''}" data-team-slot="${i}">
+      if (!m) return `<div class="team-slot empty${active ? ' active' : ''}" data-team-slot="${i}"><span class="slot-badge">${i + 1}</span><span class="team-empty-hint">${active ? '已选中此位 · 点角色库放入 / 替换' : '＋ 从角色库选一名角色'}</span></div>`;
+      const modes = m.modes.length ? `<div class="team-modes" title="切换模态"><span class="mode-label">模态</span>${m.modes.map(mm => `<button type="button" class="mode-chip${mm.id === m.modeId ? ' active' : ''}" data-team-mode="${i}" data-mode-id="${esc(mm.id)}" title="${esc(mm.label)}">${esc(mm.short)}</button>`).join('')}</div>` : '';
+      const summary = summaryFor(m);
+      const loadoutBtn = m.isCustom ? `<button type="button" class="slot-loadout disabled" data-slot-loadout="${i}" title="自定义角色按工作区 details 近似编译；不支持配装编辑">配装 · 近似</button>` : `<button type="button" class="slot-loadout" data-slot-loadout="${i}" title="打开配装编辑器：权阶 / 技能等级 / 武器 / 6 件装备">⚙ 配装</button>`;
+      return `<div class="team-slot${active ? ' active' : ''}${m.isCustom ? ' custom' : ''}" data-team-slot="${i}">
         <span class="slot-badge">${i + 1}</span>
-        <div class="team-avatar" aria-hidden="true"><img src="${portraitSrc(m)}" alt="" loading="lazy" onerror="this.remove()">${m.mark}</div>
-        <div class="team-info">
-          <div class="team-name">${m.name}</div>
-          <div class="team-meta">${m.roleLabel} · ${m.elementLabel} · 速度 ${m.speed}</div>
-        </div>
-        ${modes}
-        <button type="button" class="slot-remove" data-remove-slot="${i}" aria-label="移除 ${m.name}" title="移除">×</button>
-      </div>`;
+        <div class="team-avatar" aria-hidden="true">${m.isCustom ? '' : `<img src="${portraitSrc(m.id)}" alt="" loading="lazy" onerror="this.remove()">`}${esc(m.mark)}</div>
+        <div class="team-info"><div class="team-name">${esc(m.name)} ${m.isCustom ? `<span class="mini-badge custom">${m.override ? '覆盖中' : '临时'}</span>` : ''} ${m.teamLimit === 2 ? '<span class="mini-badge warn">孤胆 ≤2</span>' : ''}</div><div class="team-meta">${esc(m.roleLabel)} · ${esc(m.elementLabel)} · ${m.modeInfo ? esc(m.modeInfo.label) : '标准'} · ${esc(summary)}</div>${loadoutBtn}</div>
+        ${modes}<button type="button" class="slot-remove" data-remove-slot="${i}" aria-label="移除 ${esc(m.name)}" title="移除">×</button></div>`;
     }).join('');
+    const rep = state.ws ? state.ws.teamLimitReport(state.team) : { ok: true };
+    const countEl2 = $('#teamCount');
+    if (rep && !rep.ok) countEl2.classList.add('bad'); else countEl2.classList.remove('bad');
   }
   function renderStartState() {
-    const filled = activeTeam().filter(Boolean).length;
-    const disabled = filled < 1;
-    $('#btnStart').disabled = disabled;
-    const hint = $('#startHint');
-    hint.textContent = disabled ? '至少选择 1 名角色' : `已就绪 · ${filled} 人队 · 可 1–4 人`;
-    hint.classList.toggle('ready', !disabled);
+    const members = activeMembers();
+    let ok = members.length >= 1;
+    let msg = ok ? `已就绪 · ${members.length} 人队 · ${state.invest === '自定义' ? '自定义配装' : state.invest}` : '至少选择 1 名角色';
+    if (ok && state.ws) {
+      const v = state.ws.validateTeam(state.team, { enemyCategories: ['anomaly'] });
+      if (!v.ok) { ok = false; msg = (v.issues || []).map(x => x.message || x).join('；'); }
+    }
+    $('#btnStart').disabled = !ok;
+    const hint = $('#startHint'); hint.textContent = msg; hint.classList.toggle('ready', ok);
+  }
+  function renderControls() {
+    $$('[data-count]').forEach(b => { const on = Number(b.dataset.count) === state.targetCount; b.classList.toggle('active', on); b.setAttribute('aria-pressed', String(on)); });
+    $$('[data-energy]').forEach(b => { const on = b.dataset.energy === state.startEnergy; b.classList.toggle('active', on); b.setAttribute('aria-pressed', String(on)); });
+    $$('[data-invest]').forEach(b => { const on = b.dataset.invest === state.invest; b.classList.toggle('active', on); b.setAttribute('aria-pressed', String(on)); });
+    const bi = $('#battleInvest'); if (bi) bi.textContent = state.invest;
+    const map = { optDummyAttack: 'dummyAttack', optDummyFinite: 'dummyFinite', optDummyShield: 'dummyShield' };
+    Object.keys(map).forEach(id => { const el = $('#' + id); if (el) el.checked = Boolean(state[map[id]]); });
   }
   function renderSetup() {
-    renderFilters();
-    renderRoster();
-    renderTeamSlots();
-    renderControls();
-    renderStartState();
+    renderFilters(); renderRoster(); renderTeamSlots(); renderWsBar(); renderControls(); renderStartState();
   }
 
-  /* ================= 战场状态 ================= */
-  function resetBattleState() {
-    clearDummyTimer();
-    clearUltCineTimers();
-    state.ultPhase = null;
-    state.ultPrep = null;
-    state.allyTarget = null;
-    state.enemyStatus = Array.from({ length: state.targetCount }, () => ({}));
-    const cine = $('#ultCine'); if (cine) { cine.hidden = true; cine.classList.remove('show', 'out', 'leaving'); }
-    state.actions = [];
-    state.resonance = 3;
-    state.target = Math.min(state.target, state.targetCount - 1);
-    state.selectedSkill = 'basic';
-    state.preview = null;
-    state.charStates = [0, 1, 2, 3].map((i) => {
-      const m = resolveSlot(i);
-      return m ? makeCharState(m) : null;
-    });
-    state.units = buildUnits();
+  function dropBattle() {
+    clearUltTimers();
+    state.battle = null; state.battleInfo = null; state.snap = null; state.awaiting = null;
+    state.actions = { basic: null, resonance: null }; state.ultOptions = {}; state.targetInfo = null;
+    state.ultPhase = null; state.ultPrep = null; state.pendingFloats = []; state.eventPos = 0;
+    state.healByActor = {}; state.shieldByActor = {}; state.turnByActor = {};
+    state.enemyTargetId = ''; state.allyTargetId = ''; state.selectedSkill = 'basic';
+    const cine = $('#ultCine'); if (cine) cine.hidden = true;
+    const banner = $('#castBanner'); if (banner) banner.hidden = true;
   }
 
-  function switchView(view) {
-    clearDummyTimer();
-    clearUltCineTimers();
-    state.ultPhase = null;
-    state.ultPrep = null;
-    const cine = $('#ultCine');
-    if (cine) { cine.hidden = true; cine.classList.remove('show', 'out', 'leaving'); }
-    state.view = view;
-    $('#viewQuery').hidden = view !== 'query';
-    $('#viewSetup').hidden = view !== 'setup';
-    $('#viewBattle').hidden = view !== 'battle';
-    $$('.main-tab').forEach((b) => {
-      const nav = b.dataset.nav;
-      b.classList.toggle('active', (view === 'query' && nav === 'query') || ((view === 'setup' || view === 'battle') && nav === 'team'));
-    });
-    if (view === 'setup') renderSetup();
-    else if (view === 'battle') renderAll();
-    window.scrollTo(0, 0);
+  /* ================= 配装编辑器入口 ================= */
+  function openLoadoutForSlot(i) {
+    const m = resolveMember(i); if (!m) return;
+    if (m.isCustom) { toast('自定义角色按创作工作区 details 近似编译；不支持配装编辑器（可在表单改权阶/武器/技能文本）'); return; }
+    if (state.view === 'battle') { toast('战斗中不能改配装；请先「← 编队与设置」或「↺ 重来」'); return; }
+    try {
+      EDIT.openLoadoutEditor({
+        charId: m.id, mode: m.modeId, config: configOf(m),
+        onSave: (cfg) => {
+          const entry = state.team[i]; if (!entry) return;
+          entry.config = cfg;
+          state.invest = '自定义';
+          renderSetup();
+          toast(`已保存「${m.name}」配装`);
+        },
+      });
+    } catch (e) { toast('打开配装失败：' + (e && e.message || e)); }
   }
 
-  /* ================= 编队事件 ================= */
-  function addOrRemoveRoster(id) {
-    const base = ROSTER.find((r) => r.id === id);
-    if (!base) return;
-    const existing = state.team.findIndex((t) => t && t.id === id);
-    if (existing >= 0) {
-      // 已选中队员位时点已在队的角色 → 把该角色移到/换到选中位（而不是直接移除）
-      if (state.activeSlot !== null && state.activeSlot !== undefined && state.activeSlot !== existing) {
-        const target = state.activeSlot;
-        const moving = state.team[existing];
-        state.team[existing] = state.team[target];
-        state.team[target] = moving;
-        state.activeSlot = null;
-        resetBattleState();
-        renderSetup();
-        toast(`${base.name} 已换到 ${target + 1} 号位`);
-        return;
-      }
-      state.team[existing] = null;
-      state.activeSlot = null;
-      resetBattleState();
-      renderSetup();
-      toast(`已把 ${base.name} 移出队伍`);
-      return;
-    }
-    let slot = state.activeSlot;
-    if (slot === null || slot === undefined) slot = state.team.findIndex((t) => !t);
-    if (slot < 0) {
-      toast('队伍已满 4 人：先点一个队员位选中，再点角色卡替换；或先点 × 移除');
-      return;
-    }
-    state.team[slot] = pickFor(id);
-    state.activeSlot = null;
-    resetBattleState();
-    renderSetup();
-    toast(`${base.name} 已入队 · ${slot + 1} 号位`);
-  }
-  function removeFromSlot(i) {
-    const old = activeTeam()[i];
-    state.team[i] = null;
-    state.activeSlot = null;
-    resetBattleState();
-    renderSetup();
-    if (old) toast(`已移除 ${old.name}`);
-  }
-  function selectSlot(i) {
-    state.activeSlot = state.activeSlot === i ? null : i;
-    renderTeamSlots();
-  }
-  function setModeFor(id, modeId, slotIndex = null) {
-    const base = ROSTER.find((r) => r.id === id);
-    if (!base || !base.modes.some((m) => m.id === modeId)) return;
-    state.modeChoice[id] = modeId;
-    const idx = slotIndex !== null ? slotIndex : state.team.findIndex((t) => t && t.id === id);
-    if (idx >= 0 && state.team[idx]) state.team[idx].mode = modeId;
-    resetBattleState();
-    renderSetup();
-    const mm = base.modes.find((m) => m.id === modeId);
-    toast(`${base.name} 模态 → ${mm ? mm.label : modeId}`);
-  }
-  function fillSampleTeam() {
-    state.team = SAMPLE_TEAM_IDS.map(pickFor);
-    state.activeSlot = null;
-    resetBattleState();
-    renderSetup();
-    toast('已填入示例队伍');
-  }
-  function clearTeam() {
-    state.team = [null, null, null, null];
-    state.activeSlot = null;
-    resetBattleState();
-    renderSetup();
-    toast('已清空队伍');
-  }
-  function startBattle() {
-    if (activeTeam().filter(Boolean).length < 1) {
-      toast('至少选择 1 名角色才能开始模拟');
-      return;
-    }
-    resetBattleState();
-    switchView('battle');
-    toast('进入手动模拟：Q/E 切换技能，空格或「执行」出手；1–4 终结技可随时插队');
-  }
-
-  /* ================= 行动执行 ================= */
-  function tickEnhancements() {
-    const changes = [];
-    for (let i = 0; i < 4; i += 1) {
-      const cs = state.charStates[i];
-      if (!cs) continue;
-      const nm = resolveSlot(i)?.name || `${i + 1}号位`;
-      if (cs.enhBasicLeft > 0) {
-        cs.enhBasicLeft -= 1;
-        changes.push(cs.enhBasicLeft ? `${nm} 强化普攻剩余${cs.enhBasicLeft}次` : `${nm} 强化普攻到期`);
-      }
-      if (cs.enhResLeft > 0) {
-        cs.enhResLeft -= 1;
-        changes.push(cs.enhResLeft ? `${nm} 强化共鸣剩余${cs.enhResLeft}次` : `${nm} 强化共鸣到期`);
-      }
-      // 薇拉火枪手期结束：清掉强化终结技，避免过期后还能放
-      if (cs.enhBasicLeft === 0 && state.charStates[i] && resolveSlot(i) && resolveSlot(i).id === 'char-vera') cs.enhUltReady = false;
-      if (cs.ultCountdown > 0) {
-        cs.ultCountdown -= 1;
-        if (cs.ultCountdown === 0) { cs.enhUltReady = true; changes.push(`${nm} 二段终结技就绪`); }
-        else changes.push(`${nm} 二段终结技还需${cs.ultCountdown}回合`);
-      }
-      if (cs.shieldTurns > 0) {
-        cs.shieldTurns -= 1;
-        if (cs.shieldTurns === 0) { cs.shield = 0; changes.push(`${nm} 护盾到期`); }
-        else changes.push(`${nm} 护盾剩余${cs.shieldTurns}回合`);
-      }
-      if (cs.taunt > 0) {
-        cs.taunt -= 1;
-        changes.push(cs.taunt ? `${nm} 嘲讽剩余${cs.taunt}回合` : `${nm} 嘲讽到期`);
-      }
-    }
-    // 敌方状态：持续回合 −1，到 0 移除
-    ensureEnemyStatus();
-    state.enemyStatus.forEach((obj, i) => {
-      for (const [name, st] of Object.entries(obj)) {
-        if (st.turns == null) continue;
-        st.turns -= 1;
-        if (st.turns <= 0) { delete obj[name]; changes.push(`木桩${i + 1} ${name} 到期`); }
-        else changes.push(`木桩${i + 1} ${name} 剩余${st.turns}回合`);
-      }
-    });
-    return changes;
-  }
-
-  function ensureEnemyStatus() {
-    if (!Array.isArray(state.enemyStatus)) state.enemyStatus = [];
-    for (let i = 0; i < state.targetCount; i += 1) if (!state.enemyStatus[i]) state.enemyStatus[i] = {};
-  }
-  function addEnemyStatus(i, name, { stacks = 0, turns = null } = {}) {
-    ensureEnemyStatus();
-    const obj = state.enemyStatus[i] || (state.enemyStatus[i] = {});
-    const cur = obj[name] || { stacks: 0, turns: null };
-    const before = cur.stacks || 0;
-    if (stacks) cur.stacks = (cur.stacks || 0) + stacks;
-    if (turns != null) cur.turns = Math.max(cur.turns || 0, turns);
-    obj[name] = cur;
-    if (stacks) return `木桩${i + 1} ${name} ×${cur.stacks}${before ? `（+${stacks}）` : ''}`;
-    if (turns != null) return `木桩${i + 1} ${name} ${turns}回合`;
-    return '';
-  }
-  // 示例队关键状态 + 护盾/镜印/转速等：让「效果指示器」有东西可看（假数据，仅演示）
-  function applyStatusEffects(member, cs, skill, hit, m, allyTargets = []) {
-    const changes = [];
-    if (skill.name === '初风·起跑的誓约' && hit.length) changes.push(addEnemyStatus(hit[0], '风蚀', { stacks: 1, turns: 3 }));
-    if (skill.name === '并驰·风之轨迹') hit.forEach((i) => changes.push(addEnemyStatus(i, '风蚀', { stacks: 2, turns: 3 })));
-    if (skill.name === '比群星更闪耀的') hit.forEach((i) => changes.push(addEnemyStatus(i, '易伤', { turns: 1 })));
-    if (skill.name === '火力压制') hit.forEach((i) => changes.push(addEnemyStatus(i, '火力压制', { turns: 2 })));
-    if (member.id === 'char-qianyu-jingxing' && (skill.kind === 'basic' || skill.name === '相位镜像')) {
-      cs.jingyin = Math.min(6, (cs.jingyin || 0) + 1);
-      changes.push(`千语镜星 镜印 ×${cs.jingyin}`);
-    }
-    if (member.id === 'char-rolanda' && skill.kind === 'basic') {
-      cs.spin = Math.min(5, (cs.spin || 0) + 1);
-      changes.push(`罗兰达 转速 ×${cs.spin}`);
-    }
-    if (member.id === 'char-rolanda' && skill.name === '区域封锁') {
-      cs.taunt = 2;
-      changes.push('罗兰达 嘲讽 2回合');
-    }
-    if (m && m.shield > 0) {
-      const slots = allyTargets && allyTargets.length ? allyTargets : [member.slot - 1];
-      const names = [];
-      for (const s of slots) {
-        const c = state.charStates[s];
-        if (!c) continue;
-        c.shield = Math.max(c.shield || 0, m.shield);
-        c.shieldTurns = 2;
-        const nm = resolveSlot(s)?.name;
-        if (nm) names.push(nm);
-      }
-      const scope = slots.length > 1 ? `我方全体（${slots.length}人）` : (names[0] || '自身');
-      changes.push(`${scope} 护盾 ${fmt(m.shield)}（2回合）`);
-    }
-    return changes.filter(Boolean);
-  }
-
-  function targetFactor(type, hitCount, skill = null) {
-    // 单体/无目标按 1 份；扩散/群攻/弹射按命中目标数放大（假数据：让目标数真的影响伤害）
-    if (type === 'none' || type === 'ally' || type === 'support') return 0;
-    if (type === 'single') return 1;
-    if (type === 'bounce') {
-      // 弹射是随机候选：守约人随机 4 名、林靖远强化普攻至多 3 名；不按全部候选计伤害
-      const cap = skill && skill.name === '连射压制' ? 3 : 4;
-      return Math.min(Math.max(1, hitCount), cap);
-    }
-    return Math.max(1, hitCount);
-  }
-
-  function mockCombat(member, kind, enhanced, factor = 1) {
-    const base = MOCK_BY_PATH[member.path] || MOCK_BY_PATH.dps;
-    const mult = enhanced ? (kind === 'basic' ? 1.35 : kind === 'resonance' ? 1.4 : 1.5) : 1;
-    return {
-      damage: Math.round(base.dmg[kind] * mult * factor),
-      heal: Math.round(base.heal[kind] * mult),
-      shield: Math.round(base.shield[kind] * mult),
-    };
-  }
-
-  function applyActionResources(member, cs, kind, enhanced, hitCount) {
-    const id = member.id;
-    if (id === 'char-alice') {
-      if (kind === 'basic' && !enhanced) cs.resource = Math.min(12, cs.resource + 1);
-      if (kind === 'resonance' && !enhanced) cs.resource = Math.min(12, cs.resource + 2);
-    } else if (id === 'char-valeria') {
-      if (kind === 'resonance') cs.resource = Math.max(0, cs.resource - 1);
-      else if (kind === 'basic' && !enhanced) cs.resource = Math.min(3, cs.resource + 1);
-    } else if (id === 'char-xingyao-star-oath') {
-      if (kind === 'resonance') {
-        if (enhanced) cs.resource = Math.max(0, cs.resource - Math.min(3, cs.resource));
-        else cs.resource = Math.min(10, cs.resource + 2);
-      } else if (kind === 'basic' && enhanced) {
-        cs.resource = Math.min(10, cs.resource + Math.min(3, hitCount));
-      }
-    } else if (id === 'char-lin-jingyuan' && member.modeId === 'physical') {
-      if (kind === 'basic') {
-        if (enhanced) cs.ammo = Math.max(0, cs.ammo - 3);
-        else cs.ammo = Math.min(3, cs.ammo + 1);
-      }
-    } else if (id === 'char-xingyao-darknight') {
-      if (kind === 'basic') {
-        if (enhanced) cs.guiming = 0;
-        else cs.guiming = Math.min(6, cs.guiming + 1);
-      } else if (kind === 'resonance' && !enhanced) {
-        cs.guiming = Math.min(6, cs.guiming + 1);
-      }
-    } else if (id === 'char-vera') {
-      if (kind === 'basic' && enhanced) cs.energy = Math.min(cs.energyMax, cs.energy + 1);
-    }
-  }
-
-  function executeSelected() {
-    if (state.view !== 'battle' || !resultModal.hidden) return;
-    if (state.ultPhase === 'targeting') { confirmUltimate(); return; }
-    if (state.ultPhase) return;
-    const idx = currentUnitIndex();
-    const u = state.units[idx];
-    if (!u || u.kind !== 'character') {
-      toast('当前是木桩行动（无技能效果），等它自动跳过；终结技可以随时插队');
-      return;
-    }
-    const slotIdx = u.slot - 1;
-    const member = resolveSlot(slotIdx);
-    const cs = state.charStates[slotIdx];
-    if (!member || !cs) return;
-    const kind = state.selectedSkill;
-    const info = effectiveSkill(member, cs, kind);
-    if (!info || !info.skill) { toast('技能数据缺失'); return; }
-    const skill = info.skill;
-    const rCost = resonanceCostFor(member, skill);
-    if (rCost > state.resonance) {
-      toast(`共鸣指数不足：需要 ${rCost}，当前 ${state.resonance}`);
-      return;
-    }
-    if (member.id === 'char-valeria' && kind === 'resonance' && cs.resource < 1) {
-      toast('火种不足：先用普攻攒火种');
-      return;
-    }
-
-    const spec = actionSpec(skill);
-    const ts = specTargets(spec, slotIdx);
-    const hit = ts.enemy;
-    state.resonance = Math.max(0, Math.min(5, state.resonance - rCost + (skill.resonanceGain || 0)));
-    if (member.energyMax > 0) cs.energy = Math.min(member.energyMax, cs.energy + energyGainFor(member, skill));
-    applyActionResources(member, cs, kind, info.enhanced, hit.length);
-    // 先结算旧状态（tick），再施加本次新状态；否则新护盾/嘲讽会在施放当次就被扣掉 1 回合
-    const buffChanges = tickEnhancements();
-
-    const m = mockCombat(member, kind, info.enhanced, targetFactor(spec.side === 'enemy' ? spec.type : 'none', hit.length, skill));
-    const statusNotes = applyStatusEffects(member, cs, skill, hit, m, ts.ally);
-    const base = kind === 'basic' ? '普攻' : '元素共鸣';
-    const label = info.enhanced ? `强化${base}` : base;
-    const action = {
-      seq: state.actions.length + 1,
-      slot: member.slot, name: member.name,
-      element: member.element,
-      kind, label, skillName: skill.name,
-      target: state.target + 1,
-      targets: hit.map((i) => i + 1),
-      targetType: spec.side === 'enemy' ? spec.type : (spec.side === 'ally' ? 'ally' : 'none'),
-      side: spec.side,
-      allyPlan: spec.side === 'ally' ? spec.plan : null,
-      allyTargets: ts.ally,
-      allyLabel: spec.side === 'ally' ? ts.label : '',
-      damage: m.damage, heal: m.heal, shield: m.shield,
-      resonanceAfter: state.resonance,
-      enhanced: info.enhanced, instant: false,
-    };
-    state.actions.push(action);
-
-    consumeUnitTurn(idx);
-    state.selectedSkill = 'basic';
-    state.preview = null;
-    state.allyTarget = null;
-    renderAll();
-    showActionFeedback(action);
-    showEffectFeed(statusNotes.concat(buffChanges));
-  }
-
-  function ultNotReadyMessage(member, cs, skill) {
-    if (member.energyMax > 0) return `能量不足：${Math.round(cs.energy)} / ${skill.energyCost || 0}（按 ${member.slot} 尝试释放）`;
-    const def = RESOURCE_DEF[member.id] || { name: '资源', threshold: 1 };
-    return `${def.name}不足：${Math.round(cs.resource)} / ${def.threshold}（按 ${member.slot} 尝试释放）`;
-  }
-
-  function applyUltEnhance(member, cs, enhanced, consumedFire, wasFullEnergy) {
-    if (enhanced) return;
-    const id = member.id;
-    if (id === 'char-alice') { cs.enhResLeft = 2; cs.ultCountdown = 2; cs.enhUltReady = false; }
-    else if (id === 'char-xingyao-star-oath') { cs.enhBasicLeft = 5; cs.enhResLeft = 5; }
-    else if (id === 'char-valeria') { cs.enhBasicLeft = consumedFire === 1 ? 2 : 3; }
-    else if (id === 'char-vera') { cs.enhBasicLeft = 3; cs.enhUltReady = true; }
-    else if (id === 'char-shouyueren') { cs.enhResLeft = 2; }
-    else if (id === 'char-xingyao-darknight') { cs.guiming = Math.min(6, cs.guiming + 3); }
-    else if (id === 'char-hoshimi-aino' && wasFullEnergy) { cs.enhUltReady = true; } // 满能量放终结技 → 追加二段
-  }
-
-  function getUltLaunch(slotNumber) {
-    const idx = Number(slotNumber) - 1;
-    if (idx < 0 || idx > 3) return null;
-    const member = resolveSlot(idx);
-    if (!member) { toast(`${slotNumber} 号位没有角色`); return null; }
-    const cs = state.charStates[idx];
-    if (!cs) return null;
-    const info = ultInfo(member, cs);
-    if (!info) { toast('缺少终结技数据'); return null; }
-    if (info.pending > 0 && !info.ready) { toast(`二段终结技将在 ${info.pending} 回合后解锁`); return null; }
-    if (!info.ready) { toast(ultNotReadyMessage(member, cs, info.skill)); return null; }
-    const rCost = resonanceCostFor(member, info.skill);
-    if (rCost > state.resonance) { toast(`共鸣指数不足：需要 ${rCost}，当前 ${state.resonance}`); return null; }
-    return { slot: idx, member, cs, info, skill: info.skill, rCost };
-  }
-
-  function performUltimate(launch) {
-    const { slot: idx, member, cs, info, skill, rCost } = launch;
-    let consumedFire = 0;
-    const wasFullEnergy = member.energyMax > 0 && cs.energy >= member.energyMax;
-    if (member.energyMax > 0) {
-      cs.energy = Math.max(0, cs.energy - (skill.energyCost || 0));
-    } else if (member.id === 'char-alice') {
-      if (!info.enhanced) cs.resource = 0;
-    } else if (member.id === 'char-valeria') {
-      if (!info.enhanced) { consumedFire = Math.min(3, cs.resource); cs.resource = Math.max(0, cs.resource - consumedFire); }
-    } else if (member.id === 'char-xingyao-star-oath') {
-      if (!info.enhanced) cs.resource = Math.max(0, cs.resource - 10);
-    }
-    state.resonance = Math.max(0, Math.min(5, state.resonance - rCost + (skill.resonanceGain || 0)));
-    if (member.energyMax > 0) cs.energy = Math.min(member.energyMax, cs.energy + energyGainFor(member, skill));
-    if (info.enhanced) { cs.enhUltReady = false; cs.ultCountdown = 0; }
-    applyUltEnhance(member, cs, info.enhanced, consumedFire, wasFullEnergy);
-
-    const spec = actionSpec(skill);
-    const ts = specTargets(spec, idx);
-    const hit = ts.enemy;
-    const m = mockCombat(member, 'ult', info.enhanced, targetFactor(spec.side === 'enemy' ? spec.type : 'none', hit.length, skill));
-    const statusNotes = applyStatusEffects(member, cs, skill, hit, m, ts.ally);
-    const action = {
-      seq: state.actions.length + 1,
-      slot: member.slot, name: member.name,
-      element: member.element,
-      kind: 'ult', label: info.enhanced ? '二段终结技' : '终结技',
-      skillName: skill.name,
-      target: state.target + 1,
-      targets: hit.map((i) => i + 1),
-      targetType: spec.side === 'enemy' ? spec.type : (spec.side === 'ally' ? 'ally' : 'none'),
-      side: spec.side,
-      allyPlan: spec.side === 'ally' ? spec.plan : null,
-      allyTargets: ts.ally,
-      allyLabel: spec.side === 'ally' ? ts.label : '',
-      damage: m.damage, heal: m.heal, shield: m.shield,
-      resonanceAfter: state.resonance,
-      enhanced: info.enhanced, instant: true,
-    };
-    state.actions.push(action);
-    state.preview = null;
-    return { action, statusNotes };
-  }
-
-  // 立即执行（demo / 验收 / 二次确认后调用）
-  function castUltimate(slotNumber) {
-    if (state.view !== 'battle' || !resultModal.hidden || state.ultPhase) return;
-    const launch = getUltLaunch(slotNumber);
-    if (!launch) return;
-    const { action, statusNotes } = performUltimate(launch);
-    renderAll();
-    showActionFeedback(action);
-    showEffectFeed(statusNotes);
-  }
-
-  function clearUltCineTimers() {
+  /* ================= 战斗：引擎 ↔ UI ================= */
+  function clearUltTimers() {
     for (const t of state.ultTimers || []) clearTimeout(t);
     state.ultTimers = [];
   }
-
-  function playUltCine(member, info, done) {
-    clearUltCineTimers();
+  function clearCine() {
+    clearUltTimers();
     const el = $('#ultCine');
-    if (!el) { done(); return; }
-    const color = ELEMENT_COLOR[member.element] || '#3b6fe0';
+    if (el) { el.hidden = true; el.classList.remove('show', 'out', 'leaving'); }
+  }
+  function normKind(k) { return String(k || '').toLowerCase().replace(/[\s_-]+/g, ''); }
+  function unitById(id) { return (state.snap && state.snap.units || []).find(u => u.id === id) || null; }
+  function allyUnits(snap = state.snap) { return (snap && snap.units || []).filter(u => u.side === 'ally' && u.kind === 'character'); }
+  function enemyUnits(snap = state.snap) { return (snap && snap.units || []).filter(u => u.side === 'enemy' && u.alive).sort((a, b) => a.position - b.position); }
+  function targetModeOf(action) {
+    if (!action) return 'enemy';
+    if (action.targetMode) return action.targetMode;
+    const t = String(action.targetType || '').toLowerCase();
+    if (t === 'ally' || t === 'support') return 'ally';
+    if (t === 'none' || t === 'self') return t === 'self' ? 'ally' : 'none';
+    return 'enemy';
+  }
+  function isUltAction(a) { return Boolean(a && (a.isUltimate || normKind(a.kind) === 'ultimate' || normKind(a.kind) === 'enhancedultimate' || /ultimate/i.test(a.skillKey || ''))); }
+  function isEnhanced(a) { return Boolean(a && (normKind(a.kind) === 'enhancedbasic' || normKind(a.kind) === 'enhancedresonance' || normKind(a.kind) === 'enhancedultimate' || /enhanced/i.test(a.skillKey || ''))); }
+  function pickSlotAction(acts, slot) {
+    const want = slot === 'basic' ? ['enhancedbasic', 'basic'] : ['enhancedresonance', 'resonance'];
+    const cands = (acts || []).filter(a => want.includes(normKind(a.kind)) || (slot === 'basic' ? /basic/i.test(a.skillKey || '') : /resonance/i.test(a.skillKey || '')) && !isUltAction(a));
+    const playable = cands.filter(a => a.playable);
+    return playable.find(a => normKind(a.kind) === want[0]) || playable.find(a => normKind(a.kind) === want[1]) || cands.find(a => normKind(a.kind) === want[1]) || cands[0] || null;
+  }
+  function pickUltAction(acts) {
+    const cands = (acts || []).filter(isUltAction);
+    const playable = cands.filter(a => a.playable);
+    return playable.find(a => normKind(a.kind) === 'enhancedultimate') || playable.find(a => normKind(a.kind) === 'ultimate') || cands.find(a => normKind(a.kind) === 'ultimate') || cands[0] || null;
+  }
+  function safeTargetInfo(actorId, skillKey) {
+    if (!state.battle || !actorId || !skillKey) return null;
+    try { return state.battle.getTargetInfo(actorId, skillKey); } catch { return null; }
+  }
+  function currentActorId() { return state.awaiting && state.awaiting.actorId || (state.snap && state.snap.currentActor) || ''; }
+  function currentActorUnit() { return unitById(currentActorId()); }
+  function selectedAction() {
+    if (state.ultPhase === 'targeting' && state.ultPrep && state.ultPrep.action) return state.ultPrep.action;
+    return state.actions[state.selectedSkill] || null;
+  }
+  function ensureTargets() {
+    const snap = state.snap; if (!snap) return;
+    const action = selectedAction();
+    const mode = targetModeOf(action);
+    if (mode === 'enemy') {
+      const es = enemyUnits();
+      if (!es.some(u => u.id === state.enemyTargetId)) state.enemyTargetId = es[0] ? es[0].id : '';
+    } else if (mode === 'ally') {
+      const actorId = state.ultPrep ? state.ultPrep.actorId : currentActorId();
+      const ti = action ? safeTargetInfo(actorId, action.skillKey) : null;
+      let valid = ti && Array.isArray(ti.validTargets) ? ti.validTargets.slice() : [];
+      if (!valid.length) valid = allyUnits().filter(u => u.alive).map(u => u.id);
+      if (!valid.includes(state.allyTargetId)) state.allyTargetId = valid.includes(actorId) ? actorId : (valid[0] || '');
+    }
+  }
+  function hitIdsFor(action) {
+    if (!action) return [];
+    const mode = targetModeOf(action);
+    if (mode === 'none') return [];
+    if (mode === 'ally') {
+      const actorId = state.ultPrep ? state.ultPrep.actorId : currentActorId();
+      const ti = safeTargetInfo(actorId, action.skillKey);
+      if (ti && Array.isArray(ti.validTargets) && ti.validTargets.length) return ti.validTargets;
+      return allyUnits().filter(u => u.alive).map(u => u.id);
+    }
+    const es = enemyUnits();
+    const type = String(action.targetType || '').toLowerCase();
+    if (type === 'single') return state.enemyTargetId ? [state.enemyTargetId] : [];
+    if (type === 'blast') {
+      const p = es.find(u => u.id === state.enemyTargetId);
+      if (!p) return [];
+      return es.filter(u => Math.abs(Number(u.position) - Number(p.position)) <= 1).map(u => u.id);
+    }
+    if (['aoe', 'all', 'bounce', 'spread', 'random'].includes(type)) return es.map(u => u.id);
+    if (state.enemyTargetId && es.some(u => u.id === state.enemyTargetId)) return [state.enemyTargetId];
+    return es.map(u => u.id);
+  }
+  function targetIdForAction(action, actorId) {
+    if (!action) return '';
+    const mode = targetModeOf(action);
+    if (mode === 'none') return '';
+    if (mode === 'ally') {
+      const ti = safeTargetInfo(actorId, action.skillKey);
+      const valid = ti && Array.isArray(ti.validTargets) ? ti.validTargets : allyUnits().filter(u => u.alive).map(u => u.id);
+      if (valid.includes(state.allyTargetId)) return state.allyTargetId;
+      return valid.includes(actorId) ? actorId : (valid[0] || '');
+    }
+    const es = enemyUnits();
+    return es.some(u => u.id === state.enemyTargetId) ? state.enemyTargetId : (es[0] ? es[0].id : '');
+  }
+  function targetLabelFor(action) {
+    if (!action) return '—';
+    const mode = targetModeOf(action);
+    if (mode === 'none') return '自身 / 无需目标';
+    if (mode === 'ally') {
+      const actorId = state.ultPrep ? state.ultPrep.actorId : currentActorId();
+      const ti = safeTargetInfo(actorId, action.skillKey);
+      const valid = ti && Array.isArray(ti.validTargets) ? ti.validTargets : allyUnits().filter(u => u.alive).map(u => u.id);
+      if (valid.length > 1) return `我方目标（${valid.map(id => { const u = unitById(id); return u ? u.name : id; }).join(' / ')}）`;
+      const u = unitById(state.allyTargetId) || unitById(valid[0]) || unitById(actorId);
+      return u ? u.name : '我方';
+    }
+    const es = enemyUnits();
+    if (!es.length) return '无可选敌人';
+    const main = es.find(u => u.id === state.enemyTargetId) || es[0];
+    const type = String(action.targetType || '').toLowerCase();
+    if (type === 'aoe' || type === 'all' || type === 'spread') return `敌方全体（${es.length}）`;
+    if (type === 'bounce') {
+      let acts = null;
+      try { acts = state.battle.availableActions(currentActorId()); } catch { /* noop */ }
+      return `敌方弹射（${es.length} 个候选）`;
+    }
+    if (type === 'blast') {
+      const p = es.find(u => u.id === main.id);
+      const ids = es.filter(u => Math.abs(Number(u.position) - Number(p.position)) <= 1).map(u => u.name);
+      return ids.join('、') || main.name;
+    }
+    return main ? main.name : '敌方';
+  }
+  function refreshActions() {
+    const b = state.battle; const snap = state.snap; if (!b || !snap) { state.actions = { basic: null, resonance: null }; state.ultOptions = {}; return; }
+    let acts = [];
+    const cur = snap.currentActor;
+    if (cur) { try { acts = b.availableActions(cur) || []; } catch { acts = snap.availableActions || []; } }
+    state.actions = { basic: pickSlotAction(acts, 'basic'), resonance: pickSlotAction(acts, 'resonance') };
+    const ult = {};
+    const members = allyUnits().filter(u => u.kind === 'character');
+    for (const u of members) {
+      if (!u.alive) continue;
+      let list = [];
+      try { list = b.availableActions(u.id) || []; } catch { list = []; }
+      let a = pickUltAction(list);
+      if (!a && u.id === cur && acts.length) a = pickUltAction(acts);
+      if (a) ult[u.id] = a;
+    }
+    state.ultOptions = ult;
+    // current selected skill must still exist; otherwise default to the first usable slot
+    const curSel = state.actions[state.selectedSkill];
+    if (!curSel || !curSel.playable) {
+      if (state.actions.basic && state.actions.basic.playable) state.selectedSkill = 'basic';
+      else if (state.actions.resonance && state.actions.resonance.playable) state.selectedSkill = 'resonance';
+    }
+    state.targetInfo = cur && selectedAction() ? safeTargetInfo(cur, selectedAction().skillKey) : null;
+    ensureTargets();
+  }
+  function refreshSnapshot() {
+    const b = state.battle; if (!b) return;
+    let s;
+    try { s = b.snapshot(); } catch (e) { toast('快照读取失败：' + (e && e.message || e)); return; }
+    // snapshot omits resourceMeta / camel custom fields; copy from live units for presentation
+    const live = b.units || [];
+    for (const u of s.units || []) {
+      const bu = live.find(x => x.id === u.id);
+      if (bu && bu.resourceMeta && !u.resourceMeta) u.resourceMeta = bu.resourceMeta;
+    }
+    state.snap = s;
+    state.awaiting = s.awaiting || null;
+    // reset selection when a new unit-turn begins
+    const aw = state.awaiting;
+    const key = aw ? `${aw.actorId}|${aw.turn}|${aw.reason}` : '';
+    if (key && key !== state.awaitKey) {
+      state.ultPrep = null;
+      if (state.ultPhase === 'targeting') state.ultPhase = null;
+      state.selectedSkill = 'basic';
+      state.allyTargetId = '';
+    }
+    state.awaitKey = key;
+    refreshActions();
+  }
+  function idOf(x) { if (!x) return ''; if (typeof x === 'string') return x; return x.id || ''; }
+  function buildFloat(ev) {
+    const kind = ev.kind || 'damage';
+    let text = ev.text;
+    let cls = 'dmg';
+    let color = ev.element && ELEMENT_COLOR[ev.element] || '#e03131';
+    if (kind === 'crit') { cls = 'dmg crit'; color = '#e8590c'; }
+    if (kind === 'heal') { cls = 'heal'; color = '#0f8b74'; }
+    if (kind === 'shield') { cls = 'shield'; color = '#2563eb'; }
+    if (kind === 'anomaly') { cls = 'dmg anomaly'; color = ev.element && ELEMENT_COLOR[ev.element] || '#c2255c'; }
+    if (kind === 'disorder') { cls = 'dmg disorder'; color = '#7048e8'; }
+    if (kind === 'miss') { cls = 'dmg miss'; color = '#868e96'; }
+    if (text == null) {
+      if (kind === 'heal') text = `+${fmt(ev.value)}`;
+      else if (kind === 'shield') text = `🛡 ${fmt(ev.value)}`;
+      else text = `-${fmt(ev.value)}`;
+    }
+    if (text && /^[-+]?\d/.test(text) && kind !== 'heal' && kind !== 'shield' && !text.startsWith('-')) text = '-' + text;
+    return { targetId: idOf(ev.targetId || ev.target), text: String(text), cls, color };
+  }
+  function processEvents(evs, opts = {}) {
+    if (!Array.isArray(evs) || !evs.length) return;
+    const quiet = opts.quiet != null ? opts.quiet : state.demoQuiet;
+    for (const ev of evs) {
+      if (!ev || !ev.type) continue;
+      if (ev.type === 'heal') {
+        const sid = idOf(ev.source) || idOf(ev.sourceId) || idOf(ev.actor) || idOf(ev.actorId);
+        const amt = Number(ev.actual != null ? ev.actual : (ev.amount != null ? ev.amount : ev.value));
+        if (sid && Number.isFinite(amt)) state.healByActor[sid] = (state.healByActor[sid] || 0) + amt;
+      } else if (ev.type === 'shieldApply') {
+        const sid = idOf(ev.source) || idOf(ev.sourceId) || idOf(ev.actor) || idOf(ev.actorId);
+        const amt = Number(ev.amount != null ? ev.amount : (ev.value != null ? ev.value : ev.actual));
+        if (sid && Number.isFinite(amt)) state.shieldByActor[sid] = (state.shieldByActor[sid] || 0) + amt;
+      } else if (ev.type === 'float') {
+        if (!quiet) state.pendingFloats.push(buildFloat(ev));
+      } else if (ev.type === 'banner') {
+        if (!quiet) showCastBanner(ev);
+      }
+    }
+  }
+  function showCastBanner(ev) {
+    const banner = $('#castBanner'); if (!banner) return;
+    const actor = unitById(ev.actorId || '');
+    const color = (actor && ELEMENT_COLOR[actor.element]) || '#3b6fe0';
+    const kindLabel = ev.kind === 'ultimate' ? '终结技' : ev.kind === 'anomaly' ? '异常' : ev.kind === 'disorder' ? '元素紊乱' : (BANNER_LABEL[ev.kind] || '行动');
+    banner.innerHTML = `<span class="cb-actor">${esc(ev.actorName || actor && actor.name || '')}</span><span class="cb-arrow">▸</span><span class="cb-skill">${esc(ev.text || ev.skillName || ev.name || '')}</span>`;
+    banner.style.setProperty('--el-color', color);
+    banner.hidden = false;
+    banner.classList.remove('show');
+    void banner.offsetWidth;
+    banner.classList.add('show');
+    clearTimeout(state.bannerTimer);
+    state.bannerTimer = setTimeout(() => banner.classList.remove('show'), 1450);
+  }
+  function drainEvents(opts = {}) {
+    if (!state.battle) return;
+    const all = state.battle.events || [];
+    if (state.eventPos > all.length) state.eventPos = 0;
+    const evs = all.slice(state.eventPos);
+    state.eventPos = all.length;
+    processEvents(evs, opts);
+  }
+  function resetBattleRuntime() {
+    clearUltTimers(); clearCine();
+    state.battle = null; state.battleInfo = null; state.snap = null; state.awaiting = null;
+    state.actions = { basic: null, resonance: null }; state.ultOptions = {}; state.targetInfo = null;
+    state.ultPhase = null; state.ultPrep = null; state.selectedSkill = 'basic';
+    state.enemyTargetId = ''; state.allyTargetId = '';
+    state.eventPos = 0; state.awaitKey = ''; state.pendingFloats = [];
+    state.healByActor = {}; state.shieldByActor = {}; state.turnByActor = {};
+    const banner = $('#castBanner'); if (banner) banner.hidden = true;
+    const ae = document.activeElement; if (ae && ae.blur && $('#viewBattle').contains(ae)) ae.blur();
+  }
+  function buildBattleTeam() {
+    const out = [];
+    for (let i = 0; i < 4; i++) {
+      const pick = state.team[i]; if (!pick) continue;
+      const entry = rosterEntry(pick.id); if (!entry) continue;
+      if (entry.isCustom) {
+        const character = entry.character;
+        let loadout;
+        try { loadout = LOAD.buildLoadout(character, character.loadoutConfig || {}); }
+        catch (e) { throw new Error(`${entry.name} 的自定义配装构建失败：${e && e.message || e}`); }
+        const unit = WS.toBattleUnit(character, { loadout, position: i + 1, startEnergy: state.startEnergy });
+        out.push({ customUnit: unit, slot: i });
+      } else {
+        const cfg = Object.assign({}, pick.config || defaultConfigFor(pick.id));
+        if (pick.mode) cfg.mode = pick.mode;
+        out.push({ charId: pick.id, mode: pick.mode || '', config: cfg, slot: i });
+      }
+    }
+    return out;
+  }
+  function startBattle(opts = {}) {
+    if (state.demoRunning && !opts.force) return;
+    state.demoEnding = false;
+    const members = activeMembers();
+    if (!members.length) { toast('至少选择 1 名角色才能开始模拟'); return; }
+    const v = state.ws.validateTeam(state.team, { enemyCategories: ['anomaly'] });
+    if (!v.ok) { toast((v.issues || []).map(x => x.message || x).join('；')); return; }
+    let bt;
+    try { bt = buildBattleTeam(); } catch (e) { toast(String(e && e.message || e)); return; }
+    resetBattleRuntime();
+    let info;
+    try {
+      info = ADP.createBattleFromTeam({
+        team: bt.map(x => x.customUnit ? { customUnit: x.customUnit } : { charId: x.charId, mode: x.mode, config: x.config }),
+        targetCount: state.targetCount, startEnergy: state.startEnergy, seed: 20261226, maxRounds: 40,
+        dummyAttack: state.dummyAttack ? 'basic' : 'none',
+        dummyHp: state.dummyFinite ? 10000 : null,
+        dummyShield: state.dummyShield ? 3000 : 0,
+        dummyElite: false,
+      });
+    } catch (e) { toast('创建战斗失败：' + (e && e.message || e)); return; }
+    state.battle = info.battle; state.battleInfo = info;
+    // map original team slots ↔ battle unit ids (for rendering & keyboard 1–4)
+    state.slotByUnitId = {};
+    bt.forEach(x => { const uid = x.customUnit ? x.customUnit.id : (x.charId); state.slotByUnitId[uid] = x.slot; });
+    state.eventPos = 0;
+    try { state.battle.start(); }
+    catch (e) { console.error(e); toast('战斗启动失败：' + (e && e.message || e)); state.battle = null; return; }
+    drainEvents();
+    refreshSnapshot();
+    // initial target preference: leftmost dummy; ally target = current actor
+    const es = enemyUnits(); if (es.length) state.enemyTargetId = es[0].id;
+    state.allyTargetId = currentActorId() || '';
+    state.selectedSkill = 'basic';
+    ensureTargets(); refreshActions();
+    state.view = 'battle';
+    $('#viewSetup').hidden = true; $('#viewBattle').hidden = false; $('#viewQuery').hidden = true;
+    $$('.main-tab').forEach(b => b.classList.toggle('active', b.dataset.nav === 'team'));
+    document.body.style.overflow = '';
+    window.scrollTo(0, 0);
+    state.pendingFloats = [];
+    renderAll();
+    if (state.snap && state.snap.ended) handleBattleEnded();
+    else if (!state.demoRunning) toast('进入真实战斗：Q/E 切换技能，空格/执行出手；1–4 终结技随时插队（不占回合）');
+  }
+  function switchView(view) {
+    state.view = view;
+    $('#viewSetup').hidden = view !== 'setup';
+    $('#viewBattle').hidden = view !== 'battle';
+    $('#viewQuery').hidden = view !== 'query';
+    $$('.main-tab').forEach(b => b.classList.toggle('active', b.dataset.nav === (view === 'setup' ? 'team' : view)));
+    if (view === 'setup') renderSetup(); else if (view === 'battle') renderAll();
+    window.scrollTo(0, 0);
+  }
+  function handleBattleEnded() {
+    if (!state.snap || !state.snap.ended) return;
+    if (!state.battle || state.demoRunning || state.demoEnding) return;
+    state.demoEnding = true;
+    setTimeout(() => {
+      state.demoEnding = false;
+      if (state.view === 'battle' && state.snap && state.snap.ended && $('#resultModal').hidden) openResult({auto: true});
+    }, 700);
+  }
+  function consumeEngineResult(r) {
+    if (!r || !r.ok) {
+      toast('执行失败：' + (r && (r.reason || r.code) || '未知原因'));
+      refreshSnapshot(); renderAll();
+      return false;
+    }
+    // events in r.events are a suffix; use battle.events authoritative position
+    drainEvents();
+    refreshSnapshot();
+    renderAll();
+    if (state.snap && state.snap.ended) handleBattleEnded();
+    return true;
+  }
+  function executeSelected() {
+    if (state.demoRunning || state.ultPhase) return;
+    const b = state.battle; if (!b) return;
+    const aw = state.awaiting;
+    if (!aw || state.snap && state.snap.ended) return;
+    const action = state.actions[state.selectedSkill];
+    if (!action) {
+      // 无可用技能：允许跳过本回合（自定义白板 / 被禁用）
+      try { b.endTurn(); } catch (e) { toast(String(e && e.message || e)); return; }
+      drainEvents(); refreshSnapshot(); renderAll(); return;
+    }
+    if (!action.playable) { toast(`无法执行：${action.reason || '当前不可用'}`); return; }
+    const mode = targetModeOf(action);
+    const target = targetIdForAction(action, aw.actorId);
+    if (mode === 'enemy' && !target) { toast('没有可选目标'); return; }
+    if (mode === 'ally' && !target) { toast('没有可选我方目标'); return; }
+    let r;
+    try { r = b.performPlayerAction({ actor: aw.actorId, skillKey: action.skillKey, target: target || undefined }); }
+    catch (e) { console.error(e); toast('执行异常：' + (e && e.message || e)); return; }
+    consumeEngineResult(r);
+  }
+  function endTurnBySkip() {
+    if (!state.battle || state.demoRunning || state.ultPhase) return;
+    try { state.battle.endTurn(); } catch (e) { toast(String(e && e.message || e)); return; }
+    drainEvents(); refreshSnapshot(); renderAll();
+  }
+  function cycleTarget(dir) {
+    if (!state.snap || state.demoRunning) return;
+    const action = selectedAction(); if (!action) return;
+    const mode = targetModeOf(action);
+    if (mode === 'none') { toast('当前技能无需选择目标'); return; }
+    if (mode === 'ally') {
+      const actorId = state.ultPrep ? state.ultPrep.actorId : currentActorId();
+      const ti = safeTargetInfo(actorId, action.skillKey);
+      let valid = ti && Array.isArray(ti.validTargets) ? ti.validTargets.slice() : allyUnits().filter(u => u.alive).map(u => u.id);
+      if (!valid.length) return;
+      let i = valid.indexOf(state.allyTargetId); if (i < 0) i = 0;
+      state.allyTargetId = valid[(i + dir + valid.length) % valid.length];
+      renderAll();
+      return;
+    }
+    const es = enemyUnits(); if (!es.length) return;
+    let i = es.findIndex(u => u.id === state.enemyTargetId); if (i < 0) i = 0;
+    state.enemyTargetId = es[(i + dir + es.length) % es.length].id;
+    renderAll();
+  }
+  function selectSkill(kind) {
+    if (state.ultPhase || state.demoRunning) return;
+    if (!state.awaiting || state.actions[kind] == null) { if (!state.actions[kind]) toast('当前没有可用技能'); return; }
+    if (!state.actions[kind].playable) { toast('当前无法使用：' + (state.actions[kind].reason || '不可用')); return; }
+    state.selectedSkill = kind;
+    renderAll();
+  }
+
+  /* ---- 终结技（插队，不占回合） ---- */
+  function playUltCine(actorId, action, done) {
+    clearUltTimers();
+    const el = $('#ultCine');
+    if (!el) { if (done) done(); return; }
+    const u = unitById(actorId) || {};
+    const elName = ELEMENT_LABEL[u.element] || '';
+    const color = ELEMENT_COLOR[u.element] || '#3b6fe0';
     el.style.setProperty('--el-color', color);
-    $('#ultCineName').textContent = member.name;
-    $('#ultCineSkill').textContent = `${info.enhanced ? '二段终结技' : '终结技'}「${info.skill.name}」`;
-    $('#ultCineKicker').textContent = `${ELEMENT_LABEL[member.element] || ''} · ${info.enhanced ? '二段终结技' : '终结技'}`;
+    $('#ultCineName').textContent = u.name || '';
+    $('#ultCineSkill').textContent = `${isEnhanced(action) ? '二段终结技' : '终结技'}「${action.name || ''}」`;
+    $('#ultCineKicker').textContent = `${elName} · ${isEnhanced(action) ? '二段终结技' : '终结技'} · 插队不占回合`;
     const img = $('#ultCineImg');
     img.style.display = '';
-    img.src = portraitSrc(member);
+    img.src = portraitSrc(actorId);
     img.onerror = () => { img.style.display = 'none'; };
     el.hidden = false;
     el.classList.remove('show', 'out', 'leaving');
@@ -1395,158 +799,447 @@
     el.classList.add('show');
     const t1 = setTimeout(() => el.classList.add('out'), 1120);
     const t2 = setTimeout(() => { el.classList.remove('show'); el.classList.add('leaving'); }, 1740);
-    const t3 = setTimeout(() => {
-      el.hidden = true;
-      el.classList.remove('show', 'out', 'leaving');
-      clearUltCineTimers();
-      done();
-    }, 2260);
+    const t3 = setTimeout(() => { el.hidden = true; el.classList.remove('show', 'out', 'leaving'); clearUltTimers(); if (done) done(); }, 2260);
     state.ultTimers = [t1, t2, t3];
   }
-
-  function beginUltimate(slotNumber) {
-    if (state.view !== 'battle' || !resultModal.hidden || state.ultPhase) return;
-    const launch = getUltLaunch(slotNumber);
-    if (!launch) return;
-    clearDummyTimer();
+  function beginUltimate(actorId) {
+    if (!state.battle || state.demoRunning || state.ultPhase || !state.awaiting) return;
+    if (state.view !== 'battle') return;
+    const opt = state.ultOptions[actorId];
+    const u = unitById(actorId);
+    if (!opt) { toast('该角色目前没有可查询的终结技'); return; }
+    if (!u || !u.alive) { toast('角色已无法战斗'); return; }
+    if (!opt.playable) { toast(opt.reason || '终结技尚未就绪'); return; }
+    state.ultPrep = { actorId, action: opt, skillKey: opt.skillKey };
     state.ultPhase = 'cinematic';
-    state.ultPrep = launch;
-    state.preview = null;
+    ensureTargets();
     renderAll();
-    playUltCine(launch.member, launch.info, () => {
+    playUltCine(actorId, opt, () => {
+      if (!state.ultPrep || state.ultPrep.actorId !== actorId) return;
       state.ultPhase = 'targeting';
+      ensureTargets();
       renderAll();
-      $('#ultExecBtn')?.focus();
-      toast('终结技准备：A / D 或点击选择目标；Space / Enter 执行；Esc 取消');
+      const btn = $('#ultExecBtn'); if (btn) btn.focus();
     });
   }
-
-  function confirmUltimate() {
-    if (state.ultPhase !== 'targeting' || !state.ultPrep) return;
-    const old = state.ultPrep;
-    const member = resolveSlot(old.slot);
-    const cs = state.charStates[old.slot];
-    if (!member || !cs) { cancelUltimate(); return; }
-    const info = ultInfo(member, cs);
-    if (!info || !info.ready || info.pending > 0) { toast('终结技条件已不满足'); cancelUltimate(); return; }
-    const rCost = resonanceCostFor(member, info.skill);
-    if (rCost > state.resonance) { toast('共鸣指数不足'); cancelUltimate(); return; }
-    const launch = { slot: old.slot, member, cs, info, skill: info.skill, rCost };
-    clearTimeout(toastTimer);
-    toastEl.classList.remove('show');
-    const { action, statusNotes } = performUltimate(launch);
-    state.ultPhase = null;
-    state.ultPrep = null;
-    state.allyTarget = null;
-    state.preview = null;
-    renderAll();
-    showActionFeedback(action);
-    showEffectFeed(statusNotes);
-  }
-
   function cancelUltimate() {
-    if (state.ultPhase !== 'targeting') return;
-    state.ultPhase = null;
-    state.ultPrep = null;
-    state.allyTarget = null;
+    if (!state.ultPhase) return;
+    clearUltTimers(); clearCine();
+    state.ultPhase = null; state.ultPrep = null;
+    const ae = document.activeElement; if (ae && ae.blur) ae.blur();
     renderAll();
-    toast('已取消终结技（未消耗资源）');
+  }
+  function confirmUltimate() {
+    if (state.ultPhase !== 'targeting' || !state.ultPrep || state.demoRunning) return;
+    const p = state.ultPrep; const action = p.action;
+    if (!action.playable) { toast(action.reason || '终结技尚未就绪'); cancelUltimate(); return; }
+    const mode = targetModeOf(action);
+    const target = targetIdForAction(action, p.actorId);
+    if (mode === 'enemy' && !target) { toast('没有可选目标'); return; }
+    if (mode === 'ally' && !target) { toast('没有可选我方目标'); return; }
+    state.ultPhase = 'resolving';
+    let r;
+    try { r = state.battle.performPlayerAction({ actor: p.actorId, skillKey: action.skillKey, target: target || undefined, insert: true }); }
+    catch (e) { console.error(e); state.ultPhase = 'targeting'; toast('终结技异常：' + (e && e.message || e)); renderAll(); return; }
+    if (!r || !r.ok) { state.ultPhase = 'targeting'; toast('终结技失败：' + (r && (r.reason || r.code) || '未知')); renderAll(); return; }
+    state.ultPhase = null; state.ultPrep = null;
+    drainEvents(); refreshSnapshot(); renderAll();
+    if (state.snap && state.snap.ended) handleBattleEnded();
   }
 
-  function switchSkill(kind) {
-    if (state.view !== 'battle' || !resultModal.hidden) return;
-    if (state.ultPhase) return;
-    const u = currentUnit();
-    if (!u || u.kind !== 'character') { toast('木桩行动中（无技能效果），等它自动跳过'); return; }
-    if (state.selectedSkill === kind) {
-      const base = kind === 'basic' ? '普攻' : '元素共鸣';
-      toast(`已选中「${base}」—— 按空格 / Enter 或点「执行」出手`);
-      return;
+  /* ---- 战斗渲染 ---- */
+  function resourceView(u) {
+    if (!u) return { empty: true };
+    const en = u.energy || {};
+    const res = u.resources || {};
+    const meta = u.resourceMeta || {};
+    const resKeys = Object.keys(res).filter(k => typeof res[k] === 'number' && !k.startsWith('_'));
+    if (en.max > 0) return { kind: 'energy', label: '能量', value: Number(en.current) || 0, max: Number(en.max) || 0, overflow: en.overflowCap || 0, res, resKeys, meta };
+    if (resKeys.length) {
+      const k = resKeys[0]; const mm = meta[k] || {};
+      return { kind: 'resource', label: mm.label || mm.name || k, value: Number(res[k]) || 0, max: Number(mm.max || mm.cap || 0) || 0, res, resKeys, meta };
     }
-    state.selectedSkill = kind;
-    state.preview = null;
-    renderActionPanel();
-    renderTargets();
-    renderTeam();
+    return { kind: 'none', label: '资源', value: 0, max: 0, res, resKeys, meta };
   }
-
-  function cycleTarget(dir) {
-    if (state.view !== 'battle') return;
-    const hi = highlightInfo();
-    if (hi && hi.side === 'ally') {
-      if (hi.spec.plan === 'self') { toast('该技能作用于自身，无需切换友方目标'); return; }
-      const occ = occupiedSlots();
-      if (occ.length < 2) { toast('当前只有 1 名友方，无需切换'); return; }
-      const curSel = allySelectedForPlan(hi.spec.plan, hi.member.slot - 1);
-      let pos = occ.indexOf(curSel);
-      pos = (pos + dir + occ.length) % occ.length;
-      state.allyTarget = occ[pos];
-      state.preview = null;
-      renderTeam();
-      renderTargets();
-      renderActionPanel();
-      return;
+  function renderResourceRows(u) {
+    const rv = resourceView(u);
+    let html = '';
+    if (rv.kind === 'energy' || rv.kind === 'resource') {
+      const max = rv.max, val = rv.value;
+      const p = max > 0 ? Math.max(0, Math.min(100, val / max * 100)) : 0;
+      const overflowTxt = rv.kind === 'energy' && rv.overflow ? ` (+${rv.overflow} 溢出)` : '';
+      html += `<div class="energy-row${max > 0 && val >= max ? ' ready' : ''}" title="${esc(rv.label)} ${val} / ${max}${overflowTxt}"><span class="energy-label">${esc(rv.label)}</span><span class="energy-bar"><i style="width:${p.toFixed(1)}%"></i></span><span class="energy-num">${Math.round(val)} / ${max}${rv.kind === 'energy' && rv.overflow ? ' · 溢出 ' + rv.overflow : ''}</span></div>`;
+    } else {
+      html += `<div class="energy-row empty"><span class="energy-label">资源</span><span class="energy-num">无能量槽</span></div>`;
     }
-    if (hi && hi.side === 'none') { toast('该终结技无需选择目标'); return; }
-    state.target = (state.target + dir + state.targetCount) % state.targetCount;
-    state.preview = null;
-    renderTargets();
-    renderActionPanel();
-    renderTeam();
+    // 其他资源（中文 key：期望、誓言、星忆、归溟…）
+    const extraKeys = rv.resKeys.filter(k => !(rv.kind === 'resource' && k === rv.resKeys[0]));
+    if (rv.resKeys.length) {
+      html += `<div class="resource-chips">` + rv.resKeys.map((k, idx) => {
+        const mm = rv.meta[k] || {};
+        const val = rv.res[k]; const mx = Number(mm.max || mm.cap || 0);
+        const isMain = rv.kind === 'resource' && idx === 0;
+        return `<span class="res-chip${isMain ? ' main' : ''}" title="${esc(mm.label || mm.name || k)} ${val}${mx ? ' / ' + mx : ''}"><b>${esc(mm.label || mm.name || k)}</b> ${val}${mx ? '<small>/' + mx + '</small>' : ''}</span>`;
+      }).join('') + `</div>`;
+    }
+    return html;
+  }
+  function renderBuffs(u) {
+    const chips = [];
+    const buffs = Array.isArray(u.buffs) ? u.buffs : [];
+    for (const b of buffs) {
+      const name = b.name || b.label || b.id || '状态';
+      const bits = [esc(name)];
+      if (Number(b.stacks) > 1) bits.push(`×${b.stacks}`);
+      const rem = b.remaining != null ? b.remaining : (b.turns != null ? b.turns : (b.duration != null ? b.duration : null));
+      if (rem != null) bits.push(`· ${rem}回合`);
+      const desc = b.description || b.desc || b.descText || '';
+      const tick = b.tickSource ? ` · tick=${b.tickSource}` : '';
+      const cls = b.kind === 'debuff' ? ' debuff' : (b.kind === 'buff' || b.kind === 'status' ? ' buff' : (b.flags && (b.flags.enhanced || b.flags.ready) ? ' ready' : ''));
+      chips.push(`<span class="buff-chip${cls}" title="${esc(String(desc).replace(/<[^>]+>/g, '').slice(0, 300) + tick)}">${bits.join(' ')}</span>`);
+    }
+    const anoms = Array.isArray(u.anomalies) ? u.anomalies : [];
+    for (const a of anoms) {
+      const fam = a.family || a.type || '';
+      const name = a.name || ANOMALY_LABEL[fam] || fam || '异常';
+      const bits = [esc(name)];
+      if (Number(a.stacks) > 1) bits.push(`×${a.stacks}`);
+      if (a.remaining != null) bits.push(`· ${a.remaining}回合`);
+      const color = ANOMALY_COLOR[fam] || '#57606a';
+      chips.push(`<span class="status-chip" style="--st-color:${color}" title="异常 ${esc(name)}${a.tickSource ? ' · tick=' + esc(a.tickSource) : ''}">${bits.join(' ')}</span>`);
+    }
+    const sub = u.sub?.['…'];
+    if (!chips.length) return '';
+    if (sub) chips.push(`<span class="buff-chip">${esc(sub)}</span>`);
+    return `<div class="buff-row">${chips.slice(0, 14).join('')}${chips.length > 14 ? `<span class="buff-chip">+${chips.length - 14}</span>` : ''}</div>`;
+  }
+  function ultUi(u, idx) {
+    const opt = state.ultOptions[u.id];
+    if (!opt) return { exists: false, playable: false, main: '终结技', sub: '不可用', cls: ' pending', title: '当前没有可用终结技数据', key: idx + 1 };
+    const enh = isEnhanced(opt);
+    const main = enh ? '二段终结技' : '终结技';
+    let sub = opt.playable ? '可释放' : (opt.reason || '未就绪');
+    if (opt.playable && opt.cost && opt.cost.energy) sub = `可释放 · ${opt.cost.energy} 能`; else if (opt.playable) sub = '可释放';
+    else if (!opt.playable && opt.cost && opt.cost.energy && !opt.reason) sub = `需能量 ${opt.cost.energy}`;
+    return { exists: true, playable: Boolean(opt.playable), main, sub, cls: opt.playable ? (enh ? ' enhanced ready' : ' ready') : ' pending', title: `${u.name} ${main}「${opt.name || ''}」· ${opt.reason || (opt.playable ? '可释放，按 ' + (idx + 1) : '未就绪')}`, key: idx + 1 };
+  }
+  function renderTargets() {
+    const snap = state.snap; if (!snap) return;
+    const action = selectedAction();
+    const mode = targetModeOf(action);
+    const hitIds = new Set(hitIdsFor(action));
+    const allyMode = mode === 'ally'; const noneMode = mode === 'none';
+    const ds = (snap.units || []).filter(u => u.side === 'enemy' && u.kind === 'dummy').sort((a, b) => a.position - b.position);
+    const targetCount = state.targetCount;
+    let html = '';
+    for (let i = 0; i < targetCount; i++) {
+      const u = ds.find(x => Number(x.position) === i + 1) || ds[i];
+      if (!u) continue;
+      const on = !allyMode && !noneMode && u.id === state.enemyTargetId;
+      const hit = hitIds.has(u.id);
+      const dead = !u.alive;
+      const tag = dead ? '已击破' : allyMode ? '友方技能' : noneMode ? '无需目标' : on ? '主目标' : (hit ? '可命中' : '目标占位');
+      const caption = dead ? '目标已击破' : allyMode ? '当前技能选友方' : noneMode ? '当前技能无目标' : on && hit ? '主目标 · 可命中' : on ? '主目标 · 已选中' : hit ? '可命中' : '点击选择主目标';
+      const chips = [];
+      for (const a of (u.anomalies || [])) {
+        const fam = a.family || a.type || '';
+        const nm = a.name || ANOMALY_LABEL[fam] || fam;
+        chips.push(`<span class="status-chip" style="--st-color:${ANOMALY_COLOR[fam] || '#57606a'}" title="${esc(nm)} · tick=${esc(a.tickSource || 'unit')}">${esc(nm)}${Number(a.stacks) > 1 ? ' ×' + a.stacks : ''}${a.remaining != null ? ' · ' + a.remaining + '回合' : ''}</span>`);
+      }
+      for (const b of (u.buffs || [])) {
+        const nm = b.name || b.label || b.id; if (!nm) continue;
+        chips.push(`<span class="buff-chip debuff" title="${esc(b.description || '')}">${esc(nm)}${Number(b.stacks) > 1 ? ' ×' + b.stacks : ''}${b.remaining != null ? ' · ' + b.remaining : ''}</span>`);
+      }
+      const hpTxt = u.infiniteHp ? '∞' : `${fmt(u.hp)} / ${fmt(u.maxHp)}`;
+      const hpPct = !u.infiniteHp && u.maxHp ? Math.max(0, Math.min(100, u.hp / u.maxHp * 100)) : 100;
+      html += `<button type="button" class="dummy${on ? ' selected' : ''}${hit ? ' in-range' : ''}${dead ? ' dead' : ''}" data-target="${esc(u.id)}" aria-pressed="${on}" aria-label="木桩 ${i + 1}${on ? '（当前主目标）' : ''}${hit ? '（可命中）' : ''}">
+        <span class="dummy-no">木桩 ${i + 1}</span><span class="dummy-tag">${tag}</span>
+        ${ROBOT_SVG}
+        <span class="dummy-hp"><span class="hp-bar"><i style="width:${hpPct.toFixed(1)}%"></i></span><span class="hp-num">${hpTxt}</span>${u.shield > 0 ? `<span class="shield-chip">🛡 ${fmt(u.shield)}</span>` : ''}</span>
+        <span class="dummy-caption">${caption}</span>
+        ${chips.length ? `<span class="target-status">${chips.slice(0, 10).join('')}${chips.length > 10 ? `<span class="status-chip">+${chips.length - 10}</span>` : ''}</span>` : ''}
+      </button>`;
+    }
+    $('#targets').innerHTML = html;
+    const hi = mode === 'ally' ? targetLabelFor(action) : (mode === 'none' ? '无需目标' : (unitById(state.enemyTargetId) || {}).name || '—');
+    $('#targetReadout').textContent = hi;
+    const cur = currentActorUnit();
+    let rangeText = '当前：—';
+    if (action && cur) {
+      const main = state.ultPhase === 'targeting' ? (isEnhanced(action) ? '二段终结技' : '终结技') : (state.selectedSkill === 'basic' ? (isEnhanced(action) ? '强化普攻' : '普攻') : (isEnhanced(action) ? '强化元素共鸣' : '元素共鸣'));
+      rangeText = `${state.ultPhase === 'targeting' ? '终结技目标' : '当前'}：${cur.name} · ${main}「${action.name || ''}」· ${targetLabelFor(action)}`;
+    } else if (state.snap && state.snap.ended) rangeText = '战斗已结束';
+    $('#rangeHint').textContent = rangeText;
+  }
+  function renderTeam() {
+    const snap = state.snap; if (!snap) return;
+    const units = allyUnits().slice().sort((a, b) => (state.slotByUnitId[a.id] != null ? state.slotByUnitId[a.id] : a.position) - (state.slotByUnitId[b.id] != null ? state.slotByUnitId[b.id] : b.position));
+    const alive = units.filter(u => u.alive);
+    state.ultOrder = alive.map(u => u.id);
+    const cur = currentActorId();
+    const action = selectedAction();
+    const mode = targetModeOf(action);
+    const allyHit = new Set(mode === 'ally' ? hitIdsFor(action) : []);
+    $('#teamRow').innerHTML = units.map((u, orderIdx) => {
+      const slotIdx = state.slotByUnitId[u.id] != null ? state.slotByUnitId[u.id] : (orderIdx);
+      const m = resolveMember(slotIdx) || {};
+      const isCur = u.id === cur;
+      const dead = !u.alive;
+      const isAllyHit = allyHit.has(u.id);
+      const isAllySel = mode === 'ally' && u.id === state.allyTargetId;
+      const ultIdx = alive.findIndex(x => x.id === u.id);
+      const ui = dead ? { exists: false, playable: false, main: '终结技', sub: '已倒下', cls: ' pending', title: '已倒下', key: '' } : ultUi(u, ultIdx < 0 ? orderIdx : ultIdx);
+      const modeTxt = m.modeInfo ? ` · ${m.modeInfo.short || m.modeInfo.label}` : '';
+      const tag = isCur ? (state.awaiting && state.awaiting.reason === 'extraTurn' ? '额外回合' : '当前行动') : dead ? '已倒下' : '等待行动';
+      const badge = m.override ? '<span class="mini-badge custom">覆盖中</span>' : (m.isCustom ? '<span class="mini-badge custom">临时</span>' : '');
+      const hpPct = u.maxHp ? Math.max(0, Math.min(100, u.hp / u.maxHp * 100)) : 0;
+      const buffsHtml = dead ? '' : renderBuffs(u);
+      const allyTag = isAllyHit ? `<span class="ally-pick-tag">${isAllySel ? '我方已选' : '友方目标'}</span>` : '';
+      return `<div class="member${isCur ? ' current' : ''}${dead ? ' dead' : ''}${isAllyHit ? ' ally-target' : ''}${isAllySel ? ' ally-selected' : ''}${m.isCustom ? ' custom' : ''}" data-slot="${slotIdx + 1}" data-ally-id="${esc(u.id)}" title="${esc(u.name)}：点选我方目标">
+        <div class="member-head"><span class="slot-badge">${slotIdx + 1}</span><span class="member-name">${esc(u.name)}</span>${badge}${allyTag}<span class="member-role">${esc(m.roleLabel || '')} · ${esc(ELEMENT_LABEL[u.element] || u.element || '')}${esc(modeTxt)}</span></div>
+        <div class="member-body"><div class="portrait" title="${esc(u.name)} 立绘">${String(u.id).startsWith('custom:') ? '' : `<img src="${portraitSrc(u.id)}" alt="" loading="lazy" onerror="this.remove()">`}<span class="portrait-mark">${esc(m.mark || String(u.name || '?').slice(0, 1))}</span><span class="portrait-label">立绘头像</span></div>
+          <button type="button" class="ult-btn${ui.cls}" data-ult="${esc(u.id)}" title="${esc(ui.title)}" aria-label="${esc(ui.title)}，按 ${ui.key}"${dead ? ' disabled' : ''}><span class="ult-main">${esc(ui.main)}</span><span class="ult-sub">${esc(ui.sub)}</span>${ui.key ? `<span class="key-badge">${ui.key}</span>` : ''}</button></div>
+        <div class="hp-row" title="生命 ${fmt(u.hp)} / ${fmt(u.maxHp)}"><span class="hp-label">生命</span><span class="hp-bar"><i style="width:${hpPct.toFixed(1)}%"></i></span><span class="hp-num">${fmt(u.hp)} / ${fmt(u.maxHp)}</span></div>
+        <div class="member-foot"><span>速度 ${Number(u.speed).toFixed(0)}</span>${u.shield > 0 ? `<span class="shield-chip">🛡 ${fmt(u.shield)}</span>` : ''}<span class="actor-tag">${tag}</span></div>
+        ${renderResourceRows(u)}
+        ${buffsHtml}
+      </div>`;
+    }).join('');
+    // 召唤物/共生灵等独立 strip（不占 4 人位）
+    let strip = $('#summonStrip');
+    const summons = (snap.units || []).filter(u => u.side === 'ally' && u.kind !== 'character' && u.alive);
+    if (summons.length) {
+      if (!strip) { strip = document.createElement('div'); strip.id = 'summonStrip'; strip.className = 'summon-strip'; const row = $('#teamRow'); row.parentNode.insertBefore(strip, row.nextSibling); }
+      strip.innerHTML = `<span class="summon-label">召唤物 / 共生灵</span>` + summons.map(u => `<span class="summon-card" data-unit-id="${esc(u.id)}"><b>${esc(u.name)}</b><span>${u.infiniteHp ? '∞' : fmt(u.hp) + ' / ' + fmt(u.maxHp)}</span>${renderBuffs(u)}</span>`).join('');
+    } else if (strip) strip.remove();
+  }
+  function renderResonance() {
+    const r = state.snap && (state.snap.resonance || state.snap.resources) || {};
+    const idx = Number(r.index != null ? r.index : (r.resonanceIndex || 0));
+    const cap = Number(r.cap != null ? r.cap : (r.resonanceCap || 5));
+    $('#resonancePips').innerHTML = Array.from({ length: Math.max(1, cap) }, (_, i) => `<span class="pip${i < idx ? ' on' : ''}">${i < idx ? '▲' : '△'}</span>`).join('');
+    $('#resReadout').textContent = String(idx);
+    const rule = $('.res-rule'); if (rule) rule.textContent = `技能各自消耗 / 回复 · 上限 ${cap}`;
+  }
+  function renderActionPanel() {
+    const cur = currentActorUnit(); const isChar = Boolean(cur);
+    const targeting = state.ultPhase === 'targeting' && Boolean(state.ultPrep);
+    $('#actionArea').classList.toggle('ult-targeting', targeting);
+    function setButton(kind, info) {
+      const isBasic = kind === 'basic';
+      const mainEl = isBasic ? $('#basicMain') : $('#resMain');
+      const subEl = isBasic ? $('#basicSub') : $('#resSub');
+      const badgeEl = isBasic ? $('#basicBadge') : $('#resBadge');
+      const btn = isBasic ? $('#btnBasic') : $('#btnResonance');
+      const base = isBasic ? '普攻' : '元素共鸣';
+      const enh = info && isEnhanced(info);
+      mainEl.textContent = enh ? `强化${base}` : base;
+      subEl.textContent = info ? (info.name || (enh ? '强化技能' : '技能')) : '当前不可用';
+      badgeEl.hidden = !enh;
+      btn.classList.toggle('enhanced', Boolean(enh));
+      btn.classList.toggle('selected', Boolean(isChar) && state.selectedSkill === kind && !targeting);
+      btn.classList.toggle('disabled', !isChar || !info || !info.playable);
+      btn.setAttribute('aria-disabled', String(!isChar || !info || !info.playable));
+      btn.title = info ? `${enh ? '强化' : ''}${base}「${info.name || ''}」${info.playable ? '' : ' · ' + (info.reason || '不可用')}（${isBasic ? 'Q' : 'E'}）—— 单击只切换` : `${base}（${isBasic ? 'Q' : 'E'}）—— 当前不可用`;
+    }
+    setButton('basic', state.actions.basic); setButton('resonance', state.actions.resonance);
+    const active = state.actions[state.selectedSkill];
+    const confirmBtn = $('#btnConfirm'); const label = $('#confirmLabel');
+    if (targeting) {
+      // 终结技目标阶段由 #ultExecBtn 执行；隐藏常规确认条
+      confirmBtn.classList.add('disabled'); confirmBtn.setAttribute('aria-disabled', 'true');
+    } else if (!isChar) {
+      confirmBtn.classList.add('disabled'); confirmBtn.setAttribute('aria-disabled', 'true');
+      label.textContent = state.snap && state.snap.ended ? '战斗已结束' : '等待下一次行动';
+    } else if (!active) {
+      confirmBtn.classList.remove('disabled'); confirmBtn.setAttribute('aria-disabled', 'false');
+      label.textContent = '当前没有可用技能 · 空格跳过本回合（仍 tick / AV 重置）';
+      confirmBtn.title = '当前角色没有可执行技能；按空格或点击可跳过本回合';
+    } else if (!active.playable) {
+      confirmBtn.classList.add('disabled'); confirmBtn.setAttribute('aria-disabled', 'true');
+      label.textContent = `无法执行：${active.reason || '不可用'}`;
+      confirmBtn.title = active.reason || '当前技能不可用';
+    } else {
+      confirmBtn.classList.remove('disabled'); confirmBtn.setAttribute('aria-disabled', 'false');
+      const base = state.selectedSkill === 'basic' ? '普攻' : '元素共鸣';
+      const main = isEnhanced(active) ? `强化${base}` : base;
+      label.textContent = `执行「${main}」→ ${targetLabelFor(active)}`;
+      confirmBtn.title = `执行「${main}」「${active.name || ''}」（空格 / Enter）`;
+    }
+    if (targeting) {
+      const p = state.ultPrep; const a = p.action;
+      const main = isEnhanced(a) ? '二段终结技' : '终结技';
+      $('#ultExecLabel').textContent = `执行${main}「${a.name || ''}」→ ${targetLabelFor(a)}`;
+      $('#ultExecBtn').title = `执行${main}「${a.name || ''}」（空格 / Enter）`;
+      const mode = targetModeOf(a);
+      $('#ultExecHint').textContent = mode === 'none' ? '该终结技无需选择目标' : mode === 'ally' ? 'A / D 或点击队员选择友方目标 · 高亮 = 可选' : (String(a.targetType || '').toLowerCase() === 'single' ? 'A / D 或点击木桩选择终结技目标' : 'A / D 或点击木桩选择主目标 · 高亮 = 可命中');
+    }
+  }
+  function renderTimeline() {
+    const snap = state.snap; if (!snap) return;
+    const seq = (snap.turnOrder || []).slice(0, 8);
+    $('#timeline').innerHTML = seq.map((it, i) => {
+      const u = unitById(it.unitId) || {};
+      const isDummy = u.side === 'enemy' || u.kind === 'dummy';
+      const isSummon = u.kind === 'summon' || u.isSummon;
+      const cur = i === 0 && state.awaiting;
+      const av = cur ? '当前行动 · 0 行动值' : `距行动 ${Math.round(Number(it.av) || 0)} 行动值`;
+      const slot = isDummy ? '桩' : isSummon ? '召' : (state.slotByUnitId[it.unitId] != null ? state.slotByUnitId[it.unitId] + 1 : '·');
+      return `<div class="tl-card${cur ? ' current' : ''}${isDummy ? ' dummy' : ''}"><span class="tl-slot">${slot}</span><div class="tl-main"><span class="tl-name">${esc(it.name || u.name || it.unitId)}</span><span class="tl-av">${av}${isDummy ? ' · 木桩' : ''}</span></div></div>`;
+    }).join('');
+    if (state.awaiting) {
+      const u = currentActorUnit();
+      $('#tlCurrent').textContent = u ? `当前行动：${u.name}（${state.slotByUnitId[u.id] != null ? (state.slotByUnitId[u.id] + 1) + ' 号位' : ''}${state.awaiting.reason === 'extraTurn' ? ' · 额外回合' : ''}）` : '当前行动：—';
+    } else if (snap.ended) $('#tlCurrent').textContent = `战斗已结束 · ${snap.outcome === 'allyWin' ? '敌方全灭' : snap.outcome === 'allyLose' ? '我方全灭' : '达到轮数上限'}`;
+    else $('#tlCurrent').textContent = '当前行动：—';
+  }
+  function renderLog() {
+    const snap = state.snap; if (!snap) return;
+    const list = snap.actionHistory || [];
+    $('#logCount').textContent = `${list.length} 步`;
+    if (!list.length) { $('#logChips').innerHTML = '<span class="log-empty">还没有行动 —— 先按 Q / E 切换技能，再按空格或「执行」出手</span>'; return; }
+    const shown = list.slice(-7);
+    const prefix = list.length > 7 ? '<span class="log-empty">…</span>' : '';
+    $('#logChips').innerHTML = prefix + shown.map((a, i) => {
+      const idx = list.length - shown.length + i + 1;
+      const isDummy = a.isDummy || /^dummy-/.test(a.actorId || '');
+      if (isDummy) return `<span class="log-chip dummy"><b>${idx}</b>${esc(a.actorName || '木桩')} · 木桩行动</span>`;
+      const tags = [];
+      if (a.actionKind === 'insert') tags.push('插队');
+      else if (a.trigger === 'follow_up') tags.push('追击');
+      else if (a.trigger === 'counter') tags.push('反击');
+      else if (a.trigger === 'extra') tags.push('额外');
+      const dmg = a.damage ? ` <span class="log-dmg">${fmt(a.damage)}</span>` : '';
+      return `<span class="log-chip${a.actionKind === 'insert' ? ' instant' : ''}"><b>${idx}</b>${esc(a.actorName || a.actorId || '')} · ${esc(a.skillName || a.skillKey || '')}${tags.length ? ` <span class="tag-instant">${tags[0]}</span>` : ''}${dmg}</span>`;
+    }).join('');
+  }
+  function flushFloats() {
+    if (!state.pendingFloats.length) return;
+    const list = state.pendingFloats.splice(0, Math.min(state.pendingFloats.length, 60));
+    list.forEach((f, i) => {
+      const sel = `.dummy[data-target="${CSS.escape(String(f.targetId))}"], .member[data-ally-id="${CSS.escape(String(f.targetId))}"], .summon-card[data-unit-id="${CSS.escape(String(f.targetId))}"]`;
+      let card = null; try { card = document.querySelector(sel); } catch { card = null; }
+      if (!card) return;
+      const el = document.createElement('span');
+      el.className = `fx-float ${f.cls}`; el.textContent = f.text; el.style.setProperty('--fx-color', f.color); el.style.animationDelay = `${Math.min(i * 28, 500)}ms`;
+      card.appendChild(el);
+      setTimeout(() => el.remove(), 1250 + Math.min(i * 28, 500));
+      card.classList.remove('hit-flash', 'heal-flash');
+      void card.offsetWidth;
+      card.classList.add(f.cls.includes('heal') || f.cls.includes('shield') ? 'heal-flash' : 'hit-flash');
+      setTimeout(() => card.classList.remove('hit-flash', 'heal-flash'), 580);
+    });
+  }
+  function renderAll() {
+    if (state.view === 'setup') { renderSetup(); return; }
+    if (state.view === 'query') return;
+    const b = state.battle; if (!b) { switchView('setup'); return; }
+    renderControls(); renderTargets(); renderTeam(); renderResonance(); renderActionPanel(); renderTimeline(); renderLog(); flushFloats();
   }
 
-  /* ================= 结算 ================= */
-  function buildResult() {
-    const team = activeTeam();
-    const teamSize = team.filter(Boolean).length;
-    const charActs = state.actions.filter((a) => !a.dummy);
-    const dummyActs = state.actions.filter((a) => a.dummy);
-    const totalDamage = charActs.reduce((s, a) => s + a.damage, 0);
-    const totalHeal = charActs.reduce((s, a) => s + a.heal, 0);
-    const totalShield = charActs.reduce((s, a) => s + a.shield, 0);
-    const totalSurv = totalHeal + totalShield;
-    const turnActs = charActs.filter((a) => a.kind !== 'ult').length;
-    const rounds = Math.max(1, Math.ceil(turnActs / Math.max(1, teamSize)));
-    const avgDpr = totalDamage / rounds;
-    // 示例阈值（未标定）：按当前假数据倍率/5 目标参考；正式阈值需跑标准基准后定
-    const gen = avgDpr >= 90000 ? 'G3' : avgDpr >= 45000 ? 'G2' : 'G1';
-    const rows = team.map((m) => {
-      if (!m) return null;
-      const mine = charActs.filter((a) => a.slot === m.slot);
-      const dmg = mine.reduce((s, a) => s + a.damage, 0);
-      const heal = mine.reduce((s, a) => s + a.heal, 0);
-      const shield = mine.reduce((s, a) => s + a.shield, 0);
-      const surv = heal + shield;
-      return { ...m, actions: mine.length, dmg, heal, shield, surv, dmgShare: totalDamage > 0 ? dmg / totalDamage * 100 : null, survShare: totalSurv > 0 ? surv / totalSurv * 100 : null };
-    }).filter(Boolean);
-    return { totalDamage, totalHeal, totalShield, totalSurv, rounds, avgDpr, gen, rows, teamSize, charCount: charActs.length, dummyCount: dummyActs.length };
-  }
-
+  /* ================= 结算（真实账本 + 来源拆分） ================= */
+  const SOURCE_COLORS = ['#3b6fe0', '#e8590c', '#2f9e44', '#7048e8', '#d6336c', '#0c8599', '#f08c00', '#5c7cfa', '#ae3ec9', '#12b886', '#fa5252', '#4c6ef5', '#82c91e', '#f76707', '#7950f2', '#be4bdb'];
   function shareHtml(share, cls) {
-    if (share === null) return '<span class="zero">—</span>';
+    if (share === null || share === undefined) return '<span class="zero">—</span>';
     const width = Math.max(0, Math.min(100, share));
     return `<div class="share-line"><div class="share-bar ${cls}"><i style="width:${width.toFixed(1)}%"></i></div><span class="share-num">${share.toFixed(1)}%</span></div>`;
   }
-
-  function openResult() {
-    if (state.view !== 'battle') return;
-    if (state.ultPhase) return;
-    const turnActs = state.actions.filter((a) => !a.dummy && a.kind !== 'ult');
-    if (!turnActs.length) {
-      toast('还不能结算：先执行至少 1 次普攻 / 元素共鸣（终结技不占回合，不能单独算平均 DPR）');
+  function buildResultData() {
+    const b = state.battle; if (!b) return null;
+    const s = b.snapshot();
+    const ledger = b.damageLedger;
+    const bySource = (ledger && ledger.bySource ? ledger.bySource() : s.ledger && s.ledger.bySource || []).slice().sort((a, c) => c.value - a.value);
+    const byActor = (ledger && ledger.byActor ? ledger.byActor() : s.ledger && s.ledger.byActor || []);
+    const byTarget = (ledger && ledger.byTarget ? ledger.byTarget() : s.ledger && s.ledger.byTarget || []);
+    const instances = (ledger && ledger.instances || []).slice();
+    const allUnits = s.units || [];
+    const teamU = allyUnits(s).slice().sort((a, c) => (state.slotByUnitId[a.id] != null ? state.slotByUnitId[a.id] : a.position) - (state.slotByUnitId[c.id] != null ? state.slotByUnitId[c.id] : c.position));
+    const allyIdSet = new Set(teamU.map(u => u.id));
+    const acts = s.actionHistory || [];
+    const turnActs = acts.filter(a => a.actionKind === 'turn' && allyIdSet.has(a.actorId));
+    const insertActs = acts.filter(a => a.actionKind === 'insert' && allyIdSet.has(a.actorId));
+    const rounds = Math.max(1, Math.ceil(turnActs.length / Math.max(1, teamU.length)));
+    const total = bySource.reduce((n, x) => n + (Number(x.value) || 0), 0);
+    const totalHp = bySource.reduce((n, x) => n + (Number(x.hpDamage) || 0), 0);
+    const totalShieldAbs = bySource.reduce((n, x) => n + (Number(x.shieldAbsorbed) || 0), 0);
+    const totalHeal = Object.values(state.healByActor).reduce((n, x) => n + Number(x || 0), 0);
+    const totalShield = Object.values(state.shieldByActor).reduce((n, x) => n + Number(x || 0), 0);
+    const totalSurv = totalHeal + totalShield;
+    const avgDpr = total / rounds;
+    const gen = avgDpr >= 90000 ? 'G3' : avgDpr >= 45000 ? 'G2' : 'G1';
+    const actorNames = {}; byActor.forEach(x => { actorNames[x.key] = x.name; });
+    const actorDmg = {}; byActor.forEach(x => { actorDmg[x.key] = Number(x.value) || 0; });
+    const byActorSource = {};
+    for (const inst of instances) {
+      const aid = inst.actorId || 'unattributed';
+      if (!byActorSource[aid]) byActorSource[aid] = {};
+      const k = inst.source || 'other';
+      const cur = byActorSource[aid][k] || (byActorSource[aid][k] = { key: k, name: ADP.sourceLabel(k) || k, value: 0, hits: 0, crits: 0 });
+      cur.value += Number(inst.value) || 0;
+      cur.hits += 1;
+      if (inst.isCrit) cur.crits += 1;
+    }
+    const rows = teamU.map(u => {
+      const slotIdx = state.slotByUnitId[u.id] != null ? state.slotByUnitId[u.id] : (u.position - 1);
+      const m = resolveMember(slotIdx) || { name: u.name, roleLabel: '', elementLabel: ELEMENT_LABEL[u.element] || u.element || '', modeLabel: '', mark: String(u.name || '?').slice(0, 1) };
+      const dmg = actorDmg[u.id] || 0;
+      const heal = state.healByActor[u.id] || 0;
+      const shield = state.shieldByActor[u.id] || 0;
+      const surv = heal + shield;
+      const actionCount = turnActs.filter(a => a.actorId === u.id).length;
+      return { id: u.id, name: u.name || m.name, slot: slotIdx + 1, mark: m.mark, roleLabel: m.roleLabel || '', elementLabel: m.elementLabel || ELEMENT_LABEL[u.element] || '', modeLabel: m.modeLabel || '', dmg, heal, shield, surv, actions: actionCount, dmgShare: total > 0 ? dmg / total * 100 : null, survShare: totalSurv > 0 ? surv / totalSurv * 100 : null };
+    });
+    const sourceRows = bySource.map((x, i) => ({
+      key: x.key, name: x.name || ADP.sourceLabel(x.key) || x.key, value: Number(x.value) || 0, hpDamage: Number(x.hpDamage) || 0, shieldAbsorbed: Number(x.shieldAbsorbed) || 0,
+      hits: x.hits || 0, crits: x.crits || 0, share: total > 0 ? (Number(x.value) || 0) / total * 100 : null, color: SOURCE_COLORS[i % SOURCE_COLORS.length],
+      actors: [...new Set(instances.filter(inst => inst.source === x.key && inst.actorName).map(inst => inst.actorName))],
+    }));
+    const actorSourceRows = rows.map(r => {
+      const map = byActorSource[r.id] || {};
+      const list = Object.values(map).sort((a, c) => c.value - a.value).map(x => ({ ...x, name: ADP.sourceLabel(x.key) || x.name, share: r.dmg > 0 ? x.value / r.dmg * 100 : 0 }));
+      return { actorId: r.id, actorName: r.name, dmg: r.dmg, sources: list };
+    });
+    const dummyTurns = (s.turnHistory || []).filter(t => { const u = allUnits.find(x => x.id === (t.unitId || t.actorId)); return u && u.side === 'enemy'; }).length;
+    return { s, bySource, byActor, byTarget, sourceRows, actorSourceRows, rows, total, totalHp, totalShieldAbs, totalHeal, totalShield, totalSurv, rounds, avgDpr, gen, turnActs: turnActs.length, insertActs: insertActs.length, allActs: acts.length, instanceCount: instances.length, dummyTurns, teamSize: teamU.length, targetCount: state.targetCount };
+  }
+  function renderSourceBreakdown(r) {
+    const host = $('#resSources'); if (!host) return;
+    if (!r || !r.sourceRows.length) {
+      host.innerHTML = `<div class="src-block"><div class="src-head"><h3>伤害来源拆分</h3></div><div class="src-empty">本次还没有造成伤害（没有伤害账本记录）。</div></div>`;
       return;
     }
-    clearDummyTimer();
-    const r = buildResult();
+    const bar = r.sourceRows.map(x => `<i style="width:${Math.max(0, x.share || 0).toFixed(2)}%;background:${x.color}" title="${esc(x.name)} ${fmt(x.value)} (${(x.share || 0).toFixed(1)}%)"></i>`).join('');
+    let html = `<div class="src-block"><div class="src-head"><h3>伤害来源拆分</h3><span class="hint">引擎伤害账本 · 按总伤害 value 聚合（含盾吸收前的全部来源）</span></div><div class="src-stack" aria-hidden="true">${bar}</div><table class="result-table src-table"><thead><tr><th>来源</th><th>伤害</th><th>占比</th><th>次数</th><th>暴击</th><th>归属角色</th></tr></thead><tbody>`;
+    html += r.sourceRows.map(x => `<tr><td><span class="src-swatch" style="background:${x.color}"></span><b>${esc(x.name)}</b></td><td class="num">${fmt(x.value)}</td><td class="share-cell">${shareHtml(x.share, 'src')}</td><td class="num">${x.hits}</td><td class="num">${x.crits || '<span class="zero">—</span>'}</td><td><span class="src-actors">${x.actors.length ? x.actors.map(a => `<span class="src-actor">${esc(a)}</span>`).join('') : '<span class="zero">—</span>'}</span></td></tr>`).join('');
+    html += `</tbody></table><div class="src-char-title"><h4>各角色 · 伤害来源明细</h4><span class="hint">展开查看每名角色的来源构成（该角色伤害 = 100%）</span></div><div class="src-char-grid">`;
+    html += r.actorSourceRows.map((a, idx) => {
+      if (!a.sources.length) return `<details class="res-char-src"><summary><b>${esc(a.actorName)}</b><span class="zero">本次未造成伤害</span></summary><div class="src-empty small">无记录（可能只提供了治疗/护盾/辅助）</div></details>`;
+      const seg = a.sources.map((x, i) => `<i style="width:${Math.max(0, x.share).toFixed(2)}%;background:${SOURCE_COLORS[(r.sourceRows.findIndex(z => z.key === x.key) >= 0 ? r.sourceRows.findIndex(z => z.key === x.key) : i) % SOURCE_COLORS.length]}"></i>`).join('');
+      return `<details class="res-char-src"${idx < 2 ? ' open' : ''}><summary><b>${esc(a.actorName)}</b><span class="src-sum-dmg">${fmt(a.dmg)}</span><span class="src-sum-hint">${a.sources.length} 种来源</span></summary><div class="src-stack small">${seg}</div><table class="result-table src-mini"><thead><tr><th>来源</th><th>伤害</th><th>该角色占比</th><th>次数</th></tr></thead><tbody>${a.sources.map(x => `<tr><td>${esc(x.name)}</td><td class="num">${fmt(x.value)}</td><td class="share-cell">${shareHtml(x.share, 'src')}</td><td class="num">${x.hits}</td></tr>`).join('')}</tbody></table></details>`;
+    }).join('');
+    html += `</div></div>`;
+    host.innerHTML = html;
+  }
+  function openResult(opts = {}) {
+    if (state.view !== 'battle' || !state.battle) return;
+    if (state.ultPhase) return;
+    refreshSnapshot();
+    const r = buildResultData(); if (!r) return;
+    if (!opts.auto && r.turnActs < 1) {
+      toast('还不能结算：先执行至少 1 次普攻 / 元素共鸣（终结技插队不占回合，不能单独算平均 DPR）');
+      return;
+    }
+    state.snap = r.s || state.snap;
     $('#resGen').innerHTML = `${r.gen} <small>示例</small>`;
     $('#resDpr').textContent = fmt(r.avgDpr);
-    $('#resTotal').textContent = fmt(r.totalDamage);
-    $('#resRounds').textContent = `共 ${r.rounds} 轮 · ${r.charCount} 次角色行动${r.dummyCount ? ` · ${r.dummyCount} 次木桩` : ''}`;
-    $('#resTargets').textContent = `${state.targetCount} 目标`;
-    $('#resEnergy').textContent = `开局${ENERGY_LABEL[state.energy]} · 金数档 ${state.invest}`;
-    $('#resNote').textContent = `共 ${r.charCount} 次角色行动${r.dummyCount ? ` + ${r.dummyCount} 次木桩行动（无效果）` : ''} · 假数据口径每名角色行动约 1 次≈1 轮 · 当前共鸣指数 ${state.resonance}/5 · 有效治疗 ${fmt(r.totalHeal)} / 有效护盾 ${fmt(r.totalShield)}`;
-    $('#resRows').innerHTML = r.rows.map((m) => `<tr>
-      <td><div class="who"><span class="slot-badge">${m.slot}</span><b>${m.name}</b><span class="hint">${m.roleLabel} · ${m.elementLabel}${m.modeLabel ? ` · ${m.modeLabel}` : ''}</span></div></td>
+    $('#resTotal').textContent = fmt(r.total);
+    $('#resRounds').textContent = `共 ${r.rounds} 轮 · ${r.turnActs} 次角色回合行动${r.insertActs ? ` · ${r.insertActs} 次插队` : ''} · ${r.instanceCount} 笔伤害`;
+    $('#resTargets').textContent = `${r.targetCount} 目标`;
+    const enLabel = { empty: '空能量', half: '半能量', full: '满能量' }[state.startEnergy] || state.startEnergy;
+    $('#resEnergy').textContent = `开局${enLabel} · ${state.invest === '自定义' ? '自定义配装' : '金数档 ' + state.invest}`;
+    $('#resNote').textContent = `共 ${r.turnActs} 次角色回合行动${r.insertActs ? ` + ${r.insertActs} 次终结技插队` : ''}${r.dummyTurns ? ` · ${r.dummyTurns} 次木桩回合` : ''} · 治愈 ${fmt(r.totalHeal)} / 护盾 ${fmt(r.totalShield)} · 实际 HP 伤害 ${fmt(r.totalHp)} · 盾吸收 ${fmt(r.totalShieldAbs)} · 伤害实例 ${r.instanceCount} 笔 · 木桩不攻击（除非开启测试木桩）`;
+    $('#resRows').innerHTML = r.rows.map(m => `<tr>
+      <td><div class="who"><span class="slot-badge">${m.slot}</span><b>${esc(m.name)}</b><span class="hint">${esc(m.roleLabel)} · ${esc(m.elementLabel)}${m.modeLabel ? ` · ${esc(m.modeLabel)}` : ''}</span></div></td>
       <td class="num">${fmt(m.dmg)}</td>
       <td class="share-cell">${shareHtml(m.dmgShare, 'dmg')}</td>
       <td class="num">${m.heal ? fmt(m.heal) : '<span class="zero">—</span>'}</td>
@@ -1554,304 +1247,298 @@
       <td class="share-cell">${shareHtml(m.survShare, 'surv')}</td>
       <td class="num">${m.actions}</td>
     </tr>`).join('');
-    resultModal.hidden = false;
-    state.modalOpenedAt = Date.now();
+    renderSourceBreakdown(r);
+    const modal = $('#resultModal'); modal.hidden = false;
     document.body.style.overflow = 'hidden';
-    $('#modalClose').focus();
+    state.resultOpen = true;
+    const btn = $('#modalClose'); if (btn) btn.focus();
   }
   function closeResult() {
-    const ae = document.activeElement;
-    if (ae && resultModal.contains(ae)) ae.blur();
-    resultModal.hidden = true;
-    document.body.style.overflow = '';
-    scheduleDummyTurns();
+    const el = $('#resultModal'); if (!el) return;
+    el.hidden = true; document.body.style.overflow = '';
+    state.resultOpen = false;
+    const ae = document.activeElement; if (ae && ae.blur && el.contains(ae)) ae.blur();
   }
-  function resetSim(showToast = true) {
-    resetBattleState();
-    closeResult();
-    renderAll();
-    if (showToast) toast('已重来：行动记录、能量 / 资源、强化状态与行动计时轴复位');
-  }
-
-  /* ================= 事件 ================= */
-  $$('.main-tab').forEach((b) => b.addEventListener('click', () => {
-    const nav = b.dataset.nav;
-    if (nav === 'query') switchView('query');
-    else if (nav === 'team') switchView('setup');
-    else toast('本原型演示「查询角色 → 队伍模拟战」入口；其余页面沿用现有 DCCH。');
-  }));
-  $('#entryStart').addEventListener('click', () => switchView('setup'));
-
-  roleFilters.addEventListener('click', (e) => {
-    const btn = e.target.closest('.filter-btn');
-    if (!btn) return;
-    state.filter = btn.dataset.filter;
-    renderFilters();
-    renderRoster();
-  });
-  rosterGrid.addEventListener('click', (e) => {
-    if (e.detail > 1) return;
-    const modeBtn = e.target.closest('[data-mode-pick]');
-    if (modeBtn) { e.stopPropagation(); setModeFor(modeBtn.dataset.modePick, modeBtn.dataset.modeId); return; }
-    const card = e.target.closest('.roster-card');
-    if (card) addOrRemoveRoster(card.dataset.rosterId);
-  });
-  rosterGrid.addEventListener('keydown', (e) => {
-    if (e.key !== 'Enter' && e.key !== ' ') return;
-    if (e.target.closest('[data-mode-pick]')) return;
-    const card = e.target.closest('.roster-card');
-    if (card) { e.preventDefault(); addOrRemoveRoster(card.dataset.rosterId); }
-  });
-  teamSlotsEl.addEventListener('click', (e) => {
-    const rm = e.target.closest('[data-remove-slot]');
-    if (rm) { e.stopPropagation(); removeFromSlot(Number(rm.dataset.removeSlot)); return; }
-    const modeBtn = e.target.closest('[data-team-mode]');
-    if (modeBtn) {
-      e.stopPropagation();
-      const i = Number(modeBtn.dataset.teamMode);
-      const m = activeTeam()[i];
-      if (m) setModeFor(m.id, modeBtn.dataset.modeId, i);
-      return;
-    }
-    if (e.target.closest('select')) return;
-    const slot = e.target.closest('[data-team-slot]');
-    if (slot) selectSlot(Number(slot.dataset.teamSlot));
-  });
-  teamSlotsEl.addEventListener('change', (e) => {
-    const sel = e.target.closest('select[data-mode-slot]');
-    if (!sel) return;
-    const i = Number(sel.dataset.modeSlot);
-    if (state.team[i]) {
-      state.team[i].mode = sel.value;
-      resetBattleState();
-      renderSetup();
-      toast('已切换模态（原型：战斗数值暂未区分模态）');
-    }
-  });
-  $('#btnSample').addEventListener('click', fillSampleTeam);
-  $('#btnClear').addEventListener('click', clearTeam);
-  $('#btnStart').addEventListener('click', startBattle);
-  $('#btnBackSetup').addEventListener('click', () => switchView('setup'));
-
-  document.addEventListener('click', (e) => {
-    const c = e.target.closest('button[data-count]');
-    if (c) {
-      const n = Number(c.dataset.count);
-      if (n === state.targetCount) return;
-      state.targetCount = n;
-      state.target = Math.min(state.target, state.targetCount - 1);
-      if (state.view === 'battle') {
-        resetBattleState();
-        renderAll();
-        toast(`目标数已切为 ${n}：模拟已重来（木桩均 100 速度）`);
-      } else {
-        renderControls();
-      }
-      return;
-    }
-    const en = e.target.closest('button[data-energy]');
-    if (en) {
-      const val = en.dataset.energy;
-      if (!ENERGY_LABEL[val] || val === state.energy) return;
-      state.energy = val;
-      if (state.view === 'battle') {
-        resetBattleState();
-        renderAll();
-        toast(`开局能量：${ENERGY_LABEL[val]}，模拟已重来`);
-      } else {
-        renderControls();
-      }
-      return;
-    }
-    const inv = e.target.closest('button[data-invest]');
-    if (inv) {
-      state.invest = inv.dataset.invest;
-      renderControls();
-    }
-  });
-
-  targetsEl.addEventListener('click', (e) => {
-    const card = e.target.closest('.dummy');
-    if (!card) return;
-    const hi = highlightInfo();
-    if (hi && hi.side === 'ally') {
-      toast('当前技能目标是友方：用 A / D 或点击队员卡选择友方目标');
-      return;
-    }
-    state.target = Number(card.dataset.target);
-    state.preview = null;
-    renderTargets();
-    renderActionPanel();
-    renderTeam();
-  });
-  teamRow.addEventListener('click', (e) => {
-    if (e.detail > 1) return;
-    const btn = e.target.closest('.ult-btn');
-    if (btn) { beginUltimate(Number(btn.dataset.ult)); return; }
-    const mem = e.target.closest('.member');
-    if (!mem) return;
-    const hi = highlightInfo();
-    if (hi && hi.side === 'ally' && hi.spec.plan !== 'self') {
-      state.allyTarget = Number(mem.dataset.slot) - 1;
-      state.preview = null;
-      renderTeam();
-      renderTargets();
-      renderActionPanel();
-    }
-  });
-
-  $('#btnBasic').addEventListener('click', (e) => { if (e.detail > 1) return; switchSkill('basic'); });
-  $('#btnResonance').addEventListener('click', (e) => { if (e.detail > 1) return; switchSkill('resonance'); });
-  $('#btnConfirm').addEventListener('click', (e) => { if (e.detail > 1) return; executeSelected(); });
-  $('#ultExecBtn').addEventListener('click', (e) => { if (e.detail > 1) return; confirmUltimate(); });
-  $('#ultCancelBtn').addEventListener('click', (e) => { if (e.detail > 1) return; cancelUltimate(); });
-  $('#btnReset').addEventListener('click', () => resetSim());
-  $('#btnSettle').addEventListener('click', (e) => { if (e.detail > 1) return; openResult(); });
-  $('#modalClose').addEventListener('click', closeResult);
-  $('#modalContinue').addEventListener('click', closeResult);
-  $('#modalAgain').addEventListener('click', () => resetSim(false));
-  $('#modalBackSetup').addEventListener('click', () => { closeResult(); switchView('setup'); });
-  // backdrop 可点关闭，但打开后 400ms 内忽略（避免双击「结束并结算」第二击把刚开的弹窗关掉）。
-  resultModal.addEventListener('click', (e) => {
-    if (e.target === resultModal && Date.now() - state.modalOpenedAt > 400) closeResult();
-  });
-  // 鼠标点任意 button 后移除焦点，这样下一击 Space 仍按全局「执行」处理；Tab 聚焦则保留焦点走原生按钮激活。
-  document.addEventListener('click', (e) => {
-    if (e.detail > 0) {
-      const btn = e.target && e.target.closest && e.target.closest('button');
-      if (btn) setTimeout(() => btn.blur(), 0);
-    }
-  }, true);
-
-  // Q/E 悬停预览技能范围（不改变已选技能）
-  [['btnBasic', 'basic'], ['btnResonance', 'resonance']].forEach(([id, kind]) => {
-    const el = $('#' + id);
-    el.addEventListener('mouseenter', () => { if (state.view === 'battle' && !state.ultPhase) { state.preview = { kind }; renderTargets(); renderTeam(); } });
-    el.addEventListener('mouseleave', () => { if (state.preview && state.preview.kind === kind) { state.preview = null; renderTargets(); renderTeam(); } });
-    el.addEventListener('focus', () => { if (state.view === 'battle' && !state.ultPhase) { state.preview = { kind }; renderTargets(); renderTeam(); } });
-    el.addEventListener('blur', () => { if (state.preview && state.preview.kind === kind) { state.preview = null; renderTargets(); renderTeam(); } });
-  });
-
-  window.addEventListener('keydown', (e) => {
-    if (e.ctrlKey || e.metaKey || e.altKey) return;
-    if (!resultModal.hidden) {
-      if (e.key === 'Escape') { closeResult(); return; }
-      if (e.key === 'Tab') {
-        const items = [...resultModal.querySelectorAll('button')].filter((el) => !el.disabled);
-        if (items.length) {
-          const first = items[0];
-          const last = items[items.length - 1];
-          const inside = resultModal.contains(document.activeElement);
-          if (e.shiftKey && (!inside || document.activeElement === first)) { e.preventDefault(); last.focus(); }
-          else if (!e.shiftKey && (!inside || document.activeElement === last)) { e.preventDefault(); first.focus(); }
+  function runDemoResult() {
+    if (state.demoRunning) return;
+    state.demoRunning = true; state.demoQuiet = true;
+    try {
+      state.invest = '0+1';
+      state.team = SAMPLE_TEAM_IDS.map(id => makeTeamEntry(id)).filter(Boolean);
+      state.dummyAttack = false; state.dummyFinite = false; state.dummyShield = false;
+      state.targetCount = 5; state.startEnergy = 'full';
+      startBattle({ force: true });
+      let guard = 0;
+      while (state.battle && state.snap && !state.snap.ended && guard < 36) {
+        guard++;
+        // ready ultimates (insert, no turn) — cast one per ally per loop if playable
+        for (const u of allyUnits().filter(x => x.alive)) {
+          let list = [];
+          try { list = state.battle.availableActions(u.id) || []; } catch { list = []; }
+          const ult = pickUltAction(list);
+          if (ult && ult.playable) {
+            const mode = targetModeOf(ult); let target = '';
+            if (mode === 'enemy') { const es = enemyUnits(); target = es[0] ? es[0].id : ''; }
+            else if (mode === 'ally') { const ti = safeTargetInfo(u.id, ult.skillKey); target = (ti && ti.validTargets || [])[0] || u.id; }
+            let r; try { r = state.battle.performPlayerAction({ actor: u.id, skillKey: ult.skillKey, target: target || undefined, insert: true }); } catch { r = null; }
+            if (r && r.ok) { drainEvents({ quiet: true }); refreshSnapshot(); }
+            if (state.snap && state.snap.ended) break;
+          }
         }
+        if (!state.battle || !state.snap || state.snap.ended) break;
+        const aw = state.awaiting; if (!aw) break;
+        let acts = [];
+        try { acts = state.battle.availableActions(aw.actorId) || []; } catch { acts = []; }
+        const rAct = pickSlotAction(acts, 'resonance'); const bAct = pickSlotAction(acts, 'basic');
+        let chosen = null;
+        if (rAct && rAct.playable && (isEnhanced(rAct) || guard % 3 === 0)) chosen = rAct;
+        if (!chosen && bAct && bAct.playable) chosen = isEnhanced(bAct) ? bAct : null;
+        if (!chosen && bAct && bAct.playable) chosen = bAct;
+        if (!chosen && rAct && rAct.playable) chosen = rAct;
+        if (!chosen) break;
+        const mode = targetModeOf(chosen); let target = '';
+        if (mode === 'enemy') { const es = enemyUnits(); target = es[0] ? es[0].id : ''; }
+        else if (mode === 'ally') { const ti = safeTargetInfo(aw.actorId, chosen.skillKey); target = (ti && ti.validTargets || [])[0] || aw.actorId; }
+        let r; try { r = state.battle.performPlayerAction({ actor: aw.actorId, skillKey: chosen.skillKey, target: target || undefined }); } catch { r = null; }
+        if (!r || !r.ok) break;
+        drainEvents({ quiet: true }); refreshSnapshot();
       }
-      return;
+    } catch (e) {
+      console.error('demo failed', e);
+      toast('自动演示失败：' + (e && e.message || e));
     }
-    if (state.ultPhase === 'cinematic') { e.preventDefault(); return; }
-    if (state.ultPhase === 'targeting') {
-      if (e.repeat) return;
-      const k = e.key.toLowerCase();
-      if (k === 'escape') { e.preventDefault(); cancelUltimate(); return; }
-      if (k === 'a') { e.preventDefault(); cycleTarget(-1); return; }
-      if (k === 'd') { e.preventDefault(); cycleTarget(1); return; }
-      if (k === ' ' || k === 'enter') {
-        e.preventDefault();
-        if (document.activeElement && document.activeElement.id === 'ultCancelBtn') { document.activeElement.click(); return; }
-        confirmUltimate();
-        return;
+    state.demoQuiet = false; state.demoRunning = false; state.demoEnding = true;
+    state.pendingFloats = [];
+    try { openResult({ auto: true }); } catch (e) { console.error(e); toast('结算失败：' + (e && e.message || e)); }
+  }
+
+  /* ================= 配置页交互 ================= */
+  function configForInvest(id, invest) {
+    const raw = charRaw(id); const val = invest && invest !== '自定义' ? invest : '0+1';
+    const bits = String(val).split('+'); const ei = Math.max(0, Math.min(6, Number(bits[0]) || 0)); const wj = Math.max(0, Math.min(5, Number(bits[1]) || 0));
+    const caps = LOAD.skillCapsFor(id, ei) || { basic: 10, resonance: 10, ultimate: 10 };
+    return { eidolon: ei, weaponId: wj === 0 ? null : (raw && raw.signatureWeapon) || null, weaponTier: wj >= 1 ? wj : 1, skillLevels: { basic: Math.min(10, caps.basic), resonance: Math.min(10, caps.resonance), ultimate: Math.min(10, caps.ultimate) }, gear: 'default' };
+  }
+  function makeTeamEntry(id) {
+    const entry = rosterEntry(id); if (!entry) return null;
+    const meta = memberMeta(entry);
+    if (meta.isCustom) return { id };
+    const mode = meta.modes.length ? meta.modes[0].id : '';
+    return { id, mode, config: configForInvest(id, state.invest) };
+  }
+  function addOrRemoveRoster(id) {
+    const entry = rosterEntry(id); if (!entry) return;
+    const meta = memberMeta(entry);
+    const existing = state.team.findIndex(t => t && t.id === id);
+    if (existing >= 0) {
+      if (state.activeSlot !== null && state.activeSlot !== undefined && state.activeSlot !== existing) {
+        const target = state.activeSlot; const moving = state.team[existing]; const next = state.team.slice();
+        next[existing] = next[target]; next[target] = moving;
+        if (!withTeam(next)) return;
+        state.activeSlot = null; dropBattle(); renderSetup(); toast(`${meta.name} 已换到 ${target + 1} 号位`); return;
       }
-      return;
+      state.team[existing] = null; state.activeSlot = null; dropBattle(); renderSetup(); toast(`已把 ${meta.name} 移出队伍`); return;
     }
+    let slot = state.activeSlot;
+    if (slot === null || slot === undefined) slot = state.team.findIndex(t => !t);
+    if (slot < 0) { toast('队伍已满 4 人：先点一个队员位选中，再点角色卡替换；或先点 × 移除'); return; }
+    const next = state.team.slice(); next[slot] = makeTeamEntry(id);
+    if (!withTeam(next)) return;
+    state.activeSlot = null; dropBattle(); renderSetup(); toast(`${meta.name} 已入队 · ${slot + 1} 号位`);
+  }
+  function removeFromSlot(i) { const mem = resolveMember(i); state.team[i] = null; state.activeSlot = null; dropBattle(); renderSetup(); if (mem) toast(`已移除 ${mem.name}`); }
+  function selectSlot(i) { state.activeSlot = state.activeSlot === i ? null : i; renderTeamSlots(); }
+  function setModeFor(id, modeId, slotIndex = null) {
+    const entry = rosterEntry(id); if (!entry) return;
+    const meta = memberMeta(entry); if (!meta.modes.some(m => m.id === modeId)) return;
+    state.modeChoice[id] = modeId;
+    const idx = slotIndex !== null ? slotIndex : state.team.findIndex(t => t && t.id === id);
+    if (idx >= 0 && state.team[idx]) state.team[idx].mode = modeId;
+    dropBattle(); renderSetup();
+    const mm = meta.modes.find(m => m.id === modeId);
+    toast(`${meta.name} 模态 → ${mm ? mm.label : modeId}`);
+  }
+  function fillSampleTeam() {
+    state.team = SAMPLE_TEAM_IDS.map(id => makeTeamEntry(id)).filter(Boolean);
+    state.activeSlot = null; state.invest = '0+1'; dropBattle(); renderSetup(); toast('已填入示例队伍（0+1 默认配装）');
+  }
+  function clearTeam() { state.team = [null, null, null, null]; state.activeSlot = null; dropBattle(); renderSetup(); toast('已清空队伍'); }
+  function applyInvest(val) {
+    if (!/^\d+\+\d+$/.test(String(val))) return;
+    state.invest = val;
+    state.team = state.team.map(t => {
+      if (!t) return t;
+      const entry = rosterEntry(t.id); if (!entry || entry.isCustom) return t;
+      return { ...t, config: configForInvest(t.id, val) };
+    });
+    dropBattle(); renderSetup();
+  }
+  function changeCountOrEnergy(kind, val) {
+    if (state.demoRunning) return;
+    if (kind === 'count') state.targetCount = Number(val); else state.startEnergy = val;
+    renderControls();
+    if (state.view === 'battle') { startBattle({ force: true }); toast('已按新设置重开模拟'); }
+  }
+  function handleBattleClick(e) {
+    const ult = e.target.closest('[data-ult]'); if (ult) { e.stopPropagation(); beginUltimate(ult.dataset.ult); return; }
+    const mem = e.target.closest('.member[data-ally-id]');
+    if (mem) {
+      const targeting = state.ultPhase === 'targeting';
+      const action = targeting ? (state.ultPrep && state.ultPrep.action) : state.actions[state.selectedSkill];
+      const actorId = targeting ? (state.ultPrep && state.ultPrep.actorId) : currentActorId();
+      if (action && targetModeOf(action) === 'ally' && actorId) {
+        const ti = safeTargetInfo(actorId, action.skillKey);
+        const valid = ti && ti.validTargets || allyUnits().map(u => u.id);
+        if (valid.includes(mem.dataset.allyId)) { state.allyTargetId = mem.dataset.allyId; renderAll(); }
+      }
+    }
+  }
+  function handleBattleKey(e) {
     if (state.view !== 'battle') return;
+    if (state.demoRunning || state.ultPhase === 'cinematic' || state.ultPhase === 'resolving') {
+      if (e.key === ' ' || e.key === 'Enter') e.preventDefault(); return;
+    }
     const tag = (e.target && e.target.tagName || '').toLowerCase();
     if (['input', 'textarea', 'select'].includes(tag)) return;
     if (e.repeat) return;
     const k = e.key.toLowerCase();
-    // 键盘 Tab 聚焦到按钮时，Space/Enter 显式触发该按钮 click（终结技→放终结技；结算/关闭/执行同理），
-    // 不依赖浏览器原生激活差异；只有焦点不在可交互控件上（body）才走全局确认出手。
+    if (state.ultPhase === 'targeting') {
+      if (k === 'escape') { e.preventDefault(); cancelUltimate(); return; }
+      if (k === 'a') { e.preventDefault(); cycleTarget(-1); return; }
+      if (k === 'd') { e.preventDefault(); cycleTarget(1); return; }
+      if (k === ' ' || k === 'enter') { e.preventDefault(); if (document.activeElement && document.activeElement.id === 'ultCancelBtn') { document.activeElement.click(); return; } confirmUltimate(); return; }
+      return;
+    }
     const interactive = e.target && e.target.closest && e.target.closest('button, a, input, textarea, select, [role="button"]');
     if ((k === ' ' || k === 'enter') && interactive) {
       const btn = e.target.closest('button');
-      if (btn) {
-        e.preventDefault();
-        if (!btn.disabled) btn.click();
-      }
+      if (btn) { e.preventDefault(); if (!btn.disabled) btn.click(); }
       return;
     }
-    if (k === 'q') { e.preventDefault(); switchSkill('basic'); }
-    else if (k === 'e') { e.preventDefault(); switchSkill('resonance'); }
-    else if (['1', '2', '3', '4'].includes(k)) { e.preventDefault(); beginUltimate(Number(k)); }
+    if (k === 'q') { e.preventDefault(); selectSkill('basic'); }
+    else if (k === 'e') { e.preventDefault(); selectSkill('resonance'); }
+    else if (['1', '2', '3', '4'].includes(k)) { e.preventDefault(); const id = (state.ultOrder || [])[Number(k) - 1]; if (id) beginUltimate(id); }
     else if (k === 'a') { e.preventDefault(); cycleTarget(-1); }
     else if (k === 'd') { e.preventDefault(); cycleTarget(1); }
     else if (k === ' ' || k === 'enter') { e.preventDefault(); executeSelected(); }
-  });
-
-  /* ================= 演示 / 验收钩子 ================= */
-  function fastForwardDummyTurnsForDemo() {
-    let guard = 0;
-    while (guard < 100) {
-      const u = currentUnit();
-      if (!u || u.kind !== 'dummy') break;
-      state.actions.push({
-        seq: state.actions.length + 1, dummy: true, kind: 'dummy', name: u.name,
-        label: '木桩行动', target: null, targets: [], damage: 0, heal: 0, shield: 0,
-        resonanceAfter: state.resonance,
-      });
-      consumeUnitTurn(currentUnitIndex());
-      guard += 1;
-    }
   }
-
-  function runDemoResult() {
-    resetBattleState();
-    state.demoQuiet = true;
-    switchView('battle');
-    // 示例队：1 爱丽丝（期望12）、2 群星（星忆10）、3 镜星（能量110）、4 罗兰达（能量100）
-    [1, 2, 3, 4].forEach((slot) => castUltimate(slot));
-    for (let i = 0; i < 10; i += 1) {
-      fastForwardDummyTurnsForDemo();
-      let u = currentUnit();
-      if (!u || u.kind !== 'character') break;
-      let idx = u.slot - 1;
-      let m = resolveSlot(idx);
-      let cs = state.charStates[idx];
-      if (m.id === 'char-alice' && cs.enhUltReady) castUltimate(m.slot);
-      const effB = effectiveSkill(m, cs, 'basic');
-      const effR = effectiveSkill(m, cs, 'resonance');
-      let choice = 'basic';
-      if (effR && effR.enhanced) choice = 'resonance';
-      else if (effB && effB.enhanced) choice = 'basic';
-      else if (i % 3 === 0 && effR) {
-        const rc = resonanceCostFor(m, effR.skill);
-        const extraOk = !(m.id === 'char-valeria' && cs.resource < 1);
-        if (rc <= state.resonance && extraOk) choice = 'resonance';
+  function bindEvents() {
+    $$('.main-tab').forEach(b => b.addEventListener('click', () => {
+      const nav = b.dataset.nav;
+      if (nav === 'query') switchView('query'); else if (nav === 'team') { if (state.view === 'battle' && state.battle) switchView('battle'); else switchView('setup'); }
+      else toast('本页演示「查询角色 → 队伍模拟战」入口；其余页面沿用现有 DCCH。');
+    }));
+    $('#entryStart').addEventListener('click', () => switchView('setup'));
+    $('#roleFilters').addEventListener('click', e => { const b = e.target.closest('.filter-btn'); if (!b) return; state.filter = b.dataset.filter; renderFilters(); renderRoster(); });
+    $('#rosterGrid').addEventListener('click', e => {
+      if (e.detail > 1) return;
+      const mode = e.target.closest('[data-mode-pick]');
+      if (mode) { e.stopPropagation(); setModeFor(mode.dataset.modePick, mode.dataset.modeId); return; }
+      const card = e.target.closest('.roster-card'); if (card) addOrRemoveRoster(card.dataset.rosterId);
+    });
+    $('#rosterGrid').addEventListener('keydown', e => {
+      if (e.key !== 'Enter' && e.key !== ' ') return;
+      if (e.target.closest('[data-mode-pick]')) return;
+      const card = e.target.closest('.roster-card'); if (card) { e.preventDefault(); addOrRemoveRoster(card.dataset.rosterId); }
+    });
+    $('#teamSlots').addEventListener('click', e => {
+      const lo = e.target.closest('[data-slot-loadout]'); if (lo) { e.stopPropagation(); openLoadoutForSlot(Number(lo.dataset.slotLoadout)); return; }
+      const tm = e.target.closest('[data-team-mode]'); if (tm) { e.stopPropagation(); setModeFor(state.team[Number(tm.dataset.teamMode)].id, tm.dataset.modeId, Number(tm.dataset.teamMode)); return; }
+      const rm = e.target.closest('[data-remove-slot]'); if (rm) { e.stopPropagation(); removeFromSlot(Number(rm.dataset.removeSlot)); return; }
+      const slot = e.target.closest('[data-team-slot]'); if (slot) selectSlot(Number(slot.dataset.teamSlot));
+    });
+    $('#wsBar').addEventListener('click', e => {
+      if (e.target.closest('[data-ws-open]')) { openWsModal(); return; }
+      const rm = e.target.closest('[data-remove-temp]'); if (rm) { removeTemp(rm.dataset.removeTemp); return; }
+      if (e.target.closest('[data-ws-reset]')) resetWorkspace();
+    });
+    $('#wsModal').addEventListener('click', e => {
+      if (e.target === $('#wsModal') || e.target.closest('[data-ws-close]')) { closeWsModal(); return; }
+      if (e.target.closest('[data-ws-refresh]')) { refreshWsSources(); return; }
+      const add = e.target.closest('[data-ws-add]'); if (add) previewCandidate(Number(add.dataset.wsAdd));
+    });
+    $('#wsConflict').addEventListener('click', e => {
+      if (e.target === $('#wsConflict') || e.target.closest('[data-ws-close]')) { closeConflictModal(); return; }
+      const ch = e.target.closest('[data-conflict-choice]');
+      if (ch && state.pendingCandidate) {
+        const choice = ch.dataset.conflictChoice;
+        const cand = state.pendingCandidate;
+        closeConflictModal();
+        if (choice === 'cancel') { state.pendingCandidate = null; state.pendingPreview = null; return; }
+        applyCandidateAdd(cand, choice);
       }
-      state.selectedSkill = choice;
-      executeSelected();
-      u = currentUnit();
-      if (u && u.kind === 'character') {
-        idx = u.slot - 1;
-        m = resolveSlot(idx);
-        cs = state.charStates[idx];
-        if (m.id === 'char-alice' && cs.enhUltReady) castUltimate(m.slot);
+    });
+    $('#btnStart').addEventListener('click', () => startBattle({ force: true }));
+    $('#btnSample').addEventListener('click', fillSampleTeam);
+    $('#btnClear').addEventListener('click', clearTeam);
+    $$('[data-count]').forEach(b => b.addEventListener('click', () => changeCountOrEnergy('count', b.dataset.count)));
+    $$('[data-energy]').forEach(b => b.addEventListener('click', () => changeCountOrEnergy('energy', b.dataset.energy)));
+    $$('[data-invest]').forEach(b => b.addEventListener('click', () => applyInvest(b.dataset.invest)));
+    ['optDummyAttack', 'optDummyFinite', 'optDummyShield'].forEach(id => {
+      const el = $('#' + id); if (!el) return;
+      el.addEventListener('change', () => { state[{ optDummyAttack: 'dummyAttack', optDummyFinite: 'dummyFinite', optDummyShield: 'dummyShield' }[id]] = el.checked; });
+    });
+    $('#btnBackSetup').addEventListener('click', () => { dropBattle(); switchView('setup'); });
+    $('#btnReset').addEventListener('click', () => { if (state.demoRunning) return; startBattle({ force: true }); });
+    $('#btnSettle').addEventListener('click', () => openResult());
+    $('#btnBasic').addEventListener('click', () => selectSkill('basic'));
+    $('#btnResonance').addEventListener('click', () => selectSkill('resonance'));
+    $('#btnConfirm').addEventListener('click', () => { if (state.ultPhase === 'targeting') confirmUltimate(); else executeSelected(); });
+    $('#ultExecBtn').addEventListener('click', confirmUltimate);
+    $('#ultCancelBtn').addEventListener('click', cancelUltimate);
+    $('#targets').addEventListener('click', e => {
+      const t = e.target.closest('[data-target]'); if (!t || state.demoRunning) return;
+      if (state.ultPhase === 'cinematic' || state.ultPhase === 'resolving') return;
+      const action = selectedAction();
+      if (!action || targetModeOf(action) !== 'enemy') return;
+      state.enemyTargetId = t.dataset.target;
+      renderAll();
+    });
+    $('#teamRow').addEventListener('click', handleBattleClick);
+    $('#modalClose').addEventListener('click', closeResult);
+    $('#modalBackSetup').addEventListener('click', () => { closeResult(); dropBattle(); switchView('setup'); });
+    $('#modalAgain').addEventListener('click', () => { closeResult(); startBattle({ force: true }); });
+    $('#modalContinue').addEventListener('click', () => { closeResult(); if (state.battle) { state.view = 'battle'; switchView('battle'); } else switchView('setup'); });
+    document.addEventListener('keydown', e => {
+      const loadoutOpen = $('#loadoutModal') && !$('#loadoutModal').hidden;
+      if (loadoutOpen) return; // editor handles its own Esc
+      const resultOpen = $('#resultModal') && !$('#resultModal').hidden;
+      const wsOpen = $('#wsModal') && !$('#wsModal').hidden;
+      const conflictOpen = $('#wsConflict') && !$('#wsConflict').hidden;
+      if (e.key === 'Escape') {
+        if (resultOpen) { e.preventDefault(); closeResult(); return; }
+        if (conflictOpen) { e.preventDefault(); closeConflictModal(); return; }
+        if (wsOpen) { e.preventDefault(); closeWsModal(); return; }
       }
-    }
-    fastForwardDummyTurnsForDemo();
-    state.demoQuiet = false;
-    openResult();
+      if (resultOpen || wsOpen || conflictOpen) return;
+      handleBattleKey(e);
+    });
   }
 
   /* ================= 启动 ================= */
-  state.team = SAMPLE_TEAM_IDS.map(pickFor);
-const params = new URLSearchParams(location.search);
-if (params.get('embedded') === '1') document.documentElement.classList.add('embedded');
-const initialView = ['setup', 'battle', 'query'].includes(params.get('view')) ? params.get('view') : 'setup';
-  if (initialView === 'battle') {
-    resetBattleState();
-    switchView('battle');
-  } else {
-    switchView(initialView);
+  function init() {
+    if (!DATA || !LOAD || !SIM || !ADP || !WS || !EDIT) {
+      document.body.innerHTML = '<div style="padding:32px;font:15px/1.7 sans-serif">队伍模拟战模块加载失败：缺少 sim/data.js / loadout.js / engine.js / workspace.js / adapter.js / loadout-editor.js 之一。请确认文件完整。</div>';
+      return;
+    }
+    initWorkspace();
+    state.team = SAMPLE_TEAM_IDS.map(id => makeTeamEntry(id)).filter(Boolean);
+    renderSetup();
+    bindEvents();
+    refreshWsSources();
+    const params = new URLSearchParams(location.search);
+    if (params.get('embedded') === '1') document.documentElement.classList.add('embedded');
+    const initialView = ['setup', 'battle', 'query'].includes(params.get('view')) ? params.get('view') : 'setup';
+    if (params.get('demo') === 'result') { switchView('battle'); runDemoResult(); }
+    else if (initialView === 'battle') { startBattle({ force: true }); }
+    else { switchView(initialView); }
   }
-  if (params.get('demo') === 'result') runDemoResult();
+  init();
+  // QA / 调试钩子（只读 state 引用 + 关键入口；不改玩法）
+  window.__DCCH_TEAM_SIM__ = {
+    version: '4.0.0',
+    get state() { return state; },
+    startBattle, executeSelected, endTurnBySkip, selectSkill, cycleTarget, beginUltimate, confirmUltimate, cancelUltimate, openResult, closeResult, runDemoResult,
+    getSnapshot: () => state.snap,
+  };
 })();

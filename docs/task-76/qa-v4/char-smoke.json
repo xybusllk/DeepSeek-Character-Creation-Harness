@@ -1,0 +1,562 @@
+[
+  {
+    "id": "char-alice",
+    "name": "爱丽丝",
+    "mode": "default",
+    "hasBasic": true,
+    "hasResonance": true,
+    "playableBasic": true,
+    "playableResonance": true,
+    "skills": [
+      "basic",
+      "resonance",
+      "enhancedResonance",
+      "ultimate",
+      "enhancedUltimate"
+    ],
+    "total": 14213662.922899999,
+    "sources": [
+      "anomaly:wind",
+      "enhanced_resonance",
+      "enhanced_ultimate",
+      "resonance",
+      "inherent",
+      "basic"
+    ],
+    "acts": 30,
+    "errors": 0,
+    "ended": false,
+    "outcome": null,
+    "nan": false,
+    "actKinds": [
+      "resonance",
+      "basic",
+      "ultimate",
+      "enhanced_resonance",
+      "inherent",
+      "enhanced_ultimate"
+    ],
+    "stuck": false
+  },
+  {
+    "id": "char-belrand",
+    "name": "贝尔兰德",
+    "mode": "default",
+    "hasBasic": true,
+    "hasResonance": true,
+    "playableBasic": true,
+    "playableResonance": true,
+    "skills": [
+      "basic",
+      "resonance",
+      "ultimate",
+      "talent",
+      "inherent",
+      "narrative"
+    ],
+    "total": 2188399.0035,
+    "sources": [
+      "resonance",
+      "ultimate",
+      "basic",
+      "additional"
+    ],
+    "acts": 30,
+    "errors": 0,
+    "ended": false,
+    "outcome": null,
+    "nan": false,
+    "actKinds": [
+      "resonance",
+      "basic",
+      "ultimate"
+    ],
+    "stuck": false
+  },
+  {
+    "id": "char-hoshimi-aino",
+    "name": "星见爱乃",
+    "mode": "default",
+    "hasBasic": true,
+    "hasResonance": true,
+    "playableBasic": true,
+    "playableResonance": true,
+    "skills": [
+      "basic",
+      "resonance",
+      "bloom",
+      "ultimate",
+      "enhancedUltimate",
+      "talent",
+      "inherent",
+      "inherent2"
+    ],
+    "total": 1656857.0495000002,
+    "sources": [
+      "enhanced_ultimate",
+      "basic",
+      "additional",
+      "bloom",
+      "anomaly:replay"
+    ],
+    "acts": 30,
+    "errors": 0,
+    "ended": false,
+    "outcome": null,
+    "nan": false,
+    "actKinds": [
+      "resonance",
+      "basic",
+      "ultimate",
+      "enhanced_ultimate",
+      "bloom"
+    ],
+    "stuck": false
+  },
+  {
+    "id": "char-karni",
+    "name": "卡尔尼菲琪亚",
+    "mode": "default",
+    "hasBasic": true,
+    "hasResonance": true,
+    "playableBasic": true,
+    "playableResonance": true,
+    "skills": [
+      "basic",
+      "resonance",
+      "bloom",
+      "ultimate",
+      "talent",
+      "narrative",
+      "narrative2"
+    ],
+    "total": 4224378.331499999,
+    "sources": [
+      "ultimate",
+      "bloom",
+      "resonance",
+      "basic"
+    ],
+    "acts": 30,
+    "errors": 0,
+    "ended": false,
+    "outcome": null,
+    "nan": false,
+    "actKinds": [
+      "resonance",
+      "basic",
+      "bloom",
+      "ultimate"
+    ],
+    "stuck": false
+  },
+  {
+    "id": "char-lin-jingyuan",
+    "name": "林靖远",
+    "mode": "physical",
+    "hasBasic": true,
+    "hasResonance": true,
+    "playableBasic": true,
+    "playableResonance": true,
+    "skills": [
+      "basic",
+      "enhancedBasic",
+      "resonance",
+      "ultimate",
+      "talent",
+      "inherent",
+      "narrative",
+      "narrative2"
+    ],
+    "total": 2918563.3865999994,
+    "sources": [
+      "resonance",
+      "ultimate",
+      "basic",
+      "enhanced_basic"
+    ],
+    "acts": 27,
+    "errors": 0,
+    "ended": true,
+    "outcome": "allyLose",
+    "nan": false,
+    "actKinds": [
+      "resonance",
+      "basic",
+      "ultimate",
+      "enhanced_basic"
+    ],
+    "stuck": false
+  },
+  {
+    "id": "char-lin-jingyuan",
+    "name": "林靖远",
+    "mode": "lightning",
+    "hasBasic": true,
+    "hasResonance": true,
+    "playableBasic": true,
+    "playableResonance": true,
+    "skills": [
+      "basic",
+      "resonance",
+      "bloom",
+      "ultimate",
+      "talent"
+    ],
+    "total": 2017653.8797000002,
+    "sources": [
+      "resonance",
+      "ultimate",
+      "basic",
+      "additional",
+      "anomaly:shock",
+      "bloom"
+    ],
+    "acts": 30,
+    "errors": 0,
+    "ended": false,
+    "outcome": null,
+    "nan": false,
+    "actKinds": [
+      "resonance",
+      "bloom",
+      "basic",
+      "ultimate"
+    ],
+    "stuck": false
+  },
+  {
+    "id": "char-qianyu-jingxing",
+    "name": "千语镜星",
+    "mode": "default",
+    "hasBasic": true,
+    "hasResonance": true,
+    "playableBasic": true,
+    "playableResonance": true,
+    "skills": [
+      "basic",
+      "resonance",
+      "ultimate",
+      "talent",
+      "narrative"
+    ],
+    "total": 108020.11869999999,
+    "sources": [
+      "ultimate",
+      "anomaly:replay",
+      "basic"
+    ],
+    "acts": 30,
+    "errors": 0,
+    "ended": false,
+    "outcome": null,
+    "nan": false,
+    "actKinds": [
+      "resonance",
+      "basic",
+      "ultimate"
+    ],
+    "stuck": false
+  },
+  {
+    "id": "char-qianyu-xingyao",
+    "name": "千语星遥",
+    "mode": "default",
+    "hasBasic": true,
+    "hasResonance": true,
+    "playableBasic": true,
+    "playableResonance": true,
+    "skills": [
+      "basic",
+      "resonance",
+      "ultimate",
+      "follow_up",
+      "talent",
+      "narrative",
+      "narrative2"
+    ],
+    "total": 2236296.6199000003,
+    "sources": [
+      "ultimate",
+      "resonance",
+      "basic",
+      "follow_up",
+      "anomaly:break"
+    ],
+    "acts": 30,
+    "errors": 0,
+    "ended": false,
+    "outcome": null,
+    "nan": false,
+    "actKinds": [
+      "resonance",
+      "basic",
+      "ultimate",
+      "follow_up"
+    ],
+    "stuck": false
+  },
+  {
+    "id": "char-rolanda",
+    "name": "罗兰达",
+    "mode": "default",
+    "hasBasic": true,
+    "hasResonance": true,
+    "playableBasic": true,
+    "playableResonance": true,
+    "skills": [
+      "basic",
+      "resonance",
+      "ultimate"
+    ],
+    "total": 22060.3646,
+    "sources": [
+      "basic",
+      "ultimate"
+    ],
+    "acts": 30,
+    "errors": 0,
+    "ended": false,
+    "outcome": null,
+    "nan": false,
+    "actKinds": [
+      "resonance",
+      "basic",
+      "ultimate"
+    ],
+    "stuck": false
+  },
+  {
+    "id": "char-shouyueren",
+    "name": "守约人",
+    "mode": "windsurge",
+    "hasBasic": true,
+    "hasResonance": true,
+    "playableBasic": true,
+    "playableResonance": true,
+    "skills": [
+      "basic",
+      "resonance",
+      "ultimate",
+      "enhancedResonance",
+      "talent",
+      "narrative"
+    ],
+    "total": 1341008.3628,
+    "sources": [
+      "ultimate",
+      "enhanced_resonance",
+      "resonance",
+      "basic",
+      "anomaly:wind"
+    ],
+    "acts": 13,
+    "errors": 0,
+    "ended": true,
+    "outcome": "allyLose",
+    "nan": false,
+    "actKinds": [
+      "resonance",
+      "basic",
+      "ultimate",
+      "enhanced_resonance"
+    ],
+    "stuck": false
+  },
+  {
+    "id": "char-shouyueren",
+    "name": "守约人",
+    "mode": "winderosion",
+    "hasBasic": true,
+    "hasResonance": true,
+    "playableBasic": true,
+    "playableResonance": true,
+    "skills": [
+      "basic",
+      "resonance",
+      "ultimate",
+      "enhancedResonance",
+      "talent",
+      "narrative"
+    ],
+    "total": 2952329.9960000003,
+    "sources": [
+      "anomaly:wind",
+      "enhanced_resonance",
+      "ultimate",
+      "basic",
+      "resonance"
+    ],
+    "acts": 30,
+    "errors": 0,
+    "ended": false,
+    "outcome": null,
+    "nan": false,
+    "actKinds": [
+      "resonance",
+      "basic",
+      "ultimate",
+      "enhanced_resonance"
+    ],
+    "stuck": false
+  },
+  {
+    "id": "char-valeria",
+    "name": "瓦列里娅",
+    "mode": "default",
+    "hasBasic": true,
+    "hasResonance": true,
+    "playableBasic": true,
+    "playableResonance": true,
+    "skills": [
+      "basic",
+      "resonance",
+      "ultimate",
+      "enhancedBasic",
+      "enhancedResonance",
+      "talent",
+      "inherent",
+      "inherent2"
+    ],
+    "total": 27181339.105,
+    "sources": [
+      "anomaly:combust",
+      "enhanced_basic",
+      "ultimate",
+      "resonance",
+      "additional",
+      "basic"
+    ],
+    "acts": 30,
+    "errors": 0,
+    "ended": false,
+    "outcome": null,
+    "nan": false,
+    "actKinds": [
+      "resonance",
+      "basic",
+      "ultimate",
+      "enhanced_basic"
+    ],
+    "stuck": false
+  },
+  {
+    "id": "char-vera",
+    "name": "薇拉·约克",
+    "mode": "default",
+    "hasBasic": true,
+    "hasResonance": true,
+    "playableBasic": true,
+    "playableResonance": true,
+    "skills": [
+      "basic",
+      "resonance",
+      "bloom",
+      "ultimate",
+      "enhancedBasic",
+      "enhancedResonance",
+      "talent",
+      "inherent",
+      "inherent2",
+      "inherent3"
+    ],
+    "total": 2316128.1894,
+    "sources": [
+      "enhanced_basic",
+      "basic"
+    ],
+    "acts": 30,
+    "errors": 0,
+    "ended": false,
+    "outcome": null,
+    "nan": false,
+    "actKinds": [
+      "resonance",
+      "basic",
+      "ultimate",
+      "enhanced_basic"
+    ],
+    "stuck": false
+  },
+  {
+    "id": "char-xingyao-darknight",
+    "name": "千语星遥·至暗长夜",
+    "mode": "default",
+    "hasBasic": true,
+    "hasResonance": true,
+    "playableBasic": true,
+    "playableResonance": true,
+    "skills": [
+      "basic",
+      "resonance",
+      "bloom",
+      "ultimate",
+      "enhancedBasic",
+      "talent",
+      "inherent",
+      "inherent2"
+    ],
+    "total": 9377820.0019,
+    "sources": [
+      "enhanced_basic",
+      "resonance",
+      "ultimate",
+      "bloom",
+      "basic"
+    ],
+    "acts": 21,
+    "errors": 0,
+    "ended": true,
+    "outcome": "allyLose",
+    "nan": false,
+    "actKinds": [
+      "resonance",
+      "basic",
+      "ultimate",
+      "enhanced_basic",
+      "bloom"
+    ],
+    "stuck": false
+  },
+  {
+    "id": "char-xingyao-star-oath",
+    "name": "千语星遥·群星誓约",
+    "mode": "default",
+    "hasBasic": true,
+    "hasResonance": true,
+    "playableBasic": true,
+    "playableResonance": true,
+    "skills": [
+      "basic",
+      "resonance",
+      "ultimate",
+      "enhancedBasic",
+      "enhancedResonance",
+      "talent",
+      "narrative",
+      "narrative2"
+    ],
+    "total": 18015252.407300003,
+    "sources": [
+      "enhanced_resonance",
+      "ultimate",
+      "anomaly:break",
+      "resonance",
+      "enhanced_basic",
+      "basic"
+    ],
+    "acts": 30,
+    "errors": 0,
+    "ended": false,
+    "outcome": null,
+    "nan": false,
+    "actKinds": [
+      "resonance",
+      "basic",
+      "ultimate",
+      "enhanced_resonance",
+      "enhanced_basic"
+    ],
+    "stuck": false
+  }
+]

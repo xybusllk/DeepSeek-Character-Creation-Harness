@@ -1,0 +1,86 @@
+{
+  "srcs": [
+    "ultimate",
+    "enhanced_resonance",
+    "anomaly:wind",
+    "resonance",
+    "enhanced_ultimate",
+    "anomaly:break",
+    "basic",
+    "talent",
+    "inherent",
+    "anomaly:replay"
+  ],
+  "by": [
+    {
+      "key": "ultimate",
+      "value": 2856720.2508,
+      "hpDamage": 2856720.2508,
+      "shieldAbsorbed": 0,
+      "hits": 86
+    },
+    {
+      "key": "enhanced_resonance",
+      "value": 2187190.0391,
+      "hpDamage": 2187190.0391,
+      "shieldAbsorbed": 0,
+      "hits": 22
+    },
+    {
+      "key": "anomaly:wind",
+      "value": 1944435.1971,
+      "hpDamage": 1944435.1971,
+      "shieldAbsorbed": 0,
+      "hits": 53
+    },
+    {
+      "key": "resonance",
+      "value": 646598.5572,
+      "hpDamage": 646598.5572,
+      "shieldAbsorbed": 0,
+      "hits": 15
+    },
+    {
+      "key": "enhanced_ultimate",
+      "value": 445885.0612,
+      "hpDamage": 445885.0612,
+      "shieldAbsorbed": 0,
+      "hits": 5
+    },
+    {
+      "key": "anomaly:break",
+      "value": 294998.8476,
+      "hpDamage": 294998.8476,
+      "shieldAbsorbed": 0,
+      "hits": 5
+    },
+    {
+      "key": "basic",
+      "value": 238600.2157,
+      "hpDamage": 238600.2157,
+      "shieldAbsorbed": 0,
+      "hits": 22
+    },
+    {
+      "key": "talent",
+      "value": 122772.4575,
+      "hpDamage": 122772.4575,
+      "shieldAbsorbed": 0,
+      "hits": 88
+    },
+    {
+      "key": "inherent",
+      "value": 66010.0169,
+      "hpDamage": 66010.0169,
+      "shieldAbsorbed": 0,
+      "hits": 4
+    },
+    {
+      "key": "anomaly:replay",
+      "value": 145.5833,
+      "hpDamage": 145.5833,
+      "shieldAbsorbed": 0,
+      "hits": 1
+    }
+  ]
+}

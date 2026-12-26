@@ -1,0 +1,3356 @@
+{
+  "char-alice": {
+    "file": "char-alice.json",
+    "id": "char-alice",
+    "name": "爱丽丝",
+    "title": "泯妄·驭风灵狐",
+    "rarity": 5,
+    "element": "wind",
+    "path": "dps",
+    "weaponType": "gun",
+    "tags": [
+      "主力输出",
+      "异常特攻",
+      "风蚀",
+      "协同攻击"
+    ],
+    "eidolons": [
+      {
+        "rank": 1,
+        "name": "起跑线的微风",
+        "description": "解锁一段终结技所需的「期望」层数降低 2 层（12 → 10）。"
+      },
+      {
+        "rank": 2,
+        "name": "往日并肩的羁绊",
+        "description": "若九尾狐与爱丽丝发动协同攻击，共生灵技能的风蚀异常伤害结算也将无视敌方实际持有的层数，按满层结算一次风蚀异常伤害。"
+      },
+      {
+        "rank": 3,
+        "name": "三挡疾风·赛道延展",
+        "description": "普攻、元素共鸣、终结技等级 +2（上限 12 级）。"
+      },
+      {
+        "rank": 4,
+        "name": "领航员的决意",
+        "description": "「誓言」的上限提高到 20 层；元素共鸣获得的「期望」提高 1 层（2 → 3）。"
+      },
+      {
+        "rank": 5,
+        "name": "五挡满速·风之极意",
+        "description": "普攻、元素共鸣、终结技等级 +2（上限 14 级）；强化元素共鸣也将回复共鸣指数。"
+      },
+      {
+        "rank": 6,
+        "name": "代你驶向的黎明",
+        "description": "当爱丽丝在场时，所有的风蚀均转化为风化：风化与风蚀效果相同，但上限提高到 30 层，且附有风化效果的敌方单位被我方任意攻击时，按被攻击者现有层数结算一次。"
+      }
+    ],
+    "signatureWeapon": "weap-wind-and-you",
+    "gearSet": "gear-dash-to-the-finish",
+    "slots": [
+      {
+        "mode": "默认",
+        "slot": "basic",
+        "kind": "basic",
+        "name": "初风·起跑的誓约",
+        "targetType": "single",
+        "scalingBase": "hp",
+        "cost": {
+          "energy": 0,
+          "resonanceIndex": 0
+        },
+        "gain": {
+          "energy": 0,
+          "resonanceIndex": 1
+        },
+        "description": "对指定敌方单体造成等同于她生命上限 3.25% 的风属性伤害，并为其附加 1 层「风蚀」；+1 共鸣指数；爱丽丝获得 1 层「期望」（最多持有 12 层）。",
+        "remake": {
+          "mode": "默认",
+          "slot": "普攻",
+          "type": "单攻"
+        }
+      },
+      {
+        "mode": "默认",
+        "slot": "resonance",
+        "kind": "resonance",
+        "name": "并驰·风之轨迹",
+        "targetType": "aoe",
+        "scalingBase": "hp",
+        "cost": {
+          "energy": 0,
+          "resonanceIndex": 1
+        },
+        "gain": {
+          "energy": 0,
+          "resonanceIndex": 0
+        },
+        "description": "对敌方全体造成等同于她生命上限 10.5% 的风属性伤害，并为敌方全体施加 2 层「风蚀」，并按「加上本技能添加的 2 层风蚀之后的总层数」立即结算一次伤害；−1 共鸣指数；爱丽丝获得 2 层「期望」。",
+        "remake": {
+          "mode": "默认",
+          "slot": "元素共鸣",
+          "type": "群攻"
+        }
+      },
+      {
+        "mode": "默认",
+        "slot": "enhancedResonance",
+        "kind": "enhanced_resonance",
+        "name": "终点线前，誓言已成",
+        "targetType": "aoe",
+        "scalingBase": "hp",
+        "cost": {
+          "energy": 0,
+          "resonanceIndex": 0
+        },
+        "gain": {
+          "energy": 0,
+          "resonanceIndex": 0
+        },
+        "description": "对敌方全体造成等同于她生命上限 15.5% 的风属性伤害，使爱丽丝获得 1 层「誓言」并立即结算一次风蚀异常伤害。不消耗共鸣指数；由「一段终结技持续期间」解锁；权阶Ⅴ 后也将回复共鸣指数。",
+        "remake": {
+          "mode": "默认",
+          "slot": "强化共鸣",
+          "type": "群攻"
+        }
+      },
+      {
+        "mode": "默认",
+        "slot": "talent",
+        "kind": "talent",
+        "name": "未竟的航路",
+        "targetType": "support",
+        "scalingBase": "atk",
+        "cost": {
+          "energy": 0,
+          "resonanceIndex": 0
+        },
+        "gain": {
+          "energy": 0,
+          "resonanceIndex": 0
+        },
+        "description": "当爱丽丝释放一段终结技后，所有的「期望」将转化为「誓言」（不残留）；「誓言」上限 15 层，每层使二段终结技的伤害加深 2.5%；释放二段终结技后清空「誓言」层数。",
+        "remake": {
+          "mode": "默认",
+          "slot": "天赋",
+          "type": "辅助"
+        }
+      },
+      {
+        "mode": "默认",
+        "slot": "ultimate",
+        "kind": "ultimate",
+        "name": "再度并肩",
+        "targetType": "single",
+        "scalingBase": "atk",
+        "cost": {
+          "energy": 0,
+          "resonanceIndex": 0
+        },
+        "gain": {
+          "energy": 0,
+          "resonanceIndex": 0
+        },
+        "description": "不消耗能量；拥有 12 层及以上「期望」时解锁（权阶Ⅰ 后为 10 层）。召唤共生灵「九尾狐」：初始拥有爱丽丝 100% 生命上限的生命值，速度为 0、不出现在行动轴上也不会自然行动，其余属性继承爱丽丝释放时的实战面板；持续 2 回合，期间当爱丽丝行动后九尾狐插入额外回合立即行动，且爱丽丝的元素共鸣获得强化。",
+        "remake": {
+          "mode": "默认",
+          "slot": "终结技",
+          "type": "召唤"
+        }
+      },
+      {
+        "mode": "默认",
+        "slot": "enhancedUltimate",
+        "kind": "enhanced_ultimate",
+        "name": "你的誓言，贯彻终焉",
+        "targetType": "aoe",
+        "scalingBase": "hp",
+        "cost": {
+          "energy": 0,
+          "resonanceIndex": 0
+        },
+        "gain": {
+          "energy": 0,
+          "resonanceIndex": 0
+        },
+        "description": "释放一段终结技的 2 自然回合后自动结算：对敌方全体造成等同于爱丽丝生命上限 17.5% 的风属性伤害；无视敌方所持有的实际风蚀层数，按满层结算一次风蚀异常伤害。",
+        "remake": {
+          "mode": "默认",
+          "slot": "二段终结技",
+          "type": "群攻"
+        }
+      },
+      {
+        "mode": "默认",
+        "slot": "narrative",
+        "kind": "剧情叙事",
+        "name": "莫测狐影",
+        "targetType": "support",
+        "scalingBase": "atk",
+        "cost": {
+          "energy": 0,
+          "resonanceIndex": 0
+        },
+        "gain": {
+          "energy": 0,
+          "resonanceIndex": 0
+        },
+        "description": "可幻形为九尾狐，使其行踪变得迅速且难以被任何方式追踪（包括人眼目视与热成像，追踪难度大幅提高）；对部分异常、对动物的亲和力都比常人更高。",
+        "remake": {
+          "mode": "默认",
+          "slot": "剧情叙事",
+          "type": "其他"
+        }
+      },
+      {
+        "mode": "默认",
+        "slot": "inherent",
+        "kind": "inherent",
+        "name": "和往常那样",
+        "targetType": "aoe",
+        "scalingBase": "hp",
+        "cost": {
+          "energy": 0,
+          "resonanceIndex": 0
+        },
+        "gain": {
+          "energy": 0,
+          "resonanceIndex": 0
+        },
+        "description": "九尾狐行动时，选取包括爱丽丝在内的任意一位我方角色进行协同攻击：被选中角色无视条件发动一次元素共鸣（若该角色的元素共鸣处于强化状态，则释放强化元素共鸣）；同时九尾狐对敌方持有风蚀层数最多的单体造成等同于九尾狐生命上限 12.5% 的风属性伤害，对其相邻目标造成等同于九尾狐生命上限 8.5% 的风属性伤害，并对敌方全体结算一次当前已持有的风蚀异常伤害。",
+        "remake": {
+          "mode": "默认",
+          "slot": "固有技能",
+          "type": "其他"
+        }
+      },
+      {
+        "mode": "默认",
+        "slot": "inherent2",
+        "kind": "inherent",
+        "name": "如常的加护",
+        "targetType": "support",
+        "scalingBase": "atk",
+        "cost": {
+          "energy": 0,
+          "resonanceIndex": 0
+        },
+        "gain": {
+          "energy": 0,
+          "resonanceIndex": 0
+        },
+        "description": "被九尾狐选中发动协同攻击的角色，全属性伤害加深 10%、暴击率提高 12.5%，持续 1 回合。",
+        "remake": {
+          "mode": "默认",
+          "slot": "固有技能",
+          "type": "辅助"
+        }
+      },
+      {
+        "mode": "默认",
+        "slot": "inherent3",
+        "kind": "inherent",
+        "name": "大家伙的遗赠",
+        "targetType": "ally",
+        "scalingBase": "hp",
+        "cost": {
+          "energy": 0,
+          "resonanceIndex": 0
+        },
+        "gain": {
+          "energy": 0,
+          "resonanceIndex": 0
+        },
+        "description": "爱丽丝对异常类单位造成伤害时，额外附加 1 层「风化」，并回复等同于爱丽丝生命上限 10% 的生命值。",
+        "remake": {
+          "mode": "默认",
+          "slot": "固有技能",
+          "type": "治疗"
+        }
+      },
+      {
+        "mode": "默认",
+        "slot": "inherent4",
+        "kind": "inherent",
+        "name": "终点前的拥抱",
+        "targetType": "support",
+        "scalingBase": "atk",
+        "cost": {
+          "energy": 0,
+          "resonanceIndex": 0
+        },
+        "gain": {
+          "energy": 0,
+          "resonanceIndex": 0
+        },
+        "description": "在一号高原场景中，爱丽丝获得常驻 100% 伤害加深；此技能在「黑檀演习」中无效。",
+        "remake": {
+          "mode": "默认",
+          "slot": "固有技能",
+          "type": "其他"
+        }
+      }
+    ],
+    "otherKeys": [
+      "finalDamageVsCategory"
+    ],
+    "remakeKeys": [
+      "sourceFile",
+      "exportedAt",
+      "source",
+      "importedAt",
+      "missingInDossier",
+      "basic",
+      "tags",
+      "lore",
+      "skillRows",
+      "skillBlocks",
+      "eidolons",
+      "weapon",
+      "weaponTiers",
+      "gear",
+      "energy",
+      "rawMarkdown"
+    ]
+  },
+  "char-belrand": {
+    "file": "char-belrand.json",
+    "id": "char-belrand",
+    "name": "贝尔兰德",
+    "title": "荒原火山",
+    "rarity": 5,
+    "element": "fire",
+    "path": "dps",
+    "weaponType": "sword",
+    "tags": [
+      "主力输出",
+      "可燃"
+    ],
+    "eidolons": [
+      {
+        "rank": 1,
+        "name": "野火春风",
+        "description": "「爆燃」概率提升：每层「可燃」+0.5%（上限 30% → 35%）。"
+      },
+      {
+        "rank": 2,
+        "name": "无法无天",
+        "description": "元素共鸣「裂地熔流」不再消耗共鸣指数。"
+      },
+      {
+        "rank": 3,
+        "name": "燎原之势",
+        "description": "普攻、元素共鸣、终结技等级 +2（上限 12 级）。"
+      },
+      {
+        "rank": 4,
+        "name": "火上浇油",
+        "description": "「可燃」持续 2 → 3 自然回合；「爆燃」概率提升（每层 +0.5%）。"
+      },
+      {
+        "rank": 5,
+        "name": "裂石流金",
+        "description": "普攻、元素共鸣、终结技等级 +2（上限 14 级）。"
+      },
+      {
+        "rank": 6,
+        "name": "焚舟破釜",
+        "description": "「可燃」层数上限 20 → 25；「余火」满层时，「岩浆地块」额外标记一个目标。"
+      }
+    ],
+    "signatureWeapon": "weap-svadilfari",
+    "gearSet": "gear-slag-and-ember",
+    "slots": [
+      {
+        "mode": "默认",
+        "slot": "basic",
+        "kind": "basic",
+        "name": "焚山燎原",
+        "targetType": "blast",
+        "scalingBase": "atk",
+        "cost": {
+          "energy": 0,
+          "resonanceIndex": 0
+        },
+        "gain": {
+          "energy": 20,
+          "resonanceIndex": 1
+        },
+        "description": "横扫相邻的两个敌人，各造成 55% 攻击力的火属性伤害。+1 共鸣指数，+20 能量；100% 基础概率为命中的每个敌人各施加 1 层「可燃」。",
+        "remake": {
+          "mode": "默认",
+          "slot": "普攻",
+          "type": "扩散"
+        }
+      },
+      {
+        "mode": "默认",
+        "slot": "resonance",
+        "kind": "resonance",
+        "name": "裂地熔流",
+        "targetType": "single",
+        "scalingBase": "atk",
+        "cost": {
+          "energy": 0,
+          "resonanceIndex": 1
+        },
+        "gain": {
+          "energy": 20,
+          "resonanceIndex": 0
+        },
+        "description": "对命中目标造成 170% 攻击力的火属性伤害，并施加 2 层「可燃」。被命中的敌人有概率触发「爆燃」：立即造成一次（当前可燃层数 × 贝尔兰德攻击力 × 30%）的火属性附加伤害；「爆燃」概率 = 目标当前可燃层数 × 1.5%，上限 30%。−1 共鸣指数，+20 能量。",
+        "remake": {
+          "mode": "默认",
+          "slot": "元素共鸣",
+          "type": "单攻"
+        }
+      },
+      {
+        "mode": "默认",
+        "slot": "ultimate",
+        "kind": "ultimate",
+        "name": "诸神黄昏",
+        "targetType": "support",
+        "scalingBase": "hp",
+        "cost": {
+          "energy": 120,
+          "resonanceIndex": 0
+        },
+        "gain": {
+          "energy": 0,
+          "resonanceIndex": 0
+        },
+        "description": "捶地升起火柱，对全体敌人造成 400% 攻击力的火属性伤害，随后展开「岩浆地块」领域，持续 2 自然回合。领域存在时，每自然回合开始时，随机对 1 名敌人造成 60% 攻击力的火属性伤害，或为我方生命值最低的单位回复 4% 贝尔兰德生命上限的生命值。消耗 120 能量。",
+        "remake": {
+          "mode": "默认",
+          "slot": "终结技",
+          "type": "领域"
+        }
+      },
+      {
+        "mode": "默认",
+        "slot": "talent",
+        "kind": "talent",
+        "name": "野火不尽",
+        "targetType": "support",
+        "scalingBase": "atk",
+        "cost": {
+          "energy": 0,
+          "resonanceIndex": 0
+        },
+        "gain": {
+          "energy": 0,
+          "resonanceIndex": 0
+        },
+        "description": "每次触发「爆燃」时，贝尔兰德获得 1 层「余火」。「余火」最多叠加 6 层，每层使贝尔兰德攻击力提高 4%。「余火」满层时，下一次「爆燃」必定触发且伤害提高 40%。",
+        "remake": {
+          "mode": "默认",
+          "slot": "天赋",
+          "type": "辅助"
+        }
+      },
+      {
+        "mode": "默认",
+        "slot": "narrative",
+        "kind": "剧情叙事",
+        "name": "无敌黑军",
+        "targetType": "support",
+        "scalingBase": "atk",
+        "cost": {
+          "energy": 0,
+          "resonanceIndex": 0
+        },
+        "gain": {
+          "energy": 0,
+          "resonanceIndex": 0
+        },
+        "description": "她自认马赫诺黑军的精神继承人——无政府、自由、反抗一切管束。剧情特质，不参与战斗数值。",
+        "remake": {
+          "mode": "默认",
+          "slot": "剧情叙事",
+          "type": "其他"
+        }
+      },
+      {
+        "mode": "默认",
+        "slot": "inherent",
+        "kind": "inherent",
+        "name": "炎斗罗",
+        "targetType": "support",
+        "scalingBase": "atk",
+        "cost": {
+          "energy": 0,
+          "resonanceIndex": 0
+        },
+        "gain": {
+          "energy": 0,
+          "resonanceIndex": 0
+        },
+        "description": "场上任意敌人处于可燃状态时，贝尔兰德攻击力提高 15%；自身受到火属性伤害时，额外获得 1 层「余火」。",
+        "remake": {
+          "mode": "默认",
+          "slot": "固有技能",
+          "type": "辅助"
+        }
+      }
+    ],
+    "otherKeys": [],
+    "remakeKeys": [
+      "sourceFile",
+      "exportedAt",
+      "source",
+      "importedAt",
+      "missingInDossier",
+      "basic",
+      "tags",
+      "lore",
+      "skillRows",
+      "skillBlocks",
+      "eidolons",
+      "weapon",
+      "weaponTiers",
+      "gear",
+      "energy",
+      "rawMarkdown"
+    ]
+  },
+  "char-hoshimi-aino": {
+    "file": "char-hoshimi-aino.json",
+    "id": "char-hoshimi-aino",
+    "name": "星见爱乃",
+    "title": "",
+    "rarity": 5,
+    "element": "aria",
+    "path": "healer",
+    "weaponType": "focus",
+    "tags": [
+      "终结技伤害较高",
+      "伤害加深",
+      "特殊异化"
+    ],
+    "eidolons": [
+      {
+        "rank": 1,
+        "name": "晨糖开嗓",
+        "description": "终结技晨星咏叹·开幕追光的能量消耗降低为110点"
+      },
+      {
+        "rank": 2,
+        "name": "和声描谱",
+        "description": "元素绽放 「祈愿星光交响」释放后回复1点共鸣指数。元素绽放 「祈愿星光交响」命中的敌方单位均额外获得一层「星光印记」"
+      },
+      {
+        "rank": 3,
+        "name": "星谱练声",
+        "description": "普攻、元素共鸣、终结技等级 +2（上限 12 级）。"
+      },
+      {
+        "rank": 4,
+        "name": "共情满场",
+        "description": "不论如何发动【终结技 · 晨星咏叹 · 开幕追光】都将发动【二段终结技 · 晨星咏叹 · 落幕华彩】"
+      },
+      {
+        "rank": 5,
+        "name": "华彩加演",
+        "description": "普攻、元素共鸣、终结技等级 +2（上限 14 级），「追光者」效果的持续时间提高1回合"
+      },
+      {
+        "rank": 6,
+        "name": "追光落幕",
+        "description": "【二段终结技 · 晨星咏叹 · 落幕华彩】将根据元素绽放 「祈愿星光交响」锁定的敌方单位数量对随机敌方单位造成“元素绽放 「祈愿星光交响」锁定的敌方单位数量”*”所有敌方单位持有的「星光印记」总数量“次等同于爱乃13%生命上限的伤害，「终幕」效果的施加概率固定为100%必定施加"
+      }
+    ],
+    "signatureWeapon": "weap-chenxing-yongtantiao",
+    "gearSet": "gear-xingxie-bujixian",
+    "slots": [
+      {
+        "mode": "默认",
+        "slot": "basic",
+        "kind": "basic",
+        "name": "星屑音波",
+        "targetType": "blast",
+        "scalingBase": "hp",
+        "cost": {
+          "energy": 0,
+          "resonanceIndex": 0
+        },
+        "gain": {
+          "energy": 20,
+          "resonanceIndex": 1
+        },
+        "description": "对主目标与相邻目标造成10%生命上限的咏叹属性伤害；+1共鸣指数；+20能量；100%基础概率为被攻击的敌方单位附加1层「星光印记」。",
+        "remake": {
+          "mode": "默认",
+          "slot": "普攻",
+          "type": "扩散"
+        }
+      },
+      {
+        "mode": "默认",
+        "slot": "resonance",
+        "kind": "resonance",
+        "name": "星轨漫步",
+        "targetType": "ally",
+        "scalingBase": "hp",
+        "cost": {
+          "energy": 0,
+          "resonanceIndex": 1
+        },
+        "gain": {
+          "energy": 30,
+          "resonanceIndex": 0
+        },
+        "description": "消耗1点共鸣指数；+30能量。为我方全体治疗等同于自身生命上限×45%+1,224点生命值。",
+        "remake": {
+          "mode": "默认",
+          "slot": "元素共鸣",
+          "type": "治疗"
+        }
+      },
+      {
+        "mode": "默认",
+        "slot": "talent",
+        "kind": "talent",
+        "name": "共情增幅谐波",
+        "targetType": "support",
+        "scalingBase": "atk",
+        "cost": {
+          "energy": 0,
+          "resonanceIndex": 0
+        },
+        "gain": {
+          "energy": 25,
+          "resonanceIndex": 0
+        },
+        "description": "「星光印记」：每层使携带者受到伤害+5%，最多3层；「星光迸发」：友方攻击3层印记敌人后，消耗全部印记，造成爱乃攻击力×220%的共振属性附加伤害，触发者与爱乃自己各 +25 能量。",
+        "remake": {
+          "mode": "默认",
+          "slot": "天赋",
+          "type": "辅助"
+        }
+      },
+      {
+        "mode": "默认",
+        "slot": "ultimate",
+        "kind": "ultimate",
+        "name": "晨星咏叹·开幕追光",
+        "targetType": "support",
+        "scalingBase": "hp",
+        "cost": {
+          "energy": 130,
+          "resonanceIndex": 0
+        },
+        "gain": {
+          "energy": 0,
+          "resonanceIndex": 0
+        },
+        "description": "消耗130能量。展开领域「星光音乐会」并为全队施加「追光者」，持续3回合（权阶Ⅴ→4回合）。领域：任意我方单位行动后治疗爱乃生命上限×10%；带印记敌人全属性抗性-10%；3层印记触发「星光迸发」并插入额外回合。追光者：攻击力+爱乃生命上限×7.5%，暴击率+17.5%，暴击伤害+25%，每次攻击命中必定附加1层印记。",
+        "remake": {
+          "mode": "默认",
+          "slot": "终结技",
+          "type": "领域"
+        }
+      },
+      {
+        "mode": "默认",
+        "slot": "enhancedUltimate",
+        "kind": "enhanced_ultimate",
+        "name": "晨星咏叹·落幕华彩",
+        "targetType": "aoe",
+        "scalingBase": "hp",
+        "cost": {
+          "energy": 0,
+          "resonanceIndex": 0
+        },
+        "gain": {
+          "energy": 0,
+          "resonanceIndex": 0
+        },
+        "description": "若是通过充满能量释放的【终结技 · 晨星咏叹 · 开幕追光】，立即在一段终结技后追加一次元素绽放「祈愿星光交响」，在元素绽放「祈愿星光交响」结束后对敌方全体造成爱乃50%生命值的咏叹属性伤害，并对全体敌方单位以100%基础概率施加「终幕」效果，三回合\n「终幕」效果：持有该效果的目标防御力降低30%，受到的伤害提高15%，共振属性额外提高10%。",
+        "remake": {
+          "mode": "默认",
+          "slot": "二段终结技",
+          "type": "群攻"
+        }
+      },
+      {
+        "mode": "默认",
+        "slot": "bloom",
+        "kind": "bloom",
+        "name": "祈愿星光交响",
+        "targetType": "single",
+        "scalingBase": "hp",
+        "cost": {
+          "energy": 0,
+          "resonanceIndex": 0
+        },
+        "gain": {
+          "energy": 20,
+          "resonanceIndex": 0
+        },
+        "description": "对锁定目标造成30%生命上限的咏叹属性伤害；派生技能，只能由终结技触发。",
+        "remake": {
+          "mode": "默认",
+          "slot": "元素绽放",
+          "type": "单攻"
+        }
+      },
+      {
+        "mode": "默认",
+        "slot": "inherent",
+        "kind": "inherent",
+        "name": "温柔的叛逆者",
+        "targetType": "ally",
+        "scalingBase": "hp",
+        "cost": {
+          "energy": 0,
+          "resonanceIndex": 0
+        },
+        "gain": {
+          "energy": 0,
+          "resonanceIndex": 0
+        },
+        "description": "自身在场时我方全体受治疗效果+20%；使用包含治疗的技能时，20%概率为生命值最低的友方附加「星光护盾」（护盾值=爱乃生命上限×10%，受护盾强度加成，只吸收一次伤害，剩余不结转，不叠加）。",
+        "remake": {
+          "mode": "默认",
+          "slot": "固有技能",
+          "type": "治疗"
+        }
+      },
+      {
+        "mode": "默认",
+        "slot": "inherent2",
+        "kind": "inherent",
+        "name": "未竟的追光者",
+        "targetType": "support",
+        "scalingBase": "atk",
+        "cost": {
+          "energy": 0,
+          "resonanceIndex": 0
+        },
+        "gain": {
+          "energy": 0,
+          "resonanceIndex": 0
+        },
+        "description": "爱乃处于队伍中且未陷入无法战斗状态时，我方全体受到的共振属性伤害降低10%。",
+        "remake": {
+          "mode": "默认",
+          "slot": "固有技能",
+          "type": "防御"
+        }
+      }
+    ],
+    "otherKeys": [
+      "_note"
+    ],
+    "remakeKeys": [
+      "sourceFile",
+      "exportedAt",
+      "source",
+      "importedAt",
+      "missingInDossier",
+      "basic",
+      "tags",
+      "lore",
+      "skillRows",
+      "skillBlocks",
+      "eidolons",
+      "weapon",
+      "weaponTiers",
+      "gear",
+      "energy",
+      "rawMarkdown"
+    ]
+  },
+  "char-karni": {
+    "file": "char-karni.json",
+    "id": "char-karni",
+    "name": "卡尔尼菲琪亚",
+    "title": "仲裁执行单元·刽子手",
+    "rarity": 5,
+    "element": "physical",
+    "path": "dps",
+    "weaponType": "sword",
+    "tags": [
+      "元素绽放伤害较高",
+      "主力输出"
+    ],
+    "eidolons": [
+      {
+        "rank": 1,
+        "name": "累计前科",
+        "description": "解锁：普攻「指控」附加的「裁决」层数不再需要目标预先持有「裁决」。"
+      },
+      {
+        "rank": 2,
+        "name": "同态复仇",
+        "description": "解锁「同态复仇」：敌人攻击她时，她立即反击并为攻击者叠加 2 层「裁决」，每个单位回合最多触发 2 次。"
+      },
+      {
+        "rank": 3,
+        "name": "群体制裁",
+        "description": "技能等级 +2 级（上限 12）；处决生命阈值 +35%；精英及以上目标每层「裁决」的附加伤害由 10% 提升为 20%。"
+      },
+      {
+        "rank": 4,
+        "name": "诛邪立序",
+        "description": "我方全体的「秩序」效果获得强化。"
+      },
+      {
+        "rank": 5,
+        "name": "罪业归赎",
+        "description": "技能等级 +2 级（上限 14）；解锁「罪业归赎」：以「处决」击杀敌人后回复能量——普通敌人 15 点，精英及以上 30 点。"
+      },
+      {
+        "rank": 6,
+        "name": "三仪绝罚",
+        "description": "终结技「绝罚」为敌方全体施加的「裁决」由 1 层提升为 2 层；处决生命阈值 +50%；「处决」对全体敌人生效；额外回合上限 +2 次。"
+      }
+    ],
+    "signatureWeapon": "weap-torquemada",
+    "gearSet": "gear-zuize-tianping",
+    "slots": [
+      {
+        "mode": "默认",
+        "slot": "basic",
+        "kind": "basic",
+        "name": "指控",
+        "targetType": "single",
+        "scalingBase": "atk",
+        "cost": {
+          "energy": 0,
+          "resonanceIndex": 0
+        },
+        "gain": {
+          "energy": 25,
+          "resonanceIndex": 0
+        },
+        "description": "对指定敌方单体造成 100% 攻击力的物理伤害。\n若目标已持有「裁决」，则额外为其叠加 1 层「裁决」（上限 3 层）——先有罪名，才加刑期。",
+        "remake": {
+          "mode": "默认",
+          "slot": "普攻",
+          "type": "单攻"
+        }
+      },
+      {
+        "mode": "默认",
+        "slot": "resonance",
+        "kind": "resonance",
+        "name": "定罪",
+        "targetType": "single",
+        "scalingBase": "atk",
+        "cost": {
+          "energy": 0,
+          "resonanceIndex": 0
+        },
+        "gain": {
+          "energy": 40,
+          "resonanceIndex": 0
+        },
+        "description": "对指定敌方单体造成 320% 攻击力的物理伤害，并为目标叠加 2 层「裁决」（上限 3 层）。",
+        "remake": {
+          "mode": "默认",
+          "slot": "元素共鸣",
+          "type": "单攻"
+        }
+      },
+      {
+        "mode": "默认",
+        "slot": "bloom",
+        "kind": "bloom",
+        "name": "处决",
+        "targetType": "single",
+        "scalingBase": "atk",
+        "cost": {
+          "energy": 0,
+          "resonanceIndex": 0
+        },
+        "gain": {
+          "energy": 20,
+          "resonanceIndex": 0
+        },
+        "description": "对指定敌方单体造成 400% 攻击力的物理伤害，并按目标已损失的生命追加伤害：目标每已损失 1% 生命，追加 2% 攻击力的物理伤害，追加部分最多 +150%。\n· 目标为普通敌人、且生命低于处决线时，直接处决。\n· 目标为精英及以上时，其每持有 1 层「裁决」，额外附加 10% 攻击力的物理伤害。",
+        "remake": {
+          "mode": "默认",
+          "slot": "元素绽放",
+          "type": "单攻"
+        }
+      },
+      {
+        "mode": "默认",
+        "slot": "ultimate",
+        "kind": "ultimate",
+        "name": "绝罚",
+        "targetType": "aoe",
+        "scalingBase": "atk",
+        "cost": {
+          "energy": 120,
+          "resonanceIndex": 0
+        },
+        "gain": {
+          "energy": 0,
+          "resonanceIndex": 0
+        },
+        "description": "消耗 120 能量。\n先为敌方全体施加 1 层「裁决」，随后造成 880% 攻击力的物理伤害。\n结算后，对所有「裁决」已达 3 层、或生命低于处决线的敌人，各执行一次「处决」。\n每处决 1 名敌人，自身暴击伤害提高 15%，最多叠加 4 层。\n只要至少处决 1 名敌人，我方全体获得「秩序」。",
+        "remake": {
+          "mode": "默认",
+          "slot": "终结技",
+          "type": "群攻"
+        }
+      },
+      {
+        "mode": "默认",
+        "slot": "talent",
+        "kind": "talent",
+        "name": "打开保险",
+        "targetType": "single",
+        "scalingBase": "atk",
+        "cost": {
+          "energy": 0,
+          "resonanceIndex": 0
+        },
+        "gain": {
+          "energy": 0,
+          "resonanceIndex": 0
+        },
+        "description": "① 待处决警报：场上任意敌人进入可处决状态（「裁决」达到 3 层，或生命低于处决线）时，她立即对其中生命最低的一名发动一次「处决」。这次「处决」是插入的额外行动，不占用她本回合的常规行动。\n② 处决击杀：她以「处决」击杀敌人后，立即获得一个额外回合，并回复 15% 生命上限。",
+        "remake": {
+          "mode": "默认",
+          "slot": "天赋",
+          "type": "其他"
+        }
+      },
+      {
+        "mode": "默认",
+        "slot": "narrative",
+        "kind": "剧情叙事",
+        "name": "天平",
+        "targetType": "support",
+        "scalingBase": "atk",
+        "cost": {
+          "energy": 0,
+          "resonanceIndex": 0
+        },
+        "gain": {
+          "energy": 0,
+          "resonanceIndex": 0
+        },
+        "description": "她能「称量」一个誓约或承诺是否已被违背：谁在说谎、谁已经违约，她摸得到「坏没坏」，却感知不到内容、原因与真相。天平只报数，不读卷宗。\n唯一称不出读数的是守约人与星遥之间的那个「约定」。无论她怎么抬手，秤盘始终空着——与溯忆读不到「约定」同源的空白。\n剧情叙事技能，不计入战斗评分。",
+        "remake": {
+          "mode": "默认",
+          "slot": "剧情叙事",
+          "type": "其他"
+        }
+      },
+      {
+        "mode": "默认",
+        "slot": "narrative2",
+        "kind": "剧情叙事",
+        "name": "弹道回溯",
+        "targetType": "support",
+        "scalingBase": "atk",
+        "cost": {
+          "energy": 0,
+          "resonanceIndex": 0
+        },
+        "gain": {
+          "energy": 0,
+          "resonanceIndex": 0
+        },
+        "description": "看见任何一次攻击留下的痕迹——弹孔、斩痕、烧灼——她能在脑中反向还原弹道与发射位置。狙击手的空间直觉。\n现场勘查、反狙击、追查凶手都靠这一手；与她手中那把单发反器材长剑同源。\n剧情叙事技能，不计入战斗评分。",
+        "remake": {
+          "mode": "默认",
+          "slot": "剧情叙事",
+          "type": "其他"
+        }
+      }
+    ],
+    "otherKeys": [],
+    "remakeKeys": [
+      "sourceFile",
+      "exportedAt",
+      "source",
+      "importedAt",
+      "missingInDossier",
+      "basic",
+      "tags",
+      "lore",
+      "skillRows",
+      "skillBlocks",
+      "eidolons",
+      "weapon",
+      "weaponTiers",
+      "gear",
+      "energy",
+      "rawMarkdown"
+    ]
+  },
+  "char-lin-jingyuan": {
+    "file": "char-lin-jingyuan.json",
+    "id": "char-lin-jingyuan",
+    "name": "林靖远",
+    "title": "共统·潜龙新秩",
+    "rarity": 5,
+    "element": "physical",
+    "path": "dps",
+    "weaponType": "gun",
+    "tags": [
+      "终结技伤害较高",
+      "元素绽放伤害较高",
+      "主力输出",
+      "击破",
+      "绽放响应",
+      "伤害加深",
+      "附加伤害"
+    ],
+    "eidolons": [
+      {
+        "rank": 1,
+        "name": "整军经武",
+        "description": "「弹药」层数上限 +1 层；「审查」层数上限 +1 层"
+      },
+      {
+        "rank": 2,
+        "name": "非常时期",
+        "description": "释放终结技后，林靖远立即插入一个额外回合，可行动一次"
+      },
+      {
+        "rank": 3,
+        "name": "军衔擢升",
+        "description": "技能等级 +2 级（上限 12）"
+      },
+      {
+        "rank": 4,
+        "name": "以儆效尤",
+        "description": "伤害加深 +15%"
+      },
+      {
+        "rank": 5,
+        "name": "将星高悬",
+        "description": "技能等级 +2 级（上限 14）"
+      },
+      {
+        "rank": 6,
+        "name": "公理得胜",
+        "description": "终结技命中时额外回复 2 点共鸣指数；终结技伤害倍率提升——物理模态 577%、雷模态 752%"
+      }
+    ],
+    "signatureWeapon": "weap-gongtong-peiqiang",
+    "gearSet": "gear-gongli-xulie",
+    "skillDifferences:lightning": [
+      "enhancedBasic"
+    ],
+    "slots": [
+      {
+        "mode": "physical",
+        "slot": "basic",
+        "kind": "basic",
+        "name": "精确打击",
+        "targetType": "single",
+        "scalingBase": "atk",
+        "cost": {
+          "energy": 0,
+          "resonanceIndex": 0
+        },
+        "gain": {
+          "energy": 10,
+          "resonanceIndex": 1
+        },
+        "description": "100%攻击力物理伤害；+1共鸣指数；+10能量；+1层「弹药」；为命中目标挂上「坐标」",
+        "remake": {
+          "mode": "征战状态 · 军令·战火升腾",
+          "slot": "普攻",
+          "type": "单攻"
+        }
+      },
+      {
+        "mode": "physical",
+        "slot": "enhancedBasic",
+        "kind": "enhanced_basic",
+        "name": "连射压制",
+        "targetType": "bounce",
+        "scalingBase": "atk",
+        "cost": {
+          "energy": 0,
+          "resonanceIndex": 0
+        },
+        "gain": {
+          "energy": 0,
+          "resonanceIndex": 0
+        },
+        "description": "选至多3名持「坐标」的目标各120%攻击力物理伤害；消耗3层「弹药」；不获得能量",
+        "remake": {
+          "mode": "征战状态 · 军令·战火升腾",
+          "slot": "强化普攻",
+          "type": "弹射"
+        }
+      },
+      {
+        "mode": "physical",
+        "slot": "resonance",
+        "kind": "resonance",
+        "name": "信火一体",
+        "targetType": "aoe",
+        "scalingBase": "atk",
+        "cost": {
+          "energy": 0,
+          "resonanceIndex": 1
+        },
+        "gain": {
+          "energy": 20,
+          "resonanceIndex": 0
+        },
+        "description": "对敌方全体造成266%攻击力物理伤害；对携带「坐标」的目标本次攻击暴击率+15%/暴击伤害+30%；对未携带「坐标」的目标本次攻击暴击率-10%；对敌方全体以100%基础概率施加1层「脆弱」；命中携带「坐标」的目标后回收1层「弹药」；-1共鸣指数；+20能量",
+        "remake": {
+          "mode": "征战状态 · 军令·战火升腾",
+          "slot": "元素共鸣",
+          "type": "减益"
+        }
+      },
+      {
+        "mode": "physical",
+        "slot": "talent",
+        "kind": "talent",
+        "name": "双轨制",
+        "targetType": "blast",
+        "scalingBase": "atk",
+        "cost": {
+          "energy": 0,
+          "resonanceIndex": 0
+        },
+        "gain": {
+          "energy": 0,
+          "resonanceIndex": 0
+        },
+        "description": "物理模态：任意攻击命中已携带「脆弱」的目标时，其相邻敌人获得1层「脆弱」",
+        "remake": {
+          "mode": "征战状态 · 军令·战火升腾",
+          "slot": "天赋",
+          "type": "减益"
+        }
+      },
+      {
+        "mode": "physical",
+        "slot": "ultimate",
+        "kind": "ultimate",
+        "name": "军令·来临之日",
+        "targetType": "aoe",
+        "scalingBase": "atk",
+        "cost": {
+          "energy": 105,
+          "resonanceIndex": 0
+        },
+        "gain": {
+          "energy": 0,
+          "resonanceIndex": 0
+        },
+        "description": "对敌方全体造成325%攻击力物理伤害；为敌方全体施加1层「脆弱」；若任意敌方目标持有「坐标」，则对持有「坐标」的敌方单位自动追加一次普攻「精确打击」（此攻击不视为发动追加攻击，此伤害视为普攻伤害）；消耗105能量",
+        "remake": {
+          "mode": "征战状态 · 军令·战火升腾",
+          "slot": "终结技",
+          "type": "减益"
+        }
+      },
+      {
+        "mode": "physical",
+        "slot": "narrative",
+        "kind": "剧情叙事",
+        "name": "念力控制",
+        "targetType": "support",
+        "scalingBase": "atk",
+        "cost": {
+          "energy": 0,
+          "resonanceIndex": 0
+        },
+        "gain": {
+          "energy": 0,
+          "resonanceIndex": 0
+        },
+        "description": "剧情 / 叙事技能；不计入战斗评分。",
+        "remake": {
+          "mode": "征战状态 · 军令·战火升腾",
+          "slot": "剧情叙事",
+          "type": "其他"
+        }
+      },
+      {
+        "mode": "physical",
+        "slot": "narrative2",
+        "kind": "剧情叙事",
+        "name": "思想矫正",
+        "targetType": "support",
+        "scalingBase": "atk",
+        "cost": {
+          "energy": 0,
+          "resonanceIndex": 0
+        },
+        "gain": {
+          "energy": 0,
+          "resonanceIndex": 0
+        },
+        "description": "剧情 / 叙事技能；不计入战斗评分。",
+        "remake": {
+          "mode": "征战状态 · 军令·战火升腾",
+          "slot": "剧情叙事",
+          "type": "其他"
+        }
+      },
+      {
+        "mode": "physical",
+        "slot": "inherent",
+        "kind": "inherent",
+        "name": "饱和打击",
+        "targetType": "blast",
+        "scalingBase": "atk",
+        "cost": {
+          "energy": 0,
+          "resonanceIndex": 0
+        },
+        "gain": {
+          "energy": 0,
+          "resonanceIndex": 0
+        },
+        "description": "普攻命中已携带「脆弱」的目标时，其相邻敌人额外获得1层「脆弱」（即共2层），与天赋的1层叠加",
+        "remake": {
+          "mode": "征战状态 · 军令·战火升腾",
+          "slot": "固有技能",
+          "type": "减益"
+        }
+      },
+      {
+        "mode": "lightning",
+        "slot": "basic",
+        "kind": "basic",
+        "name": "点验",
+        "targetType": "single",
+        "scalingBase": "atk",
+        "cost": {
+          "energy": 0,
+          "resonanceIndex": 0
+        },
+        "gain": {
+          "energy": 10,
+          "resonanceIndex": 1
+        },
+        "description": "155%攻击力雷属性伤害；+1共鸣指数；+10能量；100%基础概率附加1层「审查」（上限3）",
+        "remake": {
+          "mode": "肃清状态 · 举头三尺有神明",
+          "slot": "普攻",
+          "type": "单攻"
+        }
+      },
+      {
+        "mode": "lightning",
+        "slot": "bloom",
+        "kind": "bloom",
+        "name": "整肃行动",
+        "targetType": "single",
+        "scalingBase": "atk",
+        "cost": {
+          "energy": 0,
+          "resonanceIndex": 0
+        },
+        "gain": {
+          "energy": 0,
+          "resonanceIndex": 0
+        },
+        "description": "360%攻击力雷属性伤害；必定为命中目标挂上1层「审查」；只能由元素共鸣「突击搜捕」派生",
+        "remake": {
+          "mode": "肃清状态 · 举头三尺有神明",
+          "slot": "元素绽放",
+          "type": "单攻"
+        }
+      },
+      {
+        "mode": "lightning",
+        "slot": "resonance",
+        "kind": "resonance",
+        "name": "突击搜捕",
+        "targetType": "single",
+        "scalingBase": "atk",
+        "cost": {
+          "energy": 0,
+          "resonanceIndex": 1
+        },
+        "gain": {
+          "energy": 25,
+          "resonanceIndex": 0
+        },
+        "description": "仅能对单个敌方目标发动；若目标未持有「审查」，立即对该目标自动发动元素绽放「整肃行动」；若目标持有「审查」，对该目标造成540%攻击力雷属性伤害；-1共鸣指数；+20能量，若造成伤害则额外+5能量",
+        "remake": {
+          "mode": "肃清状态 · 举头三尺有神明",
+          "slot": "元素共鸣",
+          "type": "单攻"
+        }
+      },
+      {
+        "mode": "lightning",
+        "slot": "talent",
+        "kind": "talent",
+        "name": "双轨制",
+        "targetType": "support",
+        "scalingBase": "atk",
+        "cost": {
+          "energy": 0,
+          "resonanceIndex": 0
+        },
+        "gain": {
+          "energy": 0,
+          "resonanceIndex": 0
+        },
+        "description": "雷模态：队内任意角色（含自身）释放元素绽放时，自身获得30%全属性伤害加深，持续2回合",
+        "remake": {
+          "mode": "肃清状态 · 举头三尺有神明",
+          "slot": "天赋",
+          "type": "辅助"
+        }
+      },
+      {
+        "mode": "lightning",
+        "slot": "ultimate",
+        "kind": "ultimate",
+        "name": "从重从快",
+        "targetType": "aoe",
+        "scalingBase": "atk",
+        "cost": {
+          "energy": 105,
+          "resonanceIndex": 0
+        },
+        "gain": {
+          "energy": 0,
+          "resonanceIndex": 1
+        },
+        "description": "对敌方全体造成640%攻击力雷属性伤害；若被攻击的目标持有「审查」，则每有1层「审查」额外对其造成150%攻击力雷属性附加伤害；命中持有「审查」的目标时回复1点共鸣指数；消耗105能量",
+        "remake": {
+          "mode": "肃清状态 · 举头三尺有神明",
+          "slot": "终结技",
+          "type": "群攻"
+        }
+      }
+    ],
+    "otherKeys": [],
+    "remakeKeys": [
+      "sourceFile",
+      "exportedAt",
+      "source",
+      "importedAt",
+      "missingInDossier",
+      "basic",
+      "tags",
+      "lore",
+      "skillRows",
+      "skillBlocks",
+      "eidolons",
+      "weapon",
+      "weaponTiers",
+      "gear",
+      "energy",
+      "rawMarkdown"
+    ]
+  },
+  "char-qianyu-jingxing": {
+    "file": "char-qianyu-jingxing.json",
+    "id": "char-qianyu-jingxing",
+    "name": "千语镜星",
+    "title": "镜中设施总监",
+    "rarity": 4,
+    "element": "resonance",
+    "path": "support",
+    "weaponType": "dao",
+    "tags": [
+      "嘲讽",
+      "伤害加深",
+      "行动提前"
+    ],
+    "eidolons": [
+      {
+        "rank": 1,
+        "name": "晨镜映你",
+        "description": "普攻与元素共鸣的能量获取提高 5 点（10 → 15、20 → 25）。"
+      },
+      {
+        "rank": 2,
+        "name": "同调映影",
+        "description": "天赋「绝对同步率」提高的共鸣指数上限增加为 3（+2 → +3）；「静止镜像」持续时间结束或被击毁时，恢复 1 点共鸣指数。"
+      },
+      {
+        "rank": 3,
+        "name": "档案描容",
+        "description": "普攻、元素共鸣、终结技等级 +1（上限 11 级）。"
+      },
+      {
+        "rank": 4,
+        "name": "誓影同心",
+        "description": "天赋「绝对同步率」提供的附加伤害倍率提高为 50% / 层「镜印」（30% → 50%）。"
+      },
+      {
+        "rank": 5,
+        "name": "镜海深耕",
+        "description": "普攻、元素共鸣、终结技等级 +1（上限 12 级）。"
+      },
+      {
+        "rank": 6,
+        "name": "我为君影",
+        "description": "终结技释放后，自身暴击率提高 20%；终结技额外使我方全体攻击力提高 300 点，持续 2 回合。"
+      }
+    ],
+    "signatureWeapon": "weap-mingjing-jianxin",
+    "gearSet": "gear-jingmian-liuying",
+    "slots": [
+      {
+        "mode": "默认",
+        "slot": "basic",
+        "kind": "basic",
+        "name": "镜面共振",
+        "targetType": "single",
+        "scalingBase": "atk",
+        "cost": {
+          "energy": 0,
+          "resonanceIndex": 0
+        },
+        "gain": {
+          "energy": 10,
+          "resonanceIndex": 1
+        },
+        "description": "造成 10% 攻击力的共振属性伤害；命中时获得 1 层「镜印」（上限 6）；回复 10 点能量；+1 共鸣指数。",
+        "remake": {
+          "mode": "默认",
+          "slot": "普攻",
+          "type": "单攻"
+        }
+      },
+      {
+        "mode": "默认",
+        "slot": "resonance",
+        "kind": "resonance",
+        "name": "相位镜像",
+        "targetType": "ally",
+        "scalingBase": "hp",
+        "cost": {
+          "energy": 0,
+          "resonanceIndex": 1
+        },
+        "gain": {
+          "energy": 20,
+          "resonanceIndex": 0
+        },
+        "description": "清除自身 1 个随机负面状态；获得 1 层「镜印」；在原地留下一个持续 1 回合的「静止镜像」（召唤物，继承 50% 当前生命，仇恨 +20，无法攻击）；本体获得 90% 伤害减免；+20 能量；-1 共鸣指数（若队伍中有千语星遥任一形态则免除）。镜像被摧毁时：对最后一击敌人造成 320% 攻击力共振伤害，复制最近被伤害敌人 1 个随机增益以 50% 强度赋予自身和一号位 2 回合，并使一号位立即行动。镜像自然消失时：为自身回复等同于镜像剩余生命值的生命。",
+        "remake": {
+          "mode": "默认",
+          "slot": "元素共鸣",
+          "type": "治疗"
+        }
+      },
+      {
+        "mode": "默认",
+        "slot": "talent",
+        "kind": "talent",
+        "name": "绝对同步率",
+        "targetType": "support",
+        "scalingBase": "atk",
+        "cost": {
+          "energy": 0,
+          "resonanceIndex": 0
+        },
+        "gain": {
+          "energy": 0,
+          "resonanceIndex": 0
+        },
+        "description": "全队共鸣指数上限 +2；队伍中有千语星遥任一形态时，元素共鸣不消耗共鸣指数；自身获得的「镜印」同步共享给星遥形态（各独立上限 6 层）；星遥形态每层「镜印」使其冰属性或元素绽放伤害追加千语镜星攻击力 30% 的共振附加伤害（不视为追加攻击，不积蓄共振异常）。",
+        "remake": {
+          "mode": "默认",
+          "slot": "天赋",
+          "type": "辅助"
+        }
+      },
+      {
+        "mode": "默认",
+        "slot": "ultimate",
+        "kind": "ultimate",
+        "name": "千镜归一",
+        "targetType": "aoe",
+        "scalingBase": "atk",
+        "cost": {
+          "energy": 110,
+          "resonanceIndex": 0
+        },
+        "gain": {
+          "energy": 0,
+          "resonanceIndex": 0
+        },
+        "description": "消耗当前全部「镜印」层数 N，每消耗一层使此技能伤害提高 5%；对敌方全体造成 380% 攻击力的共振属性伤害；生成 N 把「镜面之刃」，持续 3 回合。镜面之刃：普攻、元素共鸣、队友的元素共鸣或队友的终结技时自动发射，对命中的敌人造成 80% 攻击力共振伤害（视为终结技伤害）并回复 5 点能量；全部发射完毕或持续时间结束后，技能效果结束。",
+        "remake": {
+          "mode": "默认",
+          "slot": "终结技",
+          "type": "群攻"
+        }
+      },
+      {
+        "mode": "默认",
+        "slot": "narrative",
+        "kind": "剧情叙事",
+        "name": "镜像同调",
+        "targetType": "support",
+        "scalingBase": "atk",
+        "cost": {
+          "energy": 0,
+          "resonanceIndex": 0
+        },
+        "gain": {
+          "energy": 0,
+          "resonanceIndex": 0
+        },
+        "description": "复制某个人的外貌，也可以伪装成那个人的性格；仅能使用一次（已对千语星遥使用）。",
+        "remake": {
+          "mode": "默认",
+          "slot": "剧情叙事",
+          "type": "其他"
+        }
+      }
+    ],
+    "otherKeys": [],
+    "remakeKeys": [
+      "sourceFile",
+      "exportedAt",
+      "source",
+      "importedAt",
+      "missingInDossier",
+      "basic",
+      "tags",
+      "lore",
+      "skillRows",
+      "skillBlocks",
+      "eidolons",
+      "weapon",
+      "weaponTiers",
+      "gear",
+      "energy",
+      "rawMarkdown"
+    ]
+  },
+  "char-qianyu-xingyao": {
+    "file": "char-qianyu-xingyao.json",
+    "id": "char-qianyu-xingyao",
+    "name": "千语星遥",
+    "title": "SITE14 设施总监",
+    "rarity": 5,
+    "element": "ice",
+    "path": "sub_dps",
+    "weaponType": "dao",
+    "tags": [
+      "终结技伤害较高",
+      "伤害加深"
+    ],
+    "eidolons": [
+      {
+        "rank": 1,
+        "name": "早班，先打个卡",
+        "description": "普攻「起舞伴星跃」追加一段 45% 攻击力的冰属性伤害；普攻额外回复 5 点能量。"
+      },
+      {
+        "rank": 2,
+        "name": "空调房里的权限溢出",
+        "description": "元素共鸣「星海涌骇浪」不再消耗共鸣指数；共鸣指数为 0 时强行释放不再扣除生命值。"
+      },
+      {
+        "rank": 3,
+        "name": "档案室翻到了第叁页",
+        "description": "普攻、元素共鸣、终结技等级 +2（上限 12 级）。"
+      },
+      {
+        "rank": 4,
+        "name": "备忘录里写着：该出手了",
+        "description": "天赋「星辰有联结」的追加攻击倍率从 105% 提升至 210%，且无视目标 30% 防御；任意我方单位的终结技也会触发天赋追击。"
+      },
+      {
+        "rank": 5,
+        "name": "冰镇汽水，满格电量",
+        "description": "技能等级再 +2（上限 14 级）；终结技「永不落幕的星辰」能量消耗从 105 降至 85。"
+      },
+      {
+        "rank": 6,
+        "name": "不落星辰，今天也准时下班",
+        "description": "终结技的额外追击由 5 次 45% 提升至 6 次 100%，且必定暴击；终结技后触发「忆库回溯」，对目标造成其近 3 回合累计伤害 30% 的冰属性附加伤害；「记忆里的欢宴」持续 1 回合延长至 3 回合；自身暴击伤害 +50%、冰属性伤害 +20%。"
+      }
+    ],
+    "signatureWeapon": "weap-buluo-xingchen",
+    "gearSet": "gear-yiku-suocang",
+    "slots": [
+      {
+        "mode": "默认",
+        "slot": "basic",
+        "kind": "basic",
+        "name": "起舞伴星跃",
+        "targetType": "single",
+        "scalingBase": "atk",
+        "cost": {
+          "energy": 0,
+          "resonanceIndex": 0
+        },
+        "gain": {
+          "energy": 10,
+          "resonanceIndex": 1
+        },
+        "description": "对指定敌方单体造成 95% 攻击力的冰属性伤害；+1 共鸣指数；+10 能量",
+        "remake": {
+          "mode": "默认",
+          "slot": "普攻",
+          "type": "单攻"
+        }
+      },
+      {
+        "mode": "默认",
+        "slot": "resonance",
+        "kind": "resonance",
+        "name": "星海涌骇浪",
+        "targetType": "blast",
+        "scalingBase": "atk",
+        "cost": {
+          "energy": 0,
+          "resonanceIndex": 1
+        },
+        "gain": {
+          "energy": 25,
+          "resonanceIndex": 0
+        },
+        "description": "对指定敌方单体造成 140% 攻击力冰属性伤害，并对其相邻目标造成 110% 攻击力冰属性伤害；−1 共鸣指数；获得 25 能量；若我方一号位为 CCRF 阵营，则该角色冰属性伤害 +25%，持续 2 回合",
+        "remake": {
+          "mode": "默认",
+          "slot": "元素共鸣",
+          "type": "扩散"
+        }
+      },
+      {
+        "mode": "默认",
+        "slot": "talent",
+        "kind": "talent",
+        "name": "星辰有联结",
+        "targetType": "support",
+        "scalingBase": "atk",
+        "cost": {
+          "energy": 0,
+          "resonanceIndex": 0
+        },
+        "gain": {
+          "energy": 10,
+          "resonanceIndex": 0
+        },
+        "description": "任意我方目标释放终结技攻击敌人后，自身立即对该敌人发动追加攻击：105% 攻击力冰属性伤害；并使目标冰属性易伤 +15%、我方全体暴击率 +10% / 暴击伤害 +20%、目标防御 −15%，持续 2 回合；自身 +10 能量",
+        "remake": {
+          "mode": "默认",
+          "slot": "天赋",
+          "type": "辅助"
+        }
+      },
+      {
+        "mode": "默认",
+        "slot": "ultimate",
+        "kind": "ultimate",
+        "name": "永不落幕的星辰",
+        "targetType": "aoe",
+        "scalingBase": "atk",
+        "cost": {
+          "energy": 105,
+          "resonanceIndex": 0
+        },
+        "gain": {
+          "energy": 0,
+          "resonanceIndex": 0
+        },
+        "description": "对敌方全体造成 540% 攻击力冰属性伤害；为我方全体添加「记忆里的欢宴」：暴击率 +10% / 暴击伤害 +30%，持续 1 回合；被命中的敌方目标附加 30% 易伤；若命中的目标 ≤ 3 个，额外对随机敌方单体造成 5 次 45% 攻击力冰属性伤害（视为终结技伤害）",
+        "remake": {
+          "mode": "默认",
+          "slot": "终结技",
+          "type": "群攻"
+        }
+      },
+      {
+        "mode": "默认",
+        "slot": "narrative",
+        "kind": "剧情叙事",
+        "name": "溯忆",
+        "targetType": "support",
+        "scalingBase": "atk",
+        "cost": {
+          "energy": 0,
+          "resonanceIndex": 0
+        },
+        "gain": {
+          "energy": 0,
+          "resonanceIndex": 0
+        },
+        "description": "读取任意人或物品以往在该主体上发生的事，并记录在「忆库」中。",
+        "remake": {
+          "mode": "默认",
+          "slot": "剧情叙事",
+          "type": "其他"
+        }
+      },
+      {
+        "mode": "默认",
+        "slot": "narrative2",
+        "kind": "剧情叙事",
+        "name": "忆库",
+        "targetType": "support",
+        "scalingBase": "atk",
+        "cost": {
+          "energy": 0,
+          "resonanceIndex": 0
+        },
+        "gain": {
+          "energy": 0,
+          "resonanceIndex": 0
+        },
+        "description": "一块毫无品牌标识的平板电脑，用于存放所见往事，似乎有着无限的储存空间。",
+        "remake": {
+          "mode": "默认",
+          "slot": "剧情叙事",
+          "type": "其他"
+        }
+      }
+    ],
+    "otherKeys": [],
+    "remakeKeys": [
+      "sourceFile",
+      "exportedAt",
+      "source",
+      "importedAt",
+      "missingInDossier",
+      "basic",
+      "tags",
+      "lore",
+      "skillRows",
+      "skillBlocks",
+      "eidolons",
+      "weapon",
+      "weaponTiers",
+      "gear",
+      "energy",
+      "rawMarkdown"
+    ]
+  },
+  "char-rolanda": {
+    "file": "char-rolanda.json",
+    "id": "char-rolanda",
+    "name": "罗兰达",
+    "title": "黑林壁垒",
+    "rarity": 5,
+    "element": "physical",
+    "path": "healer",
+    "weaponType": "gun",
+    "tags": [
+      "承伤",
+      "嘲讽",
+      "反击伤害较高",
+      "拆垒特攻"
+    ],
+    "eidolons": [
+      {
+        "rank": 1,
+        "name": "战备等级",
+        "description": "进入战斗时，初始拥有 2 层「转速」。"
+      },
+      {
+        "rank": 2,
+        "name": "要点防御",
+        "description": "战斗固有反击的每段倍率提高 50%"
+      },
+      {
+        "rank": 3,
+        "name": "总体动员",
+        "description": "普攻 、元素共鸣 、终结技 等级 +2（上限 12）"
+      },
+      {
+        "rank": 4,
+        "name": "过载阈值",
+        "description": "「转速」上限 9 → 12；受到攻击时额外 +1 层「转速」（即普通受击 +2，仇恨值为 100 期间受击 +3）"
+      },
+      {
+        "rank": 5,
+        "name": "全民防御",
+        "description": "普攻 、元素共鸣 、终结技 等级 +2（上限 14）"
+      },
+      {
+        "rank": 6,
+        "name": "膛压峰值",
+        "description": "终结技不再过热；「火力压制」额外附加行动延后 20%；终结技释放后，将自身仇恨值为 100 的持续时间刷新至满，若当前仇恨值不足 100，则提升至 100，持续 1 自然回合"
+      }
+    ],
+    "signatureWeapon": "weap-haful-shouwangzhe",
+    "gearSet": "gear-hedi-fangxian",
+    "slots": [
+      {
+        "mode": "默认",
+        "slot": "basic",
+        "kind": "basic",
+        "name": "单发点射",
+        "targetType": "single",
+        "scalingBase": "atk",
+        "cost": {
+          "energy": 0,
+          "resonanceIndex": 0
+        },
+        "gain": {
+          "energy": 20,
+          "resonanceIndex": 1
+        },
+        "description": "对指定敌方单体造成 100% 攻击力物理伤害；+1 共鸣指数、+20 能量；获得 1 层「转速」。",
+        "remake": {
+          "mode": "默认",
+          "slot": "普攻",
+          "type": "单攻"
+        }
+      },
+      {
+        "mode": "默认",
+        "slot": "resonance",
+        "kind": "resonance",
+        "name": "区域封锁",
+        "targetType": "single",
+        "scalingBase": "atk",
+        "cost": {
+          "energy": 0,
+          "resonanceIndex": 0
+        },
+        "gain": {
+          "energy": 40,
+          "resonanceIndex": 0
+        },
+        "description": "自身仇恨值提升至 100，持续 2 回合（自然回合）；仇恨值为 100 期间，若无特殊说明，敌方对己方发动的单体攻击强制指向自身。同时获得「陶瓷复合装甲」，持续 2 回合（自然回合）：持有期间每受到一次攻击，额外获得 1 层「装甲」，上限 3 层；每层使自身获得 12% 伤害减免，最多合计 36%，与其他伤害减免取最高；获得新层时刷新全部「装甲」层的持续时间。",
+        "remake": {
+          "mode": "默认",
+          "slot": "元素共鸣",
+          "type": "单攻"
+        }
+      },
+      {
+        "mode": "默认",
+        "slot": "ultimate",
+        "kind": "ultimate",
+        "name": "火力压制",
+        "targetType": "aoe",
+        "scalingBase": "atk",
+        "cost": {
+          "energy": 100,
+          "resonanceIndex": 0
+        },
+        "gain": {
+          "energy": 0,
+          "resonanceIndex": 0
+        },
+        "description": "对随机敌方单体造成弹射次数等于当前「转速」层数的物理属性伤害，每段 45% 攻击力。对护盾、召唤物等一切非直接血条的目标，造成的伤害提高 30%。同时为敌方全体施加「火力压制」：攻击力降低 15%，且无法获得护盾，持续 2 自然回合。释放后不消耗「转速」，但进入「过热」：接下来 2 个自然回合内无法获得「转速」（受击、普攻均不获得）。",
+        "remake": {
+          "mode": "默认",
+          "slot": "终结技",
+          "type": "弹射"
+        }
+      },
+      {
+        "mode": "默认",
+        "slot": "talent",
+        "kind": "talent",
+        "name": "外源驱动加特林",
+        "targetType": "single",
+        "scalingBase": "atk",
+        "cost": {
+          "energy": 0,
+          "resonanceIndex": 0
+        },
+        "gain": {
+          "energy": 0,
+          "resonanceIndex": 0
+        },
+        "description": "每次受到攻击后，自动对攻击者反击，造成段数等于当前「转速」层数的物理属性伤害，每段 20% 攻击力。不视为追加攻击；不占行动、不消耗行动值；按每次命中逐段结算；不触发\"每次攻击\"类效果；反击本身不获得「转速」。",
+        "remake": {
+          "mode": "默认",
+          "slot": "天赋",
+          "type": "单攻"
+        }
+      },
+      {
+        "mode": "默认",
+        "slot": "narrative",
+        "kind": "剧情叙事",
+        "name": "冗余传动系统",
+        "targetType": "support",
+        "scalingBase": "atk",
+        "cost": {
+          "energy": 0,
+          "resonanceIndex": 0
+        },
+        "gain": {
+          "energy": 0,
+          "resonanceIndex": 0
+        },
+        "description": "外骨骼具备主、备、应急三套独立传动回路，任意一套被打断后，下一套立即接管。她的左机械臂被炸断后，备用回路使机械臂在落地前完成自锁，没有伤到队友。外骨骼中弹后，她动作变慢、反应出现延迟，但不会倒下。\n剧情 / 叙事技能；不计入战斗评分。",
+        "remake": {
+          "mode": "默认",
+          "slot": "剧情叙事",
+          "type": "其他"
+        }
+      },
+      {
+        "mode": "默认",
+        "slot": "narrative2",
+        "kind": "剧情叙事",
+        "name": "运动意图预判",
+        "targetType": "support",
+        "scalingBase": "atk",
+        "cost": {
+          "energy": 0,
+          "resonanceIndex": 0
+        },
+        "gain": {
+          "energy": 0,
+          "resonanceIndex": 0
+        },
+        "description": "神经接口的预判模块。根据目标的运动轨迹与发力方向，在对方出手前判断攻击落点；可在敌人扣下扳机前预判弹道，提前把队友推开。这是战术级感知，不是预知未来：目标做出完全不符合物理规律的动作（如异常体过高速的瞬移）时，预判失效。\n剧情 / 叙事技能；不计入战斗评分。",
+        "remake": {
+          "mode": "默认",
+          "slot": "剧情叙事",
+          "type": "其他"
+        }
+      },
+      {
+        "mode": "默认",
+        "slot": "inherent",
+        "kind": "inherent",
+        "name": "黑林特制急救注射剂",
+        "targetType": "ally",
+        "scalingBase": "hp",
+        "cost": {
+          "energy": 0,
+          "resonanceIndex": 0
+        },
+        "gain": {
+          "energy": 0,
+          "resonanceIndex": 0
+        },
+        "description": "罗兰达受到致命伤害时，免疫本次伤害并恢复自身生命上限 80%；队伍内其他友方受到致命伤害时，免疫本次伤害、恢复其生命上限 50%，并使全队获得 10% 全伤害提高。每名角色每场战斗触发一次。",
+        "remake": {
+          "mode": "默认",
+          "slot": "固有技能",
+          "type": "治疗"
+        }
+      }
+    ],
+    "otherKeys": [
+      "finalDamageVsShielded",
+      "_note"
+    ],
+    "remakeKeys": [
+      "sourceFile",
+      "exportedAt",
+      "source",
+      "importedAt",
+      "missingInDossier",
+      "basic",
+      "tags",
+      "lore",
+      "skillRows",
+      "skillBlocks",
+      "eidolons",
+      "weapon",
+      "weaponTiers",
+      "gear",
+      "energy",
+      "rawMarkdown"
+    ]
+  },
+  "char-shouyueren": {
+    "file": "char-shouyueren.json",
+    "id": "char-shouyueren",
+    "name": "守约人",
+    "title": "无名的守望者",
+    "rarity": 5,
+    "element": "wind",
+    "path": "sub_dps",
+    "weaponType": "dao",
+    "tags": [
+      "终结技伤害较高",
+      "元素共鸣伤害较高",
+      "主力输出",
+      "风蚀"
+    ],
+    "eidolons": [
+      {
+        "rank": 1,
+        "name": "启程",
+        "description": "发动终结技所需的能量降低10点"
+      },
+      {
+        "rank": 2,
+        "name": "识途",
+        "description": "天赋的判定秒杀概率提升至2.5%，且增伤层数从3层上限改为6层，强化元素共鸣将不消耗共鸣指数。"
+      },
+      {
+        "rank": 3,
+        "name": "行路",
+        "description": "普攻、元素共鸣、终结技等级 +2（上限 12 级）"
+      },
+      {
+        "rank": 4,
+        "name": "风眼",
+        "description": "持有「风涌」时，守约人有25%的固定概率闪避，免疫敌方攻击，若成功闪避，守约人回复等同于自身10%生命上限的生命值"
+      },
+      {
+        "rank": 5,
+        "name": "归途",
+        "description": "普攻、元素共鸣、终结技等级再 +2（上限 14 级）"
+      },
+      {
+        "rank": 6,
+        "name": "履约",
+        "description": "进入战斗时初始拥有2层「风涌」，「风涌」上限增加到3层，强化元素共鸣的弹射次数提高2次，拥有「风涌」时暴击率提高20%、暴击伤害提高30%"
+      }
+    ],
+    "signatureWeapon": "weap-hengdao-yuanchu",
+    "gearSet": "gear-ruyue-zhizheng",
+    "slots": [
+      {
+        "mode": "windsurge",
+        "slot": "basic",
+        "kind": "basic",
+        "name": "无名风起",
+        "targetType": "single",
+        "scalingBase": "atk",
+        "cost": {
+          "energy": 0,
+          "resonanceIndex": 0
+        },
+        "gain": {
+          "energy": 15,
+          "resonanceIndex": 0
+        },
+        "description": "对指定敌方单体造成守约人100%攻击力的风属性伤害并回复15点充能",
+        "remake": {
+          "mode": "升格模态·风涌",
+          "slot": "普攻",
+          "type": "单攻"
+        }
+      },
+      {
+        "mode": "windsurge",
+        "slot": "resonance",
+        "kind": "resonance",
+        "name": "横刀问路",
+        "targetType": "blast",
+        "scalingBase": "atk",
+        "cost": {
+          "energy": 0,
+          "resonanceIndex": 1
+        },
+        "gain": {
+          "energy": 30,
+          "resonanceIndex": 0
+        },
+        "description": "对指定敌方单体造成守约人250%攻击力风属性伤害后对其相邻目标造成195%攻击力的风属性伤害并回复30点能量\n−1 共鸣指数",
+        "remake": {
+          "mode": "升格模态·风涌",
+          "slot": "元素共鸣",
+          "type": "扩散"
+        }
+      },
+      {
+        "mode": "windsurge",
+        "slot": "talent",
+        "kind": "talent",
+        "name": "断线寻痕",
+        "targetType": "support",
+        "scalingBase": "atk",
+        "cost": {
+          "energy": 0,
+          "resonanceIndex": 0
+        },
+        "gain": {
+          "energy": 0,
+          "resonanceIndex": 0
+        },
+        "description": "攻击敌人时将触发一次判定，当敌人等阶≤精英时1%的概率将直接秒杀当前敌人，99%概率使自身暴击伤害提高10%，持续2回合，此效果最多叠加三层，叠加时重置持续回合数。若敌人等阶高于精英则必定不能触发秒杀。",
+        "remake": {
+          "mode": "升格模态·风涌",
+          "slot": "天赋",
+          "type": "辅助"
+        }
+      },
+      {
+        "mode": "windsurge",
+        "slot": "ultimate",
+        "kind": "ultimate",
+        "name": "风，如约而至",
+        "targetType": "aoe",
+        "scalingBase": "atk",
+        "cost": {
+          "energy": 120,
+          "resonanceIndex": 0
+        },
+        "gain": {
+          "energy": 0,
+          "resonanceIndex": 0
+        },
+        "description": "消耗120点能量，对敌方全体造成守约人1125%攻击力的风属性伤害，并获得两层「风涌」并使守约人插入一个额外回合立即行动，「风涌」最多持有2层。在持有「风涌」时，守约人的元素共鸣将被强化",
+        "remake": {
+          "mode": "升格模态·风涌",
+          "slot": "终结技",
+          "type": "群攻"
+        }
+      },
+      {
+        "mode": "windsurge",
+        "slot": "enhancedResonance",
+        "kind": "enhanced_resonance",
+        "name": "风，过亦留痕",
+        "targetType": "bounce",
+        "scalingBase": "atk",
+        "cost": {
+          "energy": 0,
+          "resonanceIndex": 1
+        },
+        "gain": {
+          "energy": 40,
+          "resonanceIndex": 0
+        },
+        "description": "消耗1层「风涌」，消耗1点共鸣指数\n对指定敌方单体造成守约人220%的风属性伤害后对随机四名敌人造成守约人90%攻击力的风属性伤害",
+        "remake": {
+          "mode": "升格模态·风涌",
+          "slot": "强化共鸣",
+          "type": "弹射"
+        }
+      },
+      {
+        "mode": "windsurge",
+        "slot": "narrative",
+        "kind": "剧情叙事",
+        "name": "断线",
+        "targetType": "support",
+        "scalingBase": "atk",
+        "cost": {
+          "energy": 0,
+          "resonanceIndex": 0
+        },
+        "gain": {
+          "energy": 0,
+          "resonanceIndex": 0
+        },
+        "description": "可看到任何等级任何类型的异常事物的弱点之线，将其切断即可立即使其暂时失去异常能力\n剧情 / 叙事技能；不计入战斗评分。",
+        "remake": {
+          "mode": "升格模态·风涌",
+          "slot": "剧情叙事",
+          "type": "其他"
+        }
+      },
+      {
+        "mode": "winderosion",
+        "slot": "basic",
+        "kind": "basic",
+        "name": "无名风起",
+        "targetType": "single",
+        "scalingBase": "atk",
+        "cost": {
+          "energy": 0,
+          "resonanceIndex": 0
+        },
+        "gain": {
+          "energy": 15,
+          "resonanceIndex": 1
+        },
+        "description": "85% 攻击力风属性；+1 共鸣指数；+15 能量；施加 1 层「风蚀」",
+        "remake": {
+          "mode": "升格模态·风蚀",
+          "slot": "普攻",
+          "type": "单攻"
+        }
+      },
+      {
+        "mode": "winderosion",
+        "slot": "resonance",
+        "kind": "resonance",
+        "name": "横刀问路",
+        "targetType": "blast",
+        "scalingBase": "atk",
+        "cost": {
+          "energy": 0,
+          "resonanceIndex": 1
+        },
+        "gain": {
+          "energy": 30,
+          "resonanceIndex": 0
+        },
+        "description": "对指定敌方单体造成守约人180%攻击力风属性伤害后对其相邻目标造成125%攻击力的风属性伤害并对主目标施加3层风蚀、对溅射目标施加1层风蚀。回复30点能量；-1共鸣指数",
+        "remake": {
+          "mode": "升格模态·风蚀",
+          "slot": "元素共鸣",
+          "type": "扩散"
+        }
+      },
+      {
+        "mode": "winderosion",
+        "slot": "talent",
+        "kind": "talent",
+        "name": "断线寻痕",
+        "targetType": "support",
+        "scalingBase": "atk",
+        "cost": {
+          "energy": 0,
+          "resonanceIndex": 0
+        },
+        "gain": {
+          "energy": 0,
+          "resonanceIndex": 0
+        },
+        "description": "攻击敌人时将触发一次判定，当敌人等阶≤精英时1%的概率将直接秒杀当前敌人，99%概率为被攻击敌人施加1层风蚀，持续2回合，此效果最多叠加三层，叠加时重置持续回合数。若敌人等阶高于精英则必定不能触发秒杀",
+        "remake": {
+          "mode": "升格模态·风蚀",
+          "slot": "天赋",
+          "type": "辅助"
+        }
+      },
+      {
+        "mode": "winderosion",
+        "slot": "ultimate",
+        "kind": "ultimate",
+        "name": "风，如约而至",
+        "targetType": "aoe",
+        "scalingBase": "atk",
+        "cost": {
+          "energy": 120,
+          "resonanceIndex": 0
+        },
+        "gain": {
+          "energy": 20,
+          "resonanceIndex": 0
+        },
+        "description": "消耗120点能量，对敌方全体造成守约人725%攻击力的风属性伤害，为敌方全体施加2层风蚀，并使守约人插入一个额外回合立即行动，当场上任意目标持有的风蚀超过8层时且守约人在本场战斗中释放过终结技，守约人的元素共鸣将被强化",
+        "remake": {
+          "mode": "升格模态·风蚀",
+          "slot": "终结技",
+          "type": "群攻"
+        }
+      },
+      {
+        "mode": "winderosion",
+        "slot": "enhancedResonance",
+        "kind": "enhanced_resonance",
+        "name": "风，过亦留痕",
+        "targetType": "bounce",
+        "scalingBase": "atk",
+        "cost": {
+          "energy": 0,
+          "resonanceIndex": 1
+        },
+        "gain": {
+          "energy": 0,
+          "resonanceIndex": 0
+        },
+        "description": "消耗1点共鸣指数\n对指定敌方单体造成守约人110%的风属性伤害后对随机四名敌人造成守约人65%攻击力的风属性伤害，每段攻击均会为被攻击者施加1层风蚀，若在场的敌人数量大于等于3人则此技能优先弹射未被本次技能攻击过的敌方目标",
+        "remake": {
+          "mode": "升格模态·风蚀",
+          "slot": "强化共鸣",
+          "type": "弹射"
+        }
+      }
+    ],
+    "otherKeys": [],
+    "remakeKeys": [
+      "sourceFile",
+      "exportedAt",
+      "source",
+      "importedAt",
+      "missingInDossier",
+      "basic",
+      "tags",
+      "lore",
+      "skillRows",
+      "skillBlocks",
+      "eidolons",
+      "weapon",
+      "weaponTiers",
+      "gear",
+      "energy",
+      "rawMarkdown"
+    ]
+  },
+  "char-valeria": {
+    "file": "char-valeria.json",
+    "id": "char-valeria",
+    "name": "瓦列里娅",
+    "title": "西冰原纵队最高指挥（名誉）",
+    "rarity": 5,
+    "element": "fire",
+    "path": "sub_dps",
+    "weaponType": "focus",
+    "tags": [
+      "可燃",
+      "协同攻击",
+      "附加伤害"
+    ],
+    "eidolons": [
+      {
+        "rank": 1,
+        "name": "冰原的星火",
+        "description": "「无人机」上限由 5 架提高到 6 架；战斗开始时获得 3 架「无人机」与 1 发「火种」"
+      },
+      {
+        "rank": 2,
+        "name": "辉光管的誓言",
+        "description": "解锁「可爆火种」引爆：队友攻击持有「可爆火种」的敌人时引爆，每层造成瓦列里娅攻击力 30% 的火属性伤害并施加 1 层「可燃」，层数清零（每单位回合 1 次）；「可爆火种」单目标叠层上限 3 → 5 层；每次引爆后为瓦列里娅回复 1 架「无人机」（每自然回合 1 次）"
+      },
+      {
+        "rank": 3,
+        "name": "辉光校准",
+        "description": "普攻、强化普攻、元素共鸣、终结技等级 +2（上限 12 级）"
+      },
+      {
+        "rank": 4,
+        "name": "赤潮的意志",
+        "description": "「惊慌」减防效果 −20% → −25%；「冰原护盾」上限 3 → 4 层，每层吸收 12% → 15% 生命上限；每消耗 1 架「无人机」，全队火属性伤害 +3%（持续 2 自然回合，最多 3 层）"
+      },
+      {
+        "rank": 5,
+        "name": "燎原将起",
+        "description": "普攻、强化普攻、元素共鸣、终结技等级 +2（上限 14 级）"
+      },
+      {
+        "rank": 6,
+        "name": "燎原的黎明",
+        "description": "协同攻击消耗「无人机」时 50% 概率返还 1 架；无人机攻击额外施加 1 层「可燃」；「斗争标记」协同次数上限 5 → 8 次；解锁强化共鸣「斗争标记·燎原」；终结技额外对敌方全体造成 580% 攻击力的火属性伤害"
+      }
+    ],
+    "signatureWeapon": "weap-liaoyuanlu",
+    "gearSet": "gear-bingyuan-fenghuo",
+    "slots": [
+      {
+        "mode": "默认",
+        "slot": "basic",
+        "kind": "basic",
+        "name": "传递星火",
+        "targetType": "single",
+        "scalingBase": "atk",
+        "cost": {
+          "energy": 0,
+          "resonanceIndex": 0
+        },
+        "gain": {
+          "energy": 0,
+          "resonanceIndex": 1
+        },
+        "description": "+1 共鸣指数\n对指定敌方单体造成瓦列里娅 110% 攻击力的火属性伤害，获得 1 发「火种」（上限 3 发）与 2 架「无人机」（上限 5 架）。\n若目标未持有「可爆火种」：先驱散其 1 个增益状态，再为其施加「可爆火种」；若已持有，则改为为其叠加 1 层「可爆火种」。两种情况均附加 1 层「可燃」。敌方单位每持有1层「可爆火种」受到的火属性伤害提高10%\n「可爆火种」：每个敌方目标独立计算，同一目标最多叠加 3 层（权阶Ⅱ 后 5 层）",
+        "remake": {
+          "mode": "默认",
+          "slot": "普攻",
+          "type": "单攻"
+        }
+      },
+      {
+        "mode": "默认",
+        "slot": "resonance",
+        "kind": "resonance",
+        "name": "斗争标记",
+        "targetType": "single",
+        "scalingBase": "atk",
+        "cost": {
+          "energy": 0,
+          "resonanceIndex": 1
+        },
+        "gain": {
+          "energy": 0,
+          "resonanceIndex": 0
+        },
+        "description": "−1 共鸣指数\n消耗 1 发「火种」（无火种时不可释放；「意志」满 5 层时本次不消耗火种，并额外获得 2 架「无人机」，随后清空「意志」层数）\n对指定敌方单体造成 220% 攻击力的火属性伤害，并施加「斗争标记」：持续 3 自然回合，或累计被协同攻击 5 次（权阶Ⅵ 后 8 次），先到者消失。\n队友攻击持有「斗争标记」的敌人时，消耗 1 架「无人机」进行一次协同攻击，并返还 1 发「火种」（上限 3 发）。瓦列里娅自己攻击持有「斗争标记」的敌人时同样触发协同攻击（本次无人机伤害按 100% 结算）。每次攻击均会触发，无每回合次数上限",
+        "remake": {
+          "mode": "默认",
+          "slot": "元素共鸣",
+          "type": "单攻"
+        }
+      },
+      {
+        "mode": "默认",
+        "slot": "ultimate",
+        "kind": "ultimate",
+        "name": "赤潮涌动·星火燎原",
+        "targetType": "aoe",
+        "scalingBase": "atk",
+        "cost": {
+          "energy": 0,
+          "resonanceIndex": 0
+        },
+        "gain": {
+          "energy": 0,
+          "resonanceIndex": 0
+        },
+        "description": "仅消耗「火种」、无能量体系；至少 1 发才可释放，至多消耗 3 发；每自然回合只能发动 1 次\n对敌方全体造成 300% 攻击力的火属性伤害，并按消耗的「火种」数量进入「燎原」状态（三档互斥）：\n· 1 发：持续 2 自然回合，无人机伤害 +30%，无人机额外施加 1 层「可燃」\n· 2 发：持续 3 自然回合，无人机伤害 +50%，无人机额外施加 1 层「可燃」，全队火属性伤害 +20%\n· 3 发：持续 3 自然回合，无人机伤害 +75%，无人机额外施加 2 层「可燃」，全队火属性伤害 +45%\n「燎原」期间：无人机攻击不消耗「无人机」，且普通攻击被替换为强化普攻「燎原·星火连射」",
+        "remake": {
+          "mode": "默认",
+          "slot": "终结技",
+          "type": "群攻"
+        }
+      },
+      {
+        "mode": "默认",
+        "slot": "enhancedBasic",
+        "kind": "enhanced_basic",
+        "name": "燎原·星火连射",
+        "targetType": "blast",
+        "scalingBase": "atk",
+        "cost": {
+          "energy": 0,
+          "resonanceIndex": 0
+        },
+        "gain": {
+          "energy": 0,
+          "resonanceIndex": 1
+        },
+        "description": "「燎原」期间由「传递星火」替换而来\n对指定敌方单体造成 180% 攻击力的火属性伤害，并对相邻目标造成 90% 攻击力的火属性伤害；+1 共鸣指数；额外获得 1 架「无人机」（不获得「火种」）",
+        "remake": {
+          "mode": "默认",
+          "slot": "强化普攻",
+          "type": "扩散"
+        }
+      },
+      {
+        "mode": "默认",
+        "slot": "talent",
+        "kind": "talent",
+        "name": "冰原不灭的意志",
+        "targetType": "single",
+        "scalingBase": "hp",
+        "cost": {
+          "energy": 0,
+          "resonanceIndex": 0
+        },
+        "gain": {
+          "energy": 0,
+          "resonanceIndex": 0
+        },
+        "description": "① 行动结束时：场上没有敌人持有「斗争标记」→ 获得 1 架「无人机」；场上有敌人持有「斗争标记」→ 获得 1 层「冰原护盾」。两条互补，每回合必定获得其一\n② 每次消耗「无人机」时，获得 1 层「意志」（上限 5 层）与 1 层「冰原护盾」（上限 3 层，每层吸收瓦列里娅生命上限 12% 的伤害，持续 2 自然回合；获得新层时刷新全部层数的持续时间）\n③ 「意志」满 5 层时，下一次元素共鸣不消耗「火种」，并额外获得 2 架「无人机」，随后清空「意志」\n④ 「无人机」攻击：造成瓦列里娅 60% 攻击力的火属性附加伤害（不视为追加攻击，不占行动）；施加「惊慌」（防御 −20%，2 自然回合）；叠加 1 层「可燃」；命中持有「可爆火种」的目标时额外为其叠加 1 层「可爆火种」；并对目标叠加 1 层「无人机锁定」（2 自然回合），累计 3 层时目标获得「担惊受怕」（行动延后 30%、防御 −30%，2 自然回合），并清空锁定层数",
+        "remake": {
+          "mode": "默认",
+          "slot": "天赋",
+          "type": "其他"
+        }
+      },
+      {
+        "mode": "默认",
+        "slot": "enhancedResonance",
+        "kind": "enhanced_resonance",
+        "name": "斗争标记·燎原",
+        "targetType": "single",
+        "scalingBase": "atk",
+        "cost": {
+          "energy": 0,
+          "resonanceIndex": 0
+        },
+        "gain": {
+          "energy": 0,
+          "resonanceIndex": 0
+        },
+        "description": "权阶Ⅵ 解锁的强化元素共鸣。消耗 1 发「火种」：对持有「斗争标记」的敌方单体造成 380% 攻击力的火属性伤害，并立即触发一次协同攻击（本次协同不消耗「无人机」、不占用队友攻击次数、且不推进「斗争标记」的协同次数）。若目标未持有「斗争标记」，则改为造成 220% 攻击力的火属性伤害并施加「斗争标记」",
+        "remake": {
+          "mode": "默认",
+          "slot": "强化共鸣",
+          "type": "单攻"
+        }
+      },
+      {
+        "mode": "默认",
+        "slot": "narrative",
+        "kind": "剧情叙事",
+        "name": "冰原星火",
+        "targetType": "support",
+        "scalingBase": "atk",
+        "cost": {
+          "energy": 0,
+          "resonanceIndex": 0
+        },
+        "gain": {
+          "energy": 0,
+          "resonanceIndex": 0
+        },
+        "description": "瓦列里娅能感知冰原上所有友方无人机的状态，如同看一张活地图。她可以通过辉光管手表与无人机进行简单通讯，在剧情中用于调度救援和侦察。\n剧情 / 叙事技能；不计入战斗评分。",
+        "remake": {
+          "mode": "默认",
+          "slot": "剧情叙事",
+          "type": "其他"
+        }
+      },
+      {
+        "mode": "默认",
+        "slot": "inherent",
+        "kind": "inherent",
+        "name": "辉光管的节拍",
+        "targetType": "support",
+        "scalingBase": "atk",
+        "cost": {
+          "energy": 0,
+          "resonanceIndex": 0
+        },
+        "gain": {
+          "energy": 0,
+          "resonanceIndex": 0
+        },
+        "description": "「无人机」数量 ≥3 时，瓦列里娅暴击率 +15%、暴击伤害 +20%，且所有「无人机」攻击伤害 +10%。",
+        "remake": {
+          "mode": "默认",
+          "slot": "固有技能",
+          "type": "辅助"
+        }
+      },
+      {
+        "mode": "默认",
+        "slot": "inherent2",
+        "kind": "inherent",
+        "name": "不灭的意志",
+        "targetType": "support",
+        "scalingBase": "hp",
+        "cost": {
+          "energy": 0,
+          "resonanceIndex": 0
+        },
+        "gain": {
+          "energy": 0,
+          "resonanceIndex": 0
+        },
+        "description": "生命值低于 50% 时，自身受到的伤害 −25%；生命值低于 30% 时，所有「无人机」攻击伤害 +40%。\n每场战斗 1 次：受到致命伤害时免疫该次伤害，回复自身 25% 生命上限，并获得 2 架「无人机」与 1 发「火种」。",
+        "remake": {
+          "mode": "默认",
+          "slot": "固有技能",
+          "type": "辅助"
+        }
+      }
+    ],
+    "otherKeys": [],
+    "remakeKeys": [
+      "sourceFile",
+      "exportedAt",
+      "source",
+      "importedAt",
+      "missingInDossier",
+      "basic",
+      "tags",
+      "lore",
+      "skillRows",
+      "skillBlocks",
+      "eidolons",
+      "weapon",
+      "weaponTiers",
+      "gear",
+      "energy",
+      "rawMarkdown"
+    ]
+  },
+  "char-vera": {
+    "file": "char-vera.json",
+    "id": "char-vera",
+    "name": "薇拉·约克",
+    "title": "泯妄·昔日天龙",
+    "rarity": 5,
+    "element": "lightning",
+    "path": "dps",
+    "weaponType": "gun",
+    "tags": [
+      "承伤",
+      "终结技伤害较高",
+      "主力输出",
+      "绽放响应",
+      "伤害加深",
+      "孤胆英雄",
+      "附加伤害"
+    ],
+    "eidolons": [
+      {
+        "rank": 1,
+        "name": "鳞隙里的呼吸",
+        "description": "天赋 「龙裔，永不腐朽」的能量恢复与生命恢复每回合触发上限提高为2次"
+      },
+      {
+        "rank": 2,
+        "name": "它一直跟在身后",
+        "description": "在进入战斗时同步召唤「余烬天龙」，并使「余烬天龙」消失时的弹射段数增加2段"
+      },
+      {
+        "rank": 3,
+        "name": "旧枪上油",
+        "description": "普攻、元素共鸣、终结技等级 +2（上限 12 级）。"
+      },
+      {
+        "rank": 4,
+        "name": "枪口指在已逝的昔日",
+        "description": "天赋 「龙裔，永不腐朽」的能量恢复与生命恢复每回合触发上限提高为3次，薇拉·约克持有的任何属性的伤害提升与伤害加深均转化为全属性伤害提升/伤害加深"
+      },
+      {
+        "rank": 5,
+        "name": "昔日重燃",
+        "description": "普攻、元素共鸣、终结技等级 +2（上限 14 级）。"
+      },
+      {
+        "rank": 6,
+        "name": "扳机扣在下一个明天",
+        "description": "在「火枪手」状态下，薇拉·约克的暴击率锁定为100%，暴击伤害提高50%。"
+      }
+    ],
+    "signatureWeapon": "weap-changxia-yusheng",
+    "gearSet": "gear-changxia-yusheng",
+    "slots": [
+      {
+        "mode": "默认",
+        "slot": "basic",
+        "kind": "basic",
+        "name": "伙伴，会是谁呢？",
+        "targetType": "single",
+        "scalingBase": "atk",
+        "cost": {
+          "energy": 0,
+          "resonanceIndex": 0
+        },
+        "gain": {
+          "energy": 20,
+          "resonanceIndex": 0
+        },
+        "description": "对指定敌方单体造成 120% 攻击力雷属性伤害，回复 20 能量；施加「伙伴，果真如此？」3 自然回合：持有，「伙伴，果真如此？」的敌方目标对我方全体发动攻击时攻击力降低20%，持续1次行动，在「伙伴，果真如此？」效果持续的3回合内该效果可重复触发。若该敌方目标击中薇拉则立刻结束「伙伴，果真如此？」效果，并对该目标造成薇拉·约克100%攻击力的雷属性附加伤害伤害的同时使薇拉·约克对该目标的伤害加深24%，持续2回合",
+        "remake": {
+          "mode": "默认",
+          "slot": "普攻",
+          "type": "单攻"
+        }
+      },
+      {
+        "mode": "默认",
+        "slot": "resonance",
+        "kind": "resonance",
+        "name": "死亡并不会飞翔",
+        "targetType": "ally",
+        "scalingBase": "hp",
+        "cost": {
+          "energy": 0,
+          "resonanceIndex": 1
+        },
+        "gain": {
+          "energy": 0,
+          "resonanceIndex": 0
+        },
+        "description": "−1 共鸣指数。召唤共生灵「余烬天龙」「余烬天龙」初始拥有薇拉·约克300%的生命值与100%的攻击力、薇拉·约克共享暴击率与暴击伤害；薇拉生命上限 +30%、暴击率 +10%、暴击伤害 +30%。若天龙已在场，改为为其回复 45% 薇拉生命上限的生命值。",
+        "remake": {
+          "mode": "默认",
+          "slot": "元素共鸣",
+          "type": "治疗"
+        }
+      },
+      {
+        "mode": "默认",
+        "slot": "bloom",
+        "kind": "bloom",
+        "name": "这个我想学！",
+        "targetType": "single",
+        "scalingBase": "atk",
+        "cost": {
+          "energy": 0,
+          "resonanceIndex": 0
+        },
+        "gain": {
+          "energy": 0,
+          "resonanceIndex": 0
+        },
+        "description": "复制指定敌我单体身上的 1 个随机增益，施加于自身，持续 3 回合。其他角色释放元素绽放时，薇拉响应绽放获得「借你羽梢一瞬」使自身伤害加深 12%，持续2 回合",
+        "remake": {
+          "mode": "默认",
+          "slot": "元素绽放",
+          "type": "单攻"
+        }
+      },
+      {
+        "mode": "默认",
+        "slot": "ultimate",
+        "kind": "ultimate",
+        "name": "龙与火枪手",
+        "targetType": "aoe",
+        "scalingBase": "atk",
+        "cost": {
+          "energy": 100,
+          "resonanceIndex": 0
+        },
+        "gain": {
+          "energy": 0,
+          "resonanceIndex": 0
+        },
+        "description": "消耗 100 能量，进入「火枪手」状态 3 自然回合：锁定其余技能，攻击属性变为物理，获得强化普攻「狩猎，从不会止步」与强化终结技「为了，下一个明天」。3回合后，薇拉·约克消耗所有的「狩猎印记」，每消耗一层「狩猎印记」则对随机敌方单体造成两次480%薇拉·约克物理属性伤害，该效果存在五层上限，若消耗层数为五层，则额外对敌方全体造成薇拉·约克720%攻击力的物理属性伤害，该伤害属于终结技伤害，若本次终结技持续期间发动过强化终结技「为了，下一个明天」则该效果不生效。",
+        "remake": {
+          "mode": "默认",
+          "slot": "终结技",
+          "type": "单攻"
+        }
+      },
+      {
+        "mode": "默认",
+        "slot": "enhancedBasic",
+        "kind": "enhanced_basic",
+        "name": "狩猎，从不会止步",
+        "targetType": "blast",
+        "scalingBase": "atk",
+        "cost": {
+          "energy": 0,
+          "resonanceIndex": 0
+        },
+        "gain": {
+          "energy": 1,
+          "resonanceIndex": 0
+        },
+        "description": "不获得共鸣指数。对指定敌方单体造成 360%攻击力的物理属性伤害、相邻目标 380% 攻击力物理伤害，回复 1 能量；若命中至少 2 个生命低于 50% 的敌人，获得 1 层「狩猎印记」（上限 5）。",
+        "remake": {
+          "mode": "默认",
+          "slot": "强化普攻",
+          "type": "扩散"
+        }
+      },
+      {
+        "mode": "默认",
+        "slot": "enhancedResonance",
+        "kind": "enhanced_resonance",
+        "name": "为了，下一个明天",
+        "targetType": "aoe",
+        "scalingBase": "atk",
+        "cost": {
+          "energy": 100,
+          "resonanceIndex": 0
+        },
+        "gain": {
+          "energy": 0,
+          "resonanceIndex": 0
+        },
+        "description": "消耗 100 能量与 40% 最大生命；我方全体获得「今日是昨天的明天」，持有该效果的我方目标暴击率锁定为100%，速度提高20%，暴击伤害提高20%，攻击力提高20%，持续2回合。也为敌方全体附加「终将逝去的黯夜」效果，持有该效果的敌方目标防御力降低35%，全属性抗性降低20%，持续3回合；随后对敌方全体造成 1132% 攻击力物理属性伤害。",
+        "remake": {
+          "mode": "默认",
+          "slot": "强化共鸣",
+          "type": "群攻"
+        }
+      },
+      {
+        "mode": "默认",
+        "slot": "talent",
+        "kind": "talent",
+        "name": "龙裔，永不腐朽",
+        "targetType": "bounce",
+        "scalingBase": "atk",
+        "cost": {
+          "energy": 0,
+          "resonanceIndex": 0
+        },
+        "gain": {
+          "energy": 0,
+          "resonanceIndex": 0
+        },
+        "description": "非火枪手：受到伤害后充能 20 并回复 10% 生命（每回合 1 次）。火枪手：首次受伤后获得 35% 减伤。标记目标击中薇拉时触发追加雷伤与 40% 伤害加深。天龙消失时回复 30% 生命并弹射。",
+        "remake": {
+          "mode": "默认",
+          "slot": "天赋",
+          "type": "治疗"
+        }
+      },
+      {
+        "mode": "默认",
+        "slot": "inherent",
+        "kind": "inherent",
+        "name": "鳞隙里的余温",
+        "targetType": "support",
+        "scalingBase": "atk",
+        "cost": {
+          "energy": 0,
+          "resonanceIndex": 0
+        },
+        "gain": {
+          "energy": 0,
+          "resonanceIndex": 0
+        },
+        "description": "「余烬天龙」在场时，薇拉·约克每回合首次受到伤害，由「余烬天龙」代为承受其中 30%，并使薇拉·约克获得 1 层「鳞隙」（每层使自身受到的伤害降低 6%，上限 3 层，持续 2 自然回合；获得新层时刷新持续时间）。「鳞隙」满 3 层时，薇拉·约克的下一次普攻「伙伴，会是谁呢？」额外使「伙伴，果真如此？」的持续时间提高1回合。",
+        "remake": {
+          "mode": "默认",
+          "slot": "固有技能",
+          "type": "其他"
+        }
+      },
+      {
+        "mode": "默认",
+        "slot": "inherent2",
+        "kind": "inherent",
+        "name": "长夏余生的扳机",
+        "targetType": "support",
+        "scalingBase": "atk",
+        "cost": {
+          "energy": 0,
+          "resonanceIndex": 0
+        },
+        "gain": {
+          "energy": 0,
+          "resonanceIndex": 0
+        },
+        "description": "「火枪手」状态期间，薇拉·约克每次以「狩猎，从不会止步」命中生命低于 50% 的敌人时，回复 5 点能量；若该次攻击使敌人生命降至 0，则额外获得 1 层「狩猎印记」（不占用每回合的印记获取上限）。「火枪手」状态结束时，若「狩猎印记」为 0，则薇拉·约克立即回复 20% 生命上限的生命值。",
+        "remake": {
+          "mode": "默认",
+          "slot": "固有技能",
+          "type": "其他"
+        }
+      },
+      {
+        "mode": "默认",
+        "slot": "inherent3",
+        "kind": "inherent",
+        "name": "赝造天使的羽翼",
+        "targetType": "support",
+        "scalingBase": "hp",
+        "cost": {
+          "energy": 0,
+          "resonanceIndex": 0
+        },
+        "gain": {
+          "energy": 0,
+          "resonanceIndex": 0
+        },
+        "description": "战斗开始时，薇拉·约克为全体我方单位施加「赝造天使」的安抚效果：我方全体受到的恐惧类负面效果持续时间减少 1 回合，且首次受到致命伤害时免疫该次伤害并回复 15% 生命上限（每名角色每场战斗触发一次）。「天陨之翼」存在时，我方全体速度提高 5%。",
+        "remake": {
+          "mode": "默认",
+          "slot": "固有技能",
+          "type": "其他"
+        }
+      }
+    ],
+    "otherKeys": [
+      "elements",
+      "teamLimit"
+    ],
+    "remakeKeys": [
+      "sourceFile",
+      "exportedAt",
+      "source",
+      "importedAt",
+      "missingInDossier",
+      "basic",
+      "tags",
+      "lore",
+      "skillRows",
+      "skillBlocks",
+      "eidolons",
+      "weapon",
+      "weaponTiers",
+      "gear",
+      "energy",
+      "rawMarkdown"
+    ]
+  },
+  "char-xingyao-darknight": {
+    "file": "char-xingyao-darknight.json",
+    "id": "char-xingyao-darknight",
+    "name": "千语星遥·至暗长夜",
+    "title": "异妄·彼岸旅人",
+    "rarity": 5,
+    "element": "liye",
+    "path": "dps",
+    "weaponType": "dao",
+    "tags": [
+      "终结技伤害较高",
+      "主力输出",
+      "伤害加深"
+    ],
+    "eidolons": [
+      {
+        "rank": 1,
+        "name": "西风不候满弦",
+        "description": "释放终结技所需的能量降低至150点，但能量仍可溢出到最高200点。"
+      },
+      {
+        "rank": 2,
+        "name": "行囊先藏魂两缕",
+        "description": "进入战斗时，千语星遥·至暗长夜将初始拥有2层「归溟」，首次释放强化普攻「永寂交响诗」后获得2层「归溟」。"
+      },
+      {
+        "rank": 3,
+        "name": "血河初涨浸罗裙",
+        "description": "普攻、元素共鸣、终结技等级 +2（上限 12 级）。"
+      },
+      {
+        "rank": 4,
+        "name": "魂匣扩容纳百怨",
+        "description": "「归溟」层数上限增加为9点，且强化普攻「永寂交响诗」若无特殊说明只会扣除2/4/6层「归溟」，当「归溟」层数为3、5、7、8层（更多层数以此类推）时会留下未扣除的1层、1层、1层、2层「归溟」层数（更多层数以此类推）"
+      },
+      {
+        "rank": 5,
+        "name": "花海漫溯掩归途",
+        "description": "普攻、元素共鸣、终结技等级 +2（上限 14 级）。"
+      },
+      {
+        "rank": 6,
+        "name": "终焉自启无需召",
+        "description": "当强化普攻「永寂交响诗」释放时的「归溟」层数>6层，强化普攻「永寂交响诗」的斩击倍率提升为100%，强化普攻「永寂交响诗」将无视权阶IV 魂匣扩容纳百怨的影响消耗所有「归溟」层数，每消耗1层「归溟」强化普攻「永寂交响诗」的斩击倍率额外提高10%，并不消耗能量立即释放一次终结技 「西风尽头，花香永溢」，领域「西风尽头的花香」的异常积蓄效率增加至32.5%"
+      }
+    ],
+    "signatureWeapon": "weap-youya-beige",
+    "gearSet": "gear-bianhua-huaxiang",
+    "slots": [
+      {
+        "mode": "默认",
+        "slot": "basic",
+        "kind": "basic",
+        "name": "曼珠沙华的轻吻",
+        "targetType": "single",
+        "scalingBase": "hp",
+        "cost": {
+          "energy": 0,
+          "resonanceIndex": 0
+        },
+        "gain": {
+          "energy": 15,
+          "resonanceIndex": 1
+        },
+        "description": "造成千语星遥·至暗长夜15%生命值上限的离谒属性伤。获得一层「归溟」。获得15点能量。回复1点共鸣指数",
+        "remake": {
+          "mode": "默认",
+          "slot": "普攻",
+          "type": "单攻"
+        }
+      },
+      {
+        "mode": "默认",
+        "slot": "resonance",
+        "kind": "resonance",
+        "name": "终幕圆舞曲",
+        "targetType": "aoe",
+        "scalingBase": "hp",
+        "cost": {
+          "energy": 0,
+          "resonanceIndex": 0
+        },
+        "gain": {
+          "energy": 30,
+          "resonanceIndex": 0
+        },
+        "description": "对敌方全体造成45%生命上限离谒伤害；消耗1共鸣指数；获得30能量；获得1层「归溟」",
+        "remake": {
+          "mode": "默认",
+          "slot": "元素共鸣",
+          "type": "群攻"
+        }
+      },
+      {
+        "mode": "默认",
+        "slot": "bloom",
+        "kind": "bloom",
+        "name": "穿心幽泉",
+        "targetType": "single",
+        "scalingBase": "hp",
+        "cost": {
+          "energy": 0,
+          "resonanceIndex": 0
+        },
+        "gain": {
+          "energy": 30,
+          "resonanceIndex": 0
+        },
+        "description": "造成65%生命上限离谒伤害；立即获得3层「归溟」；获得30能量",
+        "remake": {
+          "mode": "默认",
+          "slot": "元素绽放",
+          "type": "单攻"
+        }
+      },
+      {
+        "mode": "默认",
+        "slot": "talent",
+        "kind": "talent",
+        "name": "轮回的彼岸",
+        "targetType": "single",
+        "scalingBase": "atk",
+        "cost": {
+          "energy": 0,
+          "resonanceIndex": 0
+        },
+        "gain": {
+          "energy": 0,
+          "resonanceIndex": 0
+        },
+        "description": "当「归溟」达到两层/四层/六层时，普攻「曼珠沙华的轻吻」将被强化为「永寂交响诗」，强化普攻单次强化只能释放一次，随后扣除六层「归溟」。当任意属性与离谒属性触发属性紊乱时千语星遥·至暗长夜获得2层「归溟」",
+        "remake": {
+          "mode": "默认",
+          "slot": "天赋",
+          "type": "单攻"
+        }
+      },
+      {
+        "mode": "默认",
+        "slot": "enhancedBasic",
+        "kind": "enhanced_basic",
+        "name": "永寂交响诗",
+        "targetType": "aoe",
+        "scalingBase": "hp",
+        "cost": {
+          "energy": 0,
+          "resonanceIndex": 0
+        },
+        "gain": {
+          "energy": 40,
+          "resonanceIndex": 0
+        },
+        "description": "消耗所有「归溟」，发动强化普攻，对敌方全体在场单位造成千语星遥·至暗长夜40%生命值的离谒属性伤害，若消耗归溟的层数≥4层且＜6层则自动释放一次元素绽放「穿心幽泉」，若消耗归溟的层数＝6层则将斩击倍率提高为60%并自动释放一次元素绽放「穿心幽泉」，若消耗归溟的层数＞6层则将斩击倍率提升为65%，不自动释放元素绽放「穿心幽泉」，额外回复40点能量，此技能不回复共鸣指数",
+        "remake": {
+          "mode": "默认",
+          "slot": "强化普攻",
+          "type": "群攻"
+        }
+      },
+      {
+        "mode": "默认",
+        "slot": "ultimate",
+        "kind": "ultimate",
+        "name": "西风尽头，花香永溢",
+        "targetType": "aoe",
+        "scalingBase": "hp",
+        "cost": {
+          "energy": 200,
+          "resonanceIndex": 0
+        },
+        "gain": {
+          "energy": 10,
+          "resonanceIndex": 0
+        },
+        "description": "对敌方全体造成68%生命上限离谒伤害；立即获得3层「归溟」；展开领域「西风尽头的花香」持续2回合；自身在领域内：伤害减免30%、暴击率+30%、暴击伤害+80%、异常积蓄效率+15%；任意敌方单位进入领域时：生命上限-10%、受到的冰属性伤害+20%；当处在领域内的任意敌方目标受到伤害时为自身恢复10点能量",
+        "remake": {
+          "mode": "默认",
+          "slot": "终结技",
+          "type": "领域"
+        }
+      },
+      {
+        "mode": "默认",
+        "slot": "narrative",
+        "kind": "剧情叙事",
+        "name": "西风尽头，我们终将重逢",
+        "targetType": "support",
+        "scalingBase": "atk",
+        "cost": {
+          "energy": 0,
+          "resonanceIndex": 0
+        },
+        "gain": {
+          "energy": 0,
+          "resonanceIndex": 0
+        },
+        "description": "任何由千语星遥·至暗长夜杀死的目标的灵魂都将出现在她的领域中，且在不经过她同意的情况下无法正常进入下一场轮回。\n剧情 / 叙事技能；不计入战斗评分。",
+        "remake": {
+          "mode": "默认",
+          "slot": "剧情叙事",
+          "type": "其他"
+        }
+      },
+      {
+        "mode": "默认",
+        "slot": "inherent",
+        "kind": "inherent",
+        "name": "「花海之下，我们互相道别」",
+        "targetType": "support",
+        "scalingBase": "atk",
+        "cost": {
+          "energy": 0,
+          "resonanceIndex": 0
+        },
+        "gain": {
+          "energy": 0,
+          "resonanceIndex": 0
+        },
+        "description": "当场上的我方目标仅剩自己时，暴击率+35%、暴击伤害+60%",
+        "remake": {
+          "mode": "默认",
+          "slot": "固有技能",
+          "type": "辅助"
+        }
+      },
+      {
+        "mode": "默认",
+        "slot": "inherent2",
+        "kind": "inherent",
+        "name": "「血河不息，我们以血融歌」",
+        "targetType": "support",
+        "scalingBase": "hp",
+        "cost": {
+          "energy": 0,
+          "resonanceIndex": 0
+        },
+        "gain": {
+          "energy": 0,
+          "resonanceIndex": 0
+        },
+        "description": "在自身独有领域「西风尽头的花香」中，敌方目标生命上限-10%；每减少敌方1,000点生命上限，自身暴击伤害+5%，最多+50%",
+        "remake": {
+          "mode": "默认",
+          "slot": "固有技能",
+          "type": "领域"
+        }
+      }
+    ],
+    "otherKeys": [],
+    "remakeKeys": [
+      "sourceFile",
+      "exportedAt",
+      "source",
+      "importedAt",
+      "missingInDossier",
+      "basic",
+      "tags",
+      "lore",
+      "skillRows",
+      "skillBlocks",
+      "eidolons",
+      "weapon",
+      "weaponTiers",
+      "gear",
+      "energy",
+      "rawMarkdown"
+    ]
+  },
+  "char-xingyao-star-oath": {
+    "file": "char-xingyao-star-oath.json",
+    "id": "char-xingyao-star-oath",
+    "name": "千语星遥·群星誓约",
+    "title": "泯妄·黯夜启明",
+    "rarity": 5,
+    "element": "ice",
+    "path": "dps",
+    "weaponType": "dao",
+    "tags": [
+      "终结技伤害较高",
+      "主力输出",
+      "伤害加深",
+      "团结一致"
+    ],
+    "eidolons": [
+      {
+        "rank": 1,
+        "name": "接指令，允许超限",
+        "description": "终结技消耗的「星忆」层数从10层降为8层，战斗开始或波次开始时获得4层「星忆」"
+      },
+      {
+        "rank": 2,
+        "name": "星星们，会记得你",
+        "description": "每受到等同于千语星遥·群星誓约最大生命值的35%的治疗量时，回复3层「星忆」"
+      },
+      {
+        "rank": 3,
+        "name": "它们......在发光吗？",
+        "description": "普攻、元素共鸣、终结技等级 +2（上限 12 级）。"
+      },
+      {
+        "rank": 4,
+        "name": "群星，照映明日！",
+        "description": "领域「灿星」持续期间将允许其他领域类技能释放，领域「灿星」将额外给予我方全体15%抗性穿透提升、我方全体释放任何攻击时无视敌方25%的防御力"
+      },
+      {
+        "rank": 5,
+        "name": "我们......能成功吗？",
+        "description": "普攻、元素共鸣、终结技等级 +2（上限 14 级）。"
+      },
+      {
+        "rank": 6,
+        "name": "此夜，星海澈明！",
+        "description": "终结技期间，我方目标在千语星遥·群星誓约的终结技持续期间的首次攻击到的敌方单位数量的「星忆」，该效果每位我方目标最多叠加三层；终结技持续将延长至8次行动，终结技持续期间，「星忆」层数上限+99层，在终结技结束后不再行动延后。"
+      }
+    ],
+    "signatureWeapon": "weap-cuican-buzai-de-qimingxing",
+    "gearSet": "gear-canxing-suoxiang",
+    "slots": [
+      {
+        "mode": "默认",
+        "slot": "basic",
+        "kind": "basic",
+        "name": "璀璨之星",
+        "targetType": "single",
+        "scalingBase": "hp",
+        "cost": {
+          "energy": 0,
+          "resonanceIndex": 0
+        },
+        "gain": {
+          "energy": 0,
+          "resonanceIndex": 1
+        },
+        "description": "8%最大生命值冰属性伤害；+1共鸣指数",
+        "remake": {
+          "mode": "默认",
+          "slot": "普攻",
+          "type": "单攻"
+        }
+      },
+      {
+        "mode": "默认",
+        "slot": "resonance",
+        "kind": "resonance",
+        "name": "璀璨之星·功率解放",
+        "targetType": "aoe",
+        "scalingBase": "hp",
+        "cost": {
+          "energy": 0,
+          "resonanceIndex": 1
+        },
+        "gain": {
+          "energy": 0,
+          "resonanceIndex": 0
+        },
+        "description": "消耗当前生命5%；敌方全体16%最大生命值冰属性伤害；−1共鸣指数；获得2层「星忆」（上限10）",
+        "remake": {
+          "mode": "默认",
+          "slot": "元素共鸣",
+          "type": "群攻"
+        }
+      },
+      {
+        "mode": "默认",
+        "slot": "talent",
+        "kind": "talent",
+        "name": "与世无争",
+        "targetType": "ally",
+        "scalingBase": "hp",
+        "cost": {
+          "energy": 0,
+          "resonanceIndex": 0
+        },
+        "gain": {
+          "energy": 0,
+          "resonanceIndex": 0
+        },
+        "description": "若自身一回合内未被选为攻击目标，则自身回合开始时回复20%最大生命值，并获得1层「星忆」，若自身被攻击，获得6%冰属性伤害加深，持续2回合，可叠加4层，叠加时刷新持续时间，获得一层「星忆」\n当千语星遥·群星誓约在场时我方全体全属性伤害提高10%",
+        "remake": {
+          "mode": "默认",
+          "slot": "天赋",
+          "type": "治疗"
+        }
+      },
+      {
+        "mode": "默认",
+        "slot": "ultimate",
+        "kind": "ultimate",
+        "name": "比群星更闪耀的",
+        "targetType": "aoe",
+        "scalingBase": "hp",
+        "cost": {
+          "energy": 0,
+          "resonanceIndex": 0
+        },
+        "gain": {
+          "energy": 0,
+          "resonanceIndex": 0
+        },
+        "description": "消耗10层「星忆」；展开领域「灿星」，自身获得强化元素共鸣「追忆-新星爆发」与强化普攻「追忆-白矮坍堕」，并立即解除所有负面状态；领域内自身暴击率+20%/暴击伤害+40%，我方全体均可为自身叠加「星忆」，除自己外的我方单位每次行动叠1层；随后立即行动；终结技状态持续5次行动，期间所有增益效果不会损耗；5次行动完成后对敌方全体造成45%最大生命值冰属性伤害；若第5次行动后仍持有「星忆」，每层消耗并额外对随机敌方单体造成10次8.5%最大生命值冰属性伤害（优先弹射未被本次额外攻击打击过的目标）；上述两段均为终结技伤害；攻击完成后退出终结技状态，并关闭领域、使自身行动延后10%",
+        "remake": {
+          "mode": "默认",
+          "slot": "终结技",
+          "type": "弹射"
+        }
+      },
+      {
+        "mode": "默认",
+        "slot": "enhancedBasic",
+        "kind": "enhanced_basic",
+        "name": "追忆-白矮坍堕",
+        "targetType": "blast",
+        "scalingBase": "hp",
+        "cost": {
+          "energy": 0,
+          "resonanceIndex": 0
+        },
+        "gain": {
+          "energy": 0,
+          "resonanceIndex": 0
+        },
+        "description": "单体35%+相邻30%最大生命值冰属性伤害；每命中1名敌人获得1层「星忆」（一次行动最多3层，可溢出，最多10层）；等级系数与「璀璨之星」共用；不回复共鸣指数",
+        "remake": {
+          "mode": "默认",
+          "slot": "强化普攻",
+          "type": "扩散"
+        }
+      },
+      {
+        "mode": "默认",
+        "slot": "enhancedResonance",
+        "kind": "enhanced_resonance",
+        "name": "追忆-新星爆发",
+        "targetType": "aoe",
+        "scalingBase": "hp",
+        "cost": {
+          "energy": 0,
+          "resonanceIndex": 0
+        },
+        "gain": {
+          "energy": 0,
+          "resonanceIndex": 0
+        },
+        "description": "消耗「星忆」（最多3层，上限10层），每层对随机敌方单体造成6次30%最大生命值冰属性伤害；若消耗5层，额外对敌方全体造成45%最大生命值冰属性伤害；等级系数与「璀璨之星·功率解放」共用；不消耗共鸣指数",
+        "remake": {
+          "mode": "默认",
+          "slot": "强化共鸣",
+          "type": "弹射"
+        }
+      },
+      {
+        "mode": "默认",
+        "slot": "narrative",
+        "kind": "剧情叙事",
+        "name": "溯忆",
+        "targetType": "support",
+        "scalingBase": "atk",
+        "cost": {
+          "energy": 0,
+          "resonanceIndex": 0
+        },
+        "gain": {
+          "energy": 0,
+          "resonanceIndex": 0
+        },
+        "description": "可以读取任意人或物品以往在该主体上发生的任何事并记录在「忆库」中\n剧情 / 叙事技能；不计入战斗评分。",
+        "remake": {
+          "mode": "默认",
+          "slot": "剧情叙事",
+          "type": "其他"
+        }
+      },
+      {
+        "mode": "默认",
+        "slot": "narrative2",
+        "kind": "剧情叙事",
+        "name": "忆库",
+        "targetType": "support",
+        "scalingBase": "atk",
+        "cost": {
+          "energy": 0,
+          "resonanceIndex": 0
+        },
+        "gain": {
+          "energy": 0,
+          "resonanceIndex": 0
+        },
+        "description": "一个用于存放所见往事的数据库的，载体是一块毫无品牌标识的平板电脑，但似乎有着无限的储存空间\n剧情 / 叙事技能；不计入战斗评分。",
+        "remake": {
+          "mode": "默认",
+          "slot": "剧情叙事",
+          "type": "其他"
+        }
+      }
+    ],
+    "otherKeys": [
+      "elements"
+    ],
+    "remakeKeys": [
+      "sourceFile",
+      "exportedAt",
+      "source",
+      "importedAt",
+      "missingInDossier",
+      "basic",
+      "tags",
+      "lore",
+      "skillRows",
+      "skillBlocks",
+      "eidolons",
+      "weapon",
+      "weaponTiers",
+      "gear",
+      "energy",
+      "rawMarkdown"
+    ]
+  }
+}

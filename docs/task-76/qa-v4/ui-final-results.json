@@ -1,0 +1,60 @@
+{
+  "when": "2026-12-26T00:49:08.568Z",
+  "log": [
+    {
+      "k": "R1 ?demo=result auto battle produced multi-source result",
+      "ok": true,
+      "detail": "sources=强化元素共鸣:8213038 | 风蚀:1944435 | 元素共鸣:1245363 | 终结技:1148498 | 强化终结技:277001 | 破冰:234162 | 普攻:80559 | 天赋:70464 | 战斗固有:51792 | 复伤:146"
+    },
+    {
+      "k": "R2 demo source rows sum == #resTotal == bySource sum == byActor sum",
+      "ok": true,
+      "detail": "uiSum=13265458 total=13265459 byActor=13265458.81 instances=283"
+    },
+    {
+      "k": "R3 demo covers 强化共鸣 / 风蚀 / 元素共鸣 / 普攻 / 终结技 / 复伤",
+      "ok": true,
+      "detail": "强化元素共鸣,风蚀,元素共鸣,终结技,强化终结技,破冰,普攻,天赋,战斗固有,复伤"
+    },
+    {
+      "k": "R4 real-kit Darknight+Aino battle triggers disorder (元素紊乱) through gameplay",
+      "ok": false,
+      "detail": "{\"srcs\":[\"ultimate\",\"enhanced_ultimate\",\"bloom\"],\"ended\":false,\"rounds\":1,\"acts\":4}"
+    },
+    {
+      "k": "R5 settlement UI lists 元素紊乱 row and total reconciles",
+      "ok": false,
+      "detail": "[\"强化元素共鸣8,213,03861.9%6456千语星遥·群星誓约爱丽丝\",\"风蚀1,944,43514.7%53—爱丽丝\",\"元素共鸣1,245,3639.4%2017千语星遥·群星誓约爱丽丝\",\"终结技1,148,4988.7%365千语镜星罗兰达千语星遥·群星誓约\",\"强化终结技277,0012.1%52爱丽丝\",\"破冰234,1621.8%3——\",\"普攻80,5590.6%184千语镜星罗兰达爱丽丝千语星遥·群星誓约\",\"天赋70,4640.5%795千语镜星\",\"战斗固有51,7920.4%42九尾狐\",\"复伤1460.0%1—千语镜星\"]"
+    },
+    {
+      "k": "R6 responsive 1366x768: no horizontal page overflow, result content usable & scrollable to footer",
+      "ok": false,
+      "detail": "{\"vw\":1366,\"vh\":768,\"scrollW\":1366,\"scrollH\":863,\"modalScrollable\":false,\"mScrollH\":768,\"mClientH\":768,\"overflow\":\"visible\",\"moved\":false,\"cardW\":1120,\"cardLeft\":123,\"closeTop\":43,\"closeVisibleTop\":true,\"footVisibleAfterScroll\":false,\"rows\":10}"
+    },
+    {
+      "k": "R6 responsive 390x844: no horizontal page overflow, result content usable & scrollable to footer",
+      "ok": false,
+      "detail": "{\"vw\":390,\"vh\":844,\"scrollW\":519,\"scrollH\":1146,\"modalScrollable\":false,\"mScrollH\":844,\"mClientH\":844,\"overflow\":\"visible\",\"moved\":false,\"cardW\":346,\"cardLeft\":22,\"closeTop\":45,\"closeVisibleTop\":true,\"footVisibleAfterScroll\":false,\"rows\":10}"
+    },
+    {
+      "k": "E1 main page has 队伍模拟战 tab + iframe (embedded=1) + bridge",
+      "ok": true,
+      "detail": "{\"hasTab\":true,\"hasFrame\":true,\"frameSrc\":\"team-sim/index.html?embedded=1\",\"bridge\":\"function\",\"tabText\":\"队伍模拟战 NEW\",\"title\":\"DeepSeek Character Creation Harness\"}"
+    },
+    {
+      "k": "E2 clicking tab loads iframe, team-sim QA hook present, embedded=1 class applied",
+      "ok": false,
+      "detail": "{\"frameHidden\":true,\"iframeHasHook\":false,\"emb\":\"\",\"view\":null,\"embedClass\":false,\"bridge\":{\"version\":1,\"hasForm\":true,\"worlds\":0,\"keys\":[\"version\",\"form\",\"lastCustom\",\"worldId\",\"worldName\",\"worlds\",\"modeRoles\",\"inherentEnabled\",\"at\"]}}"
+    },
+    {
+      "k": "E3 parent bridge __DCCH_TEAM_BRIDGE__ returns form/worlds (read-only contract)",
+      "ok": true,
+      "detail": "{\"version\":1,\"hasForm\":true,\"worlds\":0,\"keys\":[\"version\",\"form\",\"lastCustom\",\"worldId\",\"worldName\",\"worlds\",\"modeRoles\",\"inherentEnabled\",\"at\"]}"
+    },
+    {
+      "k": "E5 embedded page console errors (excluding expected 404 favicon/lazy)",
+      "ok": false,
+      "detail": "[\"[DOM] Password field is not contained in a form: (More info: https://www.chromium.org/developers/design-documents/create-amazing-password-forms) %o\"]"
+    }
+  ]
+}

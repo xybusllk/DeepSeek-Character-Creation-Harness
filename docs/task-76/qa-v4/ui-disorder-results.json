@@ -1,0 +1,17 @@
+[
+  {
+    "k": "P1 fresh-page Darknight+Aino (G1 loop) triggers disorder",
+    "ok": true,
+    "detail": "{\"srcs\":[\"resonance\",\"ultimate\",\"enhanced_ultimate\",\"bloom\",\"anomaly:replay\",\"additional\",\"disorder\"],\"ended\":false,\"acts\":98,\"guard\":51}"
+  },
+  {
+    "k": "P2 settlement UI shows 元素紊乱 row",
+    "ok": true,
+    "detail": "[\"元素共鸣 2,401,227 45.2% 16 14 千语星遥·至暗长夜\",\"终结技 1,053,705 19.8% 4 4 千语星遥·至暗长夜\",\"强化终结技 991,897 18.7% 21 2 星见爱乃\",\"元素绽放 369,664 7.0% 21 7 星见爱乃\",\"复伤 246,506 4.6% 3 1 星见爱乃\",\"附加伤害 211,964 4.0% 20 4 星见爱乃\",\"元素紊乱 39,377 0.7% 2 — 星见爱乃\"]"
+  },
+  {
+    "k": "P3 1920x1080 demo(10 sources) result modal: footer visible / scrollable",
+    "ok": false,
+    "detail": "{\"vh\":1080,\"docH\":1080,\"mScrollH\":1080,\"mClientH\":1080,\"overflow\":\"visible\",\"bodyOverflow\":\"hidden\",\"cardBottom\":1048,\"footTop\":1441,\"footBottom\":1488,\"footVisible\":false,\"closeVisible\":true,\"scrollable\":false}"
+  }
+]

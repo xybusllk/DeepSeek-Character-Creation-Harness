@@ -1,0 +1,12 @@
+﻿const SIMURL = new URL('../../DCCH/dsh-balance-client/public/team-sim/sim/', import.meta.url);
+const imp = (p) => import(new URL(p, SIMURL).href);
+await imp('data.js'); await imp('loadout.js'); await imp('engine.js'); await imp('adapter.js'); await imp('kits/group-a.js'); await imp('kits/group-b.js'); await imp('kits/group-c.js');
+const ADP=globalThis.DCCHSimAdapter;
+const info=ADP.createBattleFromTeam({team:[{charId:'char-alice',mode:'',config:{eidolon:0,weaponTier:1,skillLevels:10,gear:'default'}}],targetCount:1,startEnergy:'full',seed:20261226,maxRounds:40,dummyShield:3000});
+const b=info.battle; b.rng.chance=(p=0.5)=>p>=0.9999; b.start();
+b.performPlayerAction({actor:b.awaiting.actorId,skillKey:'basic',target:'dummy-1'});
+const inst=b.damageLedger.instances; const by=b.damageLedger.bySource();
+for(const x of inst) console.log('inst', x.seq, x.source, 'v=',x.value, 'hp=',x.hpDamage, 'sh=',x.shieldAbsorbed, 'ov=',x.overkill, 'diff=', x.value-(x.hpDamage||0)-(x.shieldAbsorbed||0)-(x.overkill||0));
+for(const x of by) console.log('by', x.key, x.value, x.hpDamage, x.shieldAbsorbed, 'balance', x.value-(x.hpDamage||0)-(x.shieldAbsorbed||0));
+const sV=inst.reduce((n,x)=>n+x.value,0), sB=by.reduce((n,x)=>n+x.value,0), sH=by.reduce((n,x)=>n+x.hpDamage,0), sS=by.reduce((n,x)=>n+(x.shieldAbsorbed||0),0);
+console.log('exact', sV, sB, sH, sS, 'diffB', sV-sB, 'diffHS', sV-(sH+sS));

@@ -1,0 +1,15 @@
+﻿const SIMURL = new URL('../../DCCH/dsh-balance-client/public/team-sim/sim/', import.meta.url);
+const imp = (p) => import(new URL(p, SIMURL).href);
+await imp('data.js'); await imp('loadout.js'); await imp('engine.js'); await imp('adapter.js'); await imp('kits/group-a.js'); await imp('kits/group-b.js'); await imp('kits/group-c.js');
+const ADP=globalThis.DCCHSimAdapter;
+const info=ADP.createBattleFromTeam({team:[{charId:'char-karni',mode:'',config:{eidolon:0,weaponId:null,weaponTier:0,skillLevels:{basic:1,resonance:1,ultimate:1},gear:'default'}}],targetCount:1,startEnergy:'empty',seed:20261226,maxRounds:20,dummyAttack:'none',dummyHp:10000,dummyShield:3000});
+const b=info.battle; b.start();
+const r1=b.performPlayerAction({actor:'char-karni',skillKey:'resonance',target:'dummy-1'});
+console.log('after res: hp',b.snapshot().units.find(x=>x.id==='dummy-1').hp,'verdict',b.getStacks(b.getUnit('dummy-1'),'verdict'),'instances',b.damageLedger.instances.map(x=>x.source+':'+Math.round(x.value)));
+const r2=b.performPlayerAction({actor:'char-karni',skillKey:'basic',target:'dummy-1'});
+console.log('after basic: ok',r2.ok,'hp',b.snapshot().units.find(x=>x.id==='dummy-1').hp,'verdict',b.getStacks(b.getUnit('dummy-1'),'verdict'));
+console.log('instances', b.damageLedger.instances.map(x=>`${x.seq}:${x.source}/${x.skillKey}/${x.value.toFixed(0)}`).join(' | '));
+console.log('bySource', b.damageLedger.bySource().map(x=>x.key+':'+x.value.toFixed(0)+':'+x.hits).join(' | '));
+console.log('events types', b.events.map(e=>e.type).join(','));
+console.log('r2 events types', r2.events.map(e=>e.type).join(','));
+console.log('r2 actions', JSON.stringify(r2.actions).slice(0,600));

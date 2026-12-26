@@ -1,0 +1,32 @@
+[
+  {
+    "key": "basic",
+    "name": "普攻",
+    "value": 10088.2501,
+    "hpDamage": 10088.2501,
+    "shieldAbsorbed": 0,
+    "hits": 8,
+    "crits": 0,
+    "share": 0.436325
+  },
+  {
+    "key": "counter",
+    "name": "反击",
+    "value": 7323.2457,
+    "hpDamage": 7323.2457,
+    "shieldAbsorbed": 0,
+    "hits": 36,
+    "crits": 2,
+    "share": 0.316736
+  },
+  {
+    "key": "dummy",
+    "name": "木桩攻击",
+    "value": 5709.4538,
+    "hpDamage": 5709.4538,
+    "shieldAbsorbed": 0,
+    "hits": 6,
+    "crits": 0,
+    "share": 0.246939
+  }
+]

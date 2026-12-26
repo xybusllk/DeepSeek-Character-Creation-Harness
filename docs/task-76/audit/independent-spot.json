@@ -1,0 +1,82 @@
+{
+  "at": "2026-12-26T00:43:48.485Z",
+  "pass": 15,
+  "total": 15,
+  "results": [
+    {
+      "name": "至暗「终幕圆舞曲」实际扣 1 共鸣指数（描述优先于 JSON 0）",
+      "ok": true,
+      "detail": "RI 3→2"
+    },
+    {
+      "name": "罗兰达：普攻 +1 转速 +1RI；区域封锁 0 耗点",
+      "ok": true,
+      "detail": "spin=1 RI=4 after basic; resonance kept RI=4"
+    },
+    {
+      "name": "爱丽丝「大家伙的遗赠」：anomaly 目标 → +1 风化 & 回 10% 生命",
+      "ok": true,
+      "detail": "wind=2, heal=1141"
+    },
+    {
+      "name": "星见爱乃：普攻扩散 → 每目标 +1 星光印记；3 层后友方攻击触发星光迸发",
+      "ok": true,
+      "detail": "marks=1/1"
+    },
+    {
+      "name": "千语镜星：普攻 +1 镜印；相位镜像召唤静止镜像",
+      "ok": true,
+      "detail": "镜印=1, summon=1"
+    },
+    {
+      "name": "林靖远(物理)：普攻 +1 弹药 +坐标；弹药<3 时连射压制不可用",
+      "ok": true,
+      "detail": "ammo=1; enhancedBasic blocked (\"「弹药」不足 3 层\")"
+    },
+    {
+      "name": "林靖远(雷)：突击搜捕对无审查目标 → 自动绽放整肃行动并挂审查",
+      "ok": true,
+      "detail": "auto-bloom done; 审查=1"
+    },
+    {
+      "name": "守约人(风涌)：终结技 1125% → +2 风涌 且插入额外回合",
+      "ok": true,
+      "detail": "风涌=2; extraQueue=1; awaiting=turn"
+    },
+    {
+      "name": "瓦列里娅：普攻 → 火种1 无人机2 可爆火种1 可燃1；+1RI",
+      "ok": true,
+      "detail": "火种1 无人机3(2+天赋①1) 可燃1 可爆火种1"
+    },
+    {
+      "name": "薇拉：龙与火枪手 → 火枪手；basic/ultimate 不可用、enhancedBasic/enhancedResonance 可用",
+      "ok": true,
+      "detail": "usable=enhancedBasic"
+    },
+    {
+      "name": "群星誓约：功率解放 16%HP、−1RI、+2 星忆；与世无争未被打→回合开始回20%/1星忆",
+      "ok": true,
+      "detail": "RI=2; 星忆=4"
+    },
+    {
+      "name": "团结一致：4 人队全队全属性伤害 +10%（同一人普攻 4 人队 vs 3 人队）",
+      "ok": true,
+      "detail": "4人/3人 = 1.1000"
+    },
+    {
+      "name": "异常特攻：爱丽丝对 anomaly 木桩 vs human 木桩 → 最终伤害 ×1.1",
+      "ok": true,
+      "detail": "anomaly/human = 1.1000"
+    },
+    {
+      "name": "终结技插队：爱丽丝期望12放一段 → actionKind=insert、awaiting 仍是同一行动者、AV 不变",
+      "ok": true,
+      "detail": "insert ok; awaiting=char-alice"
+    },
+    {
+      "name": "拆垒特攻：罗兰达在场 + 带盾木桩 → 队友对盾最终伤害 ×1.3",
+      "ok": true,
+      "detail": "shield/none = 1.3000"
+    }
+  ]
+}

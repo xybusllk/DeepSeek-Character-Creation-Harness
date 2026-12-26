@@ -1,0 +1,70 @@
+{
+  "when": "2026-12-26T00:47:57.357Z",
+  "log": [
+    {
+      "k": "W1 bridge draft appears as candidate in workspace modal",
+      "ok": true,
+      "detail": "{\"cands\":1,\"text\":\"测试·风语 当前草稿（未保存） · 测试世界观 · 全部模态 主C · 风 · 6 个技能 · 未保存临时来源 临时加入\"}"
+    },
+    {
+      "k": "W2 draft added: roster 14, custom badges 临时+近似, team meta 自定义·近似, loadout editor disabled",
+      "ok": true,
+      "detail": "{\"rosterCount\":\"14\",\"customId\":\"custom:ws-1-aq7uo\",\"name\":\"测试·风语\",\"override\":false,\"team\":[\"custom:ws-1-aq7uo\",null,null,null],\"cardText\":\"测 测试·风语 5★ 临时近似 主C · 风 · 已上阵 ✓\",\"teamMeta\":\"主C · 风 · 标准 · 自定义 · 近似\",\"teamName\":\"测试·风语 临时 \",\"loadoutBtn\":\"配装 · 近似\",\"loadoutDisabled\":true,\"wsBar\":\"创作工作区临时角色 同名可选临时覆盖 · 仅本会话内存 · 刷新/重启恢复 · 当前可加入 1 个 ＋ 从创作工作区临时加入… 临时生效（1） 测试·风语 临时 撤销 全部恢复\"}"
+    },
+    {
+      "k": "W3 custom unit in battle: name 测试·风语, skills are custom (逐风 etc.), NOT Alice builtin kit",
+      "ok": true,
+      "detail": "{\"uid\":\"custom:ws-1-aq7uo\",\"name\":\"测试·风语\",\"charId\":\"custom:ws-1-aq7uo\",\"kind\":\"character\",\"skills\":[\"basic\",\"resonance\",\"ultimate\",\"inherent\",\"enhancedBasic\"],\"acts\":[\"basic:逐风:basic\",\"resonance:风起:resonance\",\"ultimate:终风:ultimate\",\"enhancedBasic:风之刃:enhanced_basic\"],\"teamText\":\"测试·风语\",\"meta\":\"主C · 风\"}"
+    },
+    {
+      "k": "W4 custom basic execution produces damage in real battle",
+      "ok": true,
+      "detail": "{\"by\":[{\"key\":\"enhanced_basic\",\"value\":1043,\"hits\":1}],\"actions\":1,\"log\":\"1 测试·风语 · 风之刃 1,043\"}"
+    },
+    {
+      "k": "W5 same-name conflict modal appears with 临时覆盖 / 保留原角色 / 取消",
+      "ok": true,
+      "detail": "{\"open\":true,\"text\":\"同名角色 · 仅本会话 发现同名角色「爱丽丝」 × 已有同名内置角色「爱丽丝」。临时覆盖只在本会话内存中生效：原角色会暂时从 roster 移除、已有队伍槽位原地重绑到新角色；刷新页面或重启 DCCH 即恢复原样。不会写入 data、世界观角色库或浏览器持久存储。 临时覆盖 本会话用新角色替换同名角色；原角色与槽位映射保留，可随时撤销恢复 保留原角色 原角色保留；新角色以「爱丽丝（创作）」为临时别名加入 取消 不加入任何角色 临时覆盖/别名只存在内存；刷新页面、重开 DCCH 或重载 iframe 即恢复内置 13 人；不写入 data、世界观角色库或浏览器持久存储。\",\"opts\":[{\"v\":\"overwrite\",\"t\":\"临时覆盖 本会话用新角色替换同名角色；原角色与槽位映射保留，可随时撤销恢复\"},{\"v\":\"keep\",\"t\":\"保留原角色 原角色保留；新角色以「爱丽丝（创作）」为临时别名加入\"},{\"v\":\"cancel\",\"t\":\"取消 不加入任何角色\"}]}"
+    },
+    {
+      "k": "W6 overwrite: roster still 14, custom 爱丽丝 override flag, builtin hidden (one Alice-like card: 覆盖中)",
+      "ok": true,
+      "detail": "{\"count\":14,\"cs\":[{\"id\":\"custom:ws-2-tvhh0w\",\"name\":\"爱丽丝\",\"override\":true},{\"id\":\"custom:ws-1-aq7uo\",\"name\":\"测试·风语\",\"override\":false}],\"aliceCards\":[\"爱 爱丽丝 5★ 覆盖中近似 主C · 风 · 覆盖同名内置 · 已上阵 ✓\"],\"wsBar\":\"创作工作区临时角色 同名可选临时覆盖 · 仅本会话内存 · 刷新/重启恢复 · 当前可加入 1 个 ＋ 从创作工作区临时加入… 临时生效（2） 爱丽丝 覆盖中 撤销 测试·风语 临时 撤销 全部恢复\"}"
+    },
+    {
+      "k": "W7 override Alice in battle uses 覆盖普攻 (666%) — not builtin kit",
+      "ok": false,
+      "detail": "{\"basicName\":\"风之刃\",\"dmg\":1043,\"skill\":\"风之刃\"}"
+    },
+    {
+      "k": "W8 refresh page restores builtin 13 roster; all temp/override gone",
+      "ok": false,
+      "detail": "{\"roster\":13,\"custom\":0,\"alice\":true,\"names\":[\"爱丽丝\",\"贝尔兰德\",\"星见爱乃\",\"卡尔尼菲琪亚\",\"林靖远\",\"千语镜星\",\"千语星遥\",\"罗兰达\",\"守约人\",\"瓦列里娅\",\"薇拉·约克\",\"千语星遥·至暗长夜\",\"千语星遥·群星誓约\"],\"team\":4,\"wsBar\":\"创作工作区临时角色 同名可选临时覆盖 · 仅本会话内存 · 刷新/重启恢复 · 当前可加入 0 个 ＋ 从创作工作区临时加入…\"}"
+    },
+    {
+      "k": "W9 conflict \"保留原角色\": builtin Alice kept, new alias 爱丽丝（创作） added as temp",
+      "ok": true,
+      "detail": "{\"roster\":14,\"custom\":[\"爱丽丝（创作）\"],\"aliceStill\":true,\"aliasCard\":1,\"wsBar\":\"创作工作区临时角色 同名可选临时覆盖 · 仅本会话内存 · 刷新/重启恢复 · 当前可加入 1 个 ＋ 从创作工作区临时加入… 临时生效（1） 爱丽丝（创作） 临时 撤销 全部恢复\"}"
+    },
+    {
+      "k": "W10 conflict \"取消\": roster unchanged, modal closed",
+      "ok": true,
+      "detail": "{\"roster\":14,\"conflictHidden\":true,\"custom\":1}"
+    },
+    {
+      "k": "W11 撤销 temp → back to builtin 13, Alice restored",
+      "ok": true,
+      "detail": "{\"roster\":13,\"custom\":0,\"alice\":true}"
+    },
+    {
+      "k": "W12 no localStorage persistence introduced by custom workspace flow",
+      "ok": true,
+      "detail": "before=[] after=[]"
+    },
+    {
+      "k": "W13 no real console exceptions across custom workspace flow",
+      "ok": true,
+      "detail": "[]"
+    }
+  ]
+}

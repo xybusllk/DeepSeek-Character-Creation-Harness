@@ -1,0 +1,140 @@
+{
+  "when": "2026-12-26T00:46:36.188Z",
+  "log": [
+    {
+      "k": "A1 basic (single) highlights exactly 1 selected/in-range target of 5",
+      "ok": true,
+      "detail": "{\"aw\":\"char-alice\",\"sel\":\"basic\",\"selCount\":1,\"inRange\":1,\"acts\":0,\"hint\":\"当前：爱丽丝 · 普攻「初风·起跑的誓约」· 木桩 1\"}"
+    },
+    {
+      "k": "A2 clicking 元素共鸣 only switches (no action executed) and AOE highlights all 5 dummies",
+      "ok": true,
+      "detail": "{\"sel\":\"resonance\",\"selCount\":1,\"inRange\":5,\"tags\":[\"主目标\",\"可命中\",\"可命中\",\"可命中\",\"可命中\"],\"acts\":0,\"hint\":\"当前：爱丽丝 · 元素共鸣「并驰·风之轨迹」· 敌方全体（5）\",\"label\":\"执行「元素共鸣」→ 敌方全体（5）\"}"
+    },
+    {
+      "k": "A3 D key cycles main target (dummy-1 → dummy-2) and moves .selected",
+      "ok": true,
+      "detail": "dummy-1 → dummy-2; selected=dummy-2"
+    },
+    {
+      "k": "A4 clicking a dummy sets main target",
+      "ok": true,
+      "detail": "enemyTargetId=dummy-4"
+    },
+    {
+      "k": "A5 settle blocked with 0 character turn actions (toast, modal stays hidden)",
+      "ok": true,
+      "detail": "{\"hidden\":true,\"toast\":\"还不能结算：先执行至少 1 次普攻 / 元素共鸣（终结技插队不占回合，不能单独算平均 DPR）\"}"
+    },
+    {
+      "k": "A6 one basic turn action executed via UI (solo Alice; dummies auto-act and Alice awaits again)",
+      "ok": true,
+      "detail": "{\"acts\":1,\"hidden\":true,\"awaiting\":\"char-alice\"}"
+    },
+    {
+      "k": "A7 settle opens after ≥1 turn action",
+      "ok": true,
+      "detail": "{\"hidden\":false,\"total\":\"13,535\"}"
+    },
+    {
+      "k": "B1 at full energy Belrand & Aino ultimate are playable with targetMode=ally",
+      "ok": true,
+      "detail": "{\"char-belrand\":{\"playable\":true,\"targetType\":\"ally\",\"targetMode\":\"ally\",\"reason\":\"\"},\"char-hoshimi-aino\":{\"playable\":true,\"targetType\":\"ally\",\"targetMode\":\"ally\",\"reason\":\"\"},\"char-alice\":{\"playable\":true,\"targetType\":\"single\",\"targetMode\":\"enemy\",\"reason\":\"\"},\"char-karni\":{\"playable\":true,\"targetType\":\"aoe\",\"targetMode\":\"enemy\",\"reason\":\"\"}}"
+    },
+    {
+      "k": "B2 Belrand ult targeting: 4 ally-target highlighted, 0 enemy in-range, hint says click members",
+      "ok": true,
+      "detail": "{\"phase\":\"targeting\",\"allyTargets\":4,\"allySel\":1,\"enemyInRange\":0,\"dummyTags\":[\"友方技能\",\"友方技能\",\"友方技能\",\"友方技能\",\"友方技能\"],\"hint\":\"A / D 或点击队员选择友方目标 · 高亮 = 可选\",\"label\":\"执行终结技「诸神黄昏」→ 我方目标（贝尔兰德 / 星见爱乃 / 爱丽丝 / 卡尔尼菲琪亚）\",\"allyTargetId\":\"char-hoshimi-aino\",\"ultPhaseHint\":\"终结技目标：星见爱乃 · 终结技「诸神黄昏」· 我方目标（贝尔兰德 / 星见爱乃 / 爱丽丝 / 卡尔尼菲琪亚）\"}"
+    },
+    {
+      "k": "B3 A/D cycles ally target during ult targeting",
+      "ok": true,
+      "detail": "char-hoshimi-aino → char-alice"
+    },
+    {
+      "k": "B4 clicking an ally member during ult targeting selects it (as #ultExecHint says)",
+      "ok": true,
+      "detail": "{\"before\":\"char-alice\",\"after\":\"char-belrand\",\"id\":\"char-belrand\"}"
+    },
+    {
+      "k": "B5 Esc cancels ultimate targeting without spending energy / changing actor",
+      "ok": true,
+      "detail": "phase=null energy 120→120 actor=char-hoshimi-aino"
+    },
+    {
+      "k": "B6 Belrand ult executes: insert (no turn), actor unchanged, energy −120, AOE dealt damage",
+      "ok": true,
+      "detail": "{\"phase\":null,\"aw\":\"char-hoshimi-aino\",\"en\":0,\"srcs\":[\"ultimate\"],\"last\":{\"actor\":\"char-belrand\",\"kind\":\"insert\",\"skill\":\"ultimate\"},\"aoeHits\":5}"
+    },
+    {
+      "k": "B7 Aino ult targeting (all allies highlighted) and hint",
+      "ok": true,
+      "detail": "{\"allyTargets\":4,\"hint\":\"A / D 或点击队员选择友方目标 · 高亮 = 可选\",\"label\":\"执行终结技「晨星咏叹·开幕追光」→ 我方目标（贝尔兰德 / 星见爱乃 / 爱丽丝 / 卡尔尼菲琪亚）\"}"
+    },
+    {
+      "k": "B8 Aino ult executed: actor unchanged, field/buff 追光者 visible",
+      "ok": true,
+      "detail": "{\"aw\":\"char-hoshimi-aino\",\"srcs\":[\"ultimate\",\"enhanced_ultimate\",\"bloom\"],\"fields\":[\"星光音乐会\"],\"buffs\":[[\"贝尔兰德\",[\"追光者\"]],[\"星见爱乃\",[\"追光者\"]],[\"爱丽丝\",[\"追光者\"]],[\"卡尔尼菲琪亚\",[\"追光者\"]]],\"chips\":[\"追光者 · 3回合\",\"追光者 · 3回合\",\"追光者 · 3回合\"]}"
+    },
+    {
+      "k": "C1 startEnergy=full → Alice 期望=12, ultimate playable in UI",
+      "ok": true,
+      "detail": "期望=12 ult=true reason="
+    },
+    {
+      "k": "C2 snapshot carries resourceMeta and resource bar shows cap (期望 12 / 12)",
+      "ok": true,
+      "detail": "snapshot.resourceMeta={\"期望\":{\"max\":12},\"誓言\":{\"max\":18}}; DOM=[期望 12 / 12]"
+    },
+    {
+      "k": "C3 startEnergy=empty → Alice 期望=0, ultimate not playable (regression)",
+      "ok": true,
+      "detail": "{\"res\":{\"期望\":0,\"誓言\":0},\"ultPlayable\":false,\"reason\":\"「期望」不足（需 12 层，当前 0）\"}"
+    },
+    {
+      "k": "D1 dummy option checkboxes change state (attack/finite/shield)",
+      "ok": true,
+      "detail": "{\"attack\":true,\"finite\":true,\"shield\":true}"
+    },
+    {
+      "k": "D2 dummy has finite HP 10000 + shield 3000 + attacks; UI shows both",
+      "ok": true,
+      "detail": "{\"hp\":10000,\"max\":10000,\"inf\":false,\"shield\":3000,\"aw\":\"char-rolanda\",\"hpTxt\":\"10,000 / 10,000\",\"shieldChip\":\"🛡 3,000\",\"rules\":{\"attack\":\"basic\",\"hp\":10000,\"shield\":3000}}"
+    },
+    {
+      "k": "D3 dummy attack lands on taunted Rolandda → ledger has \"dummy\" (incoming) and \"counter\" (反击)",
+      "ok": true,
+      "detail": "[{\"key\":\"basic\",\"value\":2981,\"hits\":2,\"sh\":2350.1557,\"hp\":630.4637},{\"key\":\"dummy\",\"value\":1903,\"hits\":2,\"sh\":0,\"hp\":1903.1513},{\"key\":\"counter\",\"value\":650,\"hits\":3,\"sh\":649.8443,\"hp\":0}]"
+    },
+    {
+      "k": "D4 shield absorption > 0 in dummy test (拆垒/护盾类可触发)",
+      "ok": true,
+      "detail": "[{\"key\":\"basic\",\"value\":2981,\"hits\":2,\"sh\":2350.1557,\"hp\":630.4637},{\"key\":\"counter\",\"value\":650,\"hits\":3,\"sh\":649.8443,\"hp\":0}]"
+    },
+    {
+      "k": "E1 UI sets Karni E6 + basic lv1 + 0+0 for execution test",
+      "ok": true,
+      "detail": "{\"mode\":\"default\",\"eidolon\":6,\"weaponId\":null,\"weaponTier\":1,\"skillLevels\":{\"basic\":1,\"resonance\":10,\"ultimate\":10},\"gear\":[{\"slot\":\"identity\",\"setId\":\"gear-zuize-tianping\",\"mainStat\":\"hpPct\",\"subStats\":[{\"key\":\"critRate\",\"hits\":1},{\"key\":\"critDmg\",\"hits\":1},{\"key\":\"atkPct\",\"hits\":3},{\"key\":\"hpPct\",\"hits\":0}]},{\"slot\":\"chip\",\"setId\":\"gear-zuize-tianping\",\"mainStat\":\"atkPct\",\"subStats\":[{\"key\":\"critRate\",\"hits\":1},{\"key\":\"critDmg\",\"hits\":1},{\"key\":\"atkPct\",\"hits\":0},{\"key\":\"hpPct\",\"hits\":3}]},{\"slot\":\"hourglass\",\"setId\":\"gear-zuize-tianping\",\"mainStat\":\"atkPct\",\"subStats\":[{\"key\":\"critRate\",\"hits\":1},{\"key\":\"critDmg\",\"hits\":0},{\"key\":\"atkPct\",\"hits\":4},{\"key\":\"hpPct\",\"hits\":0}]},{\"slot\":\"container\",\"setId\":\"gear-zuize-tianping\",\"mainStat\":\"atkPct\",\"subStats\":[{\"key\":\"critRate\",\"hits\":1},{\"key\":\"critDmg\",\"hits\":0},{\"key\":\"atkPct\",\"hits\":0},{\"key\":\"hpPct\",\"hits\":4}]},{\"slot\":\"core\",\"setId\":\"gear-zuize-tianping\",\"mainStat\":\"critDmg\",\"subStats\":[{\"key\":\"critRate\",\"hits\":1},{\"key\":\"critDmg\",\"hits\":0},{\"key\":\"atkPct\",\"hits\":4},{\"key\":\"hpPct\",\"hits\":0}]},{\"slot\":\"peripheral\",\"setId\":\"gear-zuize-tianping\",\"mainStat\":\"critRate\",\"subStats\":[{\"key\":\"critRate\",\"hits\":0},{\"key\":\"critDmg\",\"hits\":1},{\"key\":\"atkPct\",\"hits\":0},{\"key\":\"hpPct\",\"hits\":4}]}]}; editor {\"lv\":\"1\",\"eid\":\"改动即时预览；保存后应用\"}"
+    },
+    {
+      "k": "E2 finite-HP dummy 10000+shield 3000 started",
+      "ok": true,
+      "detail": "{\"hp\":10000,\"shield\":3000,\"aw\":\"char-karni\"}"
+    },
+    {
+      "k": "E3 execution (bloom) triggered on finite-HP dummy after basic attacks",
+      "ok": true,
+      "detail": "steps=2 inst={\"src\":\"bloom\",\"skill\":\"处决\",\"value\":36051,\"label\":\"处决·主段\"} srcs=bloom,basic"
+    },
+    {
+      "k": "E4 result breakdown lists 元素绽放 (处决) row",
+      "ok": true,
+      "detail": "[\"元素绽放 36,051 79.5% 1 1 卡尔尼菲琪亚\",\"普攻 9,322 20.5% 2 1 卡尔尼菲琪亚\"]"
+    },
+    {
+      "k": "F1 no real console exceptions across combat UI scenarios",
+      "ok": true,
+      "detail": "[]"
+    }
+  ]
+}

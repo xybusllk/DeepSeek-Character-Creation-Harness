@@ -1,0 +1,14 @@
+import fs from 'node:fs';
+import path from 'node:path';
+import { fileURLToPath } from 'node:url';
+const here = path.dirname(fileURLToPath(import.meta.url));
+const qp = path.resolve(here, '..', 'qa-assertions.json');
+const q = JSON.parse(fs.readFileSync(qp, 'utf8'));
+const d = q.rows.find(r => r.id === 'QA-DARK-3');
+d.assert = d.assert.replace('固有2 再−10%生命上限（合计−20%）；', '固有2 再−10%生命上限（合计−20%）；adapter 木桩 nominalMaxHp=100000 → 领域−20% 即 20,000 → 暴伤+5%/1000 封顶 +50%（未传 nominal 则 +0，按适配层口径）；');
+fs.writeFileSync(qp, JSON.stringify(q, null, 2));
+const mp = path.join(here, 'audit-meta.mjs');
+let t = fs.readFileSync(mp, 'utf8');
+t = t.replace('减伤取最高；生命上限降低叠加（领域−10% + 固有2−10% = −20%，旧 −30% 作废）；', '减伤取最高；生命上限降低叠加（领域−10% + 固有2−10% = −20%，旧 −30% 作废）；adapter 木桩传 nominalMaxHp=100000 → 领域−20%=20,000 → 暴伤+50% 封顶（kit 需读 unit.nominalMaxHp；未传则 +0）；');
+fs.writeFileSync(mp, t);
+console.log('nominal fix ok');

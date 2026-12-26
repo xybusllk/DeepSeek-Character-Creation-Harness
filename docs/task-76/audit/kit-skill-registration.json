@@ -1,0 +1,243 @@
+{
+  "char-alice": {
+    "默认": {
+      "err": null,
+      "skills": [
+        "basic",
+        "resonance",
+        "enhancedResonance",
+        "ultimate",
+        "enhancedUltimate"
+      ],
+      "missing": [
+        "talent:未竟的航路",
+        "inherent:和往常那样",
+        "inherent2:如常的加护",
+        "inherent3:大家伙的遗赠",
+        "inherent4:终点前的拥抱"
+      ],
+      "wrong": []
+    }
+  },
+  "char-belrand": {
+    "默认": {
+      "err": null,
+      "skills": [
+        "basic",
+        "resonance",
+        "ultimate",
+        "talent",
+        "inherent",
+        "narrative"
+      ],
+      "missing": [],
+      "wrong": []
+    }
+  },
+  "char-hoshimi-aino": {
+    "默认": {
+      "err": null,
+      "skills": [
+        "basic",
+        "resonance",
+        "bloom",
+        "ultimate",
+        "enhancedUltimate",
+        "talent",
+        "inherent",
+        "inherent2"
+      ],
+      "missing": [],
+      "wrong": []
+    }
+  },
+  "char-karni": {
+    "默认": {
+      "err": null,
+      "skills": [
+        "basic",
+        "resonance",
+        "bloom",
+        "ultimate",
+        "talent",
+        "narrative",
+        "narrative2"
+      ],
+      "missing": [],
+      "wrong": []
+    }
+  },
+  "char-lin-jingyuan": {
+    "physical": {
+      "err": null,
+      "skills": [
+        "basic",
+        "enhancedBasic",
+        "resonance",
+        "ultimate",
+        "talent",
+        "inherent",
+        "narrative",
+        "narrative2"
+      ],
+      "missing": [],
+      "wrong": []
+    },
+    "lightning": {
+      "err": null,
+      "skills": [
+        "basic",
+        "resonance",
+        "bloom",
+        "ultimate",
+        "talent",
+        "narrative"
+      ],
+      "missing": [],
+      "wrong": []
+    }
+  },
+  "char-qianyu-jingxing": {
+    "默认": {
+      "err": null,
+      "skills": [
+        "basic",
+        "resonance",
+        "ultimate",
+        "talent",
+        "narrative"
+      ],
+      "missing": [],
+      "wrong": []
+    }
+  },
+  "char-qianyu-xingyao": {
+    "默认": {
+      "err": null,
+      "skills": [
+        "basic",
+        "resonance",
+        "ultimate",
+        "follow_up",
+        "talent",
+        "narrative",
+        "narrative2"
+      ],
+      "missing": [],
+      "wrong": []
+    }
+  },
+  "char-rolanda": {
+    "默认": {
+      "err": null,
+      "skills": [
+        "basic",
+        "resonance",
+        "ultimate"
+      ],
+      "missing": [
+        "talent:外源驱动加特林",
+        "inherent:黑林特制急救注射剂"
+      ],
+      "wrong": []
+    }
+  },
+  "char-shouyueren": {
+    "windsurge": {
+      "err": null,
+      "skills": [
+        "basic",
+        "resonance",
+        "ultimate",
+        "enhancedResonance",
+        "talent",
+        "narrative"
+      ],
+      "missing": [],
+      "wrong": []
+    },
+    "winderosion": {
+      "err": null,
+      "skills": [
+        "basic",
+        "resonance",
+        "ultimate",
+        "enhancedResonance",
+        "talent",
+        "narrative"
+      ],
+      "missing": [],
+      "wrong": []
+    }
+  },
+  "char-valeria": {
+    "默认": {
+      "err": null,
+      "skills": [
+        "basic",
+        "resonance",
+        "ultimate",
+        "enhancedBasic",
+        "enhancedResonance",
+        "talent",
+        "inherent",
+        "inherent2"
+      ],
+      "missing": [],
+      "wrong": []
+    }
+  },
+  "char-vera": {
+    "默认": {
+      "err": null,
+      "skills": [
+        "basic",
+        "resonance",
+        "bloom",
+        "ultimate",
+        "enhancedBasic",
+        "enhancedResonance",
+        "talent",
+        "inherent",
+        "inherent2",
+        "inherent3"
+      ],
+      "missing": [],
+      "wrong": []
+    }
+  },
+  "char-xingyao-darknight": {
+    "默认": {
+      "err": null,
+      "skills": [
+        "basic",
+        "resonance",
+        "bloom",
+        "ultimate",
+        "enhancedBasic",
+        "talent",
+        "inherent",
+        "inherent2"
+      ],
+      "missing": [],
+      "wrong": []
+    }
+  },
+  "char-xingyao-star-oath": {
+    "默认": {
+      "err": null,
+      "skills": [
+        "basic",
+        "resonance",
+        "ultimate",
+        "enhancedBasic",
+        "enhancedResonance",
+        "talent",
+        "narrative",
+        "narrative2"
+      ],
+      "missing": [],
+      "wrong": []
+    }
+  }
+}
