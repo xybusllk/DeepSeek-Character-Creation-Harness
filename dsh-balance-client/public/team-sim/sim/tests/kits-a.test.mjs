@@ -356,7 +356,7 @@ test('Aino: resonance 全体治疗 45%×系数×HP + 1224，受治疗 +20%；−
 });
 function records0() { return []; }
 
-test('Aino: 星光印记 3 层 → 友方攻击后 星光迸发（220% 爱乃攻击力 共振附伤，+25/+25 能，消耗印记）', () => {
+test('Aino: 星光印记 3 层 → 友方攻击后 星光迸发（220% 爱乃攻击力 共振附伤，+15 能（同人一次；每角色每回合 1 次），消耗印记）', () => {
   const { b, u: A, d } = mkBattle('char-hoshimi-aino', BARE, [dummy(1)]);
   // 先给目标 3 层印记（用 basic 3 次会触发；这里直接 addStatus 避免随机）
   b.addStatus(d[0], { id: 'starlight-mark', name: '星光印记', kind: 'debuff', duration: 0, tickSource: 'owner', stackPolicy: 'add', maxStacks: 3, mods: [{ key: 'vuln', value: 0.05 }] }, { source: A });
@@ -370,8 +370,8 @@ test('Aino: 星光印记 3 层 → 友方攻击后 星光迸发（220% 爱乃攻
   assert.ok(burst, 'starlight burst fired');
   near(burst.value, (570.639561 + 0) * 2.2, 1.0); // 无追光者时 atk=570.64；印记已消耗 → 不再吃印记易伤；无 shred
   assert.equal(b.getStacks(d[0], 'starlight-mark'), 0);
-  // 触发者=爱乃 → 触发者 +25 与 爱乃 +25 分别给（共 +50）；+ basic 20
-  assert.equal(b.getEnergy(A), e0 + 50 + 20, 'aino (+25 trigger +25 self) +20 basic');
+  // 1.2.3 回能削弱：同人触发只 +15 一次（不再 +25/+25 双份）；+ basic 20
+  assert.equal(b.getEnergy(A), e0 + 15 + 20, 'aino burst self +15 (1.2.3 nerf) + basic 20');
 });
 
 test('Aino: 终结技（130 能）→ 领域 3 自然回合 + 追光者 3 回合；满能量追加二段（绽放 30% → 50% → 终幕）；E6 N×M', () => {
@@ -386,8 +386,8 @@ test('Aino: 终结技（130 能）→ 领域 3 自然回合 + 追光者 3 回合
   const e6hits = records(b, x => x.tags.includes('e6-extra'));
   assert.equal(e6hits.length, 4, 'N(1) × M(4) hits');
   e6hits.forEach(x => near(x.breakdown.multiplier, 0.13, 1e-9));
-  // 130→0；绽放 +20；二段后迸发（Aino 触发 → 触发者+25 & 自己+25）→ 90
-  assert.equal(b.getEnergy(A), 90, 'ult cost 130 → 0; bloom +20; burst self +50');
+  // E6 含 E1：130→20（耗 110）；绽放 +20 → 40；二段后迸发（Aino 自己触发 → 1.2.3 只 +15 一次）→ 55
+  assert.equal(b.getEnergy(A), 55, 'ult cost 110 (E1) → 20; bloom +20; burst self +15 (1.2.3 nerf)');
   // 终幕：全部敌人 3 回合
   assert.equal(b.getStacks(d[0], 'finale'), 1);
   assert.ok(b.getStatus(d[0], 'finale').remaining === 3);

@@ -162,7 +162,6 @@
     dummyElite: false,
     maxInstancesPerCast: 512,
     maxInsertsPerTurn: 8,
-    maxUltPerRound: 1, // 1.2.2：每名我方角色每个自然回合最多释放 1 次终结技（防 0AV 回能无限连放；见 ULT_ROUND_LIMIT）
     defaultSkillLevel: 10,
   };
 
@@ -3528,21 +3527,6 @@
     var primary = targetRes.primary || targets[0] || null;
     var trigger = opts.trigger || 'turn';
     var actionKind = opts.actionKind || 'turn';
-    // 1.2.2：只对「玩家主动 / 回合行动」的终结技计数（insert / turn / extraTurn）；
-    // 二段（secondUlt 等）与 kit 内部 castSkill 不计入，它们属于同一次终结技释放的派生。
-    var isActiveUlt = unit.side === 'ally' && !!ULTIMATE_KINDS[skill.kind] && (trigger === 'insert' || trigger === 'turn' || trigger === 'extraTurn');
-    var ultRoundLimit = isActiveUlt ? num(this.rules.maxUltPerRound, 1) : 0;
-    var enhUltKind = skill.kind === 'enhanced_ultimate';
-    var uRoundField = enhUltKind ? '_enhUltRoundUsed' : '_ultRoundUsed';
-    var uCountField = enhUltKind ? '_enhUltRoundCount' : '_ultRoundCount';
-    if (isActiveUlt && ultRoundLimit > 0 && unit[uRoundField] === this.round && num(unit[uCountField], 0) >= ultRoundLimit) {
-      this.say('[规则] ' + unit.name + ' 本自然回合已释放过' + (enhUltKind ? '强化终结技' : '终结技') + '（每名角色每自然回合最多 ' + ultRoundLimit + ' 次）', { level: 1, kind: 'warn' });
-      return null;
-    }
-    if (isActiveUlt && ultRoundLimit > 0) {
-      if (unit[uRoundField] !== this.round) { unit[uRoundField] = this.round; unit[uCountField] = 0; }
-      unit[uCountField] = num(unit[uCountField], 0) + 1;
-    }
     var lk = this._levelInfo(unit, skillKey, skill);
     var ctx = this._makeCtx(unit, skill, skillKey, targets, targetRes, opts, lk);
     var actionRec = {
@@ -3774,15 +3758,6 @@
       var tr = this._resolveActionTargets(unit, skill, { target: action.target != null ? action.target : null });
       if (!tr.ok) break;
       var isUlt = !!ULTIMATE_KINDS[skill.kind];
-      if (isUlt && unit.side === 'ally' && !this.canUseSkill(unit.id, action.skillKey, { target: tr.primary }).ok) {
-        // 已达本自然回合终结技上限 → 自动轴退回非终结技默认动作，避免空转/跳过回合
-        var ultFb = this.defaultAutoAction(unit);
-        if (!ultFb || !ultFb.skillKey) break;
-        action = ultFb; skill = this.getSkill(unit, action.skillKey); if (!skill) break;
-        tr = this._resolveActionTargets(unit, skill, { target: action.target != null ? action.target : null });
-        if (!tr.ok) break;
-        isUlt = !!ULTIMATE_KINDS[skill.kind];
-      }
       if (isUlt && inserted < maxInserts) {
         this._executeSkill(unit, action.skillKey, { trigger: 'insert', actionKind: 'insert', targets: tr.targets, primary: tr.primary ? tr.primary.id : null, free: false, skipCost: false, options: action.options || {} });
         inserted++;
@@ -3929,11 +3904,6 @@
         if (fb && fb.skillKey && fb.skillKey !== action.skillKey && !ULTIMATE_KINDS[(this.getSkill(unit, fb.skillKey) || {}).kind]) action = fb;
         else { this.endTurn(); turns++; inserts = 0; continue; }
       }
-      if (ULTIMATE_KINDS[skill.kind] && unit.side === 'ally' && !this.canUseSkill(unit.id, action.skillKey).ok) {
-        var fbUlt = this.defaultAutoAction(unit);
-        if (fbUlt && fbUlt.skillKey && !ULTIMATE_KINDS[(this.getSkill(unit, fbUlt.skillKey) || {}).kind]) action = fbUlt;
-        else { this.endTurn(); turns++; inserts = 0; continue; }
-      }
       var res = this.performPlayerAction({ actor: unit.id, skillKey: action.skillKey, target: action.target });
       if (!res.ok) { this.endTurn(); turns++; continue; }
       if (res.actionKind === 'insert') { inserts++; }
@@ -3968,19 +3938,6 @@
       var cr = num(cost.resonanceIndex, 0);
       if (cr > 0 && skill.allowOverdraw === false && this.resonance.index < cr) {
         return { ok: false, reason: '共鸣指数不足（' + this.resonance.index + '/' + cr + '）', code: 'NO_RESONANCE' };
-      }
-    }
-    // 1.2.2：终结技每名我方角色每自然回合最多 1 次（放在耗能检查之后，能量不足仍优先报 NO_ENERGY）。
-    // 修复：爱乃/星遥等靠「星光迸发」多目标回能把能量回满后，在 0 AV 内反复插队终结技 → 等效 DPR=∞。
-    // 基础「终结技」与「强化终结技（二段）」分桶各 1 次：薇拉可在同回合先开火枪手（ultimate）再用强化终结技
-    // （enhancedResonance → enhanced_ultimate）；两者各自仍只能 1 次/回合。爱乃的二段是 secondUlt 内部派生，不占桶。
-    if (u.side === 'ally' && ULTIMATE_KINDS[skill.kind] && !opts.ignoreUltLimit) {
-      var ultLimit = num(this.rules.maxUltPerRound, 1);
-      var enhUlt = skill.kind === 'enhanced_ultimate';
-      var uRound = enhUlt ? u._enhUltRoundUsed : u._ultRoundUsed;
-      var uCount = enhUlt ? u._enhUltRoundCount : u._ultRoundCount;
-      if (ultLimit > 0 && uRound === this.round && num(uCount, 0) >= ultLimit) {
-        return { ok: false, reason: '本自然回合已释放过' + (enhUlt ? '强化终结技' : '终结技') + '（每名角色每自然回合最多 ' + ultLimit + ' 次，下回合恢复）', code: 'ULT_ROUND_LIMIT' };
       }
     }
     return { ok: true, reason: null, code: null };

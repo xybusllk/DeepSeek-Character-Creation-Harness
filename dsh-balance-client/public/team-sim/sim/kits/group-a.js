@@ -857,9 +857,19 @@
       sourceKind: 'additional', category: 'additional', canCrit: true, accumulateAnomaly: true,
       skillKey: 'talent', skillName: '星光迸发', label: '星光迸发', tags: ['starlight-burst'],
     });
-    // 触发者与爱乃自己各 +25 能量（若同一人 → 两次）
-    if (actor) battle.gainEnergy(actor, 25, { reason: 'starlight-burst' });
-    battle.gainEnergy(aino, 25, { reason: 'starlight-burst' });
+    // 1.2.3 回能削弱（星遥验收：爱乃/星遥互相回能 0AV 无限连放；单自然回合多大招正常，不改次数上限）：
+    // ① 星光迸发回能 25 → 15；② 同一人触发只 +15 一次（不再「触发者 +25 与 爱乃自己 +25」双份）；
+    // ③ 每名角色每自然回合最多从星光迸发获得 1 次回能（伤害/触发仍按原规则，每目标各自结算）。
+    var burstRound = String(battle.round);
+    if (!battle.__ainoBurstEnergyRound) battle.__ainoBurstEnergyRound = {};
+    var giveBurstEnergy = function (u) {
+      if (!u) return;
+      if (battle.__ainoBurstEnergyRound[u.id] === burstRound) return;
+      battle.__ainoBurstEnergyRound[u.id] = burstRound;
+      battle.gainEnergy(u, 15, { reason: 'starlight-burst' });
+    };
+    giveBurstEnergy(actor);
+    if (actor !== aino) giveBurstEnergy(aino);
     return true;
   }
   function ainoPickLock(battle, ctx) {

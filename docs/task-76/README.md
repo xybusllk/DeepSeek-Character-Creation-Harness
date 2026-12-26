@@ -64,4 +64,12 @@
 ## 六、1.2.1 / 1.2.2 热修（星遥验收反馈）
 
 - **1.2.1 · 配装入口显式化**：星遥反馈看不到装备/武器选择。1.2.0 实际已把选择放在「⚙ 配装」弹窗，但入口隐蔽。1.2.1 配置页右侧新增「武器与装备选择」面板（逐人当前武器 / 6 件套逐槽 + 「选择武器」「选择装备」「权阶 / 技能等级…」直达），每名队员位新增「武器」「6 件装备」「权阶·等级」；弹窗标签「武器选择」「装备选择（6 件）」；openLoadoutEditor({tab})。详见 docs/release-1.2.1/README.md；E2E：qa-lead/scripts/e2e-loadout-entry.mjs。
-- **1.2.2 · 0AV 终结技无限连放修复**：星遥反馈「群星誓约+常态星遥+镜星+爱乃，爱乃和常态星遥互相放大招可 0 行动值登天、DPR=∞」。复现：E0+1 4 人 5 靶同一 AV 连放 40 次终结技（52.78M）；E6+5 同一 AV 40 次（11.18 万亿）；爱乃单 5 靶也能自循环（星光迸发多目标回能 + 同人 +50 × energyRegen）。**修复**：engine.js 新增 ules.maxUltPerRound:1 —— 每名我方角色每自然回合最多**主动施放** 1 次基础终结技 + 1 次强化终结技（分桶；只计 insert/turn/extraTurn 主动施放；Aino secondUlt、至暗 E6 免费终结技等内部派生不占桶，至暗同回合最多 2 基础 = 1 主动 + 1 免费，有限）；超限 ULT_ROUND_LIMIT（耗能检查在前，NO_ENERGY 优先）；_executeSkill 计数、auto 回退；下回合恢复。**不改星光迸发/回能数值**。Vera 同回合 ultimate → enhancedResonance 仍可。新增 sim/tests/regression-ult-round.test.mjs 5 条；测试 **182/182**；E0+1 4 人 5 靶 25 次/8 回合/56.8M；E6+5 24 次/8 回合/402M；Aino+星遥 2 人 E0 16 / E6 16；Aino 单 7（E0）/8（E6）。详见 docs/release-1.2.2/README.md、docs/task-76/engine/engine-contract.md 1.2.2 规则。截图：docs/release-1.2.2/screenshots/01-ult-blocked-by-rule.png。
+- **1.2.2 · 0AV 终结技无限连放修复（⚠️ 本条的每回合 1 次硬顶已于 1.2.3 撤回）**：星遥反馈「群星誓约+常态星遥+镜星+爱乃，爱乃和常态星遥互相放大招可 0 行动值登天、DPR=∞」。复现：E0+1 4 人 5 靶同一 AV 连放 40 次终结技（52.78M）；E6+5 同一 AV 40 次（11.18 万亿）；爱乃单 5 靶也能自循环（星光迸发多目标回能 + 同人 +50 × energyRegen）。**修复**：engine.js 新增 ules.maxUltPerRound:1 —— 每名我方角色每自然回合最多**主动施放** 1 次基础终结技 + 1 次强化终结技（分桶；只计 insert/turn/extraTurn 主动施放；Aino secondUlt、至暗 E6 免费终结技等内部派生不占桶，至暗同回合最多 2 基础 = 1 主动 + 1 免费，有限）；超限 ULT_ROUND_LIMIT（耗能检查在前，NO_ENERGY 优先）；_executeSkill 计数、auto 回退；下回合恢复。**不改星光迸发/回能数值**。Vera 同回合 ultimate → enhancedResonance 仍可。新增 sim/tests/regression-ult-round.test.mjs 5 条；测试 **182/182**；E0+1 4 人 5 靶 25 次/8 回合/56.8M；E6+5 24 次/8 回合/402M；Aino+星遥 2 人 E0 16 / E6 16；Aino 单 7（E0）/8（E6）。详见 docs/release-1.2.2/README.md、docs/task-76/engine/engine-contract.md 1.2.2 规则。截图：docs/release-1.2.2/screenshots/01-ult-blocked-by-rule.png。
+
+
+### 1.2.3 · 回能削弱修正（2026-12-26）
+
+- 星遥确认「同一角色一个自然回合内有资格放多个大招」必须保留 → **撤回 1.2.2 的 maxUltPerRound / ULT_ROUND_LIMIT 硬顶**（engine.js 恢复 1.2.1）。
+- 改为削弱 Aino「星光迸发」回能：**25→15**；**同一人只 +15 一次**；**每名角色每自然回合最多从星光迸发获得 1 次回能**（伤害/触发/额外回合照旧）。只改 `group-a.js ainoTriggerBurst`。
+- 修复后（真实 adapter 5 靶贪心，maxRounds=8）：E0+1 4 人 24 次/47.80M；E6+5 38 次/45.73B；2 人 15/28 次；Aino 单 10/11 次（原 40 连/11.18 万亿）。同角色同回合多放大招保留：E0 星遥 r3 2 次、爱乃 r8 2 次；E6 星遥 r3 3 次等；直测同回合补满能再放成功。
+- 测试：kits-a 2 条爱乃回能期望更新（同人 +15；E6 E1 110 耗能→55）；新增 `regression-energy-loop.test.mjs` 4 条；**181/181**。详见 `docs/release-1.2.3/README.md`。

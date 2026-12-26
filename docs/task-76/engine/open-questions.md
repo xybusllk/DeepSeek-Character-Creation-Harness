@@ -10,7 +10,7 @@
 | # | 口径 | 来源 | 落地 |
 |---|---|---|---|
 | D1 | **持续时间在被挂载目标行动时递减**（A/B 各 2 层风蚀：A 动只 A−1，B 不动） | 用户原话（task-76）+ lead 转述 | `rules.anomalyTickSource` 六 family 全 `'unit'`；debuff/anomaly 默认 `tickSource='owner'`；测试 `engine-tick`「★」 |
-| D2 | **终结技插队不占回合**（v3 用户口径；任意我方角色随时、不占 AV、不换行动者） | 用户 v2/v3 反馈 + lead 消息。**1.2.2 修订**：星遥/爱乃回能互刷 0AV 无限终结技 → 每名我方角色每自然回合最多**主动施放** 1 次基础终结技 + 1 次强化终结技（分桶；`maxUltPerRound:1` / `ULT_ROUND_LIMIT`；`secondUlt`、至暗 E6 免费终结技等内部派生不占桶；至暗同回合可 1 主动 + 1 免费 = 2 次基础、有限） | `kind:'ultimate'|'enhanced_ultimate'` 默认 `actionKind:'insert'`；`options:{consumeTurn:true}` 可占回合；`insert:true` 强制插队；`awaiting` 保持原 actor；1.2.2 起有每回合/每角色主动上限 |
+| D2 | **终结技插队不占回合**（v3 用户口径；任意我方角色随时、不占 AV、不换行动者） | 用户 v2/v3 反馈 + lead 消息 | `kind:'ultimate'|'enhanced_ultimate'` 默认 `actionKind:'insert'`；`options:{consumeTurn:true}` 可占回合；`insert:true` 强制插队；`awaiting` 保持原 actor |
 | D3 | **木桩 1–5 名、Lv80、100 速、∞ HP、无技能但占行动**；默认不攻击；category=anomaly | lead / adapter | `fixtures.dummies(n)`、`rules.dummyAttack:'none'`、`dummyHp:Infinity`、`dummyShield:0`、`dummyElite:false` |
 | D4 | **不强制 4 人满员**；可 1–4 名我方角色 | lead task-68/76 | 仅要求至少 1 名 ally character；胜负按实际 ally character 集合 |
 | D5 | **新施加的状态/异常/召唤物寿命不在「施加当回合」turnEnd 扣**（从计时源下一次行动起算） | t76-spec-a 提出，lead 对话批准（t76-engine 确认） | `createdTurn === turnSeq` 跳过；自然回合用 `createdRound` 跳过；测试 `engine-tick`/`engine-status` |
@@ -228,3 +228,11 @@
 2. [待lead] Q4 round 显示口径 / Q29 availableActions 过滤 / 默认轴接入（task-69）。
 3. 可能增强（未做）：`shieldOneHit`、guardian 伤害转移（薇拉旧引擎有；kit 用 onDamage/手动实现）、攻击/防御面板成长（loadout 已给）、`beforeDamage` 取消伤害（没有显式 return false；kit 可把 `zoneBoost` 设 0 或 `forceNoCrit`）、`actionStart` 前 `canUse` 返回 false 的拒绝理由、`revive` 后 outcome 重算、角色专属「每场次数」原语。
 4. 性能：单场 40 轮 × 4 人 × 13 kit 在 Node 端毫秒~几十毫秒量级；全量 snapshot 每次 ~数 KB~几十 KB（取决于 log/buff）。若 UI 高频刷新需节流（lead 侧）。
+
+---
+
+## 1.2.3 修订
+
+- D2 的 1.2.2「每名我方角色每自然回合最多主动 1 次基础 + 1 次强化终结技（maxUltPerRound / ULT_ROUND_LIMIT）」**已撤回**；引擎恢复为无每回合次数上限（同一角色同一自然回合可多次终结技）。
+- 0AV 循环由 Aino kit 回能削弱关闭：星光迸发回能 25→15、同人只 +15 一次、每名角色每自然回合最多 1 次星光迸发回能（`specs/A3` 1.2.3 修订）。
+
