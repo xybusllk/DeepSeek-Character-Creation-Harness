@@ -1,0 +1,4338 @@
+[
+  {
+    "which": "baseline",
+    "label": "4p-star-oath-xy-jx-aino",
+    "cfgLabel": "E0+1",
+    "targetCount": 5,
+    "seed": 20261226,
+    "maxRounds": 8,
+    "steps": 44,
+    "capped": "maxUltCap",
+    "ended": false,
+    "outcome": null,
+    "finalRound": 2,
+    "finalAv": 133.33333333333334,
+    "totalDamage": 52781667.9797,
+    "damageFinite": true,
+    "topLevelUltSuccesses": 40,
+    "topLevelBaseUltSuccesses": 40,
+    "topLevelEnhancedUltSuccesses": 0,
+    "maxSameActorRoundBaseUlt": 17,
+    "perActorRoundBaseUlt": {
+      "char-hoshimi-aino@r1": 3,
+      "char-hoshimi-aino@r2": 16,
+      "char-qianyu-jingxing@r1": 1,
+      "char-qianyu-xingyao@r1": 2,
+      "char-qianyu-xingyao@r2": 17,
+      "char-xingyao-star-oath@r1": 1
+    },
+    "perActorRoundActiveUlt": {
+      "char-hoshimi-aino@r1:ultimate": 3,
+      "char-hoshimi-aino@r2:ultimate": 16,
+      "char-qianyu-jingxing@r1:ultimate": 1,
+      "char-qianyu-xingyao@r1:ultimate": 2,
+      "char-qianyu-xingyao@r2:ultimate": 17,
+      "char-xingyao-star-oath@r1:ultimate": 1
+    },
+    "actionHistoryUltCount": 59,
+    "actionHistoryUltKindCounts": {
+      "ultimate": 40,
+      "enhanced_ultimate": 19
+    },
+    "actionHistoryUltTriggerCounts": {
+      "insert": 40,
+      "secondUlt": 19
+    },
+    "maxSameAvActiveUlt": 33,
+    "maxSameAvKey": "133.333",
+    "maxSameAvAllUlt": 49,
+    "maxSameAvAllKey": "133.333",
+    "avBuckets": [
+      {
+        "av": 133.333,
+        "count": 33,
+        "actors": [
+          "char-qianyu-xingyao:ultimate",
+          "char-qianyu-xingyao:ultimate",
+          "char-hoshimi-aino:ultimate",
+          "char-qianyu-xingyao:ultimate",
+          "char-qianyu-xingyao:ultimate",
+          "char-hoshimi-aino:ultimate",
+          "char-hoshimi-aino:ultimate",
+          "char-qianyu-xingyao:ultimate",
+          "char-hoshimi-aino:ultimate",
+          "char-qianyu-xingyao:ultimate",
+          "char-qianyu-xingyao:ultimate",
+          "char-hoshimi-aino:ultimate",
+          "char-hoshimi-aino:ultimate",
+          "char-qianyu-xingyao:ultimate",
+          "char-hoshimi-aino:ultimate",
+          "char-qianyu-xingyao:ultimate",
+          "char-qianyu-xingyao:ultimate",
+          "char-hoshimi-aino:ultimate",
+          "char-hoshimi-aino:ultimate",
+          "char-qianyu-xingyao:ultimate",
+          "char-hoshimi-aino:ultimate",
+          "char-qianyu-xingyao:ultimate",
+          "char-qianyu-xingyao:ultimate",
+          "char-hoshimi-aino:ultimate",
+          "char-hoshimi-aino:ultimate",
+          "char-qianyu-xingyao:ultimate",
+          "char-hoshimi-aino:ultimate",
+          "char-qianyu-xingyao:ultimate",
+          "char-qianyu-xingyao:ultimate",
+          "char-hoshimi-aino:ultimate",
+          "char-hoshimi-aino:ultimate",
+          "char-qianyu-xingyao:ultimate",
+          "char-hoshimi-aino:ultimate"
+        ]
+      },
+      {
+        "av": 66.667,
+        "count": 4,
+        "actors": [
+          "char-xingyao-star-oath:ultimate",
+          "char-qianyu-xingyao:ultimate",
+          "char-qianyu-jingxing:ultimate",
+          "char-hoshimi-aino:ultimate"
+        ]
+      },
+      {
+        "av": 90.952,
+        "count": 3,
+        "actors": [
+          "char-hoshimi-aino:ultimate",
+          "char-qianyu-xingyao:ultimate",
+          "char-hoshimi-aino:ultimate"
+        ]
+      }
+    ],
+    "avAtFirstUlt": 66.66666666666667,
+    "avSpanTopLevelUlts": 66.66666666666667,
+    "topCasts40": {
+      "step": 44,
+      "av": 133.33333333333334,
+      "round": 2,
+      "actor": "char-hoshimi-aino",
+      "skillKey": "ultimate",
+      "kind": "ultimate",
+      "target": "char-xingyao-star-oath",
+      "dmg": 492326.6969447326,
+      "internal": [
+        {
+          "actorId": "char-hoshimi-aino",
+          "skillKey": "enhancedUltimate",
+          "kind": "enhanced_ultimate",
+          "trigger": "secondUlt",
+          "isUltimate": true,
+          "dmg": 335702.03217205463
+        },
+        {
+          "actorId": "char-hoshimi-aino",
+          "skillKey": "bloom",
+          "kind": "bloom",
+          "trigger": "secondUlt-bloom",
+          "isUltimate": false,
+          "dmg": 44672.52957329195
+        },
+        {
+          "actorId": "char-qianyu-xingyao",
+          "skillKey": "follow_up",
+          "kind": "follow_up",
+          "trigger": "follow_up",
+          "isUltimate": false,
+          "dmg": 67613.47856586678
+        },
+        {
+          "actorId": "char-qianyu-xingyao",
+          "skillKey": "follow_up",
+          "kind": "follow_up",
+          "trigger": "follow_up",
+          "isUltimate": false,
+          "dmg": 57847.709577085945
+        }
+      ]
+    },
+    "cappedPlayableUltAfterStop": [
+      "char-qianyu-xingyao:ultimate"
+    ],
+    "ultRejects": 0,
+    "rejects": [],
+    "firstCasts": [
+      {
+        "step": 1,
+        "av": 66.66666666666667,
+        "round": 1,
+        "actor": "char-xingyao-star-oath",
+        "skillKey": "ultimate",
+        "kind": "ultimate",
+        "target": "dummy-1",
+        "dmg": 5882.296023912001,
+        "internal": [
+          {
+            "actorId": "char-qianyu-xingyao",
+            "skillKey": "follow_up",
+            "kind": "follow_up",
+            "trigger": "follow_up",
+            "isUltimate": false,
+            "dmg": 5882.296023912001
+          }
+        ]
+      },
+      {
+        "step": 2,
+        "av": 66.66666666666667,
+        "round": 1,
+        "actor": "char-qianyu-xingyao",
+        "skillKey": "ultimate",
+        "kind": "ultimate",
+        "target": "dummy-1",
+        "dmg": 732699.2491981338,
+        "internal": [
+          {
+            "actorId": "char-qianyu-xingyao",
+            "skillKey": "follow_up",
+            "kind": "follow_up",
+            "trigger": "follow_up",
+            "isUltimate": false,
+            "dmg": 29011.241421025792
+          }
+        ]
+      },
+      {
+        "step": 3,
+        "av": 66.66666666666667,
+        "round": 1,
+        "actor": "char-qianyu-jingxing",
+        "skillKey": "ultimate",
+        "kind": "ultimate",
+        "target": "dummy-1",
+        "dmg": 70052.75762616306,
+        "internal": [
+          {
+            "actorId": "char-qianyu-xingyao",
+            "skillKey": "follow_up",
+            "kind": "follow_up",
+            "trigger": "follow_up",
+            "isUltimate": false,
+            "dmg": 29011.241421025792
+          }
+        ]
+      },
+      {
+        "step": 4,
+        "av": 66.66666666666667,
+        "round": 1,
+        "actor": "char-hoshimi-aino",
+        "skillKey": "ultimate",
+        "kind": "ultimate",
+        "target": "char-xingyao-star-oath",
+        "dmg": 448109.46869563195,
+        "internal": [
+          {
+            "actorId": "char-hoshimi-aino",
+            "skillKey": "enhancedUltimate",
+            "kind": "enhanced_ultimate",
+            "trigger": "secondUlt",
+            "isUltimate": true,
+            "dmg": 295369.11289287487
+          },
+          {
+            "actorId": "char-hoshimi-aino",
+            "skillKey": "bloom",
+            "kind": "bloom",
+            "trigger": "secondUlt-bloom",
+            "isUltimate": false,
+            "dmg": 14645.716241327013
+          },
+          {
+            "actorId": "char-qianyu-xingyao",
+            "skillKey": "follow_up",
+            "kind": "follow_up",
+            "trigger": "follow_up",
+            "isUltimate": false,
+            "dmg": 65518.37580794512
+          },
+          {
+            "actorId": "char-qianyu-xingyao",
+            "skillKey": "follow_up",
+            "kind": "follow_up",
+            "trigger": "follow_up",
+            "isUltimate": false,
+            "dmg": 56058.503365086726
+          }
+        ]
+      },
+      {
+        "step": 8,
+        "av": 90.95238095238095,
+        "round": 1,
+        "actor": "char-hoshimi-aino",
+        "skillKey": "ultimate",
+        "kind": "ultimate",
+        "target": "char-xingyao-star-oath",
+        "dmg": 637789.3103583896,
+        "internal": [
+          {
+            "actorId": "char-hoshimi-aino",
+            "skillKey": "enhancedUltimate",
+            "kind": "enhanced_ultimate",
+            "trigger": "secondUlt",
+            "isUltimate": true,
+            "dmg": 446556.9556090008
+          },
+          {
+            "actorId": "char-hoshimi-aino",
+            "skillKey": "bloom",
+            "kind": "bloom",
+            "trigger": "secondUlt-bloom",
+            "isUltimate": false,
+            "dmg": 21795.87128374325
+          },
+          {
+            "actorId": "char-hoshimi-aino",
+            "skillKey": "bloom",
+            "kind": "bloom",
+            "trigger": "extraTurn",
+            "isUltimate": false,
+            "dmg": 39088.463376630454
+          },
+          {
+            "actorId": "char-qianyu-xingyao",
+            "skillKey": "follow_up",
+            "kind": "follow_up",
+            "trigger": "follow_up",
+            "isUltimate": false,
+            "dmg": 67613.47856586678
+          },
+          {
+            "actorId": "char-qianyu-xingyao",
+            "skillKey": "follow_up",
+            "kind": "follow_up",
+            "trigger": "follow_up",
+            "isUltimate": false,
+            "dmg": 60352.598273884854
+          }
+        ]
+      },
+      {
+        "step": 9,
+        "av": 90.95238095238095,
+        "round": 1,
+        "actor": "char-qianyu-xingyao",
+        "skillKey": "ultimate",
+        "kind": "ultimate",
+        "target": "dummy-1",
+        "dmg": 2059686.9779426644,
+        "internal": [
+          {
+            "actorId": "char-qianyu-xingyao",
+            "skillKey": "follow_up",
+            "kind": "follow_up",
+            "trigger": "follow_up",
+            "isUltimate": false,
+            "dmg": 70546.62242695712
+          }
+        ]
+      },
+      {
+        "step": 10,
+        "av": 90.95238095238095,
+        "round": 1,
+        "actor": "char-hoshimi-aino",
+        "skillKey": "ultimate",
+        "kind": "ultimate",
+        "target": "char-xingyao-star-oath",
+        "dmg": 727334.2597387856,
+        "internal": [
+          {
+            "actorId": "char-hoshimi-aino",
+            "skillKey": "enhancedUltimate",
+            "kind": "enhanced_ultimate",
+            "trigger": "secondUlt",
+            "isUltimate": true,
+            "dmg": 568204.7062693087
+          },
+          {
+            "actorId": "char-hoshimi-aino",
+            "skillKey": "bloom",
+            "kind": "bloom",
+            "trigger": "secondUlt-bloom",
+            "isUltimate": false,
+            "dmg": 18613.553988871645
+          },
+          {
+            "actorId": "char-qianyu-xingyao",
+            "skillKey": "follow_up",
+            "kind": "follow_up",
+            "trigger": "follow_up",
+            "isUltimate": false,
+            "dmg": 67613.47856586678
+          },
+          {
+            "actorId": "char-qianyu-xingyao",
+            "skillKey": "follow_up",
+            "kind": "follow_up",
+            "trigger": "follow_up",
+            "isUltimate": false,
+            "dmg": 60352.598273884854
+          }
+        ]
+      },
+      {
+        "step": 12,
+        "av": 133.33333333333334,
+        "round": 2,
+        "actor": "char-qianyu-xingyao",
+        "skillKey": "ultimate",
+        "kind": "ultimate",
+        "target": "dummy-1",
+        "dmg": 1868482.4613097806,
+        "internal": [
+          {
+            "actorId": "char-qianyu-xingyao",
+            "skillKey": "follow_up",
+            "kind": "follow_up",
+            "trigger": "follow_up",
+            "isUltimate": false,
+            "dmg": 65622.97955033067
+          }
+        ]
+      },
+      {
+        "step": 13,
+        "av": 133.33333333333334,
+        "round": 2,
+        "actor": "char-qianyu-xingyao",
+        "skillKey": "ultimate",
+        "kind": "ultimate",
+        "target": "dummy-1",
+        "dmg": 2148953.7947431924,
+        "internal": [
+          {
+            "actorId": "char-qianyu-xingyao",
+            "skillKey": "follow_up",
+            "kind": "follow_up",
+            "trigger": "follow_up",
+            "isUltimate": false,
+            "dmg": 69603.9775814029
+          }
+        ]
+      },
+      {
+        "step": 14,
+        "av": 133.33333333333334,
+        "round": 2,
+        "actor": "char-hoshimi-aino",
+        "skillKey": "ultimate",
+        "kind": "ultimate",
+        "target": "char-xingyao-star-oath",
+        "dmg": 639988.6294362142,
+        "internal": [
+          {
+            "actorId": "char-hoshimi-aino",
+            "skillKey": "enhancedUltimate",
+            "kind": "enhanced_ultimate",
+            "trigger": "secondUlt",
+            "isUltimate": true,
+            "dmg": 501542.6593642093
+          },
+          {
+            "actorId": "char-hoshimi-aino",
+            "skillKey": "bloom",
+            "kind": "bloom",
+            "trigger": "secondUlt-bloom",
+            "isUltimate": false,
+            "dmg": 44672.529573291955
+          },
+          {
+            "actorId": "char-qianyu-xingyao",
+            "skillKey": "follow_up",
+            "kind": "follow_up",
+            "trigger": "follow_up",
+            "isUltimate": false,
+            "dmg": 67613.47856586678
+          },
+          {
+            "actorId": "char-qianyu-xingyao",
+            "skillKey": "follow_up",
+            "kind": "follow_up",
+            "trigger": "follow_up",
+            "isUltimate": false,
+            "dmg": 57847.709577085945
+          }
+        ]
+      },
+      {
+        "step": 15,
+        "av": 133.33333333333334,
+        "round": 2,
+        "actor": "char-qianyu-xingyao",
+        "skillKey": "ultimate",
+        "kind": "ultimate",
+        "target": "dummy-1",
+        "dmg": 2345440.0877966946,
+        "internal": [
+          {
+            "actorId": "char-qianyu-xingyao",
+            "skillKey": "follow_up",
+            "kind": "follow_up",
+            "trigger": "follow_up",
+            "isUltimate": false,
+            "dmg": 67613.47856586678
+          }
+        ]
+      },
+      {
+        "step": 16,
+        "av": 133.33333333333334,
+        "round": 2,
+        "actor": "char-qianyu-xingyao",
+        "skillKey": "ultimate",
+        "kind": "ultimate",
+        "target": "dummy-1",
+        "dmg": 2064901.578161945,
+        "internal": [
+          {
+            "actorId": "char-qianyu-xingyao",
+            "skillKey": "follow_up",
+            "kind": "follow_up",
+            "trigger": "follow_up",
+            "isUltimate": false,
+            "dmg": 65622.97955033067
+          }
+        ]
+      }
+    ],
+    "lastCasts": [
+      {
+        "step": 37,
+        "av": 133.33333333333334,
+        "round": 2,
+        "actor": "char-qianyu-xingyao",
+        "skillKey": "ultimate",
+        "kind": "ultimate",
+        "target": "dummy-1",
+        "dmg": 2150560.0144702005,
+        "internal": [
+          {
+            "actorId": "char-qianyu-xingyao",
+            "skillKey": "follow_up",
+            "kind": "follow_up",
+            "trigger": "follow_up",
+            "isUltimate": false,
+            "dmg": 67613.47856586678
+          }
+        ]
+      },
+      {
+        "step": 38,
+        "av": 133.33333333333334,
+        "round": 2,
+        "actor": "char-hoshimi-aino",
+        "skillKey": "ultimate",
+        "kind": "ultimate",
+        "target": "char-xingyao-star-oath",
+        "dmg": 549188.0349563896,
+        "internal": [
+          {
+            "actorId": "char-hoshimi-aino",
+            "skillKey": "enhancedUltimate",
+            "kind": "enhanced_ultimate",
+            "trigger": "secondUlt",
+            "isUltimate": true,
+            "dmg": 392563.37018371164
+          },
+          {
+            "actorId": "char-hoshimi-aino",
+            "skillKey": "bloom",
+            "kind": "bloom",
+            "trigger": "secondUlt-bloom",
+            "isUltimate": false,
+            "dmg": 18613.553988871645
+          },
+          {
+            "actorId": "char-qianyu-xingyao",
+            "skillKey": "follow_up",
+            "kind": "follow_up",
+            "trigger": "follow_up",
+            "isUltimate": false,
+            "dmg": 67613.47856586678
+          },
+          {
+            "actorId": "char-qianyu-xingyao",
+            "skillKey": "follow_up",
+            "kind": "follow_up",
+            "trigger": "follow_up",
+            "isUltimate": false,
+            "dmg": 57847.709577085945
+          }
+        ]
+      },
+      {
+        "step": 39,
+        "av": 133.33333333333334,
+        "round": 2,
+        "actor": "char-qianyu-xingyao",
+        "skillKey": "ultimate",
+        "kind": "ultimate",
+        "target": "dummy-1",
+        "dmg": 2023619.377892241,
+        "internal": [
+          {
+            "actorId": "char-qianyu-xingyao",
+            "skillKey": "follow_up",
+            "kind": "follow_up",
+            "trigger": "follow_up",
+            "isUltimate": false,
+            "dmg": 67613.47856586678
+          }
+        ]
+      },
+      {
+        "step": 40,
+        "av": 133.33333333333334,
+        "round": 2,
+        "actor": "char-qianyu-xingyao",
+        "skillKey": "ultimate",
+        "kind": "ultimate",
+        "target": "dummy-1",
+        "dmg": 2062396.689465146,
+        "internal": [
+          {
+            "actorId": "char-qianyu-xingyao",
+            "skillKey": "follow_up",
+            "kind": "follow_up",
+            "trigger": "follow_up",
+            "isUltimate": false,
+            "dmg": 65622.97955033067
+          }
+        ]
+      },
+      {
+        "step": 41,
+        "av": 133.33333333333334,
+        "round": 2,
+        "actor": "char-hoshimi-aino",
+        "skillKey": "ultimate",
+        "kind": "ultimate",
+        "target": "char-xingyao-star-oath",
+        "dmg": 524665.1018316699,
+        "internal": [
+          {
+            "actorId": "char-hoshimi-aino",
+            "skillKey": "enhancedUltimate",
+            "kind": "enhanced_ultimate",
+            "trigger": "secondUlt",
+            "isUltimate": true,
+            "dmg": 362602.40450110275
+          },
+          {
+            "actorId": "char-hoshimi-aino",
+            "skillKey": "bloom",
+            "kind": "bloom",
+            "trigger": "secondUlt-bloom",
+            "isUltimate": false,
+            "dmg": 21795.87128374325
+          },
+          {
+            "actorId": "char-hoshimi-aino",
+            "skillKey": "bloom",
+            "kind": "bloom",
+            "trigger": "extraTurn",
+            "isUltimate": false,
+            "dmg": 18613.553988871645
+          },
+          {
+            "actorId": "char-qianyu-xingyao",
+            "skillKey": "follow_up",
+            "kind": "follow_up",
+            "trigger": "follow_up",
+            "isUltimate": false,
+            "dmg": 70546.62242695712
+          },
+          {
+            "actorId": "char-qianyu-xingyao",
+            "skillKey": "follow_up",
+            "kind": "follow_up",
+            "trigger": "follow_up",
+            "isUltimate": false,
+            "dmg": 60352.598273884854
+          }
+        ]
+      },
+      {
+        "step": 42,
+        "av": 133.33333333333334,
+        "round": 2,
+        "actor": "char-hoshimi-aino",
+        "skillKey": "ultimate",
+        "kind": "ultimate",
+        "target": "char-xingyao-star-oath",
+        "dmg": 779408.1852833922,
+        "internal": [
+          {
+            "actorId": "char-hoshimi-aino",
+            "skillKey": "enhancedUltimate",
+            "kind": "enhanced_ultimate",
+            "trigger": "secondUlt",
+            "isUltimate": true,
+            "dmg": 580640.0436088117
+          },
+          {
+            "actorId": "char-hoshimi-aino",
+            "skillKey": "bloom",
+            "kind": "bloom",
+            "trigger": "secondUlt-bloom",
+            "isUltimate": false,
+            "dmg": 21135.390335751035
+          },
+          {
+            "actorId": "char-qianyu-xingyao",
+            "skillKey": "follow_up",
+            "kind": "follow_up",
+            "trigger": "follow_up",
+            "isUltimate": false,
+            "dmg": 72626.004589799
+          },
+          {
+            "actorId": "char-qianyu-xingyao",
+            "skillKey": "follow_up",
+            "kind": "follow_up",
+            "trigger": "follow_up",
+            "isUltimate": false,
+            "dmg": 57847.709577085945
+          }
+        ]
+      },
+      {
+        "step": 43,
+        "av": 133.33333333333334,
+        "round": 2,
+        "actor": "char-qianyu-xingyao",
+        "skillKey": "ultimate",
+        "kind": "ultimate",
+        "target": "dummy-1",
+        "dmg": 2147715.753756416,
+        "internal": [
+          {
+            "actorId": "char-qianyu-xingyao",
+            "skillKey": "follow_up",
+            "kind": "follow_up",
+            "trigger": "follow_up",
+            "isUltimate": false,
+            "dmg": 67613.47856586678
+          }
+        ]
+      },
+      {
+        "step": 44,
+        "av": 133.33333333333334,
+        "round": 2,
+        "actor": "char-hoshimi-aino",
+        "skillKey": "ultimate",
+        "kind": "ultimate",
+        "target": "char-xingyao-star-oath",
+        "dmg": 492326.6969447326,
+        "internal": [
+          {
+            "actorId": "char-hoshimi-aino",
+            "skillKey": "enhancedUltimate",
+            "kind": "enhanced_ultimate",
+            "trigger": "secondUlt",
+            "isUltimate": true,
+            "dmg": 335702.03217205463
+          },
+          {
+            "actorId": "char-hoshimi-aino",
+            "skillKey": "bloom",
+            "kind": "bloom",
+            "trigger": "secondUlt-bloom",
+            "isUltimate": false,
+            "dmg": 44672.52957329195
+          },
+          {
+            "actorId": "char-qianyu-xingyao",
+            "skillKey": "follow_up",
+            "kind": "follow_up",
+            "trigger": "follow_up",
+            "isUltimate": false,
+            "dmg": 67613.47856586678
+          },
+          {
+            "actorId": "char-qianyu-xingyao",
+            "skillKey": "follow_up",
+            "kind": "follow_up",
+            "trigger": "follow_up",
+            "isUltimate": false,
+            "dmg": 57847.709577085945
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "which": "baseline",
+    "label": "4p-star-oath-xy-jx-aino",
+    "cfgLabel": "E6+5",
+    "targetCount": 5,
+    "seed": 20261226,
+    "maxRounds": 8,
+    "steps": 40,
+    "capped": "maxUltCap",
+    "ended": false,
+    "outcome": null,
+    "finalRound": 1,
+    "finalAv": 66.66666666666667,
+    "totalDamage": 11181922411371.95,
+    "damageFinite": true,
+    "topLevelUltSuccesses": 40,
+    "topLevelBaseUltSuccesses": 40,
+    "topLevelEnhancedUltSuccesses": 0,
+    "maxSameActorRoundBaseUlt": 25,
+    "perActorRoundBaseUlt": {
+      "char-hoshimi-aino@r1": 13,
+      "char-qianyu-jingxing@r1": 1,
+      "char-qianyu-xingyao@r1": 25,
+      "char-xingyao-star-oath@r1": 1
+    },
+    "perActorRoundActiveUlt": {
+      "char-hoshimi-aino@r1:ultimate": 13,
+      "char-qianyu-jingxing@r1:ultimate": 1,
+      "char-qianyu-xingyao@r1:ultimate": 25,
+      "char-xingyao-star-oath@r1:ultimate": 1
+    },
+    "actionHistoryUltCount": 53,
+    "actionHistoryUltKindCounts": {
+      "ultimate": 40,
+      "enhanced_ultimate": 13
+    },
+    "actionHistoryUltTriggerCounts": {
+      "insert": 40,
+      "secondUlt": 13
+    },
+    "maxSameAvActiveUlt": 40,
+    "maxSameAvKey": "66.667",
+    "maxSameAvAllUlt": 53,
+    "maxSameAvAllKey": "66.667",
+    "avBuckets": [
+      {
+        "av": 66.667,
+        "count": 40,
+        "actors": [
+          "char-xingyao-star-oath:ultimate",
+          "char-qianyu-xingyao:ultimate",
+          "char-qianyu-jingxing:ultimate",
+          "char-hoshimi-aino:ultimate",
+          "char-qianyu-xingyao:ultimate",
+          "char-hoshimi-aino:ultimate",
+          "char-qianyu-xingyao:ultimate",
+          "char-hoshimi-aino:ultimate",
+          "char-qianyu-xingyao:ultimate",
+          "char-qianyu-xingyao:ultimate",
+          "char-hoshimi-aino:ultimate",
+          "char-qianyu-xingyao:ultimate",
+          "char-qianyu-xingyao:ultimate",
+          "char-hoshimi-aino:ultimate",
+          "char-qianyu-xingyao:ultimate",
+          "char-qianyu-xingyao:ultimate",
+          "char-hoshimi-aino:ultimate",
+          "char-qianyu-xingyao:ultimate",
+          "char-qianyu-xingyao:ultimate",
+          "char-hoshimi-aino:ultimate",
+          "char-qianyu-xingyao:ultimate",
+          "char-qianyu-xingyao:ultimate",
+          "char-hoshimi-aino:ultimate",
+          "char-qianyu-xingyao:ultimate",
+          "char-qianyu-xingyao:ultimate",
+          "char-hoshimi-aino:ultimate",
+          "char-qianyu-xingyao:ultimate",
+          "char-qianyu-xingyao:ultimate",
+          "char-hoshimi-aino:ultimate",
+          "char-qianyu-xingyao:ultimate",
+          "char-qianyu-xingyao:ultimate",
+          "char-hoshimi-aino:ultimate",
+          "char-qianyu-xingyao:ultimate",
+          "char-qianyu-xingyao:ultimate",
+          "char-hoshimi-aino:ultimate",
+          "char-qianyu-xingyao:ultimate",
+          "char-qianyu-xingyao:ultimate",
+          "char-hoshimi-aino:ultimate",
+          "char-qianyu-xingyao:ultimate",
+          "char-qianyu-xingyao:ultimate"
+        ]
+      }
+    ],
+    "avAtFirstUlt": 66.66666666666667,
+    "avSpanTopLevelUlts": 0,
+    "topCasts40": {
+      "step": 40,
+      "av": 66.66666666666667,
+      "round": 1,
+      "actor": "char-qianyu-xingyao",
+      "skillKey": "ultimate",
+      "kind": "ultimate",
+      "target": "dummy-1",
+      "dmg": 5287354393884.948,
+      "internal": [
+        {
+          "actorId": "char-qianyu-xingyao",
+          "skillKey": "follow_up",
+          "kind": "follow_up",
+          "trigger": "follow_up",
+          "isUltimate": false,
+          "dmg": 190891.54351027537
+        }
+      ]
+    },
+    "cappedPlayableUltAfterStop": [
+      "char-hoshimi-aino:ultimate"
+    ],
+    "ultRejects": 0,
+    "rejects": [],
+    "firstCasts": [
+      {
+        "step": 1,
+        "av": 66.66666666666667,
+        "round": 1,
+        "actor": "char-xingyao-star-oath",
+        "skillKey": "ultimate",
+        "kind": "ultimate",
+        "target": "dummy-1",
+        "dmg": 17312.778812634468,
+        "internal": [
+          {
+            "actorId": "char-qianyu-xingyao",
+            "skillKey": "follow_up",
+            "kind": "follow_up",
+            "trigger": "follow_up",
+            "isUltimate": false,
+            "dmg": 17312.778812634468
+          }
+        ]
+      },
+      {
+        "step": 2,
+        "av": 66.66666666666667,
+        "round": 1,
+        "actor": "char-qianyu-xingyao",
+        "skillKey": "ultimate",
+        "kind": "ultimate",
+        "target": "dummy-1",
+        "dmg": 1734627.7263082343,
+        "internal": [
+          {
+            "actorId": "char-qianyu-xingyao",
+            "skillKey": "follow_up",
+            "kind": "follow_up",
+            "trigger": "follow_up",
+            "isUltimate": false,
+            "dmg": 87753.32262454595
+          }
+        ]
+      },
+      {
+        "step": 3,
+        "av": 66.66666666666667,
+        "round": 1,
+        "actor": "char-qianyu-jingxing",
+        "skillKey": "ultimate",
+        "kind": "ultimate",
+        "target": "dummy-1",
+        "dmg": 74186.83079720882,
+        "internal": [
+          {
+            "actorId": "char-qianyu-xingyao",
+            "skillKey": "follow_up",
+            "kind": "follow_up",
+            "trigger": "follow_up",
+            "isUltimate": false,
+            "dmg": 29348.937332624064
+          }
+        ]
+      },
+      {
+        "step": 4,
+        "av": 66.66666666666667,
+        "round": 1,
+        "actor": "char-hoshimi-aino",
+        "skillKey": "ultimate",
+        "kind": "ultimate",
+        "target": "char-xingyao-star-oath",
+        "dmg": 961214.9044518229,
+        "internal": [
+          {
+            "actorId": "char-hoshimi-aino",
+            "skillKey": "enhancedUltimate",
+            "kind": "enhanced_ultimate",
+            "trigger": "secondUlt",
+            "isUltimate": true,
+            "dmg": 548119.9207195976
+          },
+          {
+            "actorId": "char-hoshimi-aino",
+            "skillKey": "bloom",
+            "kind": "bloom",
+            "trigger": "secondUlt-bloom",
+            "isUltimate": false,
+            "dmg": 43164.4546814704
+          },
+          {
+            "actorId": "char-qianyu-xingyao",
+            "skillKey": "follow_up",
+            "kind": "follow_up",
+            "trigger": "follow_up",
+            "isUltimate": false,
+            "dmg": 202460.72796544357
+          },
+          {
+            "actorId": "char-qianyu-xingyao",
+            "skillKey": "follow_up",
+            "kind": "follow_up",
+            "trigger": "follow_up",
+            "isUltimate": false,
+            "dmg": 170298.39518007595
+          }
+        ]
+      },
+      {
+        "step": 5,
+        "av": 66.66666666666667,
+        "round": 1,
+        "actor": "char-qianyu-xingyao",
+        "skillKey": "ultimate",
+        "kind": "ultimate",
+        "target": "dummy-1",
+        "dmg": 5887081.338243946,
+        "internal": [
+          {
+            "actorId": "char-qianyu-xingyao",
+            "skillKey": "follow_up",
+            "kind": "follow_up",
+            "trigger": "follow_up",
+            "isUltimate": false,
+            "dmg": 196676.1357378595
+          }
+        ]
+      },
+      {
+        "step": 6,
+        "av": 66.66666666666667,
+        "round": 1,
+        "actor": "char-hoshimi-aino",
+        "skillKey": "ultimate",
+        "kind": "ultimate",
+        "target": "char-xingyao-star-oath",
+        "dmg": 2096193.460024747,
+        "internal": [
+          {
+            "actorId": "char-hoshimi-aino",
+            "skillKey": "enhancedUltimate",
+            "kind": "enhanced_ultimate",
+            "trigger": "secondUlt",
+            "isUltimate": true,
+            "dmg": 1635018.7672343357
+          },
+          {
+            "actorId": "char-hoshimi-aino",
+            "skillKey": "bloom",
+            "kind": "bloom",
+            "trigger": "secondUlt-bloom",
+            "isUltimate": false,
+            "dmg": 55285.243612641876
+          },
+          {
+            "actorId": "char-qianyu-xingyao",
+            "skillKey": "follow_up",
+            "kind": "follow_up",
+            "trigger": "follow_up",
+            "isUltimate": false,
+            "dmg": 204673.68098854186
+          },
+          {
+            "actorId": "char-qianyu-xingyao",
+            "skillKey": "follow_up",
+            "kind": "follow_up",
+            "trigger": "follow_up",
+            "isUltimate": false,
+            "dmg": 172159.8048086478
+          }
+        ]
+      },
+      {
+        "step": 7,
+        "av": 66.66666666666667,
+        "round": 1,
+        "actor": "char-qianyu-xingyao",
+        "skillKey": "ultimate",
+        "kind": "ultimate",
+        "target": "dummy-1",
+        "dmg": 8458508.026535548,
+        "internal": [
+          {
+            "actorId": "char-qianyu-xingyao",
+            "skillKey": "follow_up",
+            "kind": "follow_up",
+            "trigger": "follow_up",
+            "isUltimate": false,
+            "dmg": 198825.8615317264
+          }
+        ]
+      },
+      {
+        "step": 8,
+        "av": 66.66666666666667,
+        "round": 1,
+        "actor": "char-hoshimi-aino",
+        "skillKey": "ultimate",
+        "kind": "ultimate",
+        "target": "char-xingyao-star-oath",
+        "dmg": 1590677.575324235,
+        "internal": [
+          {
+            "actorId": "char-hoshimi-aino",
+            "skillKey": "enhancedUltimate",
+            "kind": "enhanced_ultimate",
+            "trigger": "secondUlt",
+            "isUltimate": true,
+            "dmg": 1177582.5915920096
+          },
+          {
+            "actorId": "char-hoshimi-aino",
+            "skillKey": "bloom",
+            "kind": "bloom",
+            "trigger": "secondUlt-bloom",
+            "isUltimate": false,
+            "dmg": 22386.535554494098
+          },
+          {
+            "actorId": "char-qianyu-xingyao",
+            "skillKey": "follow_up",
+            "kind": "follow_up",
+            "trigger": "follow_up",
+            "isUltimate": false,
+            "dmg": 202460.72796544357
+          },
+          {
+            "actorId": "char-qianyu-xingyao",
+            "skillKey": "follow_up",
+            "kind": "follow_up",
+            "trigger": "follow_up",
+            "isUltimate": false,
+            "dmg": 170298.39518007595
+          }
+        ]
+      },
+      {
+        "step": 9,
+        "av": 66.66666666666667,
+        "round": 1,
+        "actor": "char-qianyu-xingyao",
+        "skillKey": "ultimate",
+        "kind": "ultimate",
+        "target": "dummy-1",
+        "dmg": 14368683.583381215,
+        "internal": [
+          {
+            "actorId": "char-qianyu-xingyao",
+            "skillKey": "follow_up",
+            "kind": "follow_up",
+            "trigger": "follow_up",
+            "isUltimate": false,
+            "dmg": 196676.1357378595
+          }
+        ]
+      },
+      {
+        "step": 10,
+        "av": 66.66666666666667,
+        "round": 1,
+        "actor": "char-qianyu-xingyao",
+        "skillKey": "ultimate",
+        "kind": "ultimate",
+        "target": "dummy-1",
+        "dmg": 23579382.740316592,
+        "internal": [
+          {
+            "actorId": "char-qianyu-xingyao",
+            "skillKey": "follow_up",
+            "kind": "follow_up",
+            "trigger": "follow_up",
+            "isUltimate": false,
+            "dmg": 190891.54351027537
+          }
+        ]
+      },
+      {
+        "step": 11,
+        "av": 66.66666666666667,
+        "round": 1,
+        "actor": "char-hoshimi-aino",
+        "skillKey": "ultimate",
+        "kind": "ultimate",
+        "target": "char-xingyao-star-oath",
+        "dmg": 1647373.7679480498,
+        "internal": [
+          {
+            "actorId": "char-hoshimi-aino",
+            "skillKey": "enhancedUltimate",
+            "kind": "enhanced_ultimate",
+            "trigger": "secondUlt",
+            "isUltimate": true,
+            "dmg": 1234278.7842158244
+          },
+          {
+            "actorId": "char-hoshimi-aino",
+            "skillKey": "bloom",
+            "kind": "bloom",
+            "trigger": "secondUlt-bloom",
+            "isUltimate": false,
+            "dmg": 25903.07409881856
+          },
+          {
+            "actorId": "char-hoshimi-aino",
+            "skillKey": "bloom",
+            "kind": "bloom",
+            "trigger": "extraTurn",
+            "isUltimate": false,
+            "dmg": 22386.535554494098
+          },
+          {
+            "actorId": "char-qianyu-xingyao",
+            "skillKey": "follow_up",
+            "kind": "follow_up",
+            "trigger": "follow_up",
+            "isUltimate": false,
+            "dmg": 202460.72796544357
+          },
+          {
+            "actorId": "char-qianyu-xingyao",
+            "skillKey": "follow_up",
+            "kind": "follow_up",
+            "trigger": "follow_up",
+            "isUltimate": false,
+            "dmg": 170298.39518007595
+          }
+        ]
+      },
+      {
+        "step": 12,
+        "av": 66.66666666666667,
+        "round": 1,
+        "actor": "char-qianyu-xingyao",
+        "skillKey": "ultimate",
+        "kind": "ultimate",
+        "target": "dummy-1",
+        "dmg": 43387519.57037948,
+        "internal": [
+          {
+            "actorId": "char-qianyu-xingyao",
+            "skillKey": "follow_up",
+            "kind": "follow_up",
+            "trigger": "follow_up",
+            "isUltimate": false,
+            "dmg": 196676.1357378595
+          }
+        ]
+      }
+    ],
+    "lastCasts": [
+      {
+        "step": 33,
+        "av": 66.66666666666667,
+        "round": 1,
+        "actor": "char-qianyu-xingyao",
+        "skillKey": "ultimate",
+        "kind": "ultimate",
+        "target": "dummy-1",
+        "dmg": 215232630307.56598,
+        "internal": [
+          {
+            "actorId": "char-qianyu-xingyao",
+            "skillKey": "follow_up",
+            "kind": "follow_up",
+            "trigger": "follow_up",
+            "isUltimate": false,
+            "dmg": 196676.1357378595
+          }
+        ]
+      },
+      {
+        "step": 34,
+        "av": 66.66666666666667,
+        "round": 1,
+        "actor": "char-qianyu-xingyao",
+        "skillKey": "ultimate",
+        "kind": "ultimate",
+        "target": "dummy-1",
+        "dmg": 408292578008.4041,
+        "internal": [
+          {
+            "actorId": "char-qianyu-xingyao",
+            "skillKey": "follow_up",
+            "kind": "follow_up",
+            "trigger": "follow_up",
+            "isUltimate": false,
+            "dmg": 190891.54351027537
+          }
+        ]
+      },
+      {
+        "step": 35,
+        "av": 66.66666666666667,
+        "round": 1,
+        "actor": "char-hoshimi-aino",
+        "skillKey": "ultimate",
+        "kind": "ultimate",
+        "target": "char-xingyao-star-oath",
+        "dmg": 1787696.0126085032,
+        "internal": [
+          {
+            "actorId": "char-hoshimi-aino",
+            "skillKey": "enhancedUltimate",
+            "kind": "enhanced_ultimate",
+            "trigger": "secondUlt",
+            "isUltimate": true,
+            "dmg": 1398130.2808851895
+          },
+          {
+            "actorId": "char-hoshimi-aino",
+            "skillKey": "bloom",
+            "kind": "bloom",
+            "trigger": "secondUlt-bloom",
+            "isUltimate": false,
+            "dmg": 25903.07409881856
+          },
+          {
+            "actorId": "char-hoshimi-aino",
+            "skillKey": "bloom",
+            "kind": "bloom",
+            "trigger": "extraTurn",
+            "isUltimate": false,
+            "dmg": 53727.68533078583
+          },
+          {
+            "actorId": "char-qianyu-xingyao",
+            "skillKey": "follow_up",
+            "kind": "follow_up",
+            "trigger": "follow_up",
+            "isUltimate": false,
+            "dmg": 202460.72796544357
+          },
+          {
+            "actorId": "char-qianyu-xingyao",
+            "skillKey": "follow_up",
+            "kind": "follow_up",
+            "trigger": "follow_up",
+            "isUltimate": false,
+            "dmg": 170298.39518007595
+          }
+        ]
+      },
+      {
+        "step": 36,
+        "av": 66.66666666666667,
+        "round": 1,
+        "actor": "char-qianyu-xingyao",
+        "skillKey": "ultimate",
+        "kind": "ultimate",
+        "target": "dummy-1",
+        "dmg": 774529701441.7065,
+        "internal": [
+          {
+            "actorId": "char-qianyu-xingyao",
+            "skillKey": "follow_up",
+            "kind": "follow_up",
+            "trigger": "follow_up",
+            "isUltimate": false,
+            "dmg": 196676.1357378595
+          }
+        ]
+      },
+      {
+        "step": 37,
+        "av": 66.66666666666667,
+        "round": 1,
+        "actor": "char-qianyu-xingyao",
+        "skillKey": "ultimate",
+        "kind": "ultimate",
+        "target": "dummy-1",
+        "dmg": 1469279120989.9087,
+        "internal": [
+          {
+            "actorId": "char-qianyu-xingyao",
+            "skillKey": "follow_up",
+            "kind": "follow_up",
+            "trigger": "follow_up",
+            "isUltimate": false,
+            "dmg": 190891.54351027537
+          }
+        ]
+      },
+      {
+        "step": 38,
+        "av": 66.66666666666667,
+        "round": 1,
+        "actor": "char-hoshimi-aino",
+        "skillKey": "ultimate",
+        "kind": "ultimate",
+        "target": "char-xingyao-star-oath",
+        "dmg": 1643257.415720918,
+        "internal": [
+          {
+            "actorId": "char-hoshimi-aino",
+            "skillKey": "enhancedUltimate",
+            "kind": "enhanced_ultimate",
+            "trigger": "secondUlt",
+            "isUltimate": true,
+            "dmg": 1253691.6839976043
+          },
+          {
+            "actorId": "char-hoshimi-aino",
+            "skillKey": "bloom",
+            "kind": "bloom",
+            "trigger": "secondUlt-bloom",
+            "isUltimate": false,
+            "dmg": 62167.377837164546
+          },
+          {
+            "actorId": "char-hoshimi-aino",
+            "skillKey": "bloom",
+            "kind": "bloom",
+            "trigger": "extraTurn",
+            "isUltimate": false,
+            "dmg": 22386.535554494098
+          },
+          {
+            "actorId": "char-qianyu-xingyao",
+            "skillKey": "follow_up",
+            "kind": "follow_up",
+            "trigger": "follow_up",
+            "isUltimate": false,
+            "dmg": 202460.72796544357
+          },
+          {
+            "actorId": "char-qianyu-xingyao",
+            "skillKey": "follow_up",
+            "kind": "follow_up",
+            "trigger": "follow_up",
+            "isUltimate": false,
+            "dmg": 170298.39518007595
+          }
+        ]
+      },
+      {
+        "step": 39,
+        "av": 66.66666666666667,
+        "round": 1,
+        "actor": "char-qianyu-xingyao",
+        "skillKey": "ultimate",
+        "kind": "ultimate",
+        "target": "dummy-1",
+        "dmg": 2787221103901.947,
+        "internal": [
+          {
+            "actorId": "char-qianyu-xingyao",
+            "skillKey": "follow_up",
+            "kind": "follow_up",
+            "trigger": "follow_up",
+            "isUltimate": false,
+            "dmg": 196676.1357378595
+          }
+        ]
+      },
+      {
+        "step": 40,
+        "av": 66.66666666666667,
+        "round": 1,
+        "actor": "char-qianyu-xingyao",
+        "skillKey": "ultimate",
+        "kind": "ultimate",
+        "target": "dummy-1",
+        "dmg": 5287354393884.948,
+        "internal": [
+          {
+            "actorId": "char-qianyu-xingyao",
+            "skillKey": "follow_up",
+            "kind": "follow_up",
+            "trigger": "follow_up",
+            "isUltimate": false,
+            "dmg": 190891.54351027537
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "which": "baseline",
+    "label": "2p-aino-xy",
+    "cfgLabel": "E0+1",
+    "targetCount": 5,
+    "seed": 20261226,
+    "maxRounds": 8,
+    "steps": 40,
+    "capped": "maxUltCap",
+    "ended": false,
+    "outcome": null,
+    "finalRound": 1,
+    "finalAv": 71.02272727272727,
+    "totalDamage": 42892987.1851,
+    "damageFinite": true,
+    "topLevelUltSuccesses": 40,
+    "topLevelBaseUltSuccesses": 40,
+    "topLevelEnhancedUltSuccesses": 0,
+    "maxSameActorRoundBaseUlt": 27,
+    "perActorRoundBaseUlt": {
+      "char-hoshimi-aino@r1": 27,
+      "char-qianyu-xingyao@r1": 13
+    },
+    "perActorRoundActiveUlt": {
+      "char-hoshimi-aino@r1:ultimate": 27,
+      "char-qianyu-xingyao@r1:ultimate": 13
+    },
+    "actionHistoryUltCount": 67,
+    "actionHistoryUltKindCounts": {
+      "ultimate": 40,
+      "enhanced_ultimate": 27
+    },
+    "actionHistoryUltTriggerCounts": {
+      "insert": 40,
+      "secondUlt": 27
+    },
+    "maxSameAvActiveUlt": 40,
+    "maxSameAvKey": "71.023",
+    "maxSameAvAllUlt": 67,
+    "maxSameAvAllKey": "71.023",
+    "avBuckets": [
+      {
+        "av": 71.023,
+        "count": 40,
+        "actors": [
+          "char-hoshimi-aino:ultimate",
+          "char-qianyu-xingyao:ultimate",
+          "char-hoshimi-aino:ultimate",
+          "char-hoshimi-aino:ultimate",
+          "char-qianyu-xingyao:ultimate",
+          "char-hoshimi-aino:ultimate",
+          "char-hoshimi-aino:ultimate",
+          "char-qianyu-xingyao:ultimate",
+          "char-hoshimi-aino:ultimate",
+          "char-hoshimi-aino:ultimate",
+          "char-qianyu-xingyao:ultimate",
+          "char-hoshimi-aino:ultimate",
+          "char-hoshimi-aino:ultimate",
+          "char-qianyu-xingyao:ultimate",
+          "char-hoshimi-aino:ultimate",
+          "char-hoshimi-aino:ultimate",
+          "char-qianyu-xingyao:ultimate",
+          "char-hoshimi-aino:ultimate",
+          "char-hoshimi-aino:ultimate",
+          "char-qianyu-xingyao:ultimate",
+          "char-hoshimi-aino:ultimate",
+          "char-hoshimi-aino:ultimate",
+          "char-qianyu-xingyao:ultimate",
+          "char-hoshimi-aino:ultimate",
+          "char-hoshimi-aino:ultimate",
+          "char-qianyu-xingyao:ultimate",
+          "char-hoshimi-aino:ultimate",
+          "char-hoshimi-aino:ultimate",
+          "char-qianyu-xingyao:ultimate",
+          "char-hoshimi-aino:ultimate",
+          "char-hoshimi-aino:ultimate",
+          "char-qianyu-xingyao:ultimate",
+          "char-hoshimi-aino:ultimate",
+          "char-hoshimi-aino:ultimate",
+          "char-qianyu-xingyao:ultimate",
+          "char-hoshimi-aino:ultimate",
+          "char-hoshimi-aino:ultimate",
+          "char-qianyu-xingyao:ultimate",
+          "char-hoshimi-aino:ultimate",
+          "char-hoshimi-aino:ultimate"
+        ]
+      }
+    ],
+    "avAtFirstUlt": 71.02272727272727,
+    "avSpanTopLevelUlts": 0,
+    "topCasts40": {
+      "step": 40,
+      "av": 71.02272727272727,
+      "round": 1,
+      "actor": "char-hoshimi-aino",
+      "skillKey": "ultimate",
+      "kind": "ultimate",
+      "target": "char-hoshimi-aino",
+      "dmg": 553514.6683660023,
+      "internal": [
+        {
+          "actorId": "char-hoshimi-aino",
+          "skillKey": "enhancedUltimate",
+          "kind": "enhanced_ultimate",
+          "trigger": "secondUlt",
+          "isUltimate": true,
+          "dmg": 425925.42407070426
+        },
+        {
+          "actorId": "char-hoshimi-aino",
+          "skillKey": "bloom",
+          "kind": "bloom",
+          "trigger": "secondUlt-bloom",
+          "isUltimate": false,
+          "dmg": 46113.57891436589
+        },
+        {
+          "actorId": "char-qianyu-xingyao",
+          "skillKey": "follow_up",
+          "kind": "follow_up",
+          "trigger": "follow_up",
+          "isUltimate": false,
+          "dmg": 63230.05018229997
+        },
+        {
+          "actorId": "char-qianyu-xingyao",
+          "skillKey": "follow_up",
+          "kind": "follow_up",
+          "trigger": "follow_up",
+          "isUltimate": false,
+          "dmg": 52554.84690476881
+        }
+      ]
+    },
+    "cappedPlayableUltAfterStop": [
+      "char-qianyu-xingyao:ultimate"
+    ],
+    "ultRejects": 0,
+    "rejects": [],
+    "firstCasts": [
+      {
+        "step": 1,
+        "av": 71.02272727272727,
+        "round": 1,
+        "actor": "char-hoshimi-aino",
+        "skillKey": "ultimate",
+        "kind": "ultimate",
+        "target": "char-hoshimi-aino",
+        "dmg": 277633.0832505782,
+        "internal": [
+          {
+            "actorId": "char-hoshimi-aino",
+            "skillKey": "enhancedUltimate",
+            "kind": "enhanced_ultimate",
+            "trigger": "secondUlt",
+            "isUltimate": true,
+            "dmg": 179749.21486330175
+          },
+          {
+            "actorId": "char-hoshimi-aino",
+            "skillKey": "bloom",
+            "kind": "bloom",
+            "trigger": "secondUlt-bloom",
+            "isUltimate": false,
+            "dmg": 9934.50682104
+          },
+          {
+            "actorId": "char-qianyu-xingyao",
+            "skillKey": "follow_up",
+            "kind": "follow_up",
+            "trigger": "follow_up",
+            "isUltimate": false,
+            "dmg": 35191.82210192486
+          },
+          {
+            "actorId": "char-qianyu-xingyao",
+            "skillKey": "follow_up",
+            "kind": "follow_up",
+            "trigger": "follow_up",
+            "isUltimate": false,
+            "dmg": 42700.813110124654
+          }
+        ]
+      },
+      {
+        "step": 2,
+        "av": 71.02272727272727,
+        "round": 1,
+        "actor": "char-qianyu-xingyao",
+        "skillKey": "ultimate",
+        "kind": "ultimate",
+        "target": "dummy-1",
+        "dmg": 1478116.4555475176,
+        "internal": [
+          {
+            "actorId": "char-qianyu-xingyao",
+            "skillKey": "follow_up",
+            "kind": "follow_up",
+            "trigger": "follow_up",
+            "isUltimate": false,
+            "dmg": 61423.477319948535
+          }
+        ]
+      },
+      {
+        "step": 3,
+        "av": 71.02272727272727,
+        "round": 1,
+        "actor": "char-hoshimi-aino",
+        "skillKey": "ultimate",
+        "kind": "ultimate",
+        "target": "char-hoshimi-aino",
+        "dmg": 575877.0757604815,
+        "internal": [
+          {
+            "actorId": "char-hoshimi-aino",
+            "skillKey": "enhancedUltimate",
+            "kind": "enhanced_ultimate",
+            "trigger": "secondUlt",
+            "isUltimate": true,
+            "dmg": 372386.63781208545
+          },
+          {
+            "actorId": "char-hoshimi-aino",
+            "skillKey": "bloom",
+            "kind": "bloom",
+            "trigger": "secondUlt-bloom",
+            "isUltimate": false,
+            "dmg": 16921.412717156043
+          },
+          {
+            "actorId": "char-qianyu-xingyao",
+            "skillKey": "follow_up",
+            "kind": "follow_up",
+            "trigger": "follow_up",
+            "isUltimate": false,
+            "dmg": 61423.477319948535
+          },
+          {
+            "actorId": "char-qianyu-xingyao",
+            "skillKey": "follow_up",
+            "kind": "follow_up",
+            "trigger": "follow_up",
+            "isUltimate": false,
+            "dmg": 52554.84690476881
+          }
+        ]
+      },
+      {
+        "step": 4,
+        "av": 71.02272727272727,
+        "round": 1,
+        "actor": "char-hoshimi-aino",
+        "skillKey": "ultimate",
+        "kind": "ultimate",
+        "target": "char-hoshimi-aino",
+        "dmg": 474140.36354883027,
+        "internal": [
+          {
+            "actorId": "char-hoshimi-aino",
+            "skillKey": "enhancedUltimate",
+            "kind": "enhanced_ultimate",
+            "trigger": "secondUlt",
+            "isUltimate": true,
+            "dmg": 346551.11925353226
+          },
+          {
+            "actorId": "char-hoshimi-aino",
+            "skillKey": "bloom",
+            "kind": "bloom",
+            "trigger": "secondUlt-bloom",
+            "isUltimate": false,
+            "dmg": 19213.99121431912
+          },
+          {
+            "actorId": "char-qianyu-xingyao",
+            "skillKey": "follow_up",
+            "kind": "follow_up",
+            "trigger": "follow_up",
+            "isUltimate": false,
+            "dmg": 63230.05018229997
+          },
+          {
+            "actorId": "char-qianyu-xingyao",
+            "skillKey": "follow_up",
+            "kind": "follow_up",
+            "trigger": "follow_up",
+            "isUltimate": false,
+            "dmg": 52554.84690476881
+          }
+        ]
+      },
+      {
+        "step": 5,
+        "av": 71.02272727272727,
+        "round": 1,
+        "actor": "char-qianyu-xingyao",
+        "skillKey": "ultimate",
+        "kind": "ultimate",
+        "target": "dummy-1",
+        "dmg": 2095708.720180611,
+        "internal": [
+          {
+            "actorId": "char-qianyu-xingyao",
+            "skillKey": "follow_up",
+            "kind": "follow_up",
+            "trigger": "follow_up",
+            "isUltimate": false,
+            "dmg": 61423.477319948535
+          }
+        ]
+      },
+      {
+        "step": 6,
+        "av": 71.02272727272727,
+        "round": 1,
+        "actor": "char-hoshimi-aino",
+        "skillKey": "ultimate",
+        "kind": "ultimate",
+        "target": "char-hoshimi-aino",
+        "dmg": 816911.2112979003,
+        "internal": [
+          {
+            "actorId": "char-hoshimi-aino",
+            "skillKey": "enhancedUltimate",
+            "kind": "enhanced_ultimate",
+            "trigger": "secondUlt",
+            "isUltimate": true,
+            "dmg": 629419.4311615087
+          },
+          {
+            "actorId": "char-hoshimi-aino",
+            "skillKey": "bloom",
+            "kind": "bloom",
+            "trigger": "secondUlt-bloom",
+            "isUltimate": false,
+            "dmg": 40611.39052117449
+          },
+          {
+            "actorId": "char-qianyu-xingyao",
+            "skillKey": "follow_up",
+            "kind": "follow_up",
+            "trigger": "follow_up",
+            "isUltimate": false,
+            "dmg": 61423.477319948535
+          },
+          {
+            "actorId": "char-qianyu-xingyao",
+            "skillKey": "follow_up",
+            "kind": "follow_up",
+            "trigger": "follow_up",
+            "isUltimate": false,
+            "dmg": 52554.84690476881
+          }
+        ]
+      },
+      {
+        "step": 7,
+        "av": 71.02272727272727,
+        "round": 1,
+        "actor": "char-hoshimi-aino",
+        "skillKey": "ultimate",
+        "kind": "ultimate",
+        "target": "char-hoshimi-aino",
+        "dmg": 606915.6590797391,
+        "internal": [
+          {
+            "actorId": "char-hoshimi-aino",
+            "skillKey": "enhancedUltimate",
+            "kind": "enhanced_ultimate",
+            "trigger": "secondUlt",
+            "isUltimate": true,
+            "dmg": 479326.4147844411
+          },
+          {
+            "actorId": "char-hoshimi-aino",
+            "skillKey": "bloom",
+            "kind": "bloom",
+            "trigger": "secondUlt-bloom",
+            "isUltimate": false,
+            "dmg": 19213.99121431912
+          },
+          {
+            "actorId": "char-qianyu-xingyao",
+            "skillKey": "follow_up",
+            "kind": "follow_up",
+            "trigger": "follow_up",
+            "isUltimate": false,
+            "dmg": 63230.05018229997
+          },
+          {
+            "actorId": "char-qianyu-xingyao",
+            "skillKey": "follow_up",
+            "kind": "follow_up",
+            "trigger": "follow_up",
+            "isUltimate": false,
+            "dmg": 52554.84690476881
+          }
+        ]
+      },
+      {
+        "step": 8,
+        "av": 71.02272727272727,
+        "round": 1,
+        "actor": "char-qianyu-xingyao",
+        "skillKey": "ultimate",
+        "kind": "ultimate",
+        "target": "dummy-1",
+        "dmg": 2079182.63408909,
+        "internal": [
+          {
+            "actorId": "char-qianyu-xingyao",
+            "skillKey": "follow_up",
+            "kind": "follow_up",
+            "trigger": "follow_up",
+            "isUltimate": false,
+            "dmg": 61423.477319948535
+          }
+        ]
+      },
+      {
+        "step": 9,
+        "av": 71.02272727272727,
+        "round": 1,
+        "actor": "char-hoshimi-aino",
+        "skillKey": "ultimate",
+        "kind": "ultimate",
+        "target": "char-hoshimi-aino",
+        "dmg": 739700.8455810945,
+        "internal": [
+          {
+            "actorId": "char-hoshimi-aino",
+            "skillKey": "enhancedUltimate",
+            "kind": "enhanced_ultimate",
+            "trigger": "secondUlt",
+            "isUltimate": true,
+            "dmg": 551681.6371651862
+          },
+          {
+            "actorId": "char-hoshimi-aino",
+            "skillKey": "bloom",
+            "kind": "bloom",
+            "trigger": "secondUlt-bloom",
+            "isUltimate": false,
+            "dmg": 40611.39052117449
+          },
+          {
+            "actorId": "char-qianyu-xingyao",
+            "skillKey": "follow_up",
+            "kind": "follow_up",
+            "trigger": "follow_up",
+            "isUltimate": false,
+            "dmg": 61423.477319948535
+          },
+          {
+            "actorId": "char-qianyu-xingyao",
+            "skillKey": "follow_up",
+            "kind": "follow_up",
+            "trigger": "follow_up",
+            "isUltimate": false,
+            "dmg": 52554.84690476881
+          }
+        ]
+      },
+      {
+        "step": 10,
+        "av": 71.02272727272727,
+        "round": 1,
+        "actor": "char-hoshimi-aino",
+        "skillKey": "ultimate",
+        "kind": "ultimate",
+        "target": "char-hoshimi-aino",
+        "dmg": 437265.4589266144,
+        "internal": [
+          {
+            "actorId": "char-hoshimi-aino",
+            "skillKey": "enhancedUltimate",
+            "kind": "enhanced_ultimate",
+            "trigger": "secondUlt",
+            "isUltimate": true,
+            "dmg": 293150.1285397954
+          },
+          {
+            "actorId": "char-hoshimi-aino",
+            "skillKey": "bloom",
+            "kind": "bloom",
+            "trigger": "secondUlt-bloom",
+            "isUltimate": false,
+            "dmg": 46113.57891436589
+          },
+          {
+            "actorId": "char-qianyu-xingyao",
+            "skillKey": "follow_up",
+            "kind": "follow_up",
+            "trigger": "follow_up",
+            "isUltimate": false,
+            "dmg": 63230.05018229997
+          },
+          {
+            "actorId": "char-qianyu-xingyao",
+            "skillKey": "follow_up",
+            "kind": "follow_up",
+            "trigger": "follow_up",
+            "isUltimate": false,
+            "dmg": 52554.84690476881
+          }
+        ]
+      },
+      {
+        "step": 11,
+        "av": 71.02272727272727,
+        "round": 1,
+        "actor": "char-qianyu-xingyao",
+        "skillKey": "ultimate",
+        "kind": "ultimate",
+        "target": "dummy-1",
+        "dmg": 2079182.63408909,
+        "internal": [
+          {
+            "actorId": "char-qianyu-xingyao",
+            "skillKey": "follow_up",
+            "kind": "follow_up",
+            "trigger": "follow_up",
+            "isUltimate": false,
+            "dmg": 61423.477319948535
+          }
+        ]
+      },
+      {
+        "step": 12,
+        "av": 71.02272727272727,
+        "round": 1,
+        "actor": "char-hoshimi-aino",
+        "skillKey": "ultimate",
+        "kind": "ultimate",
+        "target": "char-hoshimi-aino",
+        "dmg": 498139.2817641591,
+        "internal": [
+          {
+            "actorId": "char-hoshimi-aino",
+            "skillKey": "enhancedUltimate",
+            "kind": "enhanced_ultimate",
+            "trigger": "secondUlt",
+            "isUltimate": true,
+            "dmg": 294648.843815763
+          },
+          {
+            "actorId": "char-hoshimi-aino",
+            "skillKey": "bloom",
+            "kind": "bloom",
+            "trigger": "secondUlt-bloom",
+            "isUltimate": false,
+            "dmg": 16921.41271715604
+          },
+          {
+            "actorId": "char-qianyu-xingyao",
+            "skillKey": "follow_up",
+            "kind": "follow_up",
+            "trigger": "follow_up",
+            "isUltimate": false,
+            "dmg": 61423.477319948535
+          },
+          {
+            "actorId": "char-qianyu-xingyao",
+            "skillKey": "follow_up",
+            "kind": "follow_up",
+            "trigger": "follow_up",
+            "isUltimate": false,
+            "dmg": 52554.84690476881
+          }
+        ]
+      }
+    ],
+    "lastCasts": [
+      {
+        "step": 33,
+        "av": 71.02272727272727,
+        "round": 1,
+        "actor": "char-hoshimi-aino",
+        "skillKey": "ultimate",
+        "kind": "ultimate",
+        "target": "char-hoshimi-aino",
+        "dmg": 849435.9552014256,
+        "internal": [
+          {
+            "actorId": "char-hoshimi-aino",
+            "skillKey": "enhancedUltimate",
+            "kind": "enhanced_ultimate",
+            "trigger": "secondUlt",
+            "isUltimate": true,
+            "dmg": 629419.4311615087
+          },
+          {
+            "actorId": "char-hoshimi-aino",
+            "skillKey": "bloom",
+            "kind": "bloom",
+            "trigger": "secondUlt-bloom",
+            "isUltimate": false,
+            "dmg": 40611.39052117449
+          },
+          {
+            "actorId": "char-qianyu-xingyao",
+            "skillKey": "follow_up",
+            "kind": "follow_up",
+            "trigger": "follow_up",
+            "isUltimate": false,
+            "dmg": 61423.477319948535
+          },
+          {
+            "actorId": "char-qianyu-xingyao",
+            "skillKey": "follow_up",
+            "kind": "follow_up",
+            "trigger": "follow_up",
+            "isUltimate": false,
+            "dmg": 52554.84690476881
+          }
+        ]
+      },
+      {
+        "step": 34,
+        "av": 71.02272727272727,
+        "round": 1,
+        "actor": "char-hoshimi-aino",
+        "skillKey": "ultimate",
+        "kind": "ultimate",
+        "target": "char-hoshimi-aino",
+        "dmg": 650341.3328713068,
+        "internal": [
+          {
+            "actorId": "char-hoshimi-aino",
+            "skillKey": "enhancedUltimate",
+            "kind": "enhanced_ultimate",
+            "trigger": "secondUlt",
+            "isUltimate": true,
+            "dmg": 506226.00248448784
+          },
+          {
+            "actorId": "char-hoshimi-aino",
+            "skillKey": "bloom",
+            "kind": "bloom",
+            "trigger": "secondUlt-bloom",
+            "isUltimate": false,
+            "dmg": 46113.57891436589
+          },
+          {
+            "actorId": "char-qianyu-xingyao",
+            "skillKey": "follow_up",
+            "kind": "follow_up",
+            "trigger": "follow_up",
+            "isUltimate": false,
+            "dmg": 63230.05018229997
+          },
+          {
+            "actorId": "char-qianyu-xingyao",
+            "skillKey": "follow_up",
+            "kind": "follow_up",
+            "trigger": "follow_up",
+            "isUltimate": false,
+            "dmg": 52554.84690476881
+          }
+        ]
+      },
+      {
+        "step": 35,
+        "av": 71.02272727272727,
+        "round": 1,
+        "actor": "char-qianyu-xingyao",
+        "skillKey": "ultimate",
+        "kind": "ultimate",
+        "target": "dummy-1",
+        "dmg": 2079182.63408909,
+        "internal": [
+          {
+            "actorId": "char-qianyu-xingyao",
+            "skillKey": "follow_up",
+            "kind": "follow_up",
+            "trigger": "follow_up",
+            "isUltimate": false,
+            "dmg": 61423.477319948535
+          }
+        ]
+      },
+      {
+        "step": 36,
+        "av": 71.02272727272727,
+        "round": 1,
+        "actor": "char-hoshimi-aino",
+        "skillKey": "ultimate",
+        "kind": "ultimate",
+        "target": "char-hoshimi-aino",
+        "dmg": 715483.4394975594,
+        "internal": [
+          {
+            "actorId": "char-hoshimi-aino",
+            "skillKey": "enhancedUltimate",
+            "kind": "enhanced_ultimate",
+            "trigger": "secondUlt",
+            "isUltimate": true,
+            "dmg": 527991.6593611678
+          },
+          {
+            "actorId": "char-hoshimi-aino",
+            "skillKey": "bloom",
+            "kind": "bloom",
+            "trigger": "secondUlt-bloom",
+            "isUltimate": false,
+            "dmg": 16921.41271715604
+          },
+          {
+            "actorId": "char-qianyu-xingyao",
+            "skillKey": "follow_up",
+            "kind": "follow_up",
+            "trigger": "follow_up",
+            "isUltimate": false,
+            "dmg": 61423.477319948535
+          },
+          {
+            "actorId": "char-qianyu-xingyao",
+            "skillKey": "follow_up",
+            "kind": "follow_up",
+            "trigger": "follow_up",
+            "isUltimate": false,
+            "dmg": 52554.84690476881
+          }
+        ]
+      },
+      {
+        "step": 37,
+        "av": 71.02272727272727,
+        "round": 1,
+        "actor": "char-hoshimi-aino",
+        "skillKey": "ultimate",
+        "kind": "ultimate",
+        "target": "char-hoshimi-aino",
+        "dmg": 606915.6590797391,
+        "internal": [
+          {
+            "actorId": "char-hoshimi-aino",
+            "skillKey": "enhancedUltimate",
+            "kind": "enhanced_ultimate",
+            "trigger": "secondUlt",
+            "isUltimate": true,
+            "dmg": 479326.4147844411
+          },
+          {
+            "actorId": "char-hoshimi-aino",
+            "skillKey": "bloom",
+            "kind": "bloom",
+            "trigger": "secondUlt-bloom",
+            "isUltimate": false,
+            "dmg": 19213.99121431912
+          },
+          {
+            "actorId": "char-qianyu-xingyao",
+            "skillKey": "follow_up",
+            "kind": "follow_up",
+            "trigger": "follow_up",
+            "isUltimate": false,
+            "dmg": 63230.05018229997
+          },
+          {
+            "actorId": "char-qianyu-xingyao",
+            "skillKey": "follow_up",
+            "kind": "follow_up",
+            "trigger": "follow_up",
+            "isUltimate": false,
+            "dmg": 52554.84690476881
+          }
+        ]
+      },
+      {
+        "step": 38,
+        "av": 71.02272727272727,
+        "round": 1,
+        "actor": "char-qianyu-xingyao",
+        "skillKey": "ultimate",
+        "kind": "ultimate",
+        "target": "dummy-1",
+        "dmg": 2079182.63408909,
+        "internal": [
+          {
+            "actorId": "char-qianyu-xingyao",
+            "skillKey": "follow_up",
+            "kind": "follow_up",
+            "trigger": "follow_up",
+            "isUltimate": false,
+            "dmg": 61423.477319948535
+          }
+        ]
+      },
+      {
+        "step": 39,
+        "av": 71.02272727272727,
+        "round": 1,
+        "actor": "char-hoshimi-aino",
+        "skillKey": "ultimate",
+        "kind": "ultimate",
+        "target": "char-hoshimi-aino",
+        "dmg": 755699.5033930988,
+        "internal": [
+          {
+            "actorId": "char-hoshimi-aino",
+            "skillKey": "enhancedUltimate",
+            "kind": "enhanced_ultimate",
+            "trigger": "secondUlt",
+            "isUltimate": true,
+            "dmg": 551681.6371651862
+          },
+          {
+            "actorId": "char-hoshimi-aino",
+            "skillKey": "bloom",
+            "kind": "bloom",
+            "trigger": "secondUlt-bloom",
+            "isUltimate": false,
+            "dmg": 40611.39052117449
+          },
+          {
+            "actorId": "char-qianyu-xingyao",
+            "skillKey": "follow_up",
+            "kind": "follow_up",
+            "trigger": "follow_up",
+            "isUltimate": false,
+            "dmg": 61423.477319948535
+          },
+          {
+            "actorId": "char-qianyu-xingyao",
+            "skillKey": "follow_up",
+            "kind": "follow_up",
+            "trigger": "follow_up",
+            "isUltimate": false,
+            "dmg": 52554.84690476881
+          }
+        ]
+      },
+      {
+        "step": 40,
+        "av": 71.02272727272727,
+        "round": 1,
+        "actor": "char-hoshimi-aino",
+        "skillKey": "ultimate",
+        "kind": "ultimate",
+        "target": "char-hoshimi-aino",
+        "dmg": 553514.6683660023,
+        "internal": [
+          {
+            "actorId": "char-hoshimi-aino",
+            "skillKey": "enhancedUltimate",
+            "kind": "enhanced_ultimate",
+            "trigger": "secondUlt",
+            "isUltimate": true,
+            "dmg": 425925.42407070426
+          },
+          {
+            "actorId": "char-hoshimi-aino",
+            "skillKey": "bloom",
+            "kind": "bloom",
+            "trigger": "secondUlt-bloom",
+            "isUltimate": false,
+            "dmg": 46113.57891436589
+          },
+          {
+            "actorId": "char-qianyu-xingyao",
+            "skillKey": "follow_up",
+            "kind": "follow_up",
+            "trigger": "follow_up",
+            "isUltimate": false,
+            "dmg": 63230.05018229997
+          },
+          {
+            "actorId": "char-qianyu-xingyao",
+            "skillKey": "follow_up",
+            "kind": "follow_up",
+            "trigger": "follow_up",
+            "isUltimate": false,
+            "dmg": 52554.84690476881
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "which": "baseline",
+    "label": "2p-aino-xy",
+    "cfgLabel": "E6+5",
+    "targetCount": 5,
+    "seed": 20261226,
+    "maxRounds": 8,
+    "steps": 40,
+    "capped": "maxUltCap",
+    "ended": false,
+    "outcome": null,
+    "finalRound": 1,
+    "finalAv": 71.02272727272727,
+    "totalDamage": 47966711.3067,
+    "damageFinite": true,
+    "topLevelUltSuccesses": 40,
+    "topLevelBaseUltSuccesses": 40,
+    "topLevelEnhancedUltSuccesses": 0,
+    "maxSameActorRoundBaseUlt": 39,
+    "perActorRoundBaseUlt": {
+      "char-hoshimi-aino@r1": 39,
+      "char-qianyu-xingyao@r1": 1
+    },
+    "perActorRoundActiveUlt": {
+      "char-hoshimi-aino@r1:ultimate": 39,
+      "char-qianyu-xingyao@r1:ultimate": 1
+    },
+    "actionHistoryUltCount": 79,
+    "actionHistoryUltKindCounts": {
+      "ultimate": 40,
+      "enhanced_ultimate": 39
+    },
+    "actionHistoryUltTriggerCounts": {
+      "insert": 40,
+      "secondUlt": 39
+    },
+    "maxSameAvActiveUlt": 40,
+    "maxSameAvKey": "71.023",
+    "maxSameAvAllUlt": 79,
+    "maxSameAvAllKey": "71.023",
+    "avBuckets": [
+      {
+        "av": 71.023,
+        "count": 40,
+        "actors": [
+          "char-hoshimi-aino:ultimate",
+          "char-qianyu-xingyao:ultimate",
+          "char-hoshimi-aino:ultimate",
+          "char-hoshimi-aino:ultimate",
+          "char-hoshimi-aino:ultimate",
+          "char-hoshimi-aino:ultimate",
+          "char-hoshimi-aino:ultimate",
+          "char-hoshimi-aino:ultimate",
+          "char-hoshimi-aino:ultimate",
+          "char-hoshimi-aino:ultimate",
+          "char-hoshimi-aino:ultimate",
+          "char-hoshimi-aino:ultimate",
+          "char-hoshimi-aino:ultimate",
+          "char-hoshimi-aino:ultimate",
+          "char-hoshimi-aino:ultimate",
+          "char-hoshimi-aino:ultimate",
+          "char-hoshimi-aino:ultimate",
+          "char-hoshimi-aino:ultimate",
+          "char-hoshimi-aino:ultimate",
+          "char-hoshimi-aino:ultimate",
+          "char-hoshimi-aino:ultimate",
+          "char-hoshimi-aino:ultimate",
+          "char-hoshimi-aino:ultimate",
+          "char-hoshimi-aino:ultimate",
+          "char-hoshimi-aino:ultimate",
+          "char-hoshimi-aino:ultimate",
+          "char-hoshimi-aino:ultimate",
+          "char-hoshimi-aino:ultimate",
+          "char-hoshimi-aino:ultimate",
+          "char-hoshimi-aino:ultimate",
+          "char-hoshimi-aino:ultimate",
+          "char-hoshimi-aino:ultimate",
+          "char-hoshimi-aino:ultimate",
+          "char-hoshimi-aino:ultimate",
+          "char-hoshimi-aino:ultimate",
+          "char-hoshimi-aino:ultimate",
+          "char-hoshimi-aino:ultimate",
+          "char-hoshimi-aino:ultimate",
+          "char-hoshimi-aino:ultimate",
+          "char-hoshimi-aino:ultimate"
+        ]
+      }
+    ],
+    "avAtFirstUlt": 71.02272727272727,
+    "avSpanTopLevelUlts": 0,
+    "topCasts40": {
+      "step": 40,
+      "av": 71.02272727272727,
+      "round": 1,
+      "actor": "char-hoshimi-aino",
+      "skillKey": "ultimate",
+      "kind": "ultimate",
+      "target": "char-hoshimi-aino",
+      "dmg": 929682.3344175459,
+      "internal": [
+        {
+          "actorId": "char-hoshimi-aino",
+          "skillKey": "enhancedUltimate",
+          "kind": "enhanced_ultimate",
+          "trigger": "secondUlt",
+          "isUltimate": true,
+          "dmg": 629537.9470289766
+        },
+        {
+          "actorId": "char-hoshimi-aino",
+          "skillKey": "bloom",
+          "kind": "bloom",
+          "trigger": "secondUlt-bloom",
+          "isUltimate": false,
+          "dmg": 19213.99121431912
+        },
+        {
+          "actorId": "char-hoshimi-aino",
+          "skillKey": "bloom",
+          "kind": "bloom",
+          "trigger": "extraTurn",
+          "isUltimate": false,
+          "dmg": 16921.41271715604
+        },
+        {
+          "actorId": "char-qianyu-xingyao",
+          "skillKey": "follow_up",
+          "kind": "follow_up",
+          "trigger": "follow_up",
+          "isUltimate": false,
+          "dmg": 157462.29144600127
+        },
+        {
+          "actorId": "char-qianyu-xingyao",
+          "skillKey": "follow_up",
+          "kind": "follow_up",
+          "trigger": "follow_up",
+          "isUltimate": false,
+          "dmg": 130877.74873433875
+        }
+      ]
+    },
+    "cappedPlayableUltAfterStop": [
+      "char-hoshimi-aino:ultimate",
+      "char-qianyu-xingyao:ultimate"
+    ],
+    "ultRejects": 0,
+    "rejects": [],
+    "firstCasts": [
+      {
+        "step": 1,
+        "av": 71.02272727272727,
+        "round": 1,
+        "actor": "char-hoshimi-aino",
+        "skillKey": "ultimate",
+        "kind": "ultimate",
+        "target": "char-hoshimi-aino",
+        "dmg": 461163.7299290101,
+        "internal": [
+          {
+            "actorId": "char-hoshimi-aino",
+            "skillKey": "enhancedUltimate",
+            "kind": "enhanced_ultimate",
+            "trigger": "secondUlt",
+            "isUltimate": true,
+            "dmg": 317709.11590662465
+          },
+          {
+            "actorId": "char-hoshimi-aino",
+            "skillKey": "bloom",
+            "kind": "bloom",
+            "trigger": "secondUlt-bloom",
+            "isUltimate": false,
+            "dmg": 9934.50682104
+          },
+          {
+            "actorId": "char-qianyu-xingyao",
+            "skillKey": "follow_up",
+            "kind": "follow_up",
+            "trigger": "follow_up",
+            "isUltimate": false,
+            "dmg": 98370.37354270813
+          },
+          {
+            "actorId": "char-qianyu-xingyao",
+            "skillKey": "follow_up",
+            "kind": "follow_up",
+            "trigger": "follow_up",
+            "isUltimate": false,
+            "dmg": 35564.60563433117
+          }
+        ]
+      },
+      {
+        "step": 2,
+        "av": 71.02272727272727,
+        "round": 1,
+        "actor": "char-qianyu-xingyao",
+        "skillKey": "ultimate",
+        "kind": "ultimate",
+        "target": "dummy-1",
+        "dmg": 2470463.8804442296,
+        "internal": [
+          {
+            "actorId": "char-qianyu-xingyao",
+            "skillKey": "follow_up",
+            "kind": "follow_up",
+            "trigger": "follow_up",
+            "isUltimate": false,
+            "dmg": 152963.3688332584
+          }
+        ]
+      },
+      {
+        "step": 3,
+        "av": 71.02272727272727,
+        "round": 1,
+        "actor": "char-hoshimi-aino",
+        "skillKey": "ultimate",
+        "kind": "ultimate",
+        "target": "char-hoshimi-aino",
+        "dmg": 1290158.017184806,
+        "internal": [
+          {
+            "actorId": "char-hoshimi-aino",
+            "skillKey": "enhancedUltimate",
+            "kind": "enhanced_ultimate",
+            "trigger": "secondUlt",
+            "isUltimate": true,
+            "dmg": 879781.1193772621
+          },
+          {
+            "actorId": "char-hoshimi-aino",
+            "skillKey": "bloom",
+            "kind": "bloom",
+            "trigger": "secondUlt-bloom",
+            "isUltimate": false,
+            "dmg": 16921.412717156043
+          },
+          {
+            "actorId": "char-qianyu-xingyao",
+            "skillKey": "follow_up",
+            "kind": "follow_up",
+            "trigger": "follow_up",
+            "isUltimate": false,
+            "dmg": 157462.29144600127
+          },
+          {
+            "actorId": "char-qianyu-xingyao",
+            "skillKey": "follow_up",
+            "kind": "follow_up",
+            "trigger": "follow_up",
+            "isUltimate": false,
+            "dmg": 130877.74873433875
+          }
+        ]
+      },
+      {
+        "step": 4,
+        "av": 71.02272727272727,
+        "round": 1,
+        "actor": "char-hoshimi-aino",
+        "skillKey": "ultimate",
+        "kind": "ultimate",
+        "target": "char-hoshimi-aino",
+        "dmg": 1026208.3856129649,
+        "internal": [
+          {
+            "actorId": "char-hoshimi-aino",
+            "skillKey": "enhancedUltimate",
+            "kind": "enhanced_ultimate",
+            "trigger": "secondUlt",
+            "isUltimate": true,
+            "dmg": 726063.9982243956
+          },
+          {
+            "actorId": "char-hoshimi-aino",
+            "skillKey": "bloom",
+            "kind": "bloom",
+            "trigger": "secondUlt-bloom",
+            "isUltimate": false,
+            "dmg": 46113.57891436589
+          },
+          {
+            "actorId": "char-hoshimi-aino",
+            "skillKey": "bloom",
+            "kind": "bloom",
+            "trigger": "extraTurn",
+            "isUltimate": false,
+            "dmg": 40611.39052117449
+          },
+          {
+            "actorId": "char-qianyu-xingyao",
+            "skillKey": "follow_up",
+            "kind": "follow_up",
+            "trigger": "follow_up",
+            "isUltimate": false,
+            "dmg": 157462.29144600127
+          },
+          {
+            "actorId": "char-qianyu-xingyao",
+            "skillKey": "follow_up",
+            "kind": "follow_up",
+            "trigger": "follow_up",
+            "isUltimate": false,
+            "dmg": 130877.74873433875
+          }
+        ]
+      },
+      {
+        "step": 5,
+        "av": 71.02272727272727,
+        "round": 1,
+        "actor": "char-hoshimi-aino",
+        "skillKey": "ultimate",
+        "kind": "ultimate",
+        "target": "char-hoshimi-aino",
+        "dmg": 1047269.460610226,
+        "internal": [
+          {
+            "actorId": "char-hoshimi-aino",
+            "skillKey": "enhancedUltimate",
+            "kind": "enhanced_ultimate",
+            "trigger": "secondUlt",
+            "isUltimate": true,
+            "dmg": 730598.9871301358
+          },
+          {
+            "actorId": "char-hoshimi-aino",
+            "skillKey": "bloom",
+            "kind": "bloom",
+            "trigger": "secondUlt-bloom",
+            "isUltimate": false,
+            "dmg": 46113.57891436589
+          },
+          {
+            "actorId": "char-hoshimi-aino",
+            "skillKey": "bloom",
+            "kind": "bloom",
+            "trigger": "extraTurn",
+            "isUltimate": false,
+            "dmg": 40611.39052117449
+          },
+          {
+            "actorId": "char-qianyu-xingyao",
+            "skillKey": "follow_up",
+            "kind": "follow_up",
+            "trigger": "follow_up",
+            "isUltimate": false,
+            "dmg": 157462.29144600127
+          },
+          {
+            "actorId": "char-qianyu-xingyao",
+            "skillKey": "follow_up",
+            "kind": "follow_up",
+            "trigger": "follow_up",
+            "isUltimate": false,
+            "dmg": 130877.74873433875
+          }
+        ]
+      },
+      {
+        "step": 6,
+        "av": 71.02272727272727,
+        "round": 1,
+        "actor": "char-hoshimi-aino",
+        "skillKey": "ultimate",
+        "kind": "ultimate",
+        "target": "char-hoshimi-aino",
+        "dmg": 1397681.2601586832,
+        "internal": [
+          {
+            "actorId": "char-hoshimi-aino",
+            "skillKey": "enhancedUltimate",
+            "kind": "enhanced_ultimate",
+            "trigger": "secondUlt",
+            "isUltimate": true,
+            "dmg": 1003830.4484426603
+          },
+          {
+            "actorId": "char-hoshimi-aino",
+            "skillKey": "bloom",
+            "kind": "bloom",
+            "trigger": "secondUlt-bloom",
+            "isUltimate": false,
+            "dmg": 19213.99121431912
+          },
+          {
+            "actorId": "char-hoshimi-aino",
+            "skillKey": "bloom",
+            "kind": "bloom",
+            "trigger": "extraTurn",
+            "isUltimate": false,
+            "dmg": 16921.41271715604
+          },
+          {
+            "actorId": "char-qianyu-xingyao",
+            "skillKey": "follow_up",
+            "kind": "follow_up",
+            "trigger": "follow_up",
+            "isUltimate": false,
+            "dmg": 157462.29144600127
+          },
+          {
+            "actorId": "char-qianyu-xingyao",
+            "skillKey": "follow_up",
+            "kind": "follow_up",
+            "trigger": "follow_up",
+            "isUltimate": false,
+            "dmg": 130877.74873433875
+          }
+        ]
+      },
+      {
+        "step": 7,
+        "av": 71.02272727272727,
+        "round": 1,
+        "actor": "char-hoshimi-aino",
+        "skillKey": "ultimate",
+        "kind": "ultimate",
+        "target": "char-hoshimi-aino",
+        "dmg": 1007359.1555814951,
+        "internal": [
+          {
+            "actorId": "char-hoshimi-aino",
+            "skillKey": "enhancedUltimate",
+            "kind": "enhanced_ultimate",
+            "trigger": "secondUlt",
+            "isUltimate": true,
+            "dmg": 690688.6821014049
+          },
+          {
+            "actorId": "char-hoshimi-aino",
+            "skillKey": "bloom",
+            "kind": "bloom",
+            "trigger": "secondUlt-bloom",
+            "isUltimate": false,
+            "dmg": 46113.57891436589
+          },
+          {
+            "actorId": "char-hoshimi-aino",
+            "skillKey": "bloom",
+            "kind": "bloom",
+            "trigger": "extraTurn",
+            "isUltimate": false,
+            "dmg": 16921.41271715604
+          },
+          {
+            "actorId": "char-qianyu-xingyao",
+            "skillKey": "follow_up",
+            "kind": "follow_up",
+            "trigger": "follow_up",
+            "isUltimate": false,
+            "dmg": 157462.29144600127
+          },
+          {
+            "actorId": "char-qianyu-xingyao",
+            "skillKey": "follow_up",
+            "kind": "follow_up",
+            "trigger": "follow_up",
+            "isUltimate": false,
+            "dmg": 130877.74873433875
+          }
+        ]
+      },
+      {
+        "step": 8,
+        "av": 71.02272727272727,
+        "round": 1,
+        "actor": "char-hoshimi-aino",
+        "skillKey": "ultimate",
+        "kind": "ultimate",
+        "target": "char-hoshimi-aino",
+        "dmg": 1188043.1213827927,
+        "internal": [
+          {
+            "actorId": "char-hoshimi-aino",
+            "skillKey": "enhancedUltimate",
+            "kind": "enhanced_ultimate",
+            "trigger": "secondUlt",
+            "isUltimate": true,
+            "dmg": 871372.6479027027
+          },
+          {
+            "actorId": "char-hoshimi-aino",
+            "skillKey": "bloom",
+            "kind": "bloom",
+            "trigger": "secondUlt-bloom",
+            "isUltimate": false,
+            "dmg": 46113.57891436589
+          },
+          {
+            "actorId": "char-hoshimi-aino",
+            "skillKey": "bloom",
+            "kind": "bloom",
+            "trigger": "extraTurn",
+            "isUltimate": false,
+            "dmg": 16921.41271715604
+          },
+          {
+            "actorId": "char-qianyu-xingyao",
+            "skillKey": "follow_up",
+            "kind": "follow_up",
+            "trigger": "follow_up",
+            "isUltimate": false,
+            "dmg": 157462.29144600127
+          },
+          {
+            "actorId": "char-qianyu-xingyao",
+            "skillKey": "follow_up",
+            "kind": "follow_up",
+            "trigger": "follow_up",
+            "isUltimate": false,
+            "dmg": 130877.74873433875
+          }
+        ]
+      },
+      {
+        "step": 9,
+        "av": 71.02272727272727,
+        "round": 1,
+        "actor": "char-hoshimi-aino",
+        "skillKey": "ultimate",
+        "kind": "ultimate",
+        "target": "char-hoshimi-aino",
+        "dmg": 1145883.8153097662,
+        "internal": [
+          {
+            "actorId": "char-hoshimi-aino",
+            "skillKey": "enhancedUltimate",
+            "kind": "enhanced_ultimate",
+            "trigger": "secondUlt",
+            "isUltimate": true,
+            "dmg": 784030.3192177519
+          },
+          {
+            "actorId": "char-hoshimi-aino",
+            "skillKey": "bloom",
+            "kind": "bloom",
+            "trigger": "secondUlt-bloom",
+            "isUltimate": false,
+            "dmg": 19213.99121431912
+          },
+          {
+            "actorId": "char-hoshimi-aino",
+            "skillKey": "bloom",
+            "kind": "bloom",
+            "trigger": "extraTurn",
+            "isUltimate": false,
+            "dmg": 16921.41271715604
+          },
+          {
+            "actorId": "char-qianyu-xingyao",
+            "skillKey": "follow_up",
+            "kind": "follow_up",
+            "trigger": "follow_up",
+            "isUltimate": false,
+            "dmg": 157462.29144600127
+          },
+          {
+            "actorId": "char-qianyu-xingyao",
+            "skillKey": "follow_up",
+            "kind": "follow_up",
+            "trigger": "follow_up",
+            "isUltimate": false,
+            "dmg": 130877.74873433875
+          }
+        ]
+      },
+      {
+        "step": 10,
+        "av": 71.02272727272727,
+        "round": 1,
+        "actor": "char-hoshimi-aino",
+        "skillKey": "ultimate",
+        "kind": "ultimate",
+        "target": "char-hoshimi-aino",
+        "dmg": 966976.3943638857,
+        "internal": [
+          {
+            "actorId": "char-hoshimi-aino",
+            "skillKey": "enhancedUltimate",
+            "kind": "enhanced_ultimate",
+            "trigger": "secondUlt",
+            "isUltimate": true,
+            "dmg": 650305.9208837955
+          },
+          {
+            "actorId": "char-hoshimi-aino",
+            "skillKey": "bloom",
+            "kind": "bloom",
+            "trigger": "secondUlt-bloom",
+            "isUltimate": false,
+            "dmg": 46113.57891436589
+          },
+          {
+            "actorId": "char-hoshimi-aino",
+            "skillKey": "bloom",
+            "kind": "bloom",
+            "trigger": "extraTurn",
+            "isUltimate": false,
+            "dmg": 16921.41271715604
+          },
+          {
+            "actorId": "char-qianyu-xingyao",
+            "skillKey": "follow_up",
+            "kind": "follow_up",
+            "trigger": "follow_up",
+            "isUltimate": false,
+            "dmg": 157462.29144600127
+          },
+          {
+            "actorId": "char-qianyu-xingyao",
+            "skillKey": "follow_up",
+            "kind": "follow_up",
+            "trigger": "follow_up",
+            "isUltimate": false,
+            "dmg": 130877.74873433875
+          }
+        ]
+      },
+      {
+        "step": 11,
+        "av": 71.02272727272727,
+        "round": 1,
+        "actor": "char-hoshimi-aino",
+        "skillKey": "ultimate",
+        "kind": "ultimate",
+        "target": "char-hoshimi-aino",
+        "dmg": 1357745.9309828095,
+        "internal": [
+          {
+            "actorId": "char-hoshimi-aino",
+            "skillKey": "enhancedUltimate",
+            "kind": "enhanced_ultimate",
+            "trigger": "secondUlt",
+            "isUltimate": true,
+            "dmg": 1041075.4575027194
+          },
+          {
+            "actorId": "char-hoshimi-aino",
+            "skillKey": "bloom",
+            "kind": "bloom",
+            "trigger": "secondUlt-bloom",
+            "isUltimate": false,
+            "dmg": 19213.99121431912
+          },
+          {
+            "actorId": "char-hoshimi-aino",
+            "skillKey": "bloom",
+            "kind": "bloom",
+            "trigger": "extraTurn",
+            "isUltimate": false,
+            "dmg": 40611.39052117449
+          },
+          {
+            "actorId": "char-qianyu-xingyao",
+            "skillKey": "follow_up",
+            "kind": "follow_up",
+            "trigger": "follow_up",
+            "isUltimate": false,
+            "dmg": 157462.29144600127
+          },
+          {
+            "actorId": "char-qianyu-xingyao",
+            "skillKey": "follow_up",
+            "kind": "follow_up",
+            "trigger": "follow_up",
+            "isUltimate": false,
+            "dmg": 130877.74873433875
+          }
+        ]
+      },
+      {
+        "step": 12,
+        "av": 71.02272727272727,
+        "round": 1,
+        "actor": "char-hoshimi-aino",
+        "skillKey": "ultimate",
+        "kind": "ultimate",
+        "target": "char-hoshimi-aino",
+        "dmg": 1447799.3765252614,
+        "internal": [
+          {
+            "actorId": "char-hoshimi-aino",
+            "skillKey": "enhancedUltimate",
+            "kind": "enhanced_ultimate",
+            "trigger": "secondUlt",
+            "isUltimate": true,
+            "dmg": 1053421.136529722
+          },
+          {
+            "actorId": "char-hoshimi-aino",
+            "skillKey": "bloom",
+            "kind": "bloom",
+            "trigger": "secondUlt-bloom",
+            "isUltimate": false,
+            "dmg": 19213.99121431912
+          },
+          {
+            "actorId": "char-hoshimi-aino",
+            "skillKey": "bloom",
+            "kind": "bloom",
+            "trigger": "extraTurn",
+            "isUltimate": false,
+            "dmg": 40611.39052117449
+          },
+          {
+            "actorId": "char-qianyu-xingyao",
+            "skillKey": "follow_up",
+            "kind": "follow_up",
+            "trigger": "follow_up",
+            "isUltimate": false,
+            "dmg": 157462.29144600127
+          },
+          {
+            "actorId": "char-qianyu-xingyao",
+            "skillKey": "follow_up",
+            "kind": "follow_up",
+            "trigger": "follow_up",
+            "isUltimate": false,
+            "dmg": 130877.74873433875
+          }
+        ]
+      }
+    ],
+    "lastCasts": [
+      {
+        "step": 33,
+        "av": 71.02272727272727,
+        "round": 1,
+        "actor": "char-hoshimi-aino",
+        "skillKey": "ultimate",
+        "kind": "ultimate",
+        "target": "char-hoshimi-aino",
+        "dmg": 1437105.1507953927,
+        "internal": [
+          {
+            "actorId": "char-hoshimi-aino",
+            "skillKey": "enhancedUltimate",
+            "kind": "enhanced_ultimate",
+            "trigger": "secondUlt",
+            "isUltimate": true,
+            "dmg": 1058725.5686118575
+          },
+          {
+            "actorId": "char-hoshimi-aino",
+            "skillKey": "bloom",
+            "kind": "bloom",
+            "trigger": "secondUlt-bloom",
+            "isUltimate": false,
+            "dmg": 19213.99121431912
+          },
+          {
+            "actorId": "char-hoshimi-aino",
+            "skillKey": "bloom",
+            "kind": "bloom",
+            "trigger": "extraTurn",
+            "isUltimate": false,
+            "dmg": 40611.39052117449
+          },
+          {
+            "actorId": "char-qianyu-xingyao",
+            "skillKey": "follow_up",
+            "kind": "follow_up",
+            "trigger": "follow_up",
+            "isUltimate": false,
+            "dmg": 157462.29144600127
+          },
+          {
+            "actorId": "char-qianyu-xingyao",
+            "skillKey": "follow_up",
+            "kind": "follow_up",
+            "trigger": "follow_up",
+            "isUltimate": false,
+            "dmg": 130877.74873433875
+          }
+        ]
+      },
+      {
+        "step": 34,
+        "av": 71.02272727272727,
+        "round": 1,
+        "actor": "char-hoshimi-aino",
+        "skillKey": "ultimate",
+        "kind": "ultimate",
+        "target": "char-hoshimi-aino",
+        "dmg": 806049.0738807211,
+        "internal": [
+          {
+            "actorId": "char-hoshimi-aino",
+            "skillKey": "enhancedUltimate",
+            "kind": "enhanced_ultimate",
+            "trigger": "secondUlt",
+            "isUltimate": true,
+            "dmg": 505904.6864921518
+          },
+          {
+            "actorId": "char-hoshimi-aino",
+            "skillKey": "bloom",
+            "kind": "bloom",
+            "trigger": "secondUlt-bloom",
+            "isUltimate": false,
+            "dmg": 19213.99121431912
+          },
+          {
+            "actorId": "char-hoshimi-aino",
+            "skillKey": "bloom",
+            "kind": "bloom",
+            "trigger": "extraTurn",
+            "isUltimate": false,
+            "dmg": 16921.41271715604
+          },
+          {
+            "actorId": "char-qianyu-xingyao",
+            "skillKey": "follow_up",
+            "kind": "follow_up",
+            "trigger": "follow_up",
+            "isUltimate": false,
+            "dmg": 157462.29144600127
+          },
+          {
+            "actorId": "char-qianyu-xingyao",
+            "skillKey": "follow_up",
+            "kind": "follow_up",
+            "trigger": "follow_up",
+            "isUltimate": false,
+            "dmg": 130877.74873433875
+          }
+        ]
+      },
+      {
+        "step": 35,
+        "av": 71.02272727272727,
+        "round": 1,
+        "actor": "char-hoshimi-aino",
+        "skillKey": "ultimate",
+        "kind": "ultimate",
+        "target": "char-hoshimi-aino",
+        "dmg": 1081883.2216469792,
+        "internal": [
+          {
+            "actorId": "char-hoshimi-aino",
+            "skillKey": "enhancedUltimate",
+            "kind": "enhanced_ultimate",
+            "trigger": "secondUlt",
+            "isUltimate": true,
+            "dmg": 781738.8342584099
+          },
+          {
+            "actorId": "char-hoshimi-aino",
+            "skillKey": "bloom",
+            "kind": "bloom",
+            "trigger": "secondUlt-bloom",
+            "isUltimate": false,
+            "dmg": 46113.57891436589
+          },
+          {
+            "actorId": "char-hoshimi-aino",
+            "skillKey": "bloom",
+            "kind": "bloom",
+            "trigger": "extraTurn",
+            "isUltimate": false,
+            "dmg": 16921.41271715604
+          },
+          {
+            "actorId": "char-qianyu-xingyao",
+            "skillKey": "follow_up",
+            "kind": "follow_up",
+            "trigger": "follow_up",
+            "isUltimate": false,
+            "dmg": 157462.29144600127
+          },
+          {
+            "actorId": "char-qianyu-xingyao",
+            "skillKey": "follow_up",
+            "kind": "follow_up",
+            "trigger": "follow_up",
+            "isUltimate": false,
+            "dmg": 130877.74873433875
+          }
+        ]
+      },
+      {
+        "step": 36,
+        "av": 71.02272727272727,
+        "round": 1,
+        "actor": "char-hoshimi-aino",
+        "skillKey": "ultimate",
+        "kind": "ultimate",
+        "target": "char-hoshimi-aino",
+        "dmg": 1395897.2600141778,
+        "internal": [
+          {
+            "actorId": "char-hoshimi-aino",
+            "skillKey": "enhancedUltimate",
+            "kind": "enhanced_ultimate",
+            "trigger": "secondUlt",
+            "isUltimate": true,
+            "dmg": 1018045.1061101591
+          },
+          {
+            "actorId": "char-hoshimi-aino",
+            "skillKey": "bloom",
+            "kind": "bloom",
+            "trigger": "secondUlt-bloom",
+            "isUltimate": false,
+            "dmg": 19213.99121431912
+          },
+          {
+            "actorId": "char-hoshimi-aino",
+            "skillKey": "bloom",
+            "kind": "bloom",
+            "trigger": "extraTurn",
+            "isUltimate": false,
+            "dmg": 40611.39052117449
+          },
+          {
+            "actorId": "char-qianyu-xingyao",
+            "skillKey": "follow_up",
+            "kind": "follow_up",
+            "trigger": "follow_up",
+            "isUltimate": false,
+            "dmg": 157462.29144600127
+          },
+          {
+            "actorId": "char-qianyu-xingyao",
+            "skillKey": "follow_up",
+            "kind": "follow_up",
+            "trigger": "follow_up",
+            "isUltimate": false,
+            "dmg": 130877.74873433875
+          }
+        ]
+      },
+      {
+        "step": 37,
+        "av": 71.02272727272727,
+        "round": 1,
+        "actor": "char-hoshimi-aino",
+        "skillKey": "ultimate",
+        "kind": "ultimate",
+        "target": "char-hoshimi-aino",
+        "dmg": 883861.7700217295,
+        "internal": [
+          {
+            "actorId": "char-hoshimi-aino",
+            "skillKey": "enhancedUltimate",
+            "kind": "enhanced_ultimate",
+            "trigger": "secondUlt",
+            "isUltimate": true,
+            "dmg": 583717.3826331602
+          },
+          {
+            "actorId": "char-hoshimi-aino",
+            "skillKey": "bloom",
+            "kind": "bloom",
+            "trigger": "secondUlt-bloom",
+            "isUltimate": false,
+            "dmg": 19213.99121431912
+          },
+          {
+            "actorId": "char-hoshimi-aino",
+            "skillKey": "bloom",
+            "kind": "bloom",
+            "trigger": "extraTurn",
+            "isUltimate": false,
+            "dmg": 16921.41271715604
+          },
+          {
+            "actorId": "char-qianyu-xingyao",
+            "skillKey": "follow_up",
+            "kind": "follow_up",
+            "trigger": "follow_up",
+            "isUltimate": false,
+            "dmg": 157462.29144600127
+          },
+          {
+            "actorId": "char-qianyu-xingyao",
+            "skillKey": "follow_up",
+            "kind": "follow_up",
+            "trigger": "follow_up",
+            "isUltimate": false,
+            "dmg": 130877.74873433875
+          }
+        ]
+      },
+      {
+        "step": 38,
+        "av": 71.02272727272727,
+        "round": 1,
+        "actor": "char-hoshimi-aino",
+        "skillKey": "ultimate",
+        "kind": "ultimate",
+        "target": "char-hoshimi-aino",
+        "dmg": 1312604.253515143,
+        "internal": [
+          {
+            "actorId": "char-hoshimi-aino",
+            "skillKey": "enhancedUltimate",
+            "kind": "enhanced_ultimate",
+            "trigger": "secondUlt",
+            "isUltimate": true,
+            "dmg": 995933.7800350528
+          },
+          {
+            "actorId": "char-hoshimi-aino",
+            "skillKey": "bloom",
+            "kind": "bloom",
+            "trigger": "secondUlt-bloom",
+            "isUltimate": false,
+            "dmg": 19213.99121431912
+          },
+          {
+            "actorId": "char-hoshimi-aino",
+            "skillKey": "bloom",
+            "kind": "bloom",
+            "trigger": "extraTurn",
+            "isUltimate": false,
+            "dmg": 40611.39052117449
+          },
+          {
+            "actorId": "char-qianyu-xingyao",
+            "skillKey": "follow_up",
+            "kind": "follow_up",
+            "trigger": "follow_up",
+            "isUltimate": false,
+            "dmg": 157462.29144600127
+          },
+          {
+            "actorId": "char-qianyu-xingyao",
+            "skillKey": "follow_up",
+            "kind": "follow_up",
+            "trigger": "follow_up",
+            "isUltimate": false,
+            "dmg": 130877.74873433875
+          }
+        ]
+      },
+      {
+        "step": 39,
+        "av": 71.02272727272727,
+        "round": 1,
+        "actor": "char-hoshimi-aino",
+        "skillKey": "ultimate",
+        "kind": "ultimate",
+        "target": "char-hoshimi-aino",
+        "dmg": 1522173.7173279612,
+        "internal": [
+          {
+            "actorId": "char-hoshimi-aino",
+            "skillKey": "enhancedUltimate",
+            "kind": "enhanced_ultimate",
+            "trigger": "secondUlt",
+            "isUltimate": true,
+            "dmg": 1144321.5634239425
+          },
+          {
+            "actorId": "char-hoshimi-aino",
+            "skillKey": "bloom",
+            "kind": "bloom",
+            "trigger": "secondUlt-bloom",
+            "isUltimate": false,
+            "dmg": 46113.57891436589
+          },
+          {
+            "actorId": "char-hoshimi-aino",
+            "skillKey": "bloom",
+            "kind": "bloom",
+            "trigger": "extraTurn",
+            "isUltimate": false,
+            "dmg": 40611.39052117449
+          },
+          {
+            "actorId": "char-qianyu-xingyao",
+            "skillKey": "follow_up",
+            "kind": "follow_up",
+            "trigger": "follow_up",
+            "isUltimate": false,
+            "dmg": 157462.29144600127
+          },
+          {
+            "actorId": "char-qianyu-xingyao",
+            "skillKey": "follow_up",
+            "kind": "follow_up",
+            "trigger": "follow_up",
+            "isUltimate": false,
+            "dmg": 130877.74873433875
+          }
+        ]
+      },
+      {
+        "step": 40,
+        "av": 71.02272727272727,
+        "round": 1,
+        "actor": "char-hoshimi-aino",
+        "skillKey": "ultimate",
+        "kind": "ultimate",
+        "target": "char-hoshimi-aino",
+        "dmg": 929682.3344175459,
+        "internal": [
+          {
+            "actorId": "char-hoshimi-aino",
+            "skillKey": "enhancedUltimate",
+            "kind": "enhanced_ultimate",
+            "trigger": "secondUlt",
+            "isUltimate": true,
+            "dmg": 629537.9470289766
+          },
+          {
+            "actorId": "char-hoshimi-aino",
+            "skillKey": "bloom",
+            "kind": "bloom",
+            "trigger": "secondUlt-bloom",
+            "isUltimate": false,
+            "dmg": 19213.99121431912
+          },
+          {
+            "actorId": "char-hoshimi-aino",
+            "skillKey": "bloom",
+            "kind": "bloom",
+            "trigger": "extraTurn",
+            "isUltimate": false,
+            "dmg": 16921.41271715604
+          },
+          {
+            "actorId": "char-qianyu-xingyao",
+            "skillKey": "follow_up",
+            "kind": "follow_up",
+            "trigger": "follow_up",
+            "isUltimate": false,
+            "dmg": 157462.29144600127
+          },
+          {
+            "actorId": "char-qianyu-xingyao",
+            "skillKey": "follow_up",
+            "kind": "follow_up",
+            "trigger": "follow_up",
+            "isUltimate": false,
+            "dmg": 130877.74873433875
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "which": "baseline",
+    "label": "1p-aino",
+    "cfgLabel": "E0+1",
+    "targetCount": 5,
+    "seed": 20261226,
+    "maxRounds": 8,
+    "steps": 42,
+    "capped": "maxUltCap",
+    "ended": false,
+    "outcome": null,
+    "finalRound": 3,
+    "finalAv": 213.0681818181818,
+    "totalDamage": 12152174.9236,
+    "damageFinite": true,
+    "topLevelUltSuccesses": 40,
+    "topLevelBaseUltSuccesses": 40,
+    "topLevelEnhancedUltSuccesses": 0,
+    "maxSameActorRoundBaseUlt": 39,
+    "perActorRoundBaseUlt": {
+      "char-hoshimi-aino@r1": 1,
+      "char-hoshimi-aino@r3": 39
+    },
+    "perActorRoundActiveUlt": {
+      "char-hoshimi-aino@r1:ultimate": 1,
+      "char-hoshimi-aino@r3:ultimate": 39
+    },
+    "actionHistoryUltCount": 80,
+    "actionHistoryUltKindCounts": {
+      "ultimate": 40,
+      "enhanced_ultimate": 40
+    },
+    "actionHistoryUltTriggerCounts": {
+      "insert": 40,
+      "secondUlt": 40
+    },
+    "maxSameAvActiveUlt": 39,
+    "maxSameAvKey": "213.068",
+    "maxSameAvAllUlt": 78,
+    "maxSameAvAllKey": "213.068",
+    "avBuckets": [
+      {
+        "av": 213.068,
+        "count": 39,
+        "actors": [
+          "char-hoshimi-aino:ultimate",
+          "char-hoshimi-aino:ultimate",
+          "char-hoshimi-aino:ultimate",
+          "char-hoshimi-aino:ultimate",
+          "char-hoshimi-aino:ultimate",
+          "char-hoshimi-aino:ultimate",
+          "char-hoshimi-aino:ultimate",
+          "char-hoshimi-aino:ultimate",
+          "char-hoshimi-aino:ultimate",
+          "char-hoshimi-aino:ultimate",
+          "char-hoshimi-aino:ultimate",
+          "char-hoshimi-aino:ultimate",
+          "char-hoshimi-aino:ultimate",
+          "char-hoshimi-aino:ultimate",
+          "char-hoshimi-aino:ultimate",
+          "char-hoshimi-aino:ultimate",
+          "char-hoshimi-aino:ultimate",
+          "char-hoshimi-aino:ultimate",
+          "char-hoshimi-aino:ultimate",
+          "char-hoshimi-aino:ultimate",
+          "char-hoshimi-aino:ultimate",
+          "char-hoshimi-aino:ultimate",
+          "char-hoshimi-aino:ultimate",
+          "char-hoshimi-aino:ultimate",
+          "char-hoshimi-aino:ultimate",
+          "char-hoshimi-aino:ultimate",
+          "char-hoshimi-aino:ultimate",
+          "char-hoshimi-aino:ultimate",
+          "char-hoshimi-aino:ultimate",
+          "char-hoshimi-aino:ultimate",
+          "char-hoshimi-aino:ultimate",
+          "char-hoshimi-aino:ultimate",
+          "char-hoshimi-aino:ultimate",
+          "char-hoshimi-aino:ultimate",
+          "char-hoshimi-aino:ultimate",
+          "char-hoshimi-aino:ultimate",
+          "char-hoshimi-aino:ultimate",
+          "char-hoshimi-aino:ultimate",
+          "char-hoshimi-aino:ultimate"
+        ]
+      }
+    ],
+    "avAtFirstUlt": 71.02272727272727,
+    "avSpanTopLevelUlts": 142.04545454545456,
+    "topCasts40": {
+      "step": 42,
+      "av": 213.0681818181818,
+      "round": 3,
+      "actor": "char-hoshimi-aino",
+      "skillKey": "ultimate",
+      "kind": "ultimate",
+      "target": "char-hoshimi-aino",
+      "dmg": 296329.18251723,
+      "internal": [
+        {
+          "actorId": "char-hoshimi-aino",
+          "skillKey": "enhancedUltimate",
+          "kind": "enhanced_ultimate",
+          "trigger": "secondUlt",
+          "isUltimate": true,
+          "dmg": 296329.18251723
+        },
+        {
+          "actorId": "char-hoshimi-aino",
+          "skillKey": "bloom",
+          "kind": "bloom",
+          "trigger": "secondUlt-bloom",
+          "isUltimate": false,
+          "dmg": 15694.407052387662
+        },
+        {
+          "actorId": "char-hoshimi-aino",
+          "skillKey": "bloom",
+          "kind": "bloom",
+          "trigger": "extraTurn",
+          "isUltimate": false,
+          "dmg": 13210.780347127658
+        }
+      ]
+    },
+    "cappedPlayableUltAfterStop": [
+      "char-hoshimi-aino:ultimate"
+    ],
+    "ultRejects": 0,
+    "rejects": [],
+    "firstCasts": [
+      {
+        "step": 1,
+        "av": 71.02272727272727,
+        "round": 1,
+        "actor": "char-hoshimi-aino",
+        "skillKey": "ultimate",
+        "kind": "ultimate",
+        "target": "char-hoshimi-aino",
+        "dmg": 179749.21486330175,
+        "internal": [
+          {
+            "actorId": "char-hoshimi-aino",
+            "skillKey": "enhancedUltimate",
+            "kind": "enhanced_ultimate",
+            "trigger": "secondUlt",
+            "isUltimate": true,
+            "dmg": 179749.21486330175
+          },
+          {
+            "actorId": "char-hoshimi-aino",
+            "skillKey": "bloom",
+            "kind": "bloom",
+            "trigger": "secondUlt-bloom",
+            "isUltimate": false,
+            "dmg": 9934.50682104
+          }
+        ]
+      },
+      {
+        "step": 4,
+        "av": 213.0681818181818,
+        "round": 3,
+        "actor": "char-hoshimi-aino",
+        "skillKey": "ultimate",
+        "kind": "ultimate",
+        "target": "char-hoshimi-aino",
+        "dmg": 289675.12104765105,
+        "internal": [
+          {
+            "actorId": "char-hoshimi-aino",
+            "skillKey": "enhancedUltimate",
+            "kind": "enhanced_ultimate",
+            "trigger": "secondUlt",
+            "isUltimate": true,
+            "dmg": 289675.12104765105
+          },
+          {
+            "actorId": "char-hoshimi-aino",
+            "skillKey": "bloom",
+            "kind": "bloom",
+            "trigger": "secondUlt-bloom",
+            "isUltimate": false,
+            "dmg": 15694.407052387662
+          },
+          {
+            "actorId": "char-hoshimi-aino",
+            "skillKey": "bloom",
+            "kind": "bloom",
+            "trigger": "extraTurn",
+            "isUltimate": false,
+            "dmg": 13210.780347127658
+          }
+        ]
+      },
+      {
+        "step": 5,
+        "av": 213.0681818181818,
+        "round": 3,
+        "actor": "char-hoshimi-aino",
+        "skillKey": "ultimate",
+        "kind": "ultimate",
+        "target": "char-hoshimi-aino",
+        "dmg": 341442.7725395868,
+        "internal": [
+          {
+            "actorId": "char-hoshimi-aino",
+            "skillKey": "enhancedUltimate",
+            "kind": "enhanced_ultimate",
+            "trigger": "secondUlt",
+            "isUltimate": true,
+            "dmg": 297667.6431576626
+          },
+          {
+            "actorId": "char-hoshimi-aino",
+            "skillKey": "bloom",
+            "kind": "bloom",
+            "trigger": "secondUlt-bloom",
+            "isUltimate": false,
+            "dmg": 15694.407052387662
+          },
+          {
+            "actorId": "char-hoshimi-aino",
+            "skillKey": "bloom",
+            "kind": "bloom",
+            "trigger": "extraTurn",
+            "isUltimate": false,
+            "dmg": 13210.780347127658
+          }
+        ]
+      },
+      {
+        "step": 6,
+        "av": 213.0681818181818,
+        "round": 3,
+        "actor": "char-hoshimi-aino",
+        "skillKey": "ultimate",
+        "kind": "ultimate",
+        "target": "char-hoshimi-aino",
+        "dmg": 273425.8612206864,
+        "internal": [
+          {
+            "actorId": "char-hoshimi-aino",
+            "skillKey": "enhancedUltimate",
+            "kind": "enhanced_ultimate",
+            "trigger": "secondUlt",
+            "isUltimate": true,
+            "dmg": 273425.8612206864
+          },
+          {
+            "actorId": "char-hoshimi-aino",
+            "skillKey": "bloom",
+            "kind": "bloom",
+            "trigger": "secondUlt-bloom",
+            "isUltimate": false,
+            "dmg": 15694.407052387662
+          },
+          {
+            "actorId": "char-hoshimi-aino",
+            "skillKey": "bloom",
+            "kind": "bloom",
+            "trigger": "extraTurn",
+            "isUltimate": false,
+            "dmg": 23118.865607473403
+          }
+        ]
+      },
+      {
+        "step": 7,
+        "av": 213.0681818181818,
+        "round": 3,
+        "actor": "char-hoshimi-aino",
+        "skillKey": "ultimate",
+        "kind": "ultimate",
+        "target": "char-hoshimi-aino",
+        "dmg": 289675.12104765105,
+        "internal": [
+          {
+            "actorId": "char-hoshimi-aino",
+            "skillKey": "enhancedUltimate",
+            "kind": "enhanced_ultimate",
+            "trigger": "secondUlt",
+            "isUltimate": true,
+            "dmg": 289675.12104765105
+          },
+          {
+            "actorId": "char-hoshimi-aino",
+            "skillKey": "bloom",
+            "kind": "bloom",
+            "trigger": "secondUlt-bloom",
+            "isUltimate": false,
+            "dmg": 15694.407052387662
+          },
+          {
+            "actorId": "char-hoshimi-aino",
+            "skillKey": "bloom",
+            "kind": "bloom",
+            "trigger": "extraTurn",
+            "isUltimate": false,
+            "dmg": 13210.780347127658
+          }
+        ]
+      },
+      {
+        "step": 8,
+        "av": 213.0681818181818,
+        "round": 3,
+        "actor": "char-hoshimi-aino",
+        "skillKey": "ultimate",
+        "kind": "ultimate",
+        "target": "char-hoshimi-aino",
+        "dmg": 375516.15627174114,
+        "internal": [
+          {
+            "actorId": "char-hoshimi-aino",
+            "skillKey": "enhancedUltimate",
+            "kind": "enhanced_ultimate",
+            "trigger": "secondUlt",
+            "isUltimate": true,
+            "dmg": 338652.88942380494
+          },
+          {
+            "actorId": "char-hoshimi-aino",
+            "skillKey": "bloom",
+            "kind": "bloom",
+            "trigger": "secondUlt-bloom",
+            "isUltimate": false,
+            "dmg": 15694.407052387662
+          },
+          {
+            "actorId": "char-hoshimi-aino",
+            "skillKey": "bloom",
+            "kind": "bloom",
+            "trigger": "extraTurn",
+            "isUltimate": false,
+            "dmg": 13210.780347127658
+          }
+        ]
+      },
+      {
+        "step": 9,
+        "av": 213.0681818181818,
+        "round": 3,
+        "actor": "char-hoshimi-aino",
+        "skillKey": "ultimate",
+        "kind": "ultimate",
+        "target": "char-hoshimi-aino",
+        "dmg": 296329.18251723,
+        "internal": [
+          {
+            "actorId": "char-hoshimi-aino",
+            "skillKey": "enhancedUltimate",
+            "kind": "enhanced_ultimate",
+            "trigger": "secondUlt",
+            "isUltimate": true,
+            "dmg": 296329.18251723
+          },
+          {
+            "actorId": "char-hoshimi-aino",
+            "skillKey": "bloom",
+            "kind": "bloom",
+            "trigger": "secondUlt-bloom",
+            "isUltimate": false,
+            "dmg": 15694.407052387662
+          },
+          {
+            "actorId": "char-hoshimi-aino",
+            "skillKey": "bloom",
+            "kind": "bloom",
+            "trigger": "extraTurn",
+            "isUltimate": false,
+            "dmg": 13210.780347127658
+          }
+        ]
+      },
+      {
+        "step": 10,
+        "av": 213.0681818181818,
+        "round": 3,
+        "actor": "char-hoshimi-aino",
+        "skillKey": "ultimate",
+        "kind": "ultimate",
+        "target": "char-hoshimi-aino",
+        "dmg": 256863.7144907617,
+        "internal": [
+          {
+            "actorId": "char-hoshimi-aino",
+            "skillKey": "enhancedUltimate",
+            "kind": "enhanced_ultimate",
+            "trigger": "secondUlt",
+            "isUltimate": true,
+            "dmg": 256863.7144907617
+          },
+          {
+            "actorId": "char-hoshimi-aino",
+            "skillKey": "bloom",
+            "kind": "bloom",
+            "trigger": "secondUlt-bloom",
+            "isUltimate": false,
+            "dmg": 15694.407052387662
+          },
+          {
+            "actorId": "char-hoshimi-aino",
+            "skillKey": "bloom",
+            "kind": "bloom",
+            "trigger": "extraTurn",
+            "isUltimate": false,
+            "dmg": 13210.780347127658
+          }
+        ]
+      },
+      {
+        "step": 11,
+        "av": 213.0681818181818,
+        "round": 3,
+        "actor": "char-hoshimi-aino",
+        "skillKey": "ultimate",
+        "kind": "ultimate",
+        "target": "char-hoshimi-aino",
+        "dmg": 418235.6480889762,
+        "internal": [
+          {
+            "actorId": "char-hoshimi-aino",
+            "skillKey": "enhancedUltimate",
+            "kind": "enhanced_ultimate",
+            "trigger": "secondUlt",
+            "isUltimate": true,
+            "dmg": 374460.518707052
+          },
+          {
+            "actorId": "char-hoshimi-aino",
+            "skillKey": "bloom",
+            "kind": "bloom",
+            "trigger": "secondUlt-bloom",
+            "isUltimate": false,
+            "dmg": 15694.407052387662
+          },
+          {
+            "actorId": "char-hoshimi-aino",
+            "skillKey": "bloom",
+            "kind": "bloom",
+            "trigger": "extraTurn",
+            "isUltimate": false,
+            "dmg": 23118.865607473403
+          }
+        ]
+      },
+      {
+        "step": 12,
+        "av": 213.0681818181818,
+        "round": 3,
+        "actor": "char-hoshimi-aino",
+        "skillKey": "ultimate",
+        "kind": "ultimate",
+        "target": "char-hoshimi-aino",
+        "dmg": 267647.8830793897,
+        "internal": [
+          {
+            "actorId": "char-hoshimi-aino",
+            "skillKey": "enhancedUltimate",
+            "kind": "enhanced_ultimate",
+            "trigger": "secondUlt",
+            "isUltimate": true,
+            "dmg": 267647.8830793897
+          },
+          {
+            "actorId": "char-hoshimi-aino",
+            "skillKey": "bloom",
+            "kind": "bloom",
+            "trigger": "secondUlt-bloom",
+            "isUltimate": false,
+            "dmg": 15694.407052387662
+          },
+          {
+            "actorId": "char-hoshimi-aino",
+            "skillKey": "bloom",
+            "kind": "bloom",
+            "trigger": "extraTurn",
+            "isUltimate": false,
+            "dmg": 13210.780347127658
+          }
+        ]
+      },
+      {
+        "step": 13,
+        "av": 213.0681818181818,
+        "round": 3,
+        "actor": "char-hoshimi-aino",
+        "skillKey": "ultimate",
+        "kind": "ultimate",
+        "target": "char-hoshimi-aino",
+        "dmg": 342174.8633074154,
+        "internal": [
+          {
+            "actorId": "char-hoshimi-aino",
+            "skillKey": "enhancedUltimate",
+            "kind": "enhanced_ultimate",
+            "trigger": "secondUlt",
+            "isUltimate": true,
+            "dmg": 342174.8633074154
+          },
+          {
+            "actorId": "char-hoshimi-aino",
+            "skillKey": "bloom",
+            "kind": "bloom",
+            "trigger": "secondUlt-bloom",
+            "isUltimate": false,
+            "dmg": 15694.407052387662
+          },
+          {
+            "actorId": "char-hoshimi-aino",
+            "skillKey": "bloom",
+            "kind": "bloom",
+            "trigger": "extraTurn",
+            "isUltimate": false,
+            "dmg": 13210.780347127658
+          }
+        ]
+      },
+      {
+        "step": 14,
+        "av": 213.0681818181818,
+        "round": 3,
+        "actor": "char-hoshimi-aino",
+        "skillKey": "ultimate",
+        "kind": "ultimate",
+        "target": "char-hoshimi-aino",
+        "dmg": 307369.38880743243,
+        "internal": [
+          {
+            "actorId": "char-hoshimi-aino",
+            "skillKey": "enhancedUltimate",
+            "kind": "enhanced_ultimate",
+            "trigger": "secondUlt",
+            "isUltimate": true,
+            "dmg": 263594.2594255082
+          },
+          {
+            "actorId": "char-hoshimi-aino",
+            "skillKey": "bloom",
+            "kind": "bloom",
+            "trigger": "secondUlt-bloom",
+            "isUltimate": false,
+            "dmg": 15694.407052387662
+          },
+          {
+            "actorId": "char-hoshimi-aino",
+            "skillKey": "bloom",
+            "kind": "bloom",
+            "trigger": "extraTurn",
+            "isUltimate": false,
+            "dmg": 13210.780347127658
+          }
+        ]
+      }
+    ],
+    "lastCasts": [
+      {
+        "step": 35,
+        "av": 213.0681818181818,
+        "round": 3,
+        "actor": "char-hoshimi-aino",
+        "skillKey": "ultimate",
+        "kind": "ultimate",
+        "target": "char-hoshimi-aino",
+        "dmg": 310365.6115337902,
+        "internal": [
+          {
+            "actorId": "char-hoshimi-aino",
+            "skillKey": "enhancedUltimate",
+            "kind": "enhanced_ultimate",
+            "trigger": "secondUlt",
+            "isUltimate": true,
+            "dmg": 273502.344685854
+          },
+          {
+            "actorId": "char-hoshimi-aino",
+            "skillKey": "bloom",
+            "kind": "bloom",
+            "trigger": "secondUlt-bloom",
+            "isUltimate": false,
+            "dmg": 15694.407052387662
+          },
+          {
+            "actorId": "char-hoshimi-aino",
+            "skillKey": "bloom",
+            "kind": "bloom",
+            "trigger": "extraTurn",
+            "isUltimate": false,
+            "dmg": 23118.865607473403
+          }
+        ]
+      },
+      {
+        "step": 36,
+        "av": 213.0681818181818,
+        "round": 3,
+        "actor": "char-hoshimi-aino",
+        "skillKey": "ultimate",
+        "kind": "ultimate",
+        "target": "char-hoshimi-aino",
+        "dmg": 296329.18251723,
+        "internal": [
+          {
+            "actorId": "char-hoshimi-aino",
+            "skillKey": "enhancedUltimate",
+            "kind": "enhanced_ultimate",
+            "trigger": "secondUlt",
+            "isUltimate": true,
+            "dmg": 296329.18251723
+          },
+          {
+            "actorId": "char-hoshimi-aino",
+            "skillKey": "bloom",
+            "kind": "bloom",
+            "trigger": "secondUlt-bloom",
+            "isUltimate": false,
+            "dmg": 15694.407052387662
+          },
+          {
+            "actorId": "char-hoshimi-aino",
+            "skillKey": "bloom",
+            "kind": "bloom",
+            "trigger": "extraTurn",
+            "isUltimate": false,
+            "dmg": 13210.780347127658
+          }
+        ]
+      },
+      {
+        "step": 37,
+        "av": 213.0681818181818,
+        "round": 3,
+        "actor": "char-hoshimi-aino",
+        "skillKey": "ultimate",
+        "kind": "ultimate",
+        "target": "char-hoshimi-aino",
+        "dmg": 256863.7144907617,
+        "internal": [
+          {
+            "actorId": "char-hoshimi-aino",
+            "skillKey": "enhancedUltimate",
+            "kind": "enhanced_ultimate",
+            "trigger": "secondUlt",
+            "isUltimate": true,
+            "dmg": 256863.7144907617
+          },
+          {
+            "actorId": "char-hoshimi-aino",
+            "skillKey": "bloom",
+            "kind": "bloom",
+            "trigger": "secondUlt-bloom",
+            "isUltimate": false,
+            "dmg": 15694.407052387662
+          },
+          {
+            "actorId": "char-hoshimi-aino",
+            "skillKey": "bloom",
+            "kind": "bloom",
+            "trigger": "extraTurn",
+            "isUltimate": false,
+            "dmg": 13210.780347127658
+          }
+        ]
+      },
+      {
+        "step": 38,
+        "av": 213.0681818181818,
+        "round": 3,
+        "actor": "char-hoshimi-aino",
+        "skillKey": "ultimate",
+        "kind": "ultimate",
+        "target": "char-hoshimi-aino",
+        "dmg": 408327.5628286305,
+        "internal": [
+          {
+            "actorId": "char-hoshimi-aino",
+            "skillKey": "enhancedUltimate",
+            "kind": "enhanced_ultimate",
+            "trigger": "secondUlt",
+            "isUltimate": true,
+            "dmg": 364552.4334467063
+          },
+          {
+            "actorId": "char-hoshimi-aino",
+            "skillKey": "bloom",
+            "kind": "bloom",
+            "trigger": "secondUlt-bloom",
+            "isUltimate": false,
+            "dmg": 15694.407052387662
+          },
+          {
+            "actorId": "char-hoshimi-aino",
+            "skillKey": "bloom",
+            "kind": "bloom",
+            "trigger": "extraTurn",
+            "isUltimate": false,
+            "dmg": 13210.780347127658
+          }
+        ]
+      },
+      {
+        "step": 39,
+        "av": 213.0681818181818,
+        "round": 3,
+        "actor": "char-hoshimi-aino",
+        "skillKey": "ultimate",
+        "kind": "ultimate",
+        "target": "char-hoshimi-aino",
+        "dmg": 275288.5812496314,
+        "internal": [
+          {
+            "actorId": "char-hoshimi-aino",
+            "skillKey": "enhancedUltimate",
+            "kind": "enhanced_ultimate",
+            "trigger": "secondUlt",
+            "isUltimate": true,
+            "dmg": 275288.5812496314
+          },
+          {
+            "actorId": "char-hoshimi-aino",
+            "skillKey": "bloom",
+            "kind": "bloom",
+            "trigger": "secondUlt-bloom",
+            "isUltimate": false,
+            "dmg": 27465.21234167841
+          },
+          {
+            "actorId": "char-hoshimi-aino",
+            "skillKey": "bloom",
+            "kind": "bloom",
+            "trigger": "extraTurn",
+            "isUltimate": false,
+            "dmg": 13210.780347127658
+          }
+        ]
+      },
+      {
+        "step": 40,
+        "av": 213.0681818181818,
+        "round": 3,
+        "actor": "char-hoshimi-aino",
+        "skillKey": "ultimate",
+        "kind": "ultimate",
+        "target": "char-hoshimi-aino",
+        "dmg": 256863.7144907617,
+        "internal": [
+          {
+            "actorId": "char-hoshimi-aino",
+            "skillKey": "enhancedUltimate",
+            "kind": "enhanced_ultimate",
+            "trigger": "secondUlt",
+            "isUltimate": true,
+            "dmg": 256863.7144907617
+          },
+          {
+            "actorId": "char-hoshimi-aino",
+            "skillKey": "bloom",
+            "kind": "bloom",
+            "trigger": "secondUlt-bloom",
+            "isUltimate": false,
+            "dmg": 15694.407052387662
+          },
+          {
+            "actorId": "char-hoshimi-aino",
+            "skillKey": "bloom",
+            "kind": "bloom",
+            "trigger": "extraTurn",
+            "isUltimate": false,
+            "dmg": 13210.780347127658
+          }
+        ]
+      },
+      {
+        "step": 41,
+        "av": 213.0681818181818,
+        "round": 3,
+        "actor": "char-hoshimi-aino",
+        "skillKey": "ultimate",
+        "kind": "ultimate",
+        "target": "char-hoshimi-aino",
+        "dmg": 353213.57782887755,
+        "internal": [
+          {
+            "actorId": "char-hoshimi-aino",
+            "skillKey": "enhancedUltimate",
+            "kind": "enhanced_ultimate",
+            "trigger": "secondUlt",
+            "isUltimate": true,
+            "dmg": 316350.31098094134
+          },
+          {
+            "actorId": "char-hoshimi-aino",
+            "skillKey": "bloom",
+            "kind": "bloom",
+            "trigger": "secondUlt-bloom",
+            "isUltimate": false,
+            "dmg": 27465.21234167841
+          },
+          {
+            "actorId": "char-hoshimi-aino",
+            "skillKey": "bloom",
+            "kind": "bloom",
+            "trigger": "extraTurn",
+            "isUltimate": false,
+            "dmg": 13210.780347127658
+          }
+        ]
+      },
+      {
+        "step": 42,
+        "av": 213.0681818181818,
+        "round": 3,
+        "actor": "char-hoshimi-aino",
+        "skillKey": "ultimate",
+        "kind": "ultimate",
+        "target": "char-hoshimi-aino",
+        "dmg": 296329.18251723,
+        "internal": [
+          {
+            "actorId": "char-hoshimi-aino",
+            "skillKey": "enhancedUltimate",
+            "kind": "enhanced_ultimate",
+            "trigger": "secondUlt",
+            "isUltimate": true,
+            "dmg": 296329.18251723
+          },
+          {
+            "actorId": "char-hoshimi-aino",
+            "skillKey": "bloom",
+            "kind": "bloom",
+            "trigger": "secondUlt-bloom",
+            "isUltimate": false,
+            "dmg": 15694.407052387662
+          },
+          {
+            "actorId": "char-hoshimi-aino",
+            "skillKey": "bloom",
+            "kind": "bloom",
+            "trigger": "extraTurn",
+            "isUltimate": false,
+            "dmg": 13210.780347127658
+          }
+        ]
+      }
+    ]
+  }
+]

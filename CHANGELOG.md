@@ -1,4 +1,4 @@
-﻿﻿﻿# 更新日志
+﻿﻿# 更新日志
 
 当前正式版：**Release 1.2.2**（2026-12-26）
 
@@ -8,13 +8,13 @@
 
 ## Release 1.2.2 · 正式版（2026-12-26）
 
-> 正式版号 **Release 1.2.2**：修复 **0AV 终结技无限连放**（爱乃/星遥靠星光迸发回能互相放大招）。引擎新增每名我方角色每自然回合最多 1 次基础终结技 + 1 次强化终结技（分桶；`maxUltPerRound:1` / `ULT_ROUND_LIMIT`）。Android versionCode **69** / versionName **1.2.2**。
+> 正式版号 **Release 1.2.2**：修复 **0AV 终结技无限连放**（爱乃/星遥靠星光迸发回能互相放大招）。引擎新增每名我方角色每自然回合最多**主动施放** 1 次基础终结技 + 1 次强化终结技（分桶；`maxUltPerRound:1` / `ULT_ROUND_LIMIT`；二段 / 至暗 E6 免费终结技等 kit 派生另计）。Android versionCode **69** / versionName **1.2.2**。
 
 - **重大 bug 修复**：队伍「群星誓约 + 常态星遥 + 镜星 + 爱乃」满能量开局，爱乃与星遥用「星光迸发」多目标回能把能量回满后，可在同一 AV 0 行动值内反复插队终结技——E0+1 实测同一 AV 连放 40 次 / 约 5,000 万伤害，E6+5 连放 40 次 / 约 11 万亿，等效 DPR=∞；爱乃单 5 靶也能自循环。
 - **根因**：星光迸发回能（触发者与爱乃各 +25；同一人默认 +50；× energyRegen）在多目标/多次行动中可反复回满能量；终结技插队不占回合，此前没有「同一角色每回合多少发」上限。
-- **修复**：`rules.maxUltPerRound = 1` → 每名我方角色每自然回合最多 1 次基础 `ultimate` + 1 次 `enhanced_ultimate`（分桶；薇拉同回合先 ultimate 再 enhancedResonance 仍可）；只统计主动施放 `trigger ∈ {insert, turn, extraTurn}`，爱乃 `secondUlt` 等 kit 内部派生不占桶；超限返回 `ULT_ROUND_LIMIT`（reason：「本自然回合已释放过终结技…下回合恢复」）；耗能检查在前，能量不足仍优先 `NO_ENERGY`；下个自然回合恢复；自动轴到上限回退非终结技默认动作。
+- **修复**：`rules.maxUltPerRound = 1` → 每名我方角色每自然回合最多**主动施放** 1 次基础 `ultimate` + 1 次 `enhanced_ultimate`（分桶；薇拉同回合先 ultimate 再 enhancedResonance 仍可）；只统计主动施放 `trigger ∈ {insert, turn, extraTurn}`，爱乃 `secondUlt`、至暗 E6 强化普攻内嵌免费终结技等 kit 内部派生不占桶（至暗同回合最多 2 次基础：1 主动 + 1 免费；有限、非 0AV 无限）；超限返回 `ULT_ROUND_LIMIT`（reason：「本自然回合已释放过终结技…下回合恢复」）；耗能检查在前，能量不足仍优先 `NO_ENERGY`；下个自然回合恢复；自动轴到上限回退非终结技默认动作。
 - **不改能量数值**（星光迸发回能、星遥追击回能、能量上限 / overflowCap 照旧）；封的是同回合把回能反复兑换成终结技的通道。
-- **UI**：1–4 终结技按钮 / 提示 / 战斗说明补充「每名角色每自然回合最多 1 次终结技」；用尽后按钮 sub 显示 reason、再按弹 toast。
+- **UI**：1–4 终结技按钮 / 提示 / 战斗说明补充「每名角色每自然回合最多主动施放 1 次终结技（强化终结技另计 1 次；kit 派生另计）」；用尽后按钮 sub 显示 reason、再按弹 toast。
 - **回归**：`sim/tests/regression-ult-round.test.mjs` 5 条；sim tests **182/182**（旧 177 + 新 5）。E0+1 4 人 5 靶：25 次 / 8 回合（修复前 40 次同一 AV）、56.8M；E6+5：24 次 / 8 回合、402.2M（修复前 40 次同一 AV、11.18 万亿）；爱乃单 7 次；爱乃+星遥 16 次；每角色每回合基础终结技 ≤1。
 - **版本**：root / electron package、About → **1.2.2**；Android versionCode **69** / versionName **1.2.2**；public/index.html fallback 1.2.2 / Release 1.2.2；data.js 重生成（dcchVersion 1.2.2）。旧 1.2.1 / 1.2.0 资产保留。
 

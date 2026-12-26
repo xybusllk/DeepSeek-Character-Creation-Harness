@@ -1,0 +1,29 @@
+﻿
+### T1 four different allies each 1 basic ult in same round, seconds rejected pass=true ms=65
+{"round":1,"firsts":[{"actor":"char-xingyao-star-oath","round":1,"field":{"round":1,"count":1},"ok":true},{"actor":"char-qianyu-xingyao","round":1,"field":{"round":1,"count":1},"ok":true},{"actor":"char-qianyu-jingxing","round":1,"field":{"round":1,"count":1},"ok":true},{"actor":"char-hoshimi-aino","round":1,"field":{"round":1,"count":1},"ok":true}],"seconds":[{"actor":"char-xingyao-star-oath","code":"CONDITION","reason":"终结技状态（领域「灿星」）期间不可再次释放","playable":false},{"actor":"char-qianyu-xingyao","code":"ULT_ROUND_LIMIT","reason":"本自然回合已释放过终结技（每名角色每自然回合最多 1 次，下回合恢复）","playable":false},{"actor":"char-qianyu-jingxing","code":"ULT_ROUND_LIMIT","reason":"本自然回合已释放过终结技（每名角色每自然回合最多 1 次，下回合恢复）","playable":false},{"actor":"char-hoshimi-aino","code":"ULT_ROUND_LIMIT","reason":"本自然回合已释放过终结技（每名角色每自然回合最多 1 次，下回合恢复）","playable":false}]}
+
+### T2 Aino base limit + NO_ENERGY priority + availableActions reason + next round recovery pass=true ms=13
+{"initialRound":1,"afterFirst":{"energy":38.040000000000006,"field":{"round":1,"count":1},"history":{"actorId":"char-hoshimi-aino","skillKey":"ultimate","kind":"ultimate","trigger":"insert","actionKind":"insert","isUltimate":true,"dmg":179749.21486330175}},"noEnergy":{"code":"NO_ENERGY","reason":"能量不足（38/130）","availableReason":"能量不足（38/130）"},"limit":{"code":"ULT_ROUND_LIMIT","reason":"本自然回合已释放过终结技（每名角色每自然回合最多 1 次，下回合恢复）","availableReason":"本自然回合已释放过终结技（每名角色每自然回合最多 1 次，下回合恢复）"},"unchanged":{"len":3,"dmg":179749.2149,"en":130,"hp":41393.778421,"ev":108},"nextRound":2,"secondRoundCast":{"ok":true,"dmg":284582.1152307661}}
+
+### T3 Vera base ultimate + enhancedResonance separate buckets; second enhanced blocked; next-round reset pass=true ms=10
+{"initialRound":2,"base":{"ok":true,"trigger":"insert"},"enhancedSameRound":{"ok":true,"hist":{"actorId":"char-vera","skillKey":"enhancedResonance","kind":"enhanced_ultimate","trigger":"insert","actionKind":"insert","isUltimate":true,"dmg":979294.0920533824},"field":{"round":3,"count":1}},"secondEnhanced":{"code":"ULT_ROUND_LIMIT","reason":"本自然回合已释放过强化终结技（每名角色每自然回合最多 1 次，下回合恢复）","availableReason":"本自然回合已释放过强化终结技（每名角色每自然回合最多 1 次，下回合恢复）"},"nextRound":{"round":3,"recovered":true,"castOk":true}}
+
+### T4 consumeTurn:true ultimate counts (trigger=turn), same-round second blocked pass=true ms=3
+{"round":1,"first":{"actorId":"char-qianyu-jingxing","skillKey":"ultimate","kind":"ultimate","trigger":"turn","actionKind":"turn","isUltimate":true,"dmg":23084.038269597906},"during":{"round":1,"awaiting":"char-hoshimi-aino"},"second":{"code":"ULT_ROUND_LIMIT","reason":"本自然回合已释放过终结技（每名角色每自然回合最多 1 次，下回合恢复）"}}
+
+### T5 Shouyueren ultimate grants real extra turn; second ultimate in that extra turn rejected pass=true ms=5
+{"round":1,"awaitingReason":"extraTurn","first":{"ok":true,"skill":"ultimate"},"second":{"code":"ULT_ROUND_LIMIT","reason":"本自然回合已释放过终结技（每名角色每自然回合最多 1 次，下回合恢复）"}}
+
+### T6 first ultimate cast in extraTurn trigger is counted and blocks same-round second pass=true ms=5
+{"round":1,"first":{"actorId":"char-hoshimi-aino","skillKey":"ultimate","kind":"ultimate","trigger":"extraTurn","actionKind":"turn","isUltimate":true,"dmg":179749.21486330175},"second":{"code":"ULT_ROUND_LIMIT","reason":"本自然回合已释放过终结技（每名角色每自然回合最多 1 次，下回合恢复）"}}
+
+### T7 autoPlay finishes normally, no stall; same-round per-actor active base ults <= 1 pass=true ms=655
+[{"cfg":"E0+1","ms":248,"turns":75,"round":9,"outcome":"timeout","activeUltCount":23,"nonUltCount":99,"triggers":{"insert":23},"maxActorRound":1,"countsByKind":{"ultimate":23,"follow_up":31,"resonance":36,"enhanced_ultimate":8,"bloom":10,"basic":22}},{"cfg":"E6+5","ms":399,"turns":75,"round":9,"outcome":"timeout","activeUltCount":23,"nonUltCount":118,"triggers":{"insert":23},"maxActorRound":1,"countsByKind":{"ultimate":23,"follow_up":59,"resonance":50,"enhanced_ultimate":8,"bloom":9}}]
+
+### T8 autoMode=true automatic axis finishes normally (E0 / E6 main team) pass=true ms=451
+[{"cfg":"E0+1","ms":153,"turns":75,"finalRound":9,"ended":true,"outcome":"timeout","activeUltCount":23,"nonUltCount":99,"maxActorRound":1},{"cfg":"E6+5","ms":293,"turns":75,"finalRound":9,"ended":true,"outcome":"timeout","activeUltCount":23,"nonUltCount":118,"maxActorRound":1}]
+
+### T9 autoPlay with Vera (base + enhanced buckets, gunslinger) finishes without stall pass=true ms=19
+{"ms":17,"ended":true,"outcome":"timeout","turns":17,"round":5,"baseUlts":5,"enhancedUlts":4,"nonUltCount":13}
+
+### T10 all 13 characters + dual modes at E6: no same-round second active ultimate pass=true ms=170
