@@ -1,5 +1,7 @@
 # Kit A 实现说明与偏差清单（t76-spec-a / task-83）
 
+> **2026-12-27 g1 修订（星遥 11:05 拍板；task-18）**：7 个全队型定时增益——追光者、秩序、我为君影·攻击力、星辰有联结、记忆里的欢宴、不落星辰·冰伤、今日是昨天的明天——已由「逐人挂 owner tick」改为**光环 / source tick（aura on source，挂在来源身上；按来源行动计时；来源死亡/失能自动失效）**。本文相关条目已按此更新（历史 v1.0 变更记录保留原貌）；完整改动见 `DCCH/docs/maintenance-20261227/tick-aura-report.md`。
+
 > 交付物：
 > - `DCCH/dsh-balance-client/public/team-sim/sim/kits/group-a.js`（约 1900 行；注册 `char-alice` / `char-belrand` / `char-hoshimi-aino` / `char-karni`）
 > - `DCCH/dsh-balance-client/public/team-sim/sim/tests/kits-a.test.mjs`（25 个 test，全部通过：`node sim/tests/kits-a.test.mjs` → `pass 25 / fail 0`）
@@ -87,7 +89,7 @@
 
 - **资源**：无专属资源；`battle.resonance.index` 为全队共鸣。
 - **星光印记** `starlight-mark`：永久（duration 0，unremovable 否但本 kit 不主动驱散），max 3 层，`vuln +0.05/层`（engine 按 stacks 缩放 → 3 层 +15%）。添加：basic 命中（基础概率 100%，过 effectHit/effectRes）、追光者命中、E2 绽放后；移除：星光迸发消耗全部 3 层；`命中时` 若已达 3 层**不会**溢出（addStatus cap 3）。
-- **追光者** `lightchaser`：终结技给全体 `aliveAllies({summons:true})`（含爱乃/召唤物），3 回合（E5→4），owner tick（每个持有者自己）。mods: `atk flat = 0.075 × 爱乃当前最大生命`（施放时快照；**先** fieldStart 的专武 +1200 HP 生效后再算）、`critRate +0.175`、`critDmg +0.25`。每次攻击命中（`hit`，`record.category==='direct'`，非 `e6-extra` tag，持有者任一方）→ 每目标每行动 +1 印记（`actionStart push` 的 `marked` 去重）。**不含**附加伤害、不含 DoT、不含 E6 追加段（tag `e6-extra`）。
+- **追光者** `lightchaser`（**2026-12-27 g1：aura on 爱乃 / source tick**）：终结技给来源爱乃自己挂 aura（`scope:'allies'`，含爱乃/召唤物），3 回合（E5→4），按爱乃行动 tick，来源死亡/失能失效。mods: `atk flat = 0.075 × 爱乃当前最大生命`（施放时快照；**先** fieldStart 的专武 +1200 HP 生效后再算）、`critRate +0.175`、`critDmg +0.25`。每次攻击命中（`hit`，`record.category==='direct'`，非 `e6-extra` tag，持有者任一方）→ 每目标每行动 +1 印记（`actionStart push` 的 `marked` 去重）。**不含**附加伤害、不含 DoT、不含 E6 追加段（tag `e6-extra`）。
 - **basic「星屑音波」**：主目标 + 左右相邻（position±1，均存活，位置排序）各 `0.10 × 爱乃最大生命` 咏叹（`element:'aria'`，`scalingBase:'hp'`，`sourceKind:'basic'`, 可暴击、积蓄）；每目标独立 100% 基础概率 +1 印记；+20 能/+1 共鸣。**主目标**未指定时 auto 给首个敌人。
 - **resonance「星轨漫步」**：**allAllies({summons:true})** 每人治疗 `(0.45 × resonance 系数 × 爱乃最大生命 + 1224) × 1.2`（×1.2=受治疗+20%；再 ×healBonus）；+30 能，−1 共鸣。20% 概率（`rng.chance(0.20)`）为最低 HP% 友方加「星光护盾」：`10% × 爱乃最大生命`（×shieldBonus；`key:'starlight-shield'`，mode max）。`targetType:'ally'` → auto 会给最低 HP 友方（但 execute 忽略 ctx.target 对全体治疗）。无目标也可。
 - **bloom「祈愿星光交响」**（hidden/canUse false）：`0.30 × 生命` 咏叹单目标；+20 能；E2 → 若命中目标存活 +1 印记 & `gainResonance(+1)`（无论死活都+1 共鸣）。**仅为二段/绽放响应用**，不占行动、不消耗资源（`castSkill` 默认 free）。它会触发自己的 `actionEnd` → 星光迸发判定（这是设计：绽放先判定）；同时如果对方是会在绽放响应里被触发的其它 kit 逻辑（群 C 等）→ 由 engine 事件自然发生。
@@ -127,7 +129,7 @@
 - **E6 额外回合上限**：`extraByRound[battle.round]` 仅记录“由处决击杀发出的 grantExtraTurn”次数；其它来源额外回合不计入；E6 时每自然回合最多 2 次由处决击杀发的。已实现（未单独写“第3次不给”单测，逻辑简单）。
 - **E5 回能**：`elite/boss → 30`；其余（含 dummy / minion）→ 15；仅当 `hasE(me,5)`（eid5 含 E2/E3 等）。处决本身 +20 能量照常（free:false）。
 - **E3 等级 +2**：同 Aino 注：kit 不额外加 skillLevels；由 loadout/UI 的 eidolon 等级体现。E3 在本 kit 仅影响 `threshold`（35%）与精英附伤每层 20%（`hasE(me,3)`）。
-- **tick**：`verdict-crit` owner tick 3 回合；`order` owner tick 2 回合；`verdict` 永久。
+- **tick**：`verdict-crit` owner tick 3 回合；`order` **aura on 卡尔 → source tick 2 回合**（2026-12-27 g1）；`verdict` 永久。
 
 ---
 
@@ -155,7 +157,7 @@
 
 - Alice（8）：basic（408.0；2 层；回血 1141.28）；resonance（直伤 1318.2；遗赠→3 层；立即结算 3766.2；期望 2）；透支 25%；终结技+九尾狐（HP/速度/2 次行动/窗口结束）；二段（自动、dmgAmp、满层 2.0、清空）；E6（cap30、每行动 1 次额外结算）；E2（满层 20）；专武/4 件套（fox 风伤 0.20/0.30、oathCap 18/23、4pc 风伤）。
 - Belrand（5）：basic 2 段+可燃+炎斗罗第二段 1.15；强制爆燃（倍率 2×0.3×1.4、atk 炎斗罗 1.15、可燃火易伤 1.10、余火 6 保持、无 `anomaly:combust`、余火攻 atk 915.22）；E1/E4 概率表、E2 免共鸣、E4 duration 3、E6 cap25/领域；专武 5 阶+4 件套（0.936 倍率、4pc 火伤、余火 6）；E6 领域事件至少触发（随机 50/50 断言弱）。
-- Aino（8）：basic 扩散 10%×3、每目标印记、能量/共鸣；resonance 治疗 6209.5（+20%）、能量、共鸣；星光迸发（3 层→消耗、220%×570.64、+50+20 能）；E6 终结（领域/追光者/终幕/4 段 13%/能量 90）；追光者/终幕 owner tick（速度差单目标 tick）；E1 110/130、E4 110、E5 4 回合；专武 +1200/25% heal、4件套回能+10%。
+- Aino（8）：basic 扩散 10%×3、每目标印记、能量/共鸣；resonance 治疗 6209.5（+20%）、能量、共鸣；星光迸发（3 层→消耗、220%×570.64、+50+20 能）；E6 终结（领域/追光者/终幕/4 段 13%/能量 90）；追光者 aura on 爱乃（source tick）/ 终幕 owner tick（速度差单目标 tick）；E1 110/130、E4 110、E5 4 回合；专武 +1200/25% heal、4件套回能+10%。
 - Karni（5）：共鸣全 0、basic 条件 +1/E1；定罪 320%/+2、阈值 25/35/50、处决 500%（已损 50%）；绝罚（880%、2 处决、暴伤 2 层 → critDmg +0.30、秩序 10%、E6 2 层/全体/15%/减伤）；警报（裁决到 3 → 处决、击杀→额外回合）；execute（HP<阈 → `execute` 事件）、E5 击杀回能、E2 +2；专武 dmgAmp（0.23 at 30%、60% 无）、E4 秩序。
 
 **未直接测的**：Karni E6 额外回合每回合 ≤2；Aino 护盾单次吸收；Belrand 4 件套层数 2（只测 1 层）；Alice 9尾狐被毁取消二段；Karni E2 同行动去重/每回合 ≤2（有逻辑但测试不细）。逻辑已在代码中。

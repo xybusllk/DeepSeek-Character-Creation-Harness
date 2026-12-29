@@ -1,0 +1,230 @@
+{
+  "id": "anom-ccrf-601",
+  "name": "瓮城",
+  "ccrfCode": "CCRF-601",
+  "tier": "elite",
+  "category": "anomaly",
+  "level": 90,
+  "base": {
+    "atk": 3150,
+    "hp": 160000,
+    "def": 820,
+    "speed": 80,
+    "critRate": 0.05,
+    "critDmg": 1.5,
+    "energyMax": 100,
+    "threat": 70
+  },
+  "resistAll": 0,
+  "resist": {},
+  "anomalyResist": {},
+  "aiProfile": "default",
+  "skills": [
+    {
+      "id": "skill-601-koumen",
+      "kind": "basic",
+      "name": "叩门",
+      "targetType": "single",
+      "scalingBase": "atk",
+      "cost": {
+        "energy": 0,
+        "resonanceIndex": 0
+      },
+      "gain": {
+        "energy": 20,
+        "resonanceIndex": 0
+      },
+      "hits": [
+        {
+          "multiplier": 1,
+          "target": "main",
+          "element": "physical"
+        }
+      ],
+      "description": "对指定我方单体造成 100% 攻击力的物理伤害。",
+      "rawText": "门板向内一收，叩了一声。"
+    },
+    {
+      "id": "skill-601-luozha",
+      "kind": "skill",
+      "name": "落闸",
+      "targetType": "single",
+      "scalingBase": "atk",
+      "cost": {
+        "energy": 0,
+        "resonanceIndex": 0
+      },
+      "gain": {
+        "energy": 0,
+        "resonanceIndex": 0
+      },
+      "hits": [],
+      "description": "给上一轮对它伤害最高的 2 人挂「闸影」；下个自身行动改放「闭闸」。落闸→闭闸之间任一壳被击破 → 闭闸取消、清闸影。",
+      "rawText": "门闩落下的声音，比你的脚步更早。"
+    },
+    {
+      "id": "skill-601-bizha",
+      "kind": "skill",
+      "name": "闭闸",
+      "targetType": "single",
+      "scalingBase": "atk",
+      "cost": {
+        "energy": 0,
+        "resonanceIndex": 0
+      },
+      "gain": {
+        "energy": 0,
+        "resonanceIndex": 0
+      },
+      "hits": [
+        {
+          "multiplier": 0.85,
+          "target": "main",
+          "element": "physical"
+        },
+        {
+          "multiplier": 0.85,
+          "target": "main",
+          "element": "physical"
+        }
+      ],
+      "description": "对所有带「闸影」的目标各 2 段 ×85% 物攻；若两人均存活且均被命中 → 各追加 1 段 ×60%「夹击」。",
+      "rawText": "闸体合拢。"
+    },
+    {
+      "id": "skill-601-yanghui",
+      "kind": "skill",
+      "name": "扬灰",
+      "targetType": "aoe",
+      "scalingBase": "atk",
+      "cost": {
+        "energy": 0,
+        "resonanceIndex": 0
+      },
+      "gain": {
+        "energy": 0,
+        "resonanceIndex": 0
+      },
+      "hits": [
+        {
+          "multiplier": 0.5,
+          "target": "allEnemies",
+          "element": "physical"
+        }
+      ],
+      "description": "我方全体 50% 物攻 + 1 层「蒙灰」（每层 Atk −10%、Speed −8%，上限2层/2自然回合，可净化）。",
+      "rawText": "门缝里咳出一口灰。"
+    },
+    {
+      "id": "skill-601-qike",
+      "kind": "skill",
+      "name": "砌壳",
+      "targetType": "self",
+      "scalingBase": "atk",
+      "cost": {
+        "energy": 0,
+        "resonanceIndex": 0
+      },
+      "gain": {
+        "energy": 0,
+        "resonanceIndex": 0
+      },
+      "hits": [],
+      "description": "内壁护盾 +3% maxHP（≤12% 上限；不生成新壳）；每场最多 2 次，仅 P2 内壁护盾 <50% 时。",
+      "rawText": "砖块回砌。"
+    },
+    {
+      "id": "skill-601-manzha-charge",
+      "kind": "skill",
+      "name": "满闸·蓄力",
+      "targetType": "self",
+      "scalingBase": "atk",
+      "cost": {
+        "energy": 0,
+        "resonanceIndex": 0
+      },
+      "gain": {
+        "energy": 0,
+        "resonanceIndex": 0
+      },
+      "hits": [],
+      "description": "P3 裸胎：1 行动蓄力预警；窗口内对本体 HP 造成 ≥10% maxHP → 失闸；否则下个自身行动「满闸·落」。",
+      "rawText": "门洞吸光。"
+    },
+    {
+      "id": "skill-601-manzha-drop",
+      "kind": "ultimate",
+      "name": "满闸·落",
+      "targetType": "aoe",
+      "scalingBase": "atk",
+      "cost": {
+        "energy": 0,
+        "resonanceIndex": 0
+      },
+      "gain": {
+        "energy": 0,
+        "resonanceIndex": 0
+      },
+      "hits": [
+        {
+          "multiplier": 2,
+          "target": "allEnemies",
+          "element": "physical"
+        }
+      ],
+      "description": "全体 200% 物攻（不穿盾）；之后过载 1 行动（不能行动、受伤 +10%）。",
+      "rawText": "门已经合上了。"
+    }
+  ],
+  "teamSim": {
+    "outerShieldPct": 0.2,
+    "innerShieldPct": 0.12,
+    "shellVuln": 0.1,
+    "shellDuration": 1,
+    "heavyArmor": 0.15,
+    "emptyThresholdPct": 0.12,
+    "fullGateThresholdPct": 0.1,
+    "fullGateMult": 2,
+    "yanghuiMult": 0.5,
+    "ashAtkPct": 0.1,
+    "ashSpeedPct": 0.08,
+    "ashMaxStacks": 2,
+    "ashDuration": 2,
+    "bizha": {
+      "hits": 2,
+      "mult": 0.85,
+      "joint": 0.6
+    },
+    "shuikeMult": 0.4,
+    "qikePct": 0.03,
+    "qikeMaxUses": 2,
+    "basic": {
+      "name": "叩门",
+      "multiplier": 1,
+      "targetType": "single"
+    },
+    "resonance": {
+      "name": "落闸",
+      "multiplier": 0,
+      "targetType": "single"
+    },
+    "ultimate": {
+      "name": "满闸·落",
+      "multiplier": 2,
+      "targetType": "aoe",
+      "energy": 0
+    },
+    "counter": null,
+    "backlash": {
+      "ratio": 0.7
+    }
+  },
+  "codex": {
+    "title": "CCRF-601 · 瓮城（「门壳」）",
+    "tierLabel": "响应级-P · elite",
+    "summary": "重甲行为循环的瓮城：P1 外壁 20% → 空壳/合壁窗口 1 行动（对本体 HP ≥12% maxHP → 跳过内壁直接 P3）→ P2 内壁 12%（<50% 可砌壳，+3% 最多 2 次）→ 内壁破触发碎壳（全体 40% + 蒙灰 1）→ P3 裸胎满闸（蓄力 1 行动，窗口 ≥10% maxHP 失闸；否则全体 200% → 过载 1 行动）。落闸挂闸影→闭闸 2×85%+夹击60%（中间破盾断闸）；扬灰 50% 全体 + 蒙灰（Atk−10%、Spd−8%/层，2层/2自然回合，可净化）；有壳受伤 −15%；破盾反震 70%。DEF 820、异常抗性全 0。",
+    "unlock": "stage-sim-elite / stage-core-* 首次遭遇后解锁（建议）"
+  },
+  "source": "未尽之誓/异常体设定/CCRF_601_瓮城_行为补全.md（覆盖旧 CCRF_601_瓮城.md 通用技能）",
+  "_note": "2026-12-28 task-27：由骰子 task-25（dice-game-anomalies-report.md + 未尽之誓/异常体设定/CCRF_60*.md）落地 DCCH/data/enemies；base 为骰子数值方向中值占位（待 M2/数值组校准）；mechanics 见 teamSim。"
+}

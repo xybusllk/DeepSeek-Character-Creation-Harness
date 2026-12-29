@@ -561,6 +561,9 @@ test('强化终结技：100 能 + 40% 最大生命；1132% 物理；全队/敌�
   assert.equal(x.ok, true, x.reason)
   eqNear(me.hp, hp0 - 0.4 * b.getMaxHp(me), 'hp cost', 1)
   assert.ok(b.getStatus(me, '今日是昨天的明天'))
+  // task-18：全队型定时增益改为 aura on source（挂薇拉身上，按薇拉行动 2 回合）
+  assert.ok(b.getStatus(me, '今日是昨天的明天').aura, '今日是昨天的明天 = aura on 薇拉')
+  assert.equal(b.getStatus(me, '今日是昨天的明天').mods, null)
   const d = b.getUnit('dummy-1')
   assert.ok(b.getStatus(d, '终将逝去的黯夜'))
   assert.equal(b.getStatus(d, '终将逝去的黯夜').mods[0].value, -0.35)

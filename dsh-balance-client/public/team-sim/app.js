@@ -18,7 +18,7 @@
   const ROLE_LABEL = { dps: '主C', sub_dps: '副C', support: '辅助', healer: '生存/治疗' };
   const ELEMENT_LABEL = { wind: '风', fire: '火', ice: '冰', lightning: '雷', physical: '物理', resonance: '共振', liye: '离谒', aria: '咏叹' };
   const ELEMENT_COLOR = { wind: '#58D6C0', fire: '#FF6A2B', ice: '#7FD6F2', lightning: '#B98BFF', physical: '#C9CDD4', resonance: '#E255A8', liye: '#C41E2E', aria: '#FF4D9A' };
-  const MARKS = { 'char-alice': '丽', 'char-belrand': '贝', 'char-hoshimi-aino': '乃', 'char-karni': '卡', 'char-lin-jingyuan': '林', 'char-qianyu-jingxing': '镜', 'char-qianyu-xingyao': '遥', 'char-rolanda': '罗', 'char-shouyueren': '守', 'char-valeria': '瓦', 'char-vera': '薇', 'char-xingyao-darknight': '暗', 'char-xingyao-star-oath': '群' };
+  const MARKS = { 'char-alice': '丽', 'char-belrand': '贝', 'char-hoshimi-aino': '乃', 'char-karni': '卡', 'char-lin-jingyuan': '林', 'char-qianyu-jingxing': '镜', 'char-qianyu-xingyao': '遥', 'char-rolanda': '罗', 'char-shouyueren': '守', 'char-valeria': '瓦', 'char-vera': '薇', 'char-xingyao-darknight': '暗', 'char-xingyao-star-oath': '群', 'char-lorenza-venn': '洛', 'char-shuang-xu': '霜', 'char-wei-nuan': '暖', 'char-k': 'K', 'char-shen-yan': '砚', 'char-lu-yanhui': '陆' };
   const MODE_SHORT = { physical: '征战', lightning: '肃清', windsurge: '风涌', winderosion: '风蚀' };
   const PORTRAIT_BASE = window.TEAM_SIM_PORTRAIT_BASE || 'portraits/';
   const SAMPLE_TEAM_IDS = ['char-alice', 'char-xingyao-star-oath', 'char-qianyu-jingxing', 'char-rolanda'];
@@ -47,6 +47,7 @@
     dummyAttack: false,
     dummyFinite: false,
     dummyShield: false,
+    enemyPreset: '', // 2026-12-29 task-31：CCRF-601…604 敌人预设（空 = 原木桩）
     // battle
     battle: null,
     battleInfo: null,
@@ -373,6 +374,38 @@
     $('#btnStart').disabled = !ok;
     const hint = $('#startHint'); hint.textContent = msg; hint.classList.toggle('ready', ok);
   }
+  // ── 2026-12-29 task-31：敌人预设 + 图鉴（601–604）─────────────────────────
+  function enemyPresetDefs() {
+    const D = window.DCCHSimData;
+    return (D && D.enemies) ? Object.values(D.enemies) : [];
+  }
+  function selectedEnemyDef() {
+    if (!state.enemyPreset) return null;
+    return enemyPresetDefs().find(e => e.id === state.enemyPreset) || null;
+  }
+  function initEnemyPresetOptions() {
+    const sel = $('#optEnemyPreset'); if (!sel) return;
+    const opts = enemyPresetDefs().map(d => `<option value="${esc(d.id)}">${esc(d.ccrfCode || '')} ${esc(d.name)}（${esc(d.tier || 'elite')}）</option>`).join('');
+    sel.innerHTML = '<option value="">木桩（默认，1–5 个）</option>' + opts;
+  }
+  function renderEnemyCodex() {
+    const box = $('#enemyCodex'); if (!box) return;
+    const d = selectedEnemyDef();
+    if (!d) { box.hidden = true; box.innerHTML = ''; return; }
+    const b = d.base || {}, ts = d.teamSim || {};
+    const sk = (d.skills || []).map(s => `<b>${esc(s.name)}</b>${s.kind === 'talent' ? '（天赋）' : ''}`).join(' · ');
+    let mech = '';
+    if (ts.outerShieldPct != null) mech += `<div class="ec-sk">外壁 ${Math.round(ts.outerShieldPct * 100)}% HP；破盾 → 空壳 1 行动（眩晕/易伤+10%/速−30%）→ 内壁 ${Math.round(ts.innerShieldPct * 100)}% HP（每场 1 次）。</div>`;
+    if (ts.curtain) mech += `<div class="ec-sk">开场召唤 2 具「线偶」（1 段 90% 物理）；丝幕：场上 1/2 具 → 本体最终减伤 25%/45%；全灭 → 落梁（1 行动眩晕 + 易伤 20%）→ 下回合续丝 1 具（每场 ≤2 次）。</div>`;
+    if (ts.counter) mech += `<div class="ec-sk">碾磨 ${ts.basic.hits} 段 × ${Math.round(ts.basic.multiplier * 100)}% 物理（随机我方单体）；反磨：每单位回合首次受到直接伤害 → 对攻击者 ${Math.round(ts.counter.multiplier * 100)}% 物理；引雷容量 ${ts.shockCap}${ts.shockCap >= 5 ? '（可叠到 5 层）' : ''}；无冻结免疫。</div>`;
+    if (ts.choke) mech += `<div class="ec-sk">只吞火：火伤 −30%、火异常无法积蓄（冰/雷/共振不抗）；炉息：我方全体「呛咳」（每层 攻−8% / 速−8%，最多 2 层，2 自然回合）；普攻 150% 物理。</div>`;
+    box.innerHTML = `<div class="ec-head"><b>${esc(d.name)}</b><span class="ec-code">${esc(d.ccrfCode || d.id)}</span><span class="ec-tier">${esc(d.tier || '')} · Lv${d.level || 90}</span></div>`
+      + `<div class="ec-stats">HP ${fmt(b.hp)} · ATK ${fmt(b.atk)} · DEF ${fmt(b.def)} · SPD ${b.speed} · 能量 ${b.energyMax == null ? 0 : b.energyMax} · threat ${b.threat == null ? '-' : b.threat}</div>`
+      + `<div class="ec-sum">${esc((d.codex && d.codex.summary) || '')}</div>${mech}`
+      + `<div class="ec-sk">技能：${sk || '—'}${d.resist && Object.keys(d.resist).length ? ' · 抗性：' + esc(Object.entries(d.resist).map(([k, v]) => k + ' ' + Math.round(v * 100) + '%').join(' / ')) : ''}</div>`;
+    box.hidden = false;
+  }
+
   function renderControls() {
     $$('[data-count]').forEach(b => { const on = Number(b.dataset.count) === state.targetCount; b.classList.toggle('active', on); b.setAttribute('aria-pressed', String(on)); });
     $$('[data-energy]').forEach(b => { const on = b.dataset.energy === state.startEnergy; b.classList.toggle('active', on); b.setAttribute('aria-pressed', String(on)); });
@@ -380,6 +413,11 @@
     const bi = $('#battleInvest'); if (bi) bi.textContent = state.invest;
     const map = { optDummyAttack: 'dummyAttack', optDummyFinite: 'dummyFinite', optDummyShield: 'dummyShield' };
     Object.keys(map).forEach(id => { const el = $('#' + id); if (el) el.checked = Boolean(state[map[id]]); });
+    const epSel = $('#optEnemyPreset'); if (epSel && epSel.value !== (state.enemyPreset || '')) epSel.value = state.enemyPreset || '';
+    const hasPreset = Boolean(state.enemyPreset);
+    $$('#viewSetup [data-count]').forEach(b => { b.disabled = hasPreset; });
+    Object.keys(map).forEach(id => { const el = $('#' + id); if (el) el.disabled = hasPreset; });
+    renderEnemyCodex();
   }
   function renderSetup() {
     renderFilters(); renderRoster(); renderTeamSlots(); renderLoadoutOverview(); renderWsBar(); renderControls(); renderStartState();
@@ -701,6 +739,8 @@
         dummyHp: state.dummyFinite ? 10000 : null,
         dummyShield: state.dummyShield ? 3000 : 0,
         dummyElite: false,
+        // 2026-12-29 task-31：选敌后使用 sim/enemies.js 的真实敌人（601–604）；不选 = 原木桩，行为不变
+        enemies: state.enemyPreset ? [state.enemyPreset] : undefined,
       });
     } catch (e) { toast('创建战斗失败：' + (e && e.message || e)); return; }
     state.battle = info.battle; state.battleInfo = info;
@@ -964,8 +1004,9 @@
     const mode = targetModeOf(action);
     const hitIds = new Set(hitIdsFor(action));
     const allyMode = mode === 'ally'; const noneMode = mode === 'none';
-    const ds = (snap.units || []).filter(u => u.side === 'enemy' && u.kind === 'dummy').sort((a, b) => a.position - b.position);
-    const targetCount = state.targetCount;
+    // 2026-12-29 task-31：敌人预设时展示全部敌方单位（含 602 的线偶召唤物），不再限于木桩 / targetCount
+    const ds = (snap.units || []).filter(u => u.side === 'enemy' && (u.kind === 'dummy' || u.kind === 'enemy' || u.kind === 'summon')).sort((a, b) => a.position - b.position || String(a.id).localeCompare(String(b.id)));
+    const targetCount = state.enemyPreset ? ds.length : state.targetCount;
     let html = '';
     for (let i = 0; i < targetCount; i++) {
       const u = ds.find(x => Number(x.position) === i + 1) || ds[i];
@@ -975,6 +1016,7 @@
       const dead = !u.alive;
       const tag = dead ? '已击破' : allyMode ? '友方技能' : noneMode ? '无需目标' : on ? '主目标' : (hit ? '可命中' : '目标占位');
       const caption = dead ? '目标已击破' : allyMode ? '当前技能选友方' : noneMode ? '当前技能无目标' : on && hit ? '主目标 · 可命中' : on ? '主目标 · 已选中' : hit ? '可命中' : '点击选择主目标';
+      const label = u.kind === 'dummy' ? `木桩 ${i + 1}` : (u.name || `敌人 ${i + 1}`);
       const chips = [];
       for (const a of (u.anomalies || [])) {
         const fam = a.family || a.type || '';
@@ -988,7 +1030,7 @@
       const hpTxt = u.infiniteHp ? '∞' : `${fmt(u.hp)} / ${fmt(u.maxHp)}`;
       const hpPct = !u.infiniteHp && u.maxHp ? Math.max(0, Math.min(100, u.hp / u.maxHp * 100)) : 100;
       html += `<button type="button" class="dummy${on ? ' selected' : ''}${hit ? ' in-range' : ''}${dead ? ' dead' : ''}" data-target="${esc(u.id)}" aria-pressed="${on}" aria-label="木桩 ${i + 1}${on ? '（当前主目标）' : ''}${hit ? '（可命中）' : ''}">
-        <span class="dummy-no">木桩 ${i + 1}</span><span class="dummy-tag">${tag}</span>
+        <span class="dummy-no">${esc(label)}</span><span class="dummy-tag">${tag}</span>
         ${ROBOT_SVG}
         <span class="dummy-hp"><span class="hp-bar"><i style="width:${hpPct.toFixed(1)}%"></i></span><span class="hp-num">${hpTxt}</span>${u.shield > 0 ? `<span class="shield-chip">🛡 ${fmt(u.shield)}</span>` : ''}</span>
         <span class="dummy-caption">${caption}</span>
@@ -1301,6 +1343,7 @@
       state.invest = '0+1';
       state.team = SAMPLE_TEAM_IDS.map(id => makeTeamEntry(id)).filter(Boolean);
       state.dummyAttack = false; state.dummyFinite = false; state.dummyShield = false;
+      state.enemyPreset = '';
       state.targetCount = 5; state.startEnergy = 'full';
       startBattle({ force: true });
       let guard = 0;
@@ -1519,6 +1562,14 @@
       const el = $('#' + id); if (!el) return;
       el.addEventListener('change', () => { state[{ optDummyAttack: 'dummyAttack', optDummyFinite: 'dummyFinite', optDummyShield: 'dummyShield' }[id]] = el.checked; });
     });
+    // 2026-12-29 task-31：敌人预设（CCRF-601…604）切换 → 刷新图鉴 + 控件状态
+    const epSel = $('#optEnemyPreset');
+    if (epSel) epSel.addEventListener('change', () => {
+      state.enemyPreset = epSel.value || '';
+      renderSetup();
+      const d = selectedEnemyDef();
+      toast(d ? `敌人预设：${d.ccrfCode} ${d.name}（${d.tier}）— 选好队伍后点「开始模拟 →」` : '已切回木桩模式（目标数 / 木桩勾选恢复生效）');
+    });
     $('#btnBackSetup').addEventListener('click', () => { dropBattle(); switchView('setup'); });
     $('#btnReset').addEventListener('click', () => { if (state.demoRunning) return; startBattle({ force: true }); });
     $('#btnSettle').addEventListener('click', () => openResult());
@@ -1564,6 +1615,9 @@
     }
     initWorkspace();
     state.team = SAMPLE_TEAM_IDS.map(id => makeTeamEntry(id)).filter(Boolean);
+    initEnemyPresetOptions();
+    // 2026-12-29 task-31：?enemy=anom-ccrf-601 直达敌人预设（验收/分享用；不填=木桩）
+    try { const ep = new URLSearchParams(location.search).get('enemy'); if (ep && enemyPresetDefs().some(d => d.id === ep)) state.enemyPreset = ep; } catch { /* noop */ }
     renderSetup();
     bindEvents();
     refreshWsSources();

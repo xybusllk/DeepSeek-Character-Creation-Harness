@@ -1,0 +1,100 @@
+{
+  "id": "anom-ccrf-604",
+  "name": "余炉",
+  "ccrfCode": "CCRF-604",
+  "tier": "elite",
+  "category": "anomaly",
+  "level": 90,
+  "base": {
+    "atk": 2900,
+    "hp": 160000,
+    "def": 625,
+    "speed": 80,
+    "critRate": 0.05,
+    "critDmg": 1.5,
+    "energyMax": 100,
+    "threat": 70
+  },
+  "resistAll": 0,
+  "resist": {
+    "fire": 0.3
+  },
+  "anomalyResist": {
+    "fire": 0.6
+  },
+  "aiProfile": "default",
+  "skills": [
+    {
+      "id": "skill-604-xieya",
+      "kind": "basic",
+      "name": "泄压",
+      "targetType": "single",
+      "scalingBase": "atk",
+      "cost": {
+        "energy": 0,
+        "resonanceIndex": 0
+      },
+      "gain": {
+        "energy": 20,
+        "resonanceIndex": 0
+      },
+      "hits": [
+        {
+          "multiplier": 1.5,
+          "target": "main",
+          "element": "physical"
+        }
+      ],
+      "description": "对指定我方单体造成 150% 攻击力的物理伤害。",
+      "rawText": "炉门一开，热浪先把人推了半步。"
+    },
+    {
+      "id": "skill-604-luxi",
+      "kind": "talent",
+      "name": "炉息",
+      "targetType": "aoe",
+      "scalingBase": "atk",
+      "cost": {
+        "energy": 0,
+        "resonanceIndex": 0
+      },
+      "gain": {
+        "energy": 0,
+        "resonanceIndex": 0
+      },
+      "hits": [],
+      "description": "对我方全体施加「呛咳」：每层攻击力 −8%、速度 −8%，最多 2 层，持续 2 自然回合。",
+      "rawText": "炉膛咳了一声。烟是灰白的。"
+    }
+  ],
+  "teamSim": {
+    "basic": {
+      "name": "泄压",
+      "multiplier": 1.5,
+      "targetType": "single"
+    },
+    "choke": {
+      "id": "呛咳",
+      "stacks": 1,
+      "maxStacks": 2,
+      "duration": 2,
+      "atkPct": -0.08,
+      "speedPct": -0.08,
+      "everyTurns": 2
+    },
+    "fireResist": 0.3,
+    "fireAnomalyResist": 0.6,
+    "coldFurnace": {
+      "afterRounds": 2,
+      "vuln": 0.1
+    }
+  },
+  "codex": {
+    "title": "CCRF-604 · 余炉（「闷炉」）",
+    "tierLabel": "活跃级 · elite",
+    "summary": "只吞火：火伤 −30%、火异常无法积蓄；其余属性不抗。「炉息」每 2 自然回合对我方全体施加「呛咳」（攻/速 −8%/层，最多 2 层）。连续 2 自然回合未受火伤 → 「冷炉」1 回合：不行动/不炉息、受到最终伤害 +10%；被火伤命中解除。",
+    "unlock": "stage-sim-elite / stage-exp-* 首次遭遇后解锁（建议；不建议放 stage-hazard-fire）"
+  },
+  "source": "未尽之誓/异常体设定/CCRF_604_余炉.md",
+  "_note": "2026-12-28 task-27：由骰子 task-25（dice-game-anomalies-report.md + 未尽之誓/异常体设定/CCRF_60*.md）落地 DCCH/data/enemies；base 为骰子数值方向中值占位（待 M2/数值组校准）；mechanics 见 teamSim。"
+}

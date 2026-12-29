@@ -382,6 +382,11 @@
       }
       // set
       var rawSet = entry.setId !== undefined ? entry.setId : (char.gearSet || null)
+      // 2026-12-27 q3：orphan 套装（卡尔旧「罪业与天平」已下架）→ 默认配装不生效，显式选择也按散件；文件留档不改/不删。
+      if (rawSet && DATA.gearSets[rawSet] && DATA.gearSets[rawSet]._orphan) {
+        if (entry.setId !== undefined) warnings.push('slot ' + slotInfo.key + ': orphan setId "' + rawSet + '" → treated as 散件')
+        rawSet = null
+      }
       var setId = rawSet
       if (rawSet === null || rawSet === undefined || rawSet === '' || rawSet === 'none' || rawSet === 'loose' || rawSet === '散件') {
         setId = null

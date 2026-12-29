@@ -148,12 +148,6 @@
     b.aliveEnemies().forEach(function (t) { if (linFragile(b, t)) s[t.id] = 1; });
     return s;
   }
-  function linIsPendingLightning(b, t) {
-    var a = b.getAnomaly(t, 'lightning');
-    return !!(a && a.pending);
-  }
-  function linIsCowered(b, t) { return !!(t && b.hasStatus(t, 'cower')); }
-
   // 双轨制(物理) + 饱和打击：每次攻击最多 1 个传播源；对相邻敌人 +1（天赋）/ 普攻再 +1（固有）
   function linSpread(b, me, hitTargets, preSet, isBasic, mainTarget) {
     if (linMode(me) !== 'physical') return;
@@ -232,11 +226,8 @@
     var e6 = eid(me) >= 6;
     var mult = c.scale('ultimate', e6 ? 5.77 : 3.25);
     var pre = linFragileSet(b);
-    var cond = false;
     for (var i = 0; i < enemies.length; i++) {
       var t = enemies[i];
-      var wasCond = linIsPendingLightning(b, t) || linIsCowered(b, t);
-      if (wasCond) cond = true;
       c.damage({ target: t, multiplier: mult, raw: true, element: 'physical', sourceKind: 'ultimate', canCrit: true });
     }
     linSpread(b, me, enemies, pre, false, c.target);
@@ -250,7 +241,8 @@
       linAddCoord(b, e, me);
       linSpread(b, me, [e], pre2, true, e);
     }
-    if (e6 && cond) b.gainResonance(2, { source: me, reason: 'lin-e6' });
+    // E6 新稿字面：「终结技命中时额外回复 2 点共鸣指数」——不再限「命中引雷/畏缩」（q3 删旧限定）
+    if (e6) b.gainResonance(2, { source: me, reason: 'lin-e6' });
   }
 
   function linBasicLightning(c) {
@@ -290,13 +282,12 @@
     var e6 = eid(me) >= 6;
     var mult = c.scale('ultimate', e6 ? 7.52 : 6.40);
     var preInfos = enemies.map(function (t) {
-      return { t: t, n: linInspect(b, t), pending: linIsPendingLightning(b, t), cower: linIsCowered(b, t) };
+      return { t: t, n: linInspect(b, t) };
     });
-    var anyIns = false, cond = false;
+    var anyIns = false;
     for (var i = 0; i < preInfos.length; i++) {
       var pi = preInfos[i];
       if (pi.n > 0) anyIns = true;
-      if (pi.pending || pi.cower) cond = true;
       c.damage({ target: pi.t, multiplier: mult, raw: true, element: 'lightning', sourceKind: 'ultimate', canCrit: true });
     }
     for (var j = 0; j < preInfos.length; j++) {
@@ -307,7 +298,8 @@
       }
     }
     if (anyIns) b.gainResonance(1, { source: me, reason: 'lin-ult-inspect' });
-    if (e6 && cond) b.gainResonance(2, { source: me, reason: 'lin-e6' });
+    // E6 新稿字面：「终结技命中时额外回复 2 点共鸣指数」——不再限「命中引雷/畏缩」（q3 删旧限定）
+    if (e6) b.gainResonance(2, { source: me, reason: 'lin-e6' });
   }
 
   function buildLinSkills(mode) {
@@ -401,17 +393,15 @@
       }
     });
 
-    // E4：处于畏缩的敌人受到我方物理/雷伤害 伤害加深 +15%（增伤 + 穿透）
+    // E4「以儆效尤」：2026-12-27 q3「按新稿字面」→「伤害加深 +15%」为自身常驻（增伤+穿透）。
+    // 旧 106 补出的「限畏缩 + 全队 + 仅物理/雷」三条旧限定已删除（林靖远 E4 不再依赖/授予 cower）。
     if (eid(me) >= 4) {
-      battle.addDamageModifier({
-        id: 'lin-e4-cower',
-        when: function (inf) {
-          return me.alive && inf.source && inf.source.side === 'ally' &&
-            (inf.element === 'physical' || inf.element === 'lightning') &&
-            inf.target && inf.target.side === 'enemy' && battle.hasStatus(inf.target, 'cower');
-        },
-        dmgAmp: 0.15
-      });
+      battle.addStatus(me, {
+        id: 'lin-e4-amp', name: '以儆效尤·伤害加深', kind: 'buff', duration: null,
+        tickSource: 'owner', unremovable: true,
+        mods: [{ key: 'dmgAmp', value: 0.15 }],
+        description: '伤害加深 +15%。',
+      }, { source: me });
     }
   }
 
@@ -579,12 +569,11 @@
         id: 'jx-e6-crit', name: '我为君影·暴击率', kind: 'buff', duration: 2, tickSource: 'owner',
         mods: [{ key: 'critRate', value: 0.20 }], stackPolicy: 'refresh'
       }, { source: me });
-      b.aliveAllies().forEach(function (u) {
-        b.addStatus(u, {
-          id: 'jx-e6-atk', name: '我为君影·攻击力', kind: 'buff', duration: 2, tickSource: 'owner',
-          mods: [{ key: 'atk', mode: 'flat', value: 300 }], stackPolicy: 'refresh'
-        }, { source: me });
-      });
+      // 2026-12-27 星遥批：全队型定时增益 → 光环/source tick：+300 攻挂来源（镜星）aura，按镜星行动 2 回合
+      b.addStatus(me, {
+        id: 'jx-e6-atk', name: '我为君影·攻击力', kind: 'buff', duration: 2, tickSource: 'owner',
+        aura: { scope: 'allies', mods: [{ key: 'atk', mode: 'flat', value: 300 }] }, stackPolicy: 'refresh'
+      }, { source: me });
     }
   }
 
@@ -799,13 +788,11 @@
       id: 'xy-def-down', name: '防御降低', kind: 'debuff', duration: 2, tickSource: 'owner',
       mods: [{ key: 'def', mode: 'pct', value: -0.15 }], stackPolicy: 'refresh'
     }, { source: me });
-    var allies = allAllies(b);
-    for (var i = 0; i < allies.length; i++) {
-      b.addStatus(allies[i], {
-        id: 'xy-starlink', name: '星辰有联结', kind: 'buff', duration: 2, tickSource: 'owner',
-        mods: [{ key: 'critRate', value: 0.10 }, { key: 'critDmg', value: 0.20 }], stackPolicy: 'refresh'
-      }, { source: me });
-    }
+    // 2026-12-27 星遥批：全队型定时增益 → 光环/source tick：挂来源（星遥）aura，按星遥行动 2 回合
+    b.addStatus(me, {
+      id: 'xy-starlink', name: '星辰有联结', kind: 'buff', duration: 2, tickSource: 'owner',
+      aura: { scope: 'allies', mods: [{ key: 'critRate', value: 0.10 }, { key: 'critDmg', value: 0.20 }] }, stackPolicy: 'refresh'
+    }, { source: me });
     b.gainEnergy(me, 10, { reason: 'xy-talent' });
   }
 
@@ -818,14 +805,11 @@
     for (var i = 0; i < preHit.length; i++) {
       c.damage({ target: preHit[i], multiplier: 5.40 * k, raw: true, element: 'ice', sourceKind: 'ultimate', canCrit: true });
     }
-    // 记忆里的欢宴
-    var allies = allAllies(b);
-    for (var a = 0; a < allies.length; a++) {
-      b.addStatus(allies[a], {
-        id: 'xy-memory-feast', name: '记忆里的欢宴', kind: 'buff', duration: e6 ? 3 : 1, tickSource: 'owner',
-        mods: [{ key: 'critRate', value: 0.10 }, { key: 'critDmg', value: 0.30 }], stackPolicy: 'refresh'
-      }, { source: me });
-    }
+    // 记忆里的欢宴：全队型定时增益 → 光环/source tick（挂星遥 aura；按星遥行动 1 回合，E6→3）
+    b.addStatus(me, {
+      id: 'xy-memory-feast', name: '记忆里的欢宴', kind: 'buff', duration: e6 ? 3 : 1, tickSource: 'owner',
+      aura: { scope: 'allies', mods: [{ key: 'critRate', value: 0.10 }, { key: 'critDmg', value: 0.30 }] }, stackPolicy: 'refresh'
+    }, { source: me });
     // 30% 易伤
     for (var v = 0; v < preHit.length; v++) {
       b.addStatus(preHit[v], {
@@ -870,35 +854,23 @@
     b.followUp(me.id, 'follow_up', { target: t.id, reason: 'xy-talent-ult' });
   }
 
-  function xyOnResonanceCast(ctx, me) {
-    if (!me.alive) return;
-    if (eid(me) < 4) return;
-    if (!ctx.actor || ctx.actor.side !== 'ally') return;
-    if (ctx.isAttack === false) return;
-    var b = ctx.battle;
-    var t = ctx.target && ctx.target.side === 'enemy' && ctx.target.alive ? ctx.target : null;
-    if (!t) { var es = b.aliveEnemies(); t = es[0] || null; }
-    if (!t) return;
-    b.followUp(me.id, 'follow_up', { target: t.id, reason: 'xy-e4-resonance' });
-  }
+  // 2026-12-27 q3：删除旧 07 的「E4 追加：任意我方元素共鸣也触发天赋追击」。
+  // 新稿 E4 字面只有「任意我方单位的终结技也会触发天赋追击」；天赋本体即「任意我方目标释放终结技攻击敌人后」→ 仅由 xyOnUltimateCast 触发。
 
   function xyOnSkillCast(ctx, me) {
     if (ctx.actor !== me) return;
     if (ctx.skillKind !== 'follow_up') return;
     var b = ctx.battle;
     if (!me.alive) return;
-    // 专武「不落星辰」：我方全体冰伤 +X%，2 回合（各自 tick）
+    // 专武「不落星辰」：我方全体冰伤 +X%，2 回合 → 光环/source tick（挂星遥 aura；按星遥行动 2 回合）
     if (weaponOn(me, XY_WEAPON)) {
       var vals = [0, 0.15, 0.18, 0.20, 0.22, 0.25];
       var v = vals[wTier(me, XY_WEAPON)] || 0;
       if (v > 0) {
-        var allies = allAllies(b);
-        for (var i = 0; i < allies.length; i++) {
-          b.addStatus(allies[i], {
-            id: 'xy-weapon-ice', name: '不落星辰·冰伤', kind: 'buff', duration: 2, tickSource: 'owner',
-            mods: [{ key: 'dmgBonus', element: 'ice', value: v }], stackPolicy: 'refresh'
-          }, { source: me });
-        }
+        b.addStatus(me, {
+          id: 'xy-weapon-ice', name: '不落星辰·冰伤', kind: 'buff', duration: 2, tickSource: 'owner',
+          aura: { scope: 'allies', mods: [{ key: 'dmgBonus', element: 'ice', value: v }] }, stackPolicy: 'refresh'
+        }, { source: me });
       }
     }
     // 4 件套「忆库所藏」：释放追加攻击后，我方全体暴伤 +15%，2 回合（自身行动计数 → 以星遥为计时源的光环）
@@ -966,7 +938,7 @@
   var xyKit = {
     id: ID.xy, name: '千语星遥',
     skills: xySkills,
-    hooks: { onUltimateCast: xyOnUltimateCast, onResonanceCast: xyOnResonanceCast, onSkillCast: xyOnSkillCast },
+    hooks: { onUltimateCast: xyOnUltimateCast, onSkillCast: xyOnSkillCast },
     setup: xySetup
   };
 
@@ -1316,6 +1288,7 @@
       name: '比群星更闪耀的', kind: 'ultimate', element: 'ice', targetType: 'aoe', scalingBase: 'hp',
       levelKind: 'ultimate', isAttack: false,
       cost: { energy: 0, resonanceIndex: 0 },
+      opensField: 'qx-canxing', fieldName: '灿星', fieldLimit: function (actor) { return eid(actor) >= 4 ? 2 : 1 },
       canUse: function (c) {
         if (qxStateActive(c.actor)) return '终结技状态（领域「灿星」）期间不可再次释放';
         return qxMem(c.battle, c.actor) >= (eid(c.actor) >= 1 ? 8 : 10);

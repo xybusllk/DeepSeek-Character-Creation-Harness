@@ -130,7 +130,8 @@
     battle.__lethalGuards.push(cfg);
   }
   function rawHeal(battle, src, tgt, pct) {
-    return battle.heal(tgt, pct * battle.getMaxHp(tgt), { raw: true, source: src });
+    // 2026-12-27 P2-08：不再 raw:true —— 按 01「治疗量加成」吃施治者 healBonus（engine 统一乘）+ target 侧 healTaken
+    return battle.heal(tgt, pct * battle.getMaxHp(tgt), { source: src });
   }
 
   // ════════════════════════════════════════════════════════════════════════════
@@ -590,7 +591,7 @@
         if (E < 4 || res(me, '风涌') < 1) return;
         if (battle.rng.chance(0.25)) {
           me.__dodgeActor = ev.actor.id;
-          battle.heal(me, 0.10 * battle.getMaxHp(me), { raw: true, source: me });
+          battle.heal(me, 0.10 * battle.getMaxHp(me), { source: me });
           battle.say(me.name + ' 触发「风眼」闪避（25% 固定概率）', { level: 2, kind: 'buff' });
         } else {
           me.__dodgeActor = null;
@@ -1147,7 +1148,7 @@
           var d = dragonOf(b, me);
           if (!d) { summonDragon(b, me); }
           else {
-            b.heal(d, 0.45 * b.getMaxHp(me), { raw: true, source: me });
+            b.heal(d, 0.45 * b.getMaxHp(me), { source: me });
             b.say(me.name + ' 为「余烬天龙」回复 ' + Math.round(0.45 * b.getMaxHp(me)) + ' 生命', { level: 2, kind: 'heal' });
           }
         },
@@ -1236,16 +1237,13 @@
           // 40% 最大生命（HP 损失、非伤害、不低于 1）
           var loss = Math.min(0.40 * b.getMaxHp(me), Math.max(0, me.hp - 1));
           if (loss > 0) b.reduceHp(me, loss, { reason: 'hpCost', source: me });
-          // 我方全体（含召唤物）今日是昨天的明天 2 回合
-          var all = b.aliveAllies();
-          for (var i = 0; i < all.length; i++) {
-            b.addStatus(all[i], {
-              id: '今日是昨天的明天', name: '今日是昨天的明天', kind: 'buff', duration: 2, tickSource: 'owner',
-              stackPolicy: 'refresh', unremovable: true,
-              mods: [{ key: 'critRate', value: 1.0 }, { key: 'speed', mode: 'pct', value: 0.20 }, { key: 'critDmg', value: 0.20 }, { key: 'atk', mode: 'pct', value: 0.20 }],
-              description: '暴击率锁定 100%、速度 +20%、暴击伤害 +20%、攻击力 +20%。',
-            }, { source: me });
-          }
+          // 我方全体（含召唤物）今日是昨天的明天 2 回合 → 光环/source tick（挂来源薇拉 aura；按薇拉行动 2 回合；来源死亡自动失效）
+          b.addStatus(me, {
+            id: '今日是昨天的明天', name: '今日是昨天的明天', kind: 'buff', duration: 2, tickSource: 'owner',
+            stackPolicy: 'refresh', unremovable: true,
+            aura: { scope: 'allies', mods: [{ key: 'critRate', value: 1.0 }, { key: 'speed', mode: 'pct', value: 0.20 }, { key: 'critDmg', value: 0.20 }, { key: 'atk', mode: 'pct', value: 0.20 }] },
+            description: '暴击率锁定 100%、速度 +20%、暴击伤害 +20%、攻击力 +20%。',
+          }, { source: me });
           // 敌方全体 终将逝去的黯夜 3 回合
           var es = b.aliveEnemies();
           for (var j = 0; j < es.length; j++) {
@@ -1573,6 +1571,7 @@
         name: '西风尽头，花香永溢', kind: 'ultimate', element: 'liye', targetType: 'aoe', scalingBase: 'hp',
         levelKind: 'ultimate', cost: function (c) { return { energy: eid(c.actor) >= 1 ? 150 : 200, resonanceIndex: 0 }; },
         gain: { energy: 0, resonanceIndex: 0 }, isAttack: true,
+        opensField: 'field-westwind', fieldName: '西风尽头的花香',
         execute: function (ctx) {
           var me = ctx.actor, b = ctx.battle, E = eid(me), es = b.aliveEnemies();
           for (var i = 0; i < es.length; i++) ctx.damage({ target: es[i], element: 'liye', scalingBase: 'hp', multiplier: 0.68, canCrit: true });

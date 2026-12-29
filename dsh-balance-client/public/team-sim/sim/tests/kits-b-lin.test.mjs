@@ -113,32 +113,31 @@ test('L-07 军令·来临之日：主段 2874.5；全体+1脆弱；持坐标追�
   assert.ok(b.hasStatus(enemy(b, 3), 'lin-coordinate'));
 });
 
-test('L-08 E6 物理：终结技 577% → 5103.3；命中引雷额外 +2 RI', () => {
+test('L-08 E6 物理：终结技 577% × E4 常驻 1.3634 = 6957.2；终结技命中即 +2 RI（不再限引雷/畏缩）', () => {
   const { u, b } = linBattle({ unit: { eidolon: 6 }, battle: { startEnergy: 'full', dummies: 2 } });
-  b.applyAnomaly(enemy(b, 1), { element: 'lightning', stacks: 1, source: u }); // 引雷标记（不触发 E4 畏缩）
   b.resonance.index = 0;
   doAction(b, LIN, 'ultimate', 'dummy-1');
   const main = b.damageLog.filter(x => x.source === 'ultimate');
-  main.forEach(x => near(x.value, 5103.3));
-  assert.equal(b.getResonance(), 2); // 0 → +2（E6，命中引雷）
+  main.forEach(x => near(x.value, 6957.2, 1)); // 5103.3 × 1.3634（E4「伤害加深 +15%」自身常驻）
+  assert.equal(b.getResonance(), 2); // 0 → +2（E6，终结技命中；不要求引雷/畏缩）
   assert.ok(b.extraQueue.some(j => j.unitId === LIN && j.kind === 'extra'), 'E2 extra turn queued');
 });
 
-test('L-15 E6 + 畏缩：E4 也生效 → 577% × 1.3634 = 6957.2（关闭乘胜追击隔离）', () => {
+test('L-15 E4 伤害加深 +15%：畏缩与非畏缩目标同值 577% × 1.3634 = 6957.2（旧「限畏缩」已删）', () => {
   const { u, b } = linBattle({ unit: { eidolon: 6 }, battle: { startEnergy: 'full', dummies: 2 } });
   b.addStatus(enemy(b, 1), { id: 'cower', name: '畏缩', kind: 'control', flags: ['cower'], duration: 3, mods: [] });
   const keep = u.skills.resonance; delete u.skills.resonance;
   doAction(b, LIN, 'ultimate', 'dummy-1');
   u.skills.resonance = keep;
   near(b.damageLog.filter(x => x.source === 'ultimate' && x.target === 'dummy-1')[0].value, 6957.2, 1);
-  near(b.damageLog.filter(x => x.source === 'ultimate' && x.target === 'dummy-2')[0].value, 5102.8, 1);
+  near(b.damageLog.filter(x => x.source === 'ultimate' && x.target === 'dummy-2')[0].value, 6957.2, 1); // 无畏缩同值
 });
 
-test('E6 物理无引雷/畏缩 → 不回 2 点（只按基础）', () => {
+test('E6 物理无引雷/畏缩 → 仍 +2 RI（新稿字面「终结技命中时额外回复 2 点共鸣指数」）', () => {
   const { b } = linBattle({ unit: { eidolon: 6 }, battle: { startEnergy: 'full', dummies: 2 } });
   b.resonance.index = 0;
   doAction(b, LIN, 'ultimate', 'dummy-1');
-  assert.equal(b.getResonance(), 0);
+  assert.equal(b.getResonance(), 2);
 });
 
 test('L-16 公理序列 4 件：对带异常目标 +15% 增伤（4 号位无异常，3 号位带脆弱）', () => {
@@ -153,16 +152,16 @@ test('L-16 公理序列 4 件：对带异常目标 +15% 增伤（4 号位无异�
   near(d1.value / d5.value, 1.15 * 1.10, 0.01); // 4件套 +15% 增伤 × 脆弱 1 层 +10% 易伤
 });
 
-test('L-14 E4 以儆效尤：畏缩目标 +15% 伤害加深（增伤+穿透 → ×1.3634）；非畏缩不变', () => {
+test('L-14 E4 以儆效尤：伤害加深 +15% 自身常驻（增伤+穿透 → ×1.3634）；不限畏缩/全队/物理雷', () => {
   const { u, b } = linBattle({ unit: { eidolon: 4 }, battle: { dummies: 2 } });
-  b.addStatus(enemy(b, 1), { id: 'cower', name: '畏缩', kind: 'control', flags: ['cower'], duration: 3, mods: [] });
+  assert.equal(b.getStat(u, 'dmgAmp'), 0.15, 'E4 自身伤害加深 +15% 常驻');
   const keep = u.skills.resonance; delete u.skills.resonance;
   doAction(b, LIN, 'basic', 'dummy-1');
   doAction(b, LIN, 'basic', 'dummy-2');
   u.skills.resonance = keep;
   const hits = b.damageLog.filter(x => x.source === 'basic');
   near(hits[0].value, 875.8 * 1.3634, 0.8);
-  near(hits[1].value, 875.8);
+  near(hits[1].value, 875.8 * 1.3634, 0.8); // 非畏缩目标同样吃 E4
 });
 
 test('L-18 专武：施加属性异常 → 自身积蓄效率 +15%（1 阶）2 回合', () => {
@@ -263,7 +262,7 @@ test('L-13 从重从快：审查3 → 5660.5 + 3×763.8 = 7951.9；命中持审�
   assert.equal(b.getResonance(), 1);
 });
 
-test('L-14 E6 雷：752% → 6651.1；审查 +1 RI 且 引雷 → +2 RI = +3', () => {
+test('L-14 E6 雷：752% × E4 1.3634 = 9067.3；审查 +1 RI + E6 +2 RI = +3', () => {
   const { u, b } = linLight({ unit: { eidolon: 6 }, battle: { dummies: 2, startEnergy: 'full' } });
   b.addStatus(enemy(b, 1), { id: 'lin-inspect', name: '审查', kind: 'mark', duration: null, stacks: 3, maxStacks: 4 });
   b.applyAnomaly(enemy(b, 1), { element: 'lightning', stacks: 1, source: u });
@@ -271,8 +270,8 @@ test('L-14 E6 雷：752% → 6651.1；审查 +1 RI 且 引雷 → +2 RI = +3', (
   const n = b.damageLog.length;
   doAction(b, LIN, 'ultimate', 'dummy-1');
   const main = b.damageLog.slice(n).filter(x => x.source === 'ultimate');
-  main.forEach(x => near(x.value, 6651.1));
-  assert.equal(b.getResonance(), 3); // +1 审查 +2 E6
+  main.forEach(x => near(x.value, 9067.3, 1.5)); // 6651.1 × 1.3634（E4 伤害加深 +15% 常驻）
+  assert.equal(b.getResonance(), 3); // +1 审查 +2 E6（E6 不再限引雷/畏缩）
 });
 
 test('E1 雷：审查上限 3→4（点验 5 次后停在 4）', () => {
@@ -284,14 +283,13 @@ test('E1 雷：审查上限 3→4（点验 5 次后停在 4）', () => {
   assert.equal(e0.b.getStacks(enemy(e0.b, 1), 'lin-inspect'), 3);
 });
 
-test('雷模态切换后果：伤害全部为雷；E4 也作用于雷（畏缩）', () => {
+test('雷模态切换后果：伤害全部为雷；E4 伤害加深对雷同样常驻（无需畏缩）', () => {
   const { u, b } = linLight({ unit: { eidolon: 4 }, battle: { dummies: 2, startEnergy: 'full' } });
   doAction(b, LIN, 'basic', 'dummy-1');
   assert.equal(b.damageLog.at(-1).element, 'lightning');
   // 关掉乘胜追击干扰：雷模态临时移除 resonance
   const keep = u.skills.resonance; delete u.skills.resonance;
-  b.addStatus(enemy(b, 2), { id: 'cower', name: '畏缩', kind: 'control', flags: ['cower'], duration: 3, mods: [] });
   doAction(b, LIN, 'basic', 'dummy-2');
   u.skills.resonance = keep;
-  near(b.damageLog.at(-1).value, 1357.5 * 1.3634, 0.8);
+  near(b.damageLog.at(-1).value, 1357.5 * 1.3634, 0.8); // 无 cower 也吃 E4
 });

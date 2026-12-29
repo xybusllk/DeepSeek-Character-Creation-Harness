@@ -1,0 +1,40 @@
+{
+  "id": "gear-sanrifen-kouliang",
+  "name": "三日份口粮",
+  "rarity": 5,
+  "_note": "2026-12-28 task-22：卫暖 专属套装；2/4 件效果原文逐字取自 新角色原始稿/卫暖-角色档案.md 的「专属装备」。",
+  "tiers": [
+    {
+      "pieces": 2,
+      "description": "生命上限 +12%。",
+      "effects": [
+        {
+          "type": "modifyStat",
+          "stat": "hpPct",
+          "value": 0.12,
+          "target": "self"
+        }
+      ]
+    },
+    {
+      "pieces": 4,
+      "description": "治疗效果 +20%；「霜寒」达到 3 层及以上时，我方全体伤害加深 10%。",
+      "effects": [
+        {
+          "type": "modifyStat",
+          "stat": "healBonus",
+          "value": 0.2,
+          "target": "self"
+        },
+        {
+          "type": "modifyStat",
+          "stat": "dmgAmp",
+          "value": 0.1,
+          "target": "partyAll",
+          "condition": "stackAtLeast:frostCold:3"
+        }
+      ]
+    }
+  ],
+  "description": "卫暖 · 专属套装。"
+}

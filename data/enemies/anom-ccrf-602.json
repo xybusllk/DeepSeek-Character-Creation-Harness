@@ -1,0 +1,102 @@
+{
+  "id": "anom-ccrf-602",
+  "name": "悬丝",
+  "ccrfCode": "CCRF-602",
+  "tier": "elite",
+  "category": "anomaly",
+  "level": 90,
+  "base": {
+    "atk": 2150,
+    "hp": 140000,
+    "def": 550,
+    "speed": 85,
+    "critRate": 0.05,
+    "critDmg": 1.5,
+    "energyMax": 100,
+    "threat": 75
+  },
+  "resistAll": 0,
+  "resist": {},
+  "anomalyResist": {},
+  "aiProfile": "default",
+  "skills": [
+    {
+      "id": "skill-602-qiansi",
+      "kind": "basic",
+      "name": "牵丝",
+      "targetType": "single",
+      "scalingBase": "atk",
+      "cost": {
+        "energy": 0,
+        "resonanceIndex": 0
+      },
+      "gain": {
+        "energy": 20,
+        "resonanceIndex": 0
+      },
+      "hits": [
+        {
+          "multiplier": 0.8,
+          "target": "main",
+          "element": "physical"
+        }
+      ],
+      "description": "对指定我方单体造成 80% 攻击力的物理伤害。",
+      "rawText": "丝线一紧，人便跟着动了。"
+    },
+    {
+      "id": "skill-602-xusi",
+      "kind": "skill",
+      "name": "续丝",
+      "targetType": "self",
+      "scalingBase": "atk",
+      "cost": {
+        "energy": 40,
+        "resonanceIndex": 0
+      },
+      "gain": {
+        "energy": 0,
+        "resonanceIndex": 0
+      },
+      "hits": [],
+      "description": "重新吊起 1 具线偶（每场最多 2 次续丝，场上最多 2 具）。",
+      "rawText": "梁上的丝又垂下来了。"
+    }
+  ],
+  "teamSim": {
+    "summonId": "anom-ccrf-602-1",
+    "summonCount": 2,
+    "restringMax": 2,
+    "restringCounts": [
+      2,
+      1
+    ],
+    "curtain": [
+      {
+        "summons": 1,
+        "dr": 0.25
+      },
+      {
+        "summons": 2,
+        "dr": 0.45
+      }
+    ],
+    "fallenBeam": {
+      "stun": 1,
+      "vuln": 0.2
+    },
+    "basic": {
+      "name": "牵丝",
+      "multiplier": 0.8,
+      "targetType": "single"
+    }
+  },
+  "codex": {
+    "title": "CCRF-602 · 悬丝（「吊线」）",
+    "tierLabel": "活跃级-P · elite",
+    "summary": "开场吊起 2 具「线偶」（CCRF-602-1）；场上 1/2 具时本体最终减伤 25%/45%；线偶全灭 → 落梁（眩晕+易伤 20%），之后每场最多续丝 2 次（首轮 2 具、次轮 1 具）。",
+    "unlock": "stage-sim-elite / stage-exp-* / stage-hazard-* 首次遭遇后解锁（建议）"
+  },
+  "source": "未尽之誓/异常体设定/CCRF_602_悬丝.md",
+  "_note": "2026-12-28 task-27：由骰子 task-25（dice-game-anomalies-report.md + 未尽之誓/异常体设定/CCRF_60*.md）落地 DCCH/data/enemies；base 为骰子数值方向中值占位（待 M2/数值组校准）；mechanics 见 teamSim。"
+}

@@ -111,6 +111,10 @@
       units.push(u); built.push(u); loadouts.push(r)
     }
     var dummies = dummyUnits(opts.targetCount == null ? 5 : opts.targetCount, opts)
+    // 2026-12-28 task-27：可选敌人（CCRF-601…604，sim/enemies.js）；不传 → 原 5 木桩，完全兼容。
+    if (Array.isArray(opts.enemies) && opts.enemies.length && root.DCCHSimEnemies) {
+      dummies = root.DCCHSimEnemies.createEnemyUnits(opts.enemies, opts)
+    }
     var all = units.concat(dummies)
     var rules = {
       autoTagEffects: true,
@@ -121,6 +125,8 @@
     if (opts.dummyHp != null && Number.isFinite(Number(opts.dummyHp)) && Number(opts.dummyHp) > 0) rules.dummyHp = Number(opts.dummyHp)
     if (opts.dummyShield) rules.dummyShield = Number(opts.dummyShield)
     if (opts.dummyElite) rules.dummyElite = true
+    // 2026-12-29 task-34：允许传 engine rules 覆盖（如 kLedgerSourceMode:'character'|'element'）；不传=默认
+    if (opts.rules && typeof opts.rules === 'object') Object.assign(rules, opts.rules)
     var config = {
       units: all,
       seed: opts.seed != null ? opts.seed : 20261226,

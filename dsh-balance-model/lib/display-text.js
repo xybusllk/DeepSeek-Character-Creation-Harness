@@ -78,7 +78,7 @@ const CONSTANT_LABELS = {
 
 const COST_OR_CONDITION = /^(消耗|需要|仅能|只能|专属|触发条件|释放条件|前提|当|若)/
 const CONDITION_HINT = /(若|当|需|达到|持有|处于|解锁|阶|层)/
-const EFFECT_VERB = /(伤害|治疗|护盾|回复|恢复|获得|施加|召唤|展开|生成|提高|提升|降低|减少|减免|免疫|解除|驱散|处决|标记|领域|印记|层数|倍率|转化|追加|协同|嘲讽|能量|生命上限|攻击力|暴击|速度|伤害加深|易伤|抗性)/
+const EFFECT_VERB = /(伤害|治疗|护盾|回复|恢复|获得|施加|召唤|展开|生成|提高|提升|强化|降低|减少|减免|免疫|解除|驱散|处决|标记|领域|印记|层数|倍率|转化|追加|协同|嘲讽|能量|生命上限|攻击力|暴击|速度|伤害加深|易伤|抗性)/
 
 const MECHANISM_KEY_ZH = {
   'buff-execution-ready': '处决就绪增益',
@@ -314,9 +314,15 @@ export function buildSkillSummary(skill = {}) {
   const sentences = splitSentences(raw)
   if (!sentences.length) return '暂无技能说明。'
   const scored = sentences.map((sentence, index) => {
-    const hasEffect = EFFECT_VERB.test(sentence)
+    // 纯消耗句只算「代价」，不算效果：独立句「消耗 120 能量。」里的「能量」不是效果动词。
+    // 句首为「消耗/需要」时，先剥到第一个停顿（，；。！？），再看剩余部分有没有效果词：
+    //   「消耗 120 能量。」→ 空 → 纯消耗（跳过）；
+    //   「消耗120点能量，对敌方全体造成…伤害。」→ 剩「对敌方全体造成…伤害。」→ 有「伤害」→ 不是纯消耗。
+    const costLike = COST_OR_CONDITION.test(sentence)
+    const effectProbe = costLike ? sentence.replace(/^(?:消耗|需要)[^，；。！？]*[，；。！？]?/, '').trim() : sentence
+    const hasEffect = EFFECT_VERB.test(effectProbe)
     const isShortCondition = CONDITION_HINT.test(sentence) && sentence.length <= 40
-    const pureCost = COST_OR_CONDITION.test(sentence) && !hasEffect
+    const pureCost = costLike && !hasEffect
     const pureCondition = isShortCondition && !hasEffect
     return { sentence, index, hasEffect, pureCost, pureCondition }
   })

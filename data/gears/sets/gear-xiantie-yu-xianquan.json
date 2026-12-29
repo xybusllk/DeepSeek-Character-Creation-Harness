@@ -1,0 +1,48 @@
+{
+  "id": "gear-xiantie-yu-xianquan",
+  "name": "衔铁与线圈",
+  "rarity": 5,
+  "_note": "2026-12-28 task-22：洛伦莎·维恩 专属套装；2/4 件效果原文逐字取自 新角色原始稿/洛伦莎·维恩-角色档案.md 的「专属装备」。",
+  "tiers": [
+    {
+      "pieces": 2,
+      "description": "装备者造成的雷属性伤害+12%",
+      "effects": [
+        {
+          "type": "modifyStat",
+          "stat": "dmgBonusLightning",
+          "value": 0.12,
+          "target": "self"
+        }
+      ]
+    },
+    {
+      "pieces": 4,
+      "description": "当装备者处于「磁约束」状态时暴击率 +15%，元素绽放与终结技伤害 +25%。",
+      "effects": [
+        {
+          "type": "modifyStat",
+          "stat": "critRate",
+          "value": 0.15,
+          "target": "self",
+          "condition": "hasBuff:magConstraint"
+        },
+        {
+          "type": "modifyStat",
+          "stat": "bloomDamage",
+          "value": 0.25,
+          "target": "self",
+          "condition": "hasBuff:magConstraint"
+        },
+        {
+          "type": "modifyStat",
+          "stat": "ultimateDamage",
+          "value": 0.25,
+          "target": "self",
+          "condition": "hasBuff:magConstraint"
+        }
+      ]
+    }
+  ],
+  "description": "洛伦莎·维恩 · 专属套装。"
+}

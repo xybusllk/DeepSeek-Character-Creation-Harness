@@ -81,26 +81,37 @@ test('光环：挂在施加者身上、按施加者行动计时；队友行动�
   assert.equal(b2.getStat('b', 'atk'), 3000);
 });
 
-test('领域：默认全场唯一（新顶旧，reason=replaced）；limit:0 可并存；removeField 的 reason 透传', () => {
+test('领域 task-48：默认已有领域时不能开新领域（不顶掉旧领域、新领域不生成）；同 id 重复展开刷新；limit:0 可并存；removeField reason 透传', () => {
   const a = allyUnit({ id: 'ally' });
   const b = createBattle({ units: [a, dummyUnit(1)], seed: 1 });
   b.start();
   const ends = [];
   b.on('fieldEnd', (ev) => ends.push({ id: ev.field.id, reason: ev.reason }));
+  const blocked = [];
+  b.on('fieldBlocked', (ev) => blocked.push(ev));
   b.addField({ id: 'f1', name: '领域1', sourceId: 'ally', duration: 5, mods: [{ key: 'dmgBonus', value: 0.1 }] });
   assert.equal(b.fields.length, 1);
+  // 默认：已有领域时另一个领域不生成、旧领域保留、不触发 fieldEnd / replaced
   b.addField({ id: 'f2', name: '领域2', sourceId: 'ally', duration: 5, mods: [{ key: 'dmgBonus', value: 0.2 }] });
+  assert.equal(b.fields.length, 1, '新领域不生成');
+  assert.ok(b.getField('f1'), '旧领域保留');
+  assert.equal(b.getField('f2'), null, '新领域不存在');
+  assert.equal(ends.length, 0, '没有 _endField(old,replaced)');
+  assert.equal(blocked.length, 1, 'fieldBlocked 事件');
+  assert.equal(blocked[0].id, 'f2');
+  assert.deepEqual(blocked[0].active.map(x => x.id), ['f1']);
+  assert.equal(b.getStat('ally', 'dmgBonus', { element: 'physical' }), 0.1, '仍是旧领域效果');
+  // 同 id 重复展开 = 刷新自身领域（旧实例 replaced；新 mod 生效）
+  b.addField({ id: 'f1', name: '领域1', sourceId: 'ally', duration: 5, mods: [{ key: 'dmgBonus', value: 0.3 }] });
   assert.equal(b.fields.length, 1);
-  assert.equal(b.getField('f1'), null);
-  assert.equal(b.getField('f2').id, 'f2');
-  assert.deepEqual(ends[0], { id: 'f1', reason: 'replaced' });
-  assert.equal(b.getStat('ally', 'dmgBonus', { element: 'physical' }), 0.2);
+  assert.deepEqual(ends[0], { id: 'f1', reason: 'replaced' }, '同 id 刷新 → replaced');
+  assert.equal(b.getStat('ally', 'dmgBonus', { element: 'physical' }), 0.3);
   // 手动移除 reason
-  b.removeField('f2', 'removed');
+  b.removeField('f1', 'removed');
   assert.equal(b.fields.length, 0);
   assert.equal(ends[ends.length - 1].reason, 'removed');
   assert.equal(b.getStat('ally', 'dmgBonus', { element: 'physical' }), 0);
-  // limit:0 允许并存
+  // limit:0 允许并存（旧语义）
   b.addField({ id: 'f3', name: '领域3', sourceId: 'ally', duration: 5, limit: 0 });
   b.addField({ id: 'f4', name: '领域4', sourceId: 'ally', duration: 5, limit: 0 });
   assert.equal(b.fields.length, 2);

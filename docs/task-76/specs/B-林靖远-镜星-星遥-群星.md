@@ -1,5 +1,7 @@
 # task-76 机制 Spec B — 林靖远 / 千语镜星 / 千语星遥 / 千语星遥·群星誓约
 
+> **2026-12-27 g1 修订（星遥 11:05 拍板；task-18）**：7 个全队型定时增益——追光者、秩序、我为君影·攻击力、星辰有联结、记忆里的欢宴、不落星辰·冰伤、今日是昨天的明天——已由「逐人挂 owner tick」改为**光环 / source tick（aura on source，挂在来源身上；按来源行动计时；来源死亡/失能自动失效）**。本文相关条目已按此更新（历史 v1.0 变更记录保留原貌）；完整改动见 `DCCH/docs/maintenance-20261227/tick-aura-report.md`。
+
 > 工坊：**t76-spec-b** ｜ 日期：2026-12-26 ｜ 状态：可编码初稿（lead 已就 6 条歧义拍板，见 §0.1）
 > 范围：**只写机制规格**。不写代码、不改 `data/`、不 commit。
 > 真源与优先级：
@@ -880,7 +882,7 @@ function tryFireMirrorBlade({ actor, triggerKind, mainTarget /* enemy|null */, t
 | `jx.blades` | 状态 | 镜星 | N（≤7） | **3 回合，tickSource=镜星**；或 count=0 | — | 每次触发事件消耗 1 把；`count`、`duration` 先到先结束 |
 | `jx.energy` | 能量 | 镜星 | **130**（110+20） | — | 0（开局档位由 UI） | 施放终结技 −110，余量保留 |
 | `jx.e6.crit` | buff | 镜星 | 1 | 2 回合，tickSource=镜星 | — | 暴击率 +20%（E6） |
-| `jx.e6.atk` | buff | 我方全体 | 1 | 2 回合，tickSource=各自 | — | 攻击力 +300（E6） |
+| `jx.e6.atk` | buff | 我方全体 | 1 | 2 回合，**aura on 镜星（source tick）** | — | 攻击力 +300（E6） |
 | `mirrorAlive` | 条件 | 全体 | — | — | — | 4pc：受伤 −10% |
 | `weapon-advance` | 即时 | 全队 | — | — | — | 专武：终结技后 AV ×(1−X) |
 
@@ -893,7 +895,7 @@ function tryFireMirrorBlade({ actor, triggerKind, mainTarget /* enemy|null */, t
 | Ⅲ | 档案描容 | 普攻、元素共鸣、终结技等级 +1（上限 11 级） | **等级上限 11**（4★ 档） |
 | Ⅳ | 誓影同心 | 天赋附伤倍率提高为 **50% / 层**（30% → 50%） | `pct = 0.50`（**set**，不是 +0.50） |
 | Ⅴ | 镜海深耕 | 普攻、元素共鸣、终结技等级 +1（上限 12 级） | **等级上限 12** |
-| Ⅵ | 我为君影 | 终结技释放后，自身暴击率提高 20%；终结技额外使我方全体攻击力提高 300 点，持续 2 回合 | **两段都按 2 回合、tickSource=各自**（【歧义 JX-13】：前半句未写持续 → 默认与后半句同 2 回合；刷新不叠）；`critRate +0.20`（self）；`ATK +300`（最终面板加，不参与 atk%；【歧义 JX-14】）；`onUltimateCast` 之后生效（本次终结技不吃）；我方全体含召唤物（无攻者无效） |
+| Ⅵ | 我为君影 | 终结技释放后，自身暴击率提高 20%；终结技额外使我方全体攻击力提高 300 点，持续 2 回合 | **两段都按 2 回合：`critRate +0.20` 为镜星自身 status（owner tick）；`ATK +300` 为 aura on 镜星（source tick，按镜星行动计）**（【歧义 JX-13】：前半句未写持续 → 默认与后半句同 2 回合；刷新不叠）；`critRate +0.20`（self）；`ATK +300`（最终面板加，不参与 atk%；【歧义 JX-14】）；`onUltimateCast` 之后生效（本次终结技不吃）；我方全体含召唤物（无攻者无效） |
 
 ### 2.7 千语镜星手算验收断言
 
@@ -918,7 +920,7 @@ function tryFireMirrorBlade({ actor, triggerKind, mainTarget /* enemy|null */, t
 | **J-15** | 镜星天赋：有镜星而无星遥 | — | 全队 RI 上限 5→**7**（E2 → 8）；开局 RI 仍 3；镜星死 → 上限回 5（当前 RI 截到 5） |
 | **J-16** | E2：镜像自然到期 / 被摧毁 / 被顶替 | — | 每次 **+1 RI**；RI cap=8 |
 | **J-17** | 专武 1 阶：镜星放终结技时，队友 AV 100 | — | 全体 AV → **85**（含镜星自己，若她在条上）；行动提前 15% |
-| **J-18** | E6：镜星放终结技后（下一击） | 镜星暴击率 5%→**25%**；队友 ATK +300（星遥 636.48→936.48，普攻 L10 变 **1,224.2**） | 2 回合、tickSource=各自；本次终结技不吃 |
+| **J-18** | E6：镜星放终结技后（下一击） | 镜星暴击率 5%→**25%**；队友 ATK +300（星遥 636.48→936.48，普攻 L10 变 **1,224.2**） | 2 回合、**aura on 镜星（source tick）**；本次终结技不吃 |
 | **J-19** | 4 件套：有镜像时我方受 1000 伤害 | **900**（减伤 10%，最终区）；镜星若同时有 90% 相位 → **100**（取最高 90%，不叠成 100%） | |
 | **J-20** | 镜像自然到期：镜星当前 HP 1000、镜像剩余 HP 1200 | 回血至 **2,200** | 一次性；不超最大生命；无爆炸 |
 | **J-21** | 镜像被摧毁（压力开关）：敌方 1 号位最后一击、镜像 HP 2853.2 | 对 1 号位 **1,348.5**（320%×526.74×0.8）；1 号位立即行动；复制该敌人 1 个随机 buff（50%，2 回合）给镜星+我方一号位 | 若一号位=镜星 → 只 1 份；E2 → +1 RI；不触发自然回血 |
@@ -997,7 +999,7 @@ function tryFireMirrorBlade({ actor, triggerKind, mainTarget /* enemy|null */, t
 | 常驻 | 装备者**能量恢复效率 +20%**（不随覆写变化）→ 所有回能 ×1.20（basic 10→12、resonance 25→30、talent 10→12、E1 的 15→18） |
 | 特效（仅 `weaponType==dao`） | 装备者**释放追加攻击后**：**我方全体冰属性伤害 +15 / 18 / 20 / 22 / 25%**（1–5 阶），**持续 2 回合** |
 | 触发/时点 | `onFollowUp`（**星遥自己的「星辰有联结」追击**；E4 只是增加触发源，不新增 follow-up 类型）；在追击伤害落在之后施加；**重复触发刷新**（不叠） |
-| 持续 tick | **默认 tickSource=各自被挂载者**（我方全体含召唤物；每人一份 2 回合，各自行动结束 −1，首 tick 延迟）——【歧义 X-6】若按 01 §1.3 的「光环」实现则 tickSource=星遥；本 spec 按用户总口径取「被挂载者」 |
+| 持续 tick | **2026-12-27 g1：aura on 星遥（source tick）**——`addStatus(me,{id:'xy-weapon-ice',duration:2,tickSource:'owner',aura:{scope:'allies',mods:[{key:'dmgBonus',element:'ice',value:v}]}})`；我方全体含召唤物，按星遥行动 2 回合；来源死亡/失能失效（旧「各自 ×2 回合」作废） |
 | 5 阶 | 1:15% / 2:18% / 3:20% / 4:22% / 5:25% |
 
 **套装「忆库所藏」**（`gear-yiku-suocang`）
@@ -1084,7 +1086,7 @@ function xyResonance(actor, main) {
   - 该段**是** `follow_up`（`onFollowUp` 触发 → 专武/4 件套）；**不触发** 本天赋自身（追击不是终结技/共鸣）。
 - **追击后施加**（都 **2 回合**）：
   - 目标：**冰属性易伤 +15%**（`vuln[ice] += 0.15`，tickSource=目标）；**防御 −15%**（`target.defDown += 0.15`，tickSource=目标）。
-  - 我方全体（含召唤物）：**暴击率 +10%**（`critRate += 0.10`）与 **暴击伤害 +20%**（`critDmg += 0.20`），tickSource=各自；刷新不叠。
+  - 我方全体（含召唤物）：**暴击率 +10%**（`critRate += 0.10`）与 **暴击伤害 +20%**（`critDmg += 0.20`），**aura on 星遥（scope:'allies'；source tick，按星遥行动计）**；刷新不叠；来源死亡/失能失效。
   - 自身 **+10 能量**（×能量恢复效率）。
   - 施加顺序：**追击伤害先** → 再加这 4 条 debuff/buff → 能量 → `onFollowUp`（专武/套装）。⇒ 本次追击自身**不**吃新加的冰易伤/防御−15%；后续伤害吃。
 - **时点**：在触发它的动作完整结算之后（`onUltimateCast` / `onResonanceCast` 阶段；见 §0.8）→ 追击 → 施加 → `onFollowUp`。
@@ -1099,7 +1101,7 @@ function xyTalentFollowUp(trigger) {           // trigger: {actor, kind, mainTar
   addDebuff(target, 'xy.ice-vuln', { vulnIce: 0.15, duration: 2, tickSource: target });
   addDebuff(target, 'xy.def-down',  { defDown: 0.15, duration: 2, tickSource: target });
   for (const u of partyAllInclSummons())
-    addBuff(u, 'xy.starlink', { critRate: 0.10, critDmg: 0.20, duration: 2, tickSource: u });
+    addBuff(xy, 'xy.starlink', { critRate: 0.10, critDmg: 0.20, duration: 2, aura: { scope: 'allies' } }); // aura on 星遥（source tick）
   gainEnergy(10);
   fire('onFollowUp', { actor: xy, kind: 'follow_up', target });   // 专武、4 件套
 }
@@ -1113,7 +1115,7 @@ on('onResonanceCast', e => { if (hasE4(xy)) xyTalentFollowUp({...e, kind: 'reson
 - **倍率**：**540% 攻击力**（1 级）× `ultimate` 等级系数（10 级 1.737）。
 - **段数/顺序**：
   1. 主段：全体 540% 冰伤（每敌 1 段；逐段独立暴击/积蓄）。
-  2. **为我方全体添加「记忆里的欢宴」**：`critRate +10%`、`critDmg +30%`；**1 回合**（E6 → **3 回合**）；tickSource=**每个被挂载者**（含召唤物）；刷新不叠。
+  2. **为来源星遥自己添加「记忆里的欢宴」aura（`scope:'allies'`）**：`critRate +10%`、`critDmg +30%`；**1 回合**（E6 → **3 回合**）；按星遥行动 tick；来源死亡/失能失效；刷新不叠。
   3. **被命中的敌方目标**附加 **30% 易伤**（`vuln[全属性] += 0.30`）；**持续 1 回合**（新稿未写 → 默认取旧 data `debuff-vuln-30` 的 1 回合）；tickSource=**目标敌人**；刷新不叠。【歧义 X-3】
   4. **若本次命中的敌方目标 ≤ 3 个**（按主段实际命中时的存活敌人数；本游戏即 `存活敌人数`）：对**随机敌方单体**额外造成 **5 次 45% 攻击力冰伤**（**视为终结技伤害** → 用 `ultimate` 等级系数；每段独立选目标，可重复；逐段独立暴击/积蓄）。
      - **E6 → 6 次 100%，且必定暴击**。
@@ -1137,9 +1139,8 @@ function xyUltimate(actor, enemies) {
   for (const t of preHit)
     strike({ actor, target: t, mult: 5.40 * lvl('ultimate', L), element: 'ice',
              levelCurve: 'ultimate', source: 'ultimate' });
-  for (const u of partyAllInclSummons())
-    addBuff(u, 'xy.memory-feast', { critRate: 0.10, critDmg: 0.30,
-        duration: hasE6(actor) ? 3 : 1, tickSource: u });
+  addBuff(actor, 'xy.memory-feast', { critRate: 0.10, critDmg: 0.30,
+      duration: hasE6(actor) ? 3 : 1, aura: { scope: 'allies' } }); // aura on 星遥（source tick）
   for (const t of preHit)
     addDebuff(t, 'xy.vuln-30', { vulnAll: 0.30, duration: 1, tickSource: t });
   if (preHit.length <= 3) {
@@ -1171,13 +1172,13 @@ function xyMemoryReplay(actor, target) {
 
 | key | 类型 | owner | 持续 / tick | 说明 |
 |---|---|---|---|---|
-| `xy.memory-feast` 记忆里的欢宴 | buff | 我方全体（含召唤物） | 1 回合（E6 3），tickSource=各自，首 tick 延迟 | critRate +0.10、critDmg +0.30；刷新不叠 |
-| `xy.starlink` 星辰有联结 | buff | 我方全体 | 2 回合，tickSource=各自 | critRate +0.10、critDmg +0.20 |
+| `xy.memory-feast` 记忆里的欢宴 | buff | 我方全体（含召唤物） | 1 回合（E6 3），**aura on 星遥（source tick）**，首 tick 延迟 | critRate +0.10、critDmg +0.30；刷新不叠 |
+| `xy.starlink` 星辰有联结 | buff | 我方全体 | 2 回合，**aura on 星遥（source tick）** | critRate +0.10、critDmg +0.20 |
 | `xy.ice-vuln` | debuff | 目标敌人 | 2 回合，tickSource=目标 | vuln[ice] +0.15 |
 | `xy.def-down` | debuff | 目标敌人 | 2 回合，tickSource=目标 | defDown +0.15（有效防御 ×0.85） |
 | `xy.vuln-30` | debuff | 被命中的敌人 | **1 回合**，tickSource=目标 | vuln[全属性] +0.30 |
 | `xy.slot1-ice` | buff | 我方一号位 | 2 回合，tickSource=该角色 | dmgBonusIce +0.25（CCRF 时） |
-| `xy.weapon-ice` | buff | 我方全体 | 2 回合，tickSource=各自 | dmgBonusIce +15/18/20/22/25%（专武） |
+| `xy.weapon-ice` | buff | 我方全体 | 2 回合，**aura on 星遥（source tick）** | dmgBonusIce +15/18/20/22/25%（专武） |
 | `xy.4pc-critdmg` | buff | 我方全体 | 2 回合，**tickSource=星遥** | critDmg +0.15（4 件套；自身行动计数） |
 | `xy.energy` | 能量 | 星遥 | 上限 105 | 0 开局；E5 后终结技 85 |
 | 伤害累计桶 | 账本 | 星遥→每个目标 | — | 供 E6 忆库回溯：按自然回合（`floor(AV/100)`）分桶 |
@@ -1216,7 +1217,7 @@ function xyMemoryReplay(actor, target) {
 | **X-12** | E2：RI=3 时放星海涌骇浪 | — | RI 仍 3（不耗）；RI=0 时强放 **不扣血**（否则 −25% 最大生命）、照常结算 |
 | **X-13** | E5：终结技消耗 | 能量 105→**85**；可放门槛 85 | 等级 cap 14 |
 | **X-14** | 专武（1 阶，能量恢复效率 +20%）：普攻 | 伤害 832.0；能量 **+12**（10×1.2） | 共鸣 +30；天赋 +12；E1 普攻 +18 |
-| **X-15** | 专武特效：星遥释放追击后 | 我方全体冰伤 **+15%** 2 回合（各自 tick）→ 星遥下一次普攻：**956.8**（832.0×1.15） | 追击本身**不**吃这次新加的 +15%；重复追击刷新 |
+| **X-15** | 专武特效：星遥释放追击后 | 我方全体冰伤 **+15%** 2 回合（**aura on 星遥 / source tick**）→ 星遥下一次普攻：**956.8**（832.0×1.15） | 追击本身**不**吃这次新加的 +15%；重复追击刷新 |
 | **X-16** | 4 件套：追击 | 追击伤害 **668.3**（534.6×1.25）；随后我方全体暴伤 +15%，2 回合、tickSource=**星遥** → 星遥下次暴击的暴伤 150+15=165% | 「自身行动计数」：星遥行动两次后到期（不是各队友各自的回合） |
 | **X-17** | 4 件套 + E4：追击 | 1,137.5×1.25 = **1,421.9** | |
 | **X-18** | 一号位=群星誓约（CCRF）时，星遥放 星海涌骇浪 | 群星冰伤 +25% 2 回合 → 群星普攻 L10：1256.3→**1,570.4** | 「其」=一号位自己（不是全队）；若一号位=林（UNEG）→ 无 buff；一号位=星遥自己 → 自己 +25% |
@@ -1250,7 +1251,7 @@ function xyMemoryReplay(actor, target) {
 | X-3 | 终结技 30% 易伤的持续 | **1 回合**（旧 `debuff-vuln-30` 1 回合；tickSource=目标） | 新稿未写；若 2 回合 → X-06 后续伤害更久 |
 | X-4 | E6 忆库回溯的基数 | **星遥本人**对**主目标**、最近 **3 个自然回合**（含当前窗口）的全部伤害实例之和 × 30%；以已结算伤害为基的附加（跳过防御/增伤/易伤/抗性）、可暴击、照常积蓄冰 | 备选：① 全队对该目标的累计伤害；② 不含当前窗口；③ 目标为敌方全体。新稿只写「其近3回合累计伤害30%」；**flag 待作者** |
 | X-5 | E6「自身暴击伤害+50%、冰属性伤害+20%」是否常驻 | **常驻**（E6 被动，始终生效） | 若仅终结技期间 → X-19 的普攻不变 832.0；范围缩小 |
-| X-6 | 专武「我方全体冰伤 +X%，2 回合」tickSource | **各自被挂载者**（我方全体含召唤物，各一份） | 若按 01 §1.3 光环 → tickSource=星遥；影响「谁行动才掉」 |
+| X-6 | 专武「我方全体冰伤 +X%，2 回合」tickSource | **已定（2026-12-27 g1）：aura on 星遥（source tick）**；我方全体含召唤物由 aura 扩散 | 星遥 11:05 拍板；旧「各自被挂载者」作废 |
 | X-7 | 天赋追击触发时点与目标 | `onUltimateCast` / `onResonanceCast`（完整动作后）；目标=该动作主目标（死→最左命中/选中）；每次动作 1 次 | 若 AOE 每个目标都触发 → 每敌 1 次（未采用；D5） |
 | X-8 | 追击的冰易伤/防御−15% 是否先于追击伤害 | **之后**（文本「追加攻击：105%…；并使…」→ 伤害后施加） | 若先施加 → X-03 追击本身 534.6×1.15×…=638.9 左右 |
 | X-9 | 「记忆里的欢宴」是否含召唤物 | **含**（01 §6.3「我方全体」） | 召唤物无暴击属性→无实际影响 |

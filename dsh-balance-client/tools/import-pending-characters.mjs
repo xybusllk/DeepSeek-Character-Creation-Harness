@@ -14,7 +14,7 @@ import { fileURLToPath } from 'node:url'
 
 const HERE = path.dirname(fileURLToPath(import.meta.url))
 const CLIENT = path.resolve(HERE, '..')
-const GAME = path.resolve(CLIENT, '..', '..')
+const GAME = path.resolve(CLIENT, '..', '..', '未尽之誓') // 2026-12-27 归并后：game\未尽之誓
 const DRAFT = path.join(GAME, '新角色原始稿', '沈砚-角色档案.md')
 const PERSONAS_JSON = path.join(GAME, '剧情策划案', '13-角色人设补全卡.json')
 const OUT = path.join(CLIENT, 'pending-characters.json')

@@ -13,10 +13,11 @@ DeepSeek Character Creation Harness 是一个在开发过程中使用 AI 辅助�
 
 角色评估模型不是 DPR / 战斗模拟器，具体边界见 `dsh-balance-model/README.md`。
 
-## 当前版本：Release 1.2.3（2026-12-26）
+## 当前版本：Release 1.2.4（2026-12-29）
 
-> 正式版号 **Release 1.2.3**（上一正式版 Release 1.2.2 / 1.2.1 / 1.2.0 / 1.1.0 / 1.0.0）；2.4.x 及更早均为「早期测试版本号」，保留在 `CHANGELOG.md` 与 `public/changelog.js` 中仅作历史存档。Android versionCode **70** / versionName **1.2.3**；1.2.2 及更早构建产物保留。
+> 正式版号 **Release 1.2.4**（上一正式版 Release 1.2.3 / 1.2.2 / 1.2.1 / 1.2.0 / 1.1.0 / 1.0.0）；2.4.x 及更早均为「早期测试版本号」，保留在 `CHANGELOG.md` 与 `public/changelog.js` 中仅作历史存档。Android versionCode **71** / versionName **1.2.4**；1.2.2 及更早构建产物保留。
 
+- **1.2.4（2026-12-29）**：① **陆雁回**（5★ 风 辅助 配枪 男 G3 暴风眼「末班邮路·退信员」）全量入 DCCH（角色/人设/专武「未签收」/套装「未寄之信」/8 技能位/6 权阶；coverage 19 实装）并接 team-sim 核心机制版；② 角色详情页新增**立绘/皮肤区**（人设组下面、技能组上面；19 角色 / 25 皮肤 / 1 剪影 / 26 文件，可切换、可扩展）；③ **领域规则**（星遥最终口径）：已有异域时「展开领域」技能**整招不可用**（`FIELD_EXISTS`，无耗能/伤害/状态/行动提前/已施放标记），同域可放刷新；**群星誓约 E4** `fieldLimit=2` 共存例外照旧，至暗 E4/其他角色无例外；`addField` 的 `fieldBlocked` 兜底保留；④ **移除专属标签**：「回执」「退信」两标签从标签真源/静态副本/陆雁回 tags/counts 移除（25→23 条；标签系统通用、无专属标签），技能/状态里的回执/退信机制保留；⑤ 同包收编 2026-12-28 起 5 名新角色（洛伦莎/霜序/卫暖/『K』/沈砚）入档、异常体 601–604、配装编辑器修复、team-sim 立绘头像更新（task-52）等。
 - **1.2.3 回能削弱（撤回 1.2.2 次数硬顶）**：星遥确认「同一角色同自然回合有资格放多个大招」必须保留 → 移除 1.2.2 的每回合 1 次硬顶；改为削弱爱乃/星遥回能：**星光迸发回能 25→15、同人只 +15 一次、每名角色每自然回合最多 1 次星光迸发回能**（伤害/触发照旧）。E0+1 4 人 5 靶 24 次 / 8 回合 / 47.80M；E6+5 38 次 / 45.73B（原同一 AV 40 连 / 11.18 万亿）；同角色多放大招保留（E0 星遥 r3 2 次、E6 星遥 r3 3 次）；另修至暗 E6 领域回能每行动最多 1 次（E6 4 人 45 次 / 29.52B finite）；sim tests **183/183**。
 - **1.2.2 修复 0AV 终结技无限连放**：群星誓约+常态星遥+镜星+爱乃满能量时，爱乃/星遥靠星光迸发回能可在同一 AV 无限插队终结技（实测 E0+1 40 次同一 AV / 5,000 万，E6+5 40 次 / 11 万亿）。引擎新增 `maxUltPerRound:1`：每名我方角色每自然回合最多**主动施放** 1 次基础终结技 + 1 次强化终结技（分桶；薇拉 combo 保留；二段/至暗 E6 免费终结技等 kit 派生另计）；超限返回 `ULT_ROUND_LIMIT` 并显示原因；不改能量数值。新增 5 条回归测试，sim tests **182/182**。**（1.2.3 已撤回本版次数硬顶，改为回能削弱；单自然回合多大招保留。）**
 - **1.2.1 配装入口显式化**：配置页新增「武器与装备选择」面板（逐人显示当前武器 / 6 件套 / 逐槽标签，含「选择武器 / 选择装备」按钮），每名队员位新增「武器 / 6 件装备 / 权阶·等级」直达按钮，点开直接进对应「武器选择」「装备选择（6 件）」页；解决 1.2.0 只藏在「⚙ 配装」小按钮后、容易被当成没做的问题。
@@ -25,7 +26,7 @@ DeepSeek Character Creation Harness 是一个在开发过程中使用 AI 辅助�
 - **口径**：持续时间按被挂载目标行动递减（tickSource）；终结技仍可 1–4 随时插队、不占回合；结算按全部伤害来源拆分（含属性异常 / 紊乱 / 追加 / 召唤物等）并给出全队汇总 + 每角色 × 来源明细；治疗 / 护盾单独统计。
 - **创作工作区角色临时入队**：支持从创作工作区临时加入新角色（details 自然语言可解释解析，未建模机制明示不支持 / 近似）；同名角色可选「临时覆盖 / 保留原角色（别名）/ 取消」，仅本会话内存，刷新 / 重启恢复，不写 data / worlds / localStorage。
 - **⚠️ 边界**：本版是 DCCH 的纯 JS 木桩模拟（按 01 设定 + 重制稿数据，手工排轴 / 默认策略），**不是游戏内实机引擎，也不是最终平衡结论**；仍有待作者拍板的 open questions 与已知近似（`docs/task-76/engine/open-questions.md`）。不接真实 LLM API。
-- **版本 / 产物**：版本 **1.2.3**（root / electron package、About 显示 Release 1.2.3）；Android versionCode **70** / versionName **1.2.3**；`public/index.html` 静态 fallback 同步 1.2.3 / Release 1.2.3；构建产物沿用 `Release-<version>` 命名：`…-Release-1.2.0-win32-x64/`、`…-win-x64.zip`、`…-release.apk`。build / GitHub release 由 lead 执行；发布说明见 `docs/release-1.2.0/`。
+- **版本 / 产物**：版本 **1.2.4**（root / electron package、About 显示 Release 1.2.4）；Android versionCode **71** / versionName **1.2.4**；`public/index.html` 静态 fallback 同步 1.2.4 / Release 1.2.4；构建产物沿用 `Release-<version>` 命名：`…-Release-1.2.0-win32-x64/`、`…-win-x64.zip`、`…-release.apk`。build / GitHub release 由 lead 执行；发布说明见 `docs/release-1.2.0/`。
 - **沿用 1.1.0**：队伍模拟战入口 / 13 人立绘 / 双模态切换 / 终结技入场演出 + 准备阶段 / Q/E · Space · Enter / A · D 目标 / 行动记录 / 重来 / `?demo=result` 保留；查询角色、创作工作区、评估、角色对话等 1.0.0 功能不变。1.1.0 记录见 `docs/release-1.1.0/`。
 
 ## 目录结构
@@ -98,10 +99,10 @@ node dsh-balance-client/build-leaderboard.mjs
 
 查询区必须覆盖全部已知角色，不允许因为「还没实装」而漏人：
 
-- **正式覆盖（18 名）**：已实装 13 名 + 尚未实装的 5 名（洛伦莎·维恩、霜序、卫暖、『K』、沈砚）；这 18 名必须出现在「查询角色」区（未实装者显示只读设定卡，不参与评分、天梯与推荐）。
+- **正式覆盖（19 名）**：**★ 2026-12-29 task-46：陆雁回（5★ 风 辅助 配枪 男 G3 暴风眼）全量入 `data/characters` + 专武「未签收」/ 套装「未寄之信」/ 人设卡 / team-sim 核心 kit + 立绘 `luyanhui-base.png`**；此前 2026-12-28 task-22：洛伦莎·维恩、霜序、卫暖、『K』、沈砚 5 人已全量入 `data/characters`，`character-coverage.json` = 19 implemented / 0 unimplemented；原「13 实装 + 5 未实装（只读设定卡）」口径作废。详见 `docs/maintenance-20261228/waning-phase1-report.md`。以下 2.4.10 历史说明保留。
 - **沈砚（2026-12-14 补稿 + PM 校订 2.0 + 终检第 17 条，2.4.10 起；13 v1.5 / 109 v1.5 / 111 v1.3）**：以「**未实装·设定基本完整（P2 待补）**」进入未实装只读卡：技能 4 位（普攻「立壁式」/ 元素共鸣「三重叠垣」/ 终结技「白垩天幕」/ 天赋「白垩防线协议」）、权阶 6、专武「长垣无缺」五段（主 生命上限 +60% / 副 生命值（固定）+1,200；只对持「白垩护盾」者生效、每次施加计 1 层、破盾即结束）、套装「白垩回响」2·4 件（4 件增伤区）、结构化人设（秘密 3 / 关系 4）齐全；反照「每自然回合 1 次·全队共享（权阶Ⅵ→2）」、立誓=本次护盾公式上限（3 层 17% → 10.2%）。**P2 待补（3 项）：生日、剧情叙事技能、喜好**。实装待办：必需 G-10 / G-11（扩）/ G-12 / G-13′ / G-15 / G-17，G-14 挂起 P2、G-18 可选；待拍板 PD-1~PD-11（109 §6.5，PD-11 已定）。仍缺 base/growth/ascii 转写，故不进 `data/characters`、不参与评分/天梯。
 - **草稿（不计入覆盖）**：`drafts` 机制保留给未来尚未写完的来稿（当前为空）；如作者再投未完成稿，放只读草稿区、不计入正式覆盖，完成后由维护者升级进正式名单。
-- **角色标签单一真源**：以创作工作区的标签选项（`dsh-balance-model/lib/tags.js`，23 条）为准；查询页只显示该集合内的标签 chip，人设卡里的其它自由描述（如「主C」「生命倍率」）只显示为「其他/待登记（非标签）」纯文本。禁止新增或改写标签定义；`npm test` 会校验「查询标签 ⊆ 工作区选项」。
+- **角色标签单一真源**：以创作工作区的标签选项（`dsh-balance-model/lib/tags.js`，23 条；2026-12-29 task-53 按星遥口径移除陆雁回专属标签「回执」「退信」——标签系统通用、无专属标签；技能/状态里的回执/退信机制保留）为准；查询页只显示该集合内的标签 chip，人设卡里的其它自由描述（如「主C」「生命倍率」）只显示为「其他/待登记（非标签）」纯文本。禁止新增或改写标签定义；`npm test` 会校验「查询标签 ⊆ 工作区选项」。
 - **每次 DCCH 更新必须把新增角色纳入查询区**：实装角色进 `data/characters`，未实装/草稿角色登记进 `dsh-balance-client/character-coverage.json`。改完运行：
 
 ```powershell
@@ -119,13 +120,13 @@ npm run check:coverage
 | `dsh-balance-client/pending-characters.json` | `策划案/111-...md §5.2/§5.4` + 新稿 | 5 名未实装角色的字段级对照（技能/权阶/专武/套装登记摘要；沈砚按 2026-12-14 校订） |
 | `dsh-balance-client/pending-raw-texts.json` | `新角色原始稿/*.md`（`tools/import-pending-raw-texts.mjs`） | 5 名未实装角色的只读原稿原文（技能组/权阶/专武/专属装备 4 段） |
 | `dsh-balance-client/missing-elems.json` | `策划案/111-dcch-missing-elems.json` + 本地补漏 | 5 处权阶缺 effects 的 display_only 展示补全（含星见爱乃Ⅱ漏项） |
-| `dsh-balance-client/character-coverage.json` | 本仓库维护 | 18 正式（13 实装 + 5 未实装）+ 草稿机制与自检 |
+| `dsh-balance-client/character-coverage.json` | 本仓库维护 | 19 正式（**19 实装 / 0 未实装**：task-22 的 5 名 + task-46 陆雁回）+ 草稿机制与自检 |
 
 ## 展示文案（2.4.9 起）
 
 - 查询页的专武 / 权阶 / 技能三块**以原稿中文描述为主文案**：专武取 `data/weapons/*.json` 的 `effect.description`；权阶取 `description` 或 task-39 审查清单原文（`dsh-balance-model/lib/display-text-data.js`）；**技能自 2.4.12 起直接原样显示 `rawText` 原文稿（见下节；`buildSkillSummary` 仅保留给自定义评估/兼容调用方）**。
 - 机制键（`onHit`/`energyOnHit`/`tier` 数值等）只作为「实现注记」小字，不替代原文；triggers 一律中文转译，不展示裸 ascii 键。
-- 未实装角色的「原稿原文」来自 `dsh-balance-client/pending-raw-texts.json` 快照（由 `tools/import-pending-raw-texts.mjs` 从 `新角色原始稿/*.md` 抽取，2.4.10 起含「专属装备」段），只读展示、不参与评分。
+- 未实装角色的「原稿原文」来自 `dsh-balance-client/pending-raw-texts.json` 快照（由 `tools/import-pending-raw-texts.mjs` 从 `新角色原始稿/*.md` 抽取，2.4.10 起含「专属装备」段），只读展示、不参与评分。**2026-12-28 task-22 后 5 人已实装 → 这些 `pending-*.json` 仅留历史快照，UI 不再有未实装只读卡。**
 - 2.4.10：沈砚纳入未实装只读卡（18 人口径）；只读卡按 `entry.status` 区分「未实装·设定基本完整（P2 待补）」，P2 项走 `persona.pending` + `pending.notes` 折叠展示。
 - 回归：`npm test` 含展示文案测试（薇拉专武必须包含「普攻伤害或物理属性伤害」等原稿限定语）。
 

@@ -454,7 +454,7 @@
             ev.target.category === 'anomaly' && ev.target.alive) {
           battle.applyAnomaly(ev.target, { element: 'wind', stacks: 1, source: me });
           var healAmt = 0.10 * battle.getMaxHp(me);
-          if (anyAliveOf(battle, 'char-hoshimi-aino')) healAmt *= 1.2; // 「温柔的叛逆者」受治疗 +20%
+          // 「温柔的叛逆者」受治疗 +20% 由 engine 的 target-side healTaken（爱乃光环）统一结算，kit 不再手乘
           battle.heal(me, healAmt, { source: me });
         }
       });
@@ -680,6 +680,7 @@
       scalingBase: 'atk', levelKind: 'ultimate', multiplier: 4.0,
       cost: { energy: 120, resonanceIndex: 0 }, gain: { energy: 0, resonanceIndex: 0 },
       isAttack: true, suppressCombustStackDamage: true,
+      opensField: 'field-lava-terrain', fieldName: '岩浆地块',
       execute: function (ctx) {
         var me = ctx.actor, b = ctx.battle;
         var es = aliveEnemies(b);
@@ -920,9 +921,9 @@
         var maxHp = b.getMaxHp(me);
         var us = b.aliveAllies({ summons: true });
         for (var i = 0; i < us.length; i++) {
-          // 百分比×等级系数 + 平值 1224（平值不吃等级）；×受治疗 +20%（温柔叛逆者）；engine heal 再乘 healBonus
+          // 百分比×等级系数 + 平值 1224（平值不吃等级）；受治疗 +20%（温柔叛逆者）与 healBonus 均由 engine heal 统一乘
           var raw = rawPct * maxHp + 1224;
-          b.heal(us[i], raw * 1.2, { source: me });
+          b.heal(us[i], raw, { source: me });
         }
         // 温柔的叛逆者②：20% 概率给 HP% 最低的友方「星光护盾」
         if (b.rng.chance(0.20)) {
@@ -956,6 +957,7 @@
       cost: function (c) { return { energy: hasE(c.actor, 1) ? 110 : 130, resonanceIndex: 0 }; },
       gain: { energy: 0, resonanceIndex: 0 },
       isAttack: false,
+      opensField: 'field-starlight-concert', fieldName: '星光音乐会',
       execute: function (ctx) {
         var me = ctx.actor, b = ctx.battle;
         var cost = hasE(me, 1) ? 110 : 130;
@@ -963,18 +965,16 @@
         var full = Math.abs(after + cost - 130) < 1e-6; // 扣费后 + 本次耗能 == energyMax ⇒ 释放瞬间满能量
         // 领域「星光音乐会」3 自然回合（fieldStart → 专武/4 件套/抗性削减）
         b.addField({ id: AINO_FIELD, name: '星光音乐会', sourceId: me.id, duration: 3, durationUnit: 'natural', data: { ownerId: me.id } });
-        // 追光者：全队（含召唤物），3 回合（E5→4），tickSource=每个持有者自己
+        // 追光者：全队（含召唤物）光环 → 2026-12-27 星遥批「全队型定时增益=光环｜source tick，优先 aura on source」：
+        // 挂在来源（爱乃）身上，按爱乃行动计时（3 回合，E5→4）；爱乃死亡/失能时自动失效（01:618）。
         var atkBonus = 0.075 * b.getMaxHp(me); // 先专武 +1200（fieldStart 已生效）再算
         var dur = 3 + (hasE(me, 5) ? 1 : 0);
-        var us = b.aliveAllies({ summons: true });
-        for (var i = 0; i < us.length; i++) {
-          b.addStatus(us[i], {
-            id: 'lightchaser', name: '追光者', kind: 'buff', duration: dur, durationUnit: 'turn', tickSource: 'owner',
-            stackPolicy: 'replace',
-            description: '攻击力 +爱乃生命上限×7.5%；暴击率 +17.5%；暴击伤害 +25%；每次攻击命中 +1 层星光印记',
-            mods: [{ key: 'atk', value: atkBonus }, { key: 'critRate', value: 0.175 }, { key: 'critDmg', value: 0.25 }],
-          }, { source: me });
-        }
+        b.addStatus(me, {
+          id: 'lightchaser', name: '追光者', kind: 'buff', duration: dur, durationUnit: 'turn', tickSource: 'owner',
+          stackPolicy: 'replace',
+          description: '攻击力 +爱乃生命上限×7.5%；暴击率 +17.5%；暴击伤害 +25%；每次攻击命中 +1 层星光印记',
+          aura: { scope: 'allies', mods: [{ key: 'atk', value: atkBonus }, { key: 'critRate', value: 0.175 }, { key: 'critDmg', value: 0.25 }] },
+        }, { source: me });
         // 二段：满能量（或 E4 任意）→ 立即追加
         if (hasE(me, 4) || full) {
           var lock = ainoPickLock(b, ctx);
@@ -1045,6 +1045,14 @@
 
     function setupAino(battle, me) {
       var st = me.__aino = { stack: [], replayDepth: 0 };
+      // 温柔的叛逆者①：自身在场时我方全体受治疗效果 +20%（target-side healTaken，engine.heal 统一结算；含召唤物）。
+      // 挂在爱乃身上的常驻 aura：_collectMods 只取存活 owner 的 aura → 爱乃死亡自动失效，复活/重来无需手工移除。
+      battle.addStatus(me, {
+        id: 'aino-heal-taken', name: '温柔的叛逆者·受治疗', kind: 'buff', duration: null,
+        tickSource: 'owner', unremovable: true,
+        aura: { scope: 'allies', mods: [{ key: 'healTaken', value: 0.20 }] },
+        description: '自身在场时我方全体受治疗效果 +20%。',
+      }, { source: me });
       // 未竟的追光者：Aino 存活 → 我方全体受到 resonance/aria 伤害 ×0.9
       battle.addDamageModifier({
         id: 'aino-unfinished-chaser',
@@ -1083,7 +1091,8 @@
         item.hits[ev.target.id] = true;
         // 追光者：持有者每次攻击命中每目标 +1 层（必定；每次攻击每目标 1 层；不含 e6 追加段/附加伤害）
         var isE6 = ev.tags && ev.tags.indexOf('e6-extra') >= 0;
-        if (!isE6 && ev.record && ev.record.category === 'direct' && battle.getStatus(ev.actor, 'lightchaser') && !item.marked[ev.target.id]) {
+        // 追光者现为爱乃身上的 aura（source tick）；检查来源存活 + 来源 aura，而不再看每个攻击者身上的旧逐人 status
+        if (!isE6 && ev.record && ev.record.category === 'direct' && me.alive && battle.getStatus(me, 'lightchaser') && !item.marked[ev.target.id]) {
           item.marked[ev.target.id] = true;
           ainoAddMark(battle, me, ev.target, 1);
         }
@@ -1091,9 +1100,9 @@
       battle.on('actionEnd', function (ev) {
         var item = st.stack.pop() || { hits: {}, marked: {} };
         var actor = ev.actor;
-        // 领域：任意我方单位行动后（每次技能释放完成）→ 为该行动者治疗 10% 爱乃当前生命上限 ×1.2受治疗
+        // 领域：任意我方单位行动后（每次技能释放完成）→ 为该行动者治疗 10% 爱乃当前生命上限（受治疗 +20% 走 engine healTaken）
         if (actor && actor.side === 'ally' && actor.alive && ainoFieldActive(battle)) {
-          battle.heal(actor, 0.10 * battle.getMaxHp(me) * 1.2, { source: me });
+          battle.heal(actor, 0.10 * battle.getMaxHp(me), { source: me });
         }
         // 攻击后判定星光迸发（本行动命中目标中 ≥3 层者；每个目标各自结算；额外回合每次攻击最多 1 个）
         if (!actor || actor.side !== 'ally') return;
@@ -1161,14 +1170,12 @@
     var mods = hasE(me, 4)
       ? [{ key: 'dmgBonus', element: 'physical', value: 0.15 }, { key: 'damageReduction', value: 0.10 }]
       : [{ key: 'dmgBonus', element: 'physical', value: 0.10 }];
-    var us = battle.aliveAllies({ summons: true });
-    for (var i = 0; i < us.length; i++) {
-      battle.addStatus(us[i], {
-        id: 'order', name: '秩序', kind: 'buff', duration: 2, durationUnit: 'turn', tickSource: 'owner', stackPolicy: 'replace',
-        description: hasE(me, 4) ? '全队物理伤害 +15%、受到伤害 −10%，2 回合' : '全队物理伤害 +10%，2 回合',
-        mods: mods,
-      }, { source: me });
-    }
+    // 2026-12-27 星遥批：全队型定时增益 → 光环/source tick → 挂在来源（卡尔）身上的 aura，按卡尔行动计时
+    battle.addStatus(me, {
+      id: 'order', name: '秩序', kind: 'buff', duration: 2, durationUnit: 'turn', tickSource: 'owner', stackPolicy: 'replace',
+      description: hasE(me, 4) ? '全队物理伤害 +15%、受到伤害 −10%，2 回合' : '全队物理伤害 +10%，2 回合',
+      aura: { scope: 'allies', mods: mods },
+    }, { source: me });
   }
   function karniHandleKill(battle, me, target) {
     if (!target || target.alive) return;

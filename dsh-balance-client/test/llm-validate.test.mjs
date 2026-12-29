@@ -10,7 +10,9 @@
  * 运行：node dsh-balance-client/test/llm-validate.test.mjs
  */
 import assert from 'node:assert/strict'
+import fs from 'node:fs'
 import http from 'node:http'
+import os from 'node:os'
 import path from 'node:path'
 import { spawn } from 'node:child_process'
 import { fileURLToPath } from 'node:url'
@@ -362,21 +364,23 @@ await checkAsync('POST /api/llm/plain：off→none、high→high、deepseek-chat
     jsonOk(res, '纯聊回复')
   })
   const serverPort = 18813
+  // 本机沙箱里 spawn 的管道 stdio 可能 EPERM；服务日志改接临时文件（断言不变）。
+  const logPath = path.join(os.tmpdir(), `dcch-llm-validate-${process.pid}.log`)
+  const readLog = () => { try { return fs.readFileSync(logPath, 'utf8') } catch { return '' } }
+  const logFd = fs.openSync(logPath, 'w')
   const child = spawn(process.execPath, [path.join(CLIENT, 'server.mjs')], {
     cwd: ROOT,
     env: { ...process.env, BALANCE_CLIENT_PORT: String(serverPort) },
-    stdio: ['ignore', 'pipe', 'pipe'],
+    stdio: ['ignore', logFd, logFd],
   })
-  let log = ''
-  child.stdout.on('data', c => { log += String(c) })
-  child.stderr.on('data', c => { log += String(c) })
+  fs.closeSync(logFd)
   try {
     let ready = false
     for (let i = 0; i < 80; i += 1) {
       try { if ((await fetch(`http://127.0.0.1:${serverPort}/api/health`)).ok) { ready = true; break } } catch {}
       await sleep(100)
     }
-    if (!ready) throw new Error(`DCCH 测试服务未就绪：${log.slice(-300)}`)
+    if (!ready) throw new Error(`DCCH 测试服务未就绪：${readLog().slice(-300)}`)
     const post = async (pathname, payload) => {
       const res = await fetch(`http://127.0.0.1:${serverPort}${pathname}`, {
         method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify(payload),
@@ -443,6 +447,7 @@ await checkAsync('POST /api/llm/plain：off→none、high→high、deepseek-chat
     assert.match(bad.data.error, /reasoning_effort/)
   } finally {
     child.kill()
+    try { fs.rmSync(logPath, { force: true }) } catch {}
   }
 })
 

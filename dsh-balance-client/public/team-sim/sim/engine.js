@@ -47,6 +47,23 @@
 
   var ELEMENTS = ['physical', 'ice', 'fire', 'lightning', 'wind', 'resonance', 'liye', 'aria'];
   var ANOMALY_FAMILIES = ['physical', 'ice', 'fire', 'lightning', 'wind', 'resonance'];
+  // 2026-12-29 task-34（星遥口径）：元素族 = 属性 + 它的异化属性。
+  //   ice 族 = {ice, liye}（冰异化当前只有至暗长夜的「离谒」）；
+  //   resonance 族 = {resonance, aria, dalaoshi}（爱乃「咏叹」、K「大老师」是共振异化，不是冰异化）。
+  //   数据源：DCCH/data/tables/element-families.json → DCCHSimData.elementFamilies.families；无 data 时用内建回退。
+  var ELEMENT_FAMILY_FALLBACK = { ice: ['ice', 'liye'], resonance: ['resonance', 'aria', 'dalaoshi'] };
+  function elementFamilyOf(el) {
+    if (el == null) return el;
+    var raw = String(el).toLowerCase();
+    var fams = null;
+    try {
+      var D = (typeof globalThis !== 'undefined' && globalThis.DCCHSimData) || null;
+      if (D && D.elementFamilies && D.elementFamilies.families) fams = D.elementFamilies.families;
+    } catch (e) { /* fallback */ }
+    if (!fams) fams = ELEMENT_FAMILY_FALLBACK;
+    for (var f in fams) if (Object.prototype.hasOwnProperty.call(fams, f) && fams[f] && fams[f].indexOf(raw) >= 0) return f;
+    return raw; // 其他元素自成族
+  }
   var ELEMENT_ALIASES = {
     yongtan: 'aria', 咏叹: 'aria', aria: 'aria',
     liye: 'liye', 离谒: 'liye',
@@ -131,6 +148,9 @@
     burnDuration: 2,
     burnBurstCrit: true,
     lightningMult: 2.0,
+    // 2026-12-29 task-34：引雷原生层数（默认 1 层=现状；容量 3/5 由在场角色/敌人声明；每多 1 层 +50%）
+    lightningStackCap: 1,
+    lightningStackMultPerExtra: 0.5,
     lightningStunDuration: 1,
     windCap: 20,
     windHpPctPerStack: 0.10,
@@ -385,6 +405,12 @@
     this.fields = [];
     this.anomalyCapOverrides = [];
     this.damageModifiers = [];
+    // 2026-12-29 task-34：引擎原生原语注册表
+    this.damageShares = [];        // 伤害拦截/分担（沈砚「保护替你」等）
+    this.anomalyStackCaps = [];    // 异常层数容量声明（洛伦莎引雷 3/5）
+    this.freezeDurationMods = [];  // 冻结持续 +N 行动回合（霜序权阶Ⅴ / 卫暖专武）
+    this.anomalyLayerRules = [];   // 异常进度换层规则（霜序「霜结」）
+    this.reactions = [];           // 事件 → 自动施放反应（解冻预案自动响应 / 绽放响应）
     this.resonance = { index: num(this.rules.resonanceStart, RESONANCE_START), cap: num(this.rules.resonanceCap, RESONANCE_CAP) };
     this.round = 1; // 自然回合窗口编号：round = floor(avElapsed / 100) + 1；跨过 100 AV 边界后 +1
     this.avElapsed = 0;
@@ -777,6 +803,10 @@
     if (this._onEvent) {
       try { this._onEvent.call(this, ev); } catch (e4) { err = e4; }
     }
+    // 2026-12-29 task-34：通用 reaction 原语（freeze→解冻预案 / bloomCast→绽放响应）
+    if ((type === 'freeze' || type === 'bloomCast') && this.reactions && this.reactions.length) {
+      try { this._runReactions(type, ev); } catch (e5) { err = e5; }
+    }
     if (err) throw err;
     return ev;
   };
@@ -1121,6 +1151,220 @@
   };
 
   // ════════════════════════════════════════════════════════════════════════
+  // 3.5 2026-12-29 task-34：引擎原生角色机制原语（不再由 kits 写事件层补丁）
+  // ════════════════════════════════════════════════════════════════════════
+  // ① 伤害拦截/分担（沈砚「保护替你」）：_applyDamageRecord 在「受击者护盾已吸收、未扣 HP」处调用。
+  //    未吸收部分 × sharePct 由 owner 承担；owner 承担部分 × (1−reducePct)，再走 owner 自己的护盾→HP（floorHp 保底）。
+  Battle.prototype.addDamageShare = function (def) {
+    if (!def || typeof def !== 'object') return function () {};
+    var d = Object.assign({ id: 'share-' + uid('d') }, def);
+    this.damageShares.push(d);
+    var self = this;
+    return function () { var i = self.damageShares.indexOf(d); if (i >= 0) self.damageShares.splice(i, 1); };
+  };
+  Battle.prototype._collectDamageShares = function (target, source, info, amount) {
+    var out = [];
+    if (!this.damageShares.length || !(amount > 0)) return out;
+    var remaining = amount;
+    for (var i = 0; i < this.damageShares.length; i++) {
+      var d = this.damageShares[i];
+      var owner = this._resolveUnit(d.owner);
+      if (!owner || !owner.alive || owner === target || owner.side !== target.side) continue;
+      if (d.requireSource !== false && (!source || source.side === target.side || source === owner)) continue;
+      if (d.excludeTrue !== false && info.isTrue) continue;
+      // 2026-12-29 task-34（判官终审）：「受到攻击」= 直接攻击 + 全部持续/延迟伤害
+      // （风蚀 DoT / 引雷延迟 / 可燃引爆 / 复伤回放）；不含无来源环境伤害（requireSource 已挡）、破冰/反照等派生不在此列。
+      if (d.shareable !== 'all') {
+        var isAttack = info.category === 'direct' || ['wind_dot', 'lightning_delay', 'combust_burst', 'replay'].indexOf(info.subtype) >= 0;
+        if (!isAttack) continue;
+      }
+      if (d.targetKind) {
+        var tk = Array.isArray(d.targetKind) ? d.targetKind : [d.targetKind];
+        if (tk.indexOf(target.kind) < 0) continue;
+      }
+      if (d.category) {
+        var cats = Array.isArray(d.category) ? d.category : [d.category];
+        if (cats.indexOf(info.category) < 0) continue;
+      }
+      if (d.subtype) {
+        var sts = Array.isArray(d.subtype) ? d.subtype : [d.subtype];
+        if (sts.indexOf(info.subtype) < 0) continue;
+      }
+      if (d.excludeTags && d.excludeTags.length) {
+        var hitTag = false;
+        for (var q = 0; q < d.excludeTags.length; q++) {
+          if (info.tags && info.tags.indexOf(d.excludeTags[q]) >= 0) { hitTag = true; break; }
+        }
+        if (hitTag) continue;
+      }
+      if (typeof d.when === 'function') {
+        var ok = false;
+        try { ok = !!d.when(info, target, owner, this); } catch (e) { ok = false; }
+        if (!ok) continue;
+      }
+      var sharePct = num(typeof d.sharePct === 'function' ? d.sharePct(info, target, owner, this) : d.sharePct, 0);
+      var reducePct = num(typeof d.reducePct === 'function' ? d.reducePct(info, target, owner, this) : d.reducePct, 0);
+      if (!(sharePct > 0)) continue;
+      sharePct = clamp(sharePct, 0, 1);
+      var shareAmt = remaining * sharePct;
+      if (!(shareAmt > 0)) continue;
+      remaining -= shareAmt;
+      out.push({ def: d, owner: owner, sharePct: sharePct, reducePct: reducePct, shareAmt: shareAmt, ownerAmount: shareAmt * (1 - reducePct) });
+    }
+    return out;
+  };
+  Battle.prototype._applyDamageShareTransfers = function (target, source, info, transfers) {
+    if (!transfers || !transfers.length) return;
+    for (var i = 0; i < transfers.length; i++) {
+      var t = transfers[i], owner = t.owner, d = t.def;
+      if (!owner || !owner.alive) continue;
+      var floor = num(d.floorHp, 1);
+      var cap = num(this.getShield(owner), 0) + Math.max(0, num(owner.hp, 0) - floor);
+      var amt = Math.min(t.ownerAmount, cap);
+      if (!(amt > 0)) continue;
+      this.dealDamage({
+        source: source || owner, target: owner, element: (info && info.element) || 'physical',
+        precomputedBase: amt, multiplier: 1, baseMultiplier: 1, levelCoeff: 1,
+        sourceKind: d.sourceKind || 'damage_share', category: 'direct',
+        canCrit: false, forceNoCrit: true, accumulateAnomaly: false, triggerHitEvents: false,
+        skillName: d.label || '伤害分担', label: d.label || '伤害分担',
+        tags: (d.tags || []).concat(['damage_share']),
+        skipDamageShare: true, damageShareFrom: target.id,
+      });
+    }
+  };
+  // ② 异常层数容量（引雷）：max(rules.<el>StackCap, 注册 cap, target.raw.anomalyStackCap[el])
+  Battle.prototype.addAnomalyStackCap = function (def) {
+    if (!def || typeof def !== 'object' || !def.element) return function () {};
+    var d = Object.assign({ id: 'cap-' + uid('c') }, def);
+    this.anomalyStackCaps.push(d);
+    var self = this;
+    return function () { var i = self.anomalyStackCaps.indexOf(d); if (i >= 0) self.anomalyStackCaps.splice(i, 1); };
+  };
+  Battle.prototype.getAnomalyStackCap = function (target, element) {
+    var base = num(this.rules[element + 'StackCap'], element === 'lightning' ? 1 : 9999);
+    for (var i = 0; i < this.anomalyStackCaps.length; i++) {
+      var c = this.anomalyStackCaps[i];
+      if (c.element !== element) continue;
+      var v = 0;
+      try { v = num(typeof c.cap === 'function' ? c.cap(target, this) : c.cap, 0); } catch (e) { v = 0; }
+      if (v > base) base = v;
+    }
+    var rawCap = target && target.raw && target.raw.anomalyStackCap;
+    if (rawCap && rawCap[element] != null) base = Math.max(base, num(rawCap[element], 0));
+    return base;
+  };
+  // ③ 冻结持续 +N（可叠加；setup 顺序无关；不再直接改 rules.freezeDuration）
+  Battle.prototype.addFreezeDurationMod = function (def) {
+    if (!def || typeof def !== 'object') return function () {};
+    var d = Object.assign({ id: 'frz-' + uid('f'), value: 0 }, def);
+    this.freezeDurationMods.push(d);
+    var self = this;
+    return function () { var i = self.freezeDurationMods.indexOf(d); if (i >= 0) self.freezeDurationMods.splice(i, 1); };
+  };
+  Battle.prototype.getFreezeDuration = function (target, source) {
+    var base = num(this.rules.freezeDuration, 1);
+    for (var i = 0; i < this.freezeDurationMods.length; i++) {
+      var m = this.freezeDurationMods[i];
+      var v = 0;
+      try { v = num(typeof m.value === 'function' ? m.value(target, source, this) : m.value, 0); } catch (e) { v = 0; }
+      base += v;
+    }
+    return Math.max(1, base);
+  };
+  // ④ 异常进度换层规则（霜序「霜结」）：element 进度>0 → 给 target 的 statusId 加 gain 层；
+  //    到 threshold → 扣 threshold → onReach（或 triggerElement 的无视进度强触发）。
+  Battle.prototype.addAnomalyLayerRule = function (def) {
+    if (!def || typeof def !== 'object' || !def.element || !def.statusId) return function () {};
+    var d = Object.assign({ id: 'layer-' + uid('l'), threshold: 4, gain: 1, cap: 4 }, def);
+    this.anomalyLayerRules.push(d);
+    var self = this;
+    return function () { var i = self.anomalyLayerRules.indexOf(d); if (i >= 0) self.anomalyLayerRules.splice(i, 1); };
+  };
+  Battle.prototype._applyAnomalyLayerRule = function (rule, target, source, extraGain) {
+    var owner = this._resolveUnit(rule.owner);
+    if (!owner || !owner.alive || !target || !target.alive) return 0;
+    if (rule.requireSource !== false && (!source || source.side !== owner.side)) return 0;
+    var gain = extraGain != null ? num(extraGain, 0) : num(typeof rule.gain === 'function' ? rule.gain(target, owner, this) : rule.gain, 0);
+    if (!(gain > 0)) return 0;
+    var cap = num(typeof rule.cap === 'function' ? rule.cap(target, owner, this) : rule.cap, 4);
+    var st = this.getStatus(target, rule.statusId);
+    if (st) st.stacks = Math.min(cap, num(st.stacks, 0) + gain);
+    else {
+      st = this.addStatus(target, {
+        id: rule.statusId, name: rule.statusName || rule.statusId, kind: 'mark', duration: null,
+        maxStacks: cap, stackPolicy: 'add', unremovable: true, description: rule.description || '',
+      }, { source: owner });
+      if (st) st.stacks = Math.min(cap, gain); // 新建层数按本次 gain（E1 开场 2 层 / 显式 2 层等）
+    }
+    if (!st) return 0;
+    if (st.stacks >= num(rule.threshold, 4)) {
+      var full = st.stacks;
+      st.stacks = Math.max(0, st.stacks - num(rule.threshold, 4));
+      if (st.stacks <= 0) this.removeStatus(target, rule.statusId, { all: true, reason: 'consumed' });
+      var ctx = { battle: this, target: target, source: source, owner: owner, stacks: full, rule: rule };
+      if (typeof rule.onReach === 'function') {
+        try { rule.onReach.call(owner, ctx); } catch (e) { /* engine continues */ }
+      } else if (rule.triggerElement) {
+        this._triggerAnomaly(owner, target, rule.triggerElement, { trigger: 'layer_rule' });
+      }
+    }
+    return gain;
+  };
+  Battle.prototype._applyAnomalyLayerRules = function (target, source, element, extraGain) {
+    if (!this.anomalyLayerRules.length) return;
+    var rules = this.anomalyLayerRules.slice();
+    for (var i = 0; i < rules.length; i++) {
+      if (rules[i].element !== element) continue;
+      this._applyAnomalyLayerRule(rules[i], target, source, extraGain);
+    }
+  };
+  // 角色显式加层（终结技「各施加 2 层霜结」/开场 1 层）也走同一规则；source=owner 以通过来源校验。
+  Battle.prototype.addAnomalyLayers = function (ruleId, target, n) {
+    for (var i = 0; i < this.anomalyLayerRules.length; i++) {
+      var r = this.anomalyLayerRules[i];
+      if (r.id === ruleId) return this._applyAnomalyLayerRule(r, target, this._resolveUnit(r.owner), n);
+    }
+    return 0;
+  };
+  // ⑤ 引雷结算倍率（原生层数）：rules.lightningMult × (1 + multPerExtra × (stacks−1))
+  Battle.prototype.getLightningSettlementMult = function (unit) {
+    var a = unit && unit.anomalies && unit.anomalies.lightning;
+    var n = Math.max(1, num(a && a.stacks, 1));
+    return num(this.rules.lightningMult, 2.0) * (1 + num(this.rules.lightningStackMultPerExtra, 0.5) * (n - 1));
+  };
+  // ⑥ 通用 reaction（事件 → 自动施放技能）：解冻预案自动响应（freeze→bloom）、绽放响应（bloomCast→bloom）。
+  //    def: { id, owner, on:'freeze'|'bloomCast', when(ev,owner,battle), before(ev,owner,battle), skillKey, target?:fn|id }
+  //    防御：反应产生的施放（owner.__reactionBusy=true）不再触发其他 reaction（防 洛伦莎↔霜序 互响递归）。
+  Battle.prototype.addReaction = function (def) {
+    if (!def || typeof def !== 'object' || !def.on || !def.skillKey) return function () {};
+    var d = Object.assign({ id: 'react-' + uid('r') }, def);
+    this.reactions.push(d);
+    var self = this;
+    return function () { var i = self.reactions.indexOf(d); if (i >= 0) self.reactions.splice(i, 1); };
+  };
+  Battle.prototype._runReactions = function (type, ev) {
+    if (!this.reactions || !this.reactions.length) return;
+    if (ev && ev.actor && ev.actor.__reactionBusy) return; // 反应/响应的施放不再链式触发
+    var list = this.reactions.slice();
+    for (var i = 0; i < list.length; i++) {
+      var r = list[i];
+      if (r.on !== type) continue;
+      var owner = this._resolveUnit(r.owner);
+      if (!owner || !owner.alive || owner.__reactionBusy) continue;
+      var ok = true;
+      if (typeof r.when === 'function') { try { ok = !!r.when(ev, owner, this); } catch (e) { ok = false; } }
+      if (!ok) continue;
+      if (typeof r.before === 'function') { try { r.before(ev, owner, this); } catch (e2) { /* continue */ } }
+      var target = typeof r.target === 'function' ? r.target(ev, owner, this) : r.target;
+      owner.__reactionBusy = true;
+      try { this.castSkill(owner, r.skillKey, { free: true, target: target, trigger: 'reaction' }); }
+      catch (e3) { /* reaction 失败不影响原事件 */ }
+      finally { owner.__reactionBusy = false; }
+    }
+  };
+
+  // ════════════════════════════════════════════════════════════════════════
   // 4. 行动条 / 回合调度
   // ════════════════════════════════════════════════════════════════════════
   Battle.prototype._tieKey = function (u) {
@@ -1326,10 +1570,11 @@
     if (lightning && lightning.pending) {
       lightning.pending = false;
       lightning.remaining = 0;
+      var lstack = Math.max(1, num(lightning.stacks, 1));
       var lsrc = lightning.sourceId ? this._byId[lightning.sourceId] : null;
       this._newWindow();
       if (lsrc) {
-        var lmult = num(this.rules.lightningMult, 2.0);
+        var lmult = this.getLightningSettlementMult(unit);
         var lrec = this.dealDamage({
           source: lsrc, target: unit, element: 'lightning', scalingBase: 'atk',
           multiplier: lmult, baseMultiplier: lmult, levelCoeff: 1,
@@ -1337,9 +1582,10 @@
           canCrit: true, accumulateAnomaly: false, isAnomaly: true,
           skillName: '引雷', label: '引雷·延迟结算', tags: ['lightning_delay'],
         });
-        this._emit('anomalyTrigger', { source: lsrc, target: unit, element: 'lightning', family: 'lightning', stacks: 0, ownDamage: 0, trigger: 'delay', subtype: 'lightning_delay' });
+        this._emit('anomalyTrigger', { source: lsrc, target: unit, element: 'lightning', family: 'lightning', stacks: lstack, ownDamage: 0, trigger: 'delay', subtype: 'lightning_delay' });
         this.say('引雷在 ' + unit.name + ' 的回合开始结算' + (lrec ? '（' + Math.round(lrec.value) + ' 雷伤）' : ''), { level: 2, kind: 'anomaly' });
       }
+      lightning.stacks = 0; // 2026-12-29 task-34：引雷层在结算后消耗
       if (unit.alive) {
         var baseP = 1.0;
         var srcHit = lsrc ? this.getStat(lsrc, 'effectHit') : 0;
@@ -1800,6 +2046,18 @@
       this._consumeShieldAmount(target, absorbed, source);
       amount -= absorbed;
     }
+    // 2026-12-29 task-34：引擎原生伤害分担（沈砚「保护替你」等）——
+    // 受击者护盾先吸收 → 未吸收部分按规则转由 owner 承担（在受击者扣 HP 之前；基数=未吸收）。
+    var shareTransfers = [];
+    var sharedOut = 0;
+    if (!req.skipDamageShare && amount > 0 && this.damageShares && this.damageShares.length) {
+      shareTransfers = this._collectDamageShares(target, source, info, amount);
+      for (var si = 0; si < shareTransfers.length; si++) {
+        var sAmt = Math.min(amount, shareTransfers[si].shareAmt);
+        amount -= sAmt; sharedOut += sAmt;
+      }
+      if (sharedOut > 0) b.amount = Math.max(0, num(b.amount, 0) - sharedOut);
+    }
     var hpBefore = target.hp;
     var hpLoss = 0, overkill = 0;
     if (target.infiniteHp) {
@@ -1842,6 +2100,12 @@
       breakdown: b,
     };
     this.damageLog.push(record);
+    if (sharedOut > 0) {
+      record.sharedOut = sharedOut;
+      record.shareTransfers = shareTransfers.map(function (t) {
+        return { id: t.def.id, ownerId: t.owner.id, sharePct: t.sharePct, reducePct: t.reducePct, shareAmt: t.shareAmt, ownerAmount: t.ownerAmount };
+      });
+    }
     if (copyable) {
       target.lastCopyableDamage = {
         seq: seq, actorId: record.actorId, actorName: record.actorName,
@@ -1903,6 +2167,8 @@
         this._tryCowerPursuit(source, target);
       }
     }
+    // 2026-12-29 task-34：分担部分落到 owner（先 owner 护盾→HP；floorHp；不递归分担）
+    if (shareTransfers.length) this._applyDamageShareTransfers(target, source, info, shareTransfers);
     this.say(
       (source ? source.name : '?') + ' → ' + target.name + '  ' + Math.round(record.value) +
       ' ' + (ELEMENT_LABELS[record.element] || record.element || '') + '伤害' +
@@ -1939,6 +2205,8 @@
         }
       }
     }
+    // 2026-12-27 task-18：aura on source 随来源死亡失效（01:618）→ 速度类 aura（薇拉「今日是昨天的明天」）重算队友 AV
+    this._refreshAllSpeeds();
   };
   Battle.prototype._checkOutcome = function () {
     if (this.ended) return true;
@@ -2069,6 +2337,9 @@
     var src = opts.source !== undefined ? this._resolveUnit(opts.source) : (this._activeActor || null);
     var raw = num(amount, 0);
     if (!opts.raw && src) raw *= (1 + this.getStat(src, 'healBonus'));
+    // 受治疗效果（target 侧，如爱乃「温柔的叛逆者」+20%）：所有治疗统一走这里，避免各 kit 手乘漏乘。
+    // 与 source 侧 healBonus 独立相乘；opts.raw 只跳过施治者 healBonus，不跳 target 侧受治疗加成。
+    raw *= (1 + this.getStat(unit, 'healTaken'));
     if (raw < 0) raw = 0;
     var maxHp = this.getMaxHp(unit);
     var before = unit.hp;
@@ -2273,6 +2544,9 @@
     unit.statuses.push(inst);
     this._refreshSpeed(unit);
     this._clampHp(unit);
+    // 2026-12-27 task-18：aura on source 增/删会改变全队属性（如薇拉「今日是昨天的明天」+20% 速度）。
+    // 原逐人挂 status 时每个持有者各自 _refreshSpeed；aura 只在来源身上加，需重算全体 AV（getStat 已动态取 aura mods）。
+    if (inst.aura) this._refreshAllSpeeds();
     if (typeof d.onApply === 'function') d.onApply.call(unit, { battle: this, unit: unit, target: unit, status: inst, instance: inst, source: sourceUnit });
     this._emit('buffApply', { target: unit, unit: unit, status: inst, instance: inst, stacks: inst.stacks, source: sourceUnit, sourceId: sourceId, refresh: false, merged: false });
     this.say(unit.name + ' 获得【' + inst.name + '】' + (inst.stacks > 1 ? '×' + inst.stacks : '') + (duration != null && isFinite(duration) ? '（' + duration + (tickSource === 'natural' ? ' 自然回合' : ' 回合') + '）' : ''), { level: 3, kind: 'buff' });
@@ -2285,6 +2559,7 @@
     st._removed = true;
     this._refreshSpeed(unit);
     this._clampHp(unit);
+    if (st.aura) this._refreshAllSpeeds(); // task-18：aura 到期/移除 → 全体 AV 按去掉 aura 后的速度重算
     var src = st.sourceId ? this._byId[st.sourceId] : null;
     var ctx = { battle: this, unit: unit, target: unit, status: st, instance: st, source: src, reason: reason || 'removed' };
     if (reason === 'expired') {
@@ -2524,6 +2799,8 @@
     }
     if (tgt.alive) tgt.anomalyBars[element] = bar; else tgt.anomalyBars[element] = 0;
     this._emit('anomalyProgress', { source: src, target: tgt, element: element, family: family, gain: gain, barBefore: barBefore, barAfter: bar, triggers: triggers, resistance: resist, efficiency: eff });
+    // 2026-12-29 task-34：引擎原生异常换层规则（霜序「霜结」）：真实进度>0 → 加层；满层 → 无视进度强触发
+    if (tgt.alive) this._applyAnomalyLayerRules(tgt, src, element);
     this.say(tgt.name + ' 的' + (ELEMENT_LABELS[element] || element) + '异常积蓄 +' + round(gain, 1) + ' → ' + round(bar, 1) + '/' + barMax + (triggers ? '（触发×' + triggers + '）' : ''), { level: 3, kind: 'anomaly' });
     return { gain: gain, barBefore: barBefore, barAfter: bar, barMax: barMax, triggers: triggers, resisted: false, resistance: resist, efficiency: eff };
   };
@@ -2620,7 +2897,8 @@
       case 'ice': {
         if (!a.frozen) a.accumulatedDamage = 0;
         a.frozen = true;
-        a.remaining = num(rule.freezeDuration, 1);
+        // 2026-12-29 task-34：冻结持续 = 基础 + 引擎注册的冻结+N mods（霜序权阶Ⅴ / 卫暖专武 可叠）
+        a.remaining = this.getFreezeDuration(tgt, src);
         a.tickSource = 'unit';
         summary.frozen = true;
         this._emit('freeze', { target: tgt, unit: tgt, source: src || null });
@@ -2653,8 +2931,14 @@
         a.pending = true;
         a.remaining = 1;
         a.tickSource = 'unit';
+        // 2026-12-29 task-34：引雷原生层数（叠层 / 来源归属 / 容量）；结算时消耗
+        var lcap = this.getAnomalyStackCap(tgt, 'lightning');
+        if (src && src.side !== tgt.side) a.stacks = Math.min(lcap, num(a.stacks, 0) + 1);
+        else if (!src) a.stacks = Math.min(lcap, Math.max(1, num(a.stacks, 0)));
+        summary.stacks = num(a.stacks, 0);
+        summary.cap = lcap;
         summary.pending = true;
-        this.say(tgt.name + ' 被标记【引雷】（下个回合开始结算）', { level: 2, kind: 'anomaly' });
+        this.say(tgt.name + ' 被标记【引雷】' + (num(a.stacks, 0) > 0 ? '（' + a.stacks + '/' + lcap + ' 层，' : '（') + '下个回合开始结算）', { level: 2, kind: 'anomaly' });
         break;
       }
       case 'wind': {
@@ -2773,11 +3057,26 @@
     if (tickSource === 'owner') tickSource = sourceId || 'natural';
     if (tickSource === 'source') tickSource = sourceId || 'natural';
     var limit = def.limit != null ? def.limit : num(this.rules.fieldLimit, 1);
+    // 2026-12-29 task-48（星遥口径）：默认「已有领域时不能开新领域」——新领域不生成、旧领域保留、**不顶掉**旧领域。
+    //   · 同一 id 重复展开 = 刷新自身领域（旧实例以 'replaced' 结束，原稿「重复展开刷新持续时间，不叠加」）；
+    //   · 群星誓约 E4 通过 fieldLimit=2（group-b）允许与其他领域共存；其他角色任何权阶不得例外
+    //     （至暗长夜 E4 是归溟层数，不是领域例外；霜序/沈砚/陆雁回等不设例外）；
+    //   · limit<=0 保留旧语义（不限数量、可并存）；被拦下时发 fieldBlocked 事件并只说日志，不产生 fieldStart/onStart。
     if (limit > 0) {
+      if (def.id != null) {
+        for (var same = 0; same < this.fields.length; same++) {
+          if (this.fields[same].id === def.id) { this._endField(this.fields[same], 'replaced'); break; }
+        }
+      }
       var active = this.fields.slice();
-      while (active.length >= limit) {
-        var old = active.shift();
-        if (old) this._endField(old, 'replaced');
+      if (active.length >= limit) {
+        this._emit('fieldBlocked', {
+          field: null, id: def.id || null, name: def.name || def.id || '领域',
+          source: srcUnit, sourceId: sourceId || null, limit: limit, reason: 'fieldLimit',
+          active: active.map(function (f) { return { id: f.id, name: f.name, sourceId: f.sourceId || null }; }),
+        });
+        this.say('领域【' + (def.name || def.id || '领域') + '】未展开：场上已有领域（' + active.map(function (f) { return f.name || f.id; }).join('、') + '）', { level: 2, kind: 'field' });
+        return null;
       }
     }
     var f = {
@@ -3521,6 +3820,11 @@
       this.say('[护栏] 触发嵌套超过 ' + this.rules.maxTriggerDepth + ' 层，跳过【' + (skill.name || skillKey) + '】', { level: 1, kind: 'warn' });
       return null;
     }
+    // 2026-12-29 task-50：整招施放前门槛（所有入口统一：performPlayerAction / castSkill / 内部 followUp 等）——
+    // 已有领域且 target 领域不同 → 直接拒绝（无 actionStart、无耗能/资源、无伤害/状态、无 actionHistory、无冷却/已施放标记）；
+    // 同 id 可放（刷新）；群星 E4 共存例外由 skill.fieldLimit 处理；addField 的 fieldBlocked 保留为兜底。
+    var fieldGate = this._fieldSkillGate(unit, skill);
+    if (!fieldGate.ok) return null;
     var targetRes = (opts.targets && opts.targets.length) ? this._resolveGivenTargets(unit, skill, opts) : this._resolveActionTargets(unit, skill, { target: opts.target != null ? opts.target : null });
     if (!targetRes.ok) return null;
     var targets = targetRes.targets || [];
@@ -3610,6 +3914,9 @@
     if (!u || !u.alive) return null;
     var skill = this.getSkill(u, skillKey);
     if (!skill) return null;
+    // 2026-12-29 task-50：直接 castSkill 入口同样先过领域整招门槛（在目标解析/RNG 消耗之前），失败返回 null 且零副作用。
+    var castFieldGate = this._fieldSkillGate(u, skill);
+    if (!castFieldGate.ok) return null;
     var tr = (opts.targets && opts.targets.length) ? this._resolveGivenTargets(u, skill, opts) : this._resolveActionTargets(u, skill, { target: opts.target != null ? opts.target : null });
     if (!tr.ok) return null;
     return this._executeSkill(u, skillKey, {
@@ -3919,6 +4226,13 @@
     var skill = this.getSkill(u, skillKey);
     if (!skill) return { ok: false, reason: '未知技能槽：' + skillKey, code: 'UNKNOWN_SKILL' };
     if (skill.disabled === true) return { ok: false, reason: '技能不可用', code: 'DISABLED' };
+    // 2026-12-29 task-50（星遥最终口径）：效果中含「展开领域」的技能（skill.opensField 声明）统一门槛。
+    //   已有领域且目标领域不同 → 整招不可用（优先于能量/条件，免得误导玩家先攒资源）；同 id → 可放（刷新）；
+    //   群星誓约 E4 的 fieldLimit=2 例外照旧。可在测试/内部用 { ignoreFieldGate:true } 显式绕过。
+    if (!opts.ignoreFieldGate) {
+      var fg = this._fieldSkillGate(u, skill);
+      if (!fg.ok) return fg;
+    }
     if (!opts.ignoreConditions && typeof skill.canUse === 'function') {
       var r;
       try {
@@ -3941,6 +4255,44 @@
       }
     }
     return { ok: true, reason: null, code: null };
+  };
+  // task-50：领域技能字段/上限解析（供 canUseSkill 与 _executeSkill 共用）。
+  //   skill.opensField = 该技能将展开的领域 id；skill.fieldLimit = 数字或函数(actor)（群星 E4 → 2，E0 → 1）；
+  //   未声明则取 rules.fieldLimit（默认 1；群星 E4「灿星」状态期间由 group-b 临时设为 2 → 其他领域技能可共存）。
+  Battle.prototype._fieldSkillLimit = function (unit, skill) {
+    var limit = null;
+    if (typeof skill.fieldLimit === 'function') { try { limit = skill.fieldLimit(unit); } catch (e) { limit = null; } }
+    else if (skill.fieldLimit != null) limit = skill.fieldLimit;
+    if (limit == null) limit = num(this.rules.fieldLimit, 1);
+    return num(limit, 1);
+  };
+  // 返回 { ok:true } 或 { ok:false, code:'FIELD_EXISTS', reason }。
+  //   同 id：刷新自身；但若剔除自身后仍有 ≥limit 个其他领域（异常情况），同样拦截（不整招半结算）。
+  Battle.prototype._fieldSkillGate = function (unit, skill) {
+    if (!unit || !skill || skill.opensField == null) return { ok: true, reason: null, code: null };
+    var fid = skill.opensField;
+    var active = [];
+    for (var i = 0; i < this.fields.length; i++) if (this.fields[i] && this.fields[i].active !== false) active.push(this.fields[i]);
+    if (!active.length) return { ok: true, reason: null, code: null };
+    var limit = this._fieldSkillLimit(unit, skill);
+    if (limit <= 0) return { ok: true, reason: null, code: null };
+    var same = null, others = [];
+    for (var j = 0; j < active.length; j++) {
+      if (active[j].id === fid && !same) same = active[j]; else others.push(active[j]);
+    }
+    if (same) {
+      if (others.length < limit) return { ok: true, reason: null, code: null };
+      return this._fieldSkillBlocked(skill, active, fid);
+    }
+    if (active.length < limit) return { ok: true, reason: null, code: null };
+    return this._fieldSkillBlocked(skill, active, fid);
+  };
+  Battle.prototype._fieldSkillBlocked = function (skill, active, fid) {
+    var names = active.map(function (f) { return f.name || f.id; }).join('、');
+    return {
+      ok: false, code: 'FIELD_EXISTS',
+      reason: '场上已有领域「' + names + '」，无法施放需要展开「' + (skill.fieldName || skill.name || fid) + '」的技能（同一领域可刷新；群星誓约 E4 可共存）',
+    };
   };
   Battle.prototype.availableActions = function (actorOrId) {
     var u = this._resolveUnit(actorOrId);
@@ -4283,6 +4635,7 @@
     constants: constants,
     SKILL_LEVEL_COEFFS: SKILL_LEVEL_COEFFS,
     fixtures: fixtures,
+    elementFamilyOf: elementFamilyOf,
   };
   return api;
 });

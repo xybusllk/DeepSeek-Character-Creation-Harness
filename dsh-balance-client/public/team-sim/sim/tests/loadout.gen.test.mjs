@@ -1,4 +1,4 @@
-#!/usr/bin/env node
+﻿#!/usr/bin/env node
 /**
  * sim/tests/loadout.gen.test.mjs — 生成器可复跑 / 源 SHA 校验。
  *
@@ -46,13 +46,13 @@ test('meta: generator / counts / sourceDigest / sourceFiles present', () => {
   assert.match(D.meta.generatedAt, /^\d{4}-\d{2}-\d{2}T/)
   assert.match(D.meta.sourceDigest, /^sha256:[0-9a-f]{64}$/)
   assert.equal(D.meta.sourceRoot, 'DCCH/data')
-  assert.equal(D.meta.counts.characters, 13)
-  assert.equal(D.meta.counts.weapons, 17)
-  assert.equal(D.meta.counts.gearSets, 13)
+  assert.equal(D.meta.counts.characters, 19)
+  assert.equal(D.meta.counts.weapons, 23)
+  assert.equal(D.meta.counts.gearSets, 19)
   assert.equal(D.meta.counts.gearSlots, 6)
   assert.equal(D.meta.counts.dualModeCharacters, 2)
   assert.ok(Array.isArray(D.meta.sourceFiles))
-  assert.ok(D.meta.sourceFiles.length >= 13 + 17 + 13 + 3)
+  assert.ok(D.meta.sourceFiles.length >= 19 + 23 + 19 + 3)
   assert.equal(typeof D.meta.dcchVersion, 'string')
   assert.equal(typeof D.meta.sourceLatestMtime, 'string')
 })
@@ -139,16 +139,16 @@ test('weapon constant semantics: only "常驻" constants are static; conditional
 })
 
 test('generator source marker: counts match what the loadout layer relies on', () => {
-  // 13 signature weapon ids === 13 character signatureWeapon values, 4 generic 3★ leftovers
+  // 19 signature weapon ids === 19 character signatureWeapon values, 4 generic 3★ leftovers
   const sig = new Set(Object.values(D.characters).map((c) => c.signatureWeapon))
-  assert.equal(sig.size, 13)
+  assert.equal(sig.size, 19)
   for (const c of Object.values(D.characters)) assert.equal(D.weapons[c.signatureWeapon].owner, c.id)
   const generic = Object.values(D.weapons).filter((w) => !w.owner).map((w) => w.id)
   assert.equal(generic.length, 4)
   assert.ok(generic.every((id) => D.weapons[id].rarity === 3 && !D.weapons[id].effect))
-  // all 13 sets referenced by exactly one character (dedicated sets)
+  // all 19 sets referenced by exactly one character (dedicated sets)
   const used = Object.values(D.characters).map((c) => c.gearSet)
-  assert.equal(new Set(used).size, 13)
+  assert.equal(new Set(used).size, 19)
   assert.deepEqual(new Set(used), new Set(Object.keys(D.gearSets)))
 })
 

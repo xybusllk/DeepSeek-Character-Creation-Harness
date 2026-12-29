@@ -1,0 +1,101 @@
+{
+  "id": "anom-ccrf-603-full",
+  "name": "碾磨·满载",
+  "ccrfCode": "CCRF-603",
+  "tier": "boss",
+  "category": "anomaly",
+  "level": 90,
+  "base": {
+    "atk": 5200,
+    "hp": 475000,
+    "def": 1050,
+    "speed": 78,
+    "critRate": 0.05,
+    "critDmg": 1.5,
+    "energyMax": 100,
+    "threat": 100
+  },
+  "resistAll": 0,
+  "resist": {},
+  "anomalyResist": {},
+  "aiProfile": "default",
+  "variantOf": "anom-ccrf-603",
+  "skills": [
+    {
+      "id": "skill-603f-nianmo",
+      "kind": "skill",
+      "name": "碾磨",
+      "targetType": "single",
+      "scalingBase": "atk",
+      "cost": {
+        "energy": 0,
+        "resonanceIndex": 1
+      },
+      "gain": {
+        "energy": 30,
+        "resonanceIndex": 0
+      },
+      "hits": [
+        {
+          "multiplier": 0.6,
+          "target": "randomEnemy",
+          "element": "physical"
+        }
+      ],
+      "count": 5,
+      "description": "对随机我方单体 5 段 × 60% 攻击力的物理伤害。",
+      "rawText": "满载的磨盘转得更慢，也更重。"
+    },
+    {
+      "id": "skill-603f-fanmo",
+      "kind": "talent",
+      "name": "反磨",
+      "targetType": "single",
+      "scalingBase": "atk",
+      "cost": {
+        "energy": 0,
+        "resonanceIndex": 0
+      },
+      "gain": {
+        "energy": 0,
+        "resonanceIndex": 0
+      },
+      "hits": [
+        {
+          "multiplier": 0.8,
+          "target": "attacker",
+          "element": "physical"
+        }
+      ],
+      "description": "每单位回合首次受到直接攻击时，对攻击者造成 80% 攻击力的物理伤害。",
+      "rawText": "碾盘记住了每一次推它的手。"
+    }
+  ],
+  "teamSim": {
+    "basic": {
+      "name": "碾磨",
+      "multiplier": 0.6,
+      "hits": 6,
+      "targetType": "single"
+    },
+    "counter": {
+      "multiplier": 0.8,
+      "perTurn": 1
+    },
+    "shockCap": 5,
+    "freezeImmune": false,
+    "fullLoad": {
+      "actions": 3,
+      "manmoHits": 3,
+      "manmoMultiplier": 0.9
+    }
+  },
+  "codex": {
+    "title": "CCRF-603 · 碾磨·满载（同源 Boss 变体）",
+    "tierLabel": "活跃级 · boss",
+    "summary": "CCRF-603 的高难档：HP 475k；6 段 × 60% 物理；反磨 80%；引雷容量 5；不设冻结免疫。每 3 次自身行动 → 满载（1 回合窗口）；下一行动「满磨」全体 3 段 × 90% 物理（被冻结/眩晕/延后则顺延不取消）。",
+    "unlock": "stage-sim-boss / stage-weekly-boss（建议；不替换 502-61 故事 Boss）"
+  },
+  "source": "未尽之誓/异常体设定/CCRF_603_碾磨-满载.md",
+  "_note": "2026-12-28 task-27：由骰子 task-25（dice-game-anomalies-report.md + 未尽之誓/异常体设定/CCRF_60*.md）落地 DCCH/data/enemies；base 为骰子数值方向中值占位（待 M2/数值组校准）；mechanics 见 teamSim。"
+}

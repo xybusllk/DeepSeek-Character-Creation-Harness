@@ -23,7 +23,13 @@
     return fmtInt(value)
   }
   function charOf(id) { return DATA.characters[id] }
-  function setsList() { return Object.keys(DATA.gearSets).map(function (id) { var s = DATA.gearSets[id]; return { id: id, name: s.name, owner: s.owner || '', tiers: s.tiers || [] } }) }
+  function setsList() {
+    // 2026-12-27 q3：orphan 套装（卡尔旧「罪业与天平」）已下架 → 不进装备编辑器套装下拉
+    return Object.keys(DATA.gearSets).filter(function (id) { return !DATA.gearSets[id]._orphan }).map(function (id) {
+      var s = DATA.gearSets[id]
+      return { id: id, name: s.name, owner: s.owner || '', tiers: s.tiers || [] }
+    })
+  }
   function weaponList() {
     return Object.keys(DATA.weapons).map(function (id) { return DATA.weapons[id] }).sort(function (a, b) {
       return (b.rarity - a.rarity) || String(a.name).localeCompare(String(b.name), 'zh-CN')
@@ -66,6 +72,7 @@
     var top = preserveScroll && box ? box.scrollTop : 0
     var char = charOf(state.charId)
     var built = safeBuild()
+    var gearCheck = validateSaveConfig(state.config)
     var r = built.r || null
     var tab = state.tab || 'basic'
     var body = ''
@@ -73,6 +80,11 @@
     else if (tab === 'weapon') body = renderWeapon(char, r)
     else if (tab === 'gear') body = renderGear(char, r)
     var preview = renderPreview(char, r, built.error)
+    // 底部状态：保存被拒的提示（state.saveError）优先；否则临时合计≠5 给「还差/超出」摘要；否则通用无效/正常文案。
+    var statusBad = !!state.saveError || !built.ok
+    var statusText = '改动即时预览；保存后应用'
+    if (state.saveError) statusText = state.saveError
+    else if (!built.ok) statusText = gearCheck.ok ? ('当前配装无效：' + built.error) : gearCheck.message.replace('无法保存：', '暂不能保存：')
     rootEl.innerHTML = '' +
       '<div class="lo-card" role="dialog" aria-modal="true" aria-label="配装编辑器">' +
       '  <div class="lo-head"><div><div class="eyebrow">LOADOUT · 逐人配装</div><h2 class="lo-title">配装 · ' + esc(char.name) + '</h2><div class="lo-sub">' + esc(r ? r.modeName || r.modeInfo && r.modeInfo.name || r.mode : '') + ' · 角色 Lv80 / 武器&装备默认满级</div></div>' +
@@ -84,8 +96,8 @@
       '  </div>' +
       '  <div class="lo-scroll"><div class="lo-grid"><div class="lo-main">' + body + '</div><aside class="lo-side">' + preview + '</aside></div></div>' +
       '  <div class="lo-foot">' +
-      '    <div class="lo-status' + (built.ok ? '' : ' bad') + '" id="loStatus">' + (built.ok ? '改动即时预览；保存后应用' : '当前配装无效：' + esc(built.error)) + '</div>' +
-      '    <div class="lo-foot-actions"><button type="button" class="btn ghost" data-lo-act="defaults">恢复默认配装</button><button type="button" class="btn ghost" data-lo-act="cancel">取消</button><button type="button" class="btn primary" data-lo-act="save"' + (built.ok ? '' : ' disabled') + '>保存配装</button></div>' +
+      '    <div class="lo-status' + (statusBad ? ' bad' : '') + '" id="loStatus" role="' + (statusBad ? 'alert' : 'status') + '" aria-live="polite">' + esc(statusText) + '</div>' +
+      '    <div class="lo-foot-actions"><button type="button" class="btn ghost" data-lo-act="defaults">恢复默认配装</button><button type="button" class="btn ghost" data-lo-act="cancel">取消</button><button type="button" class="btn primary" data-lo-act="save">保存配装</button></div>' +
       '  </div>' +
       '</div>'
     if (box) rootEl.querySelector('.lo-scroll').scrollTop = top
@@ -165,7 +177,7 @@
       '<button type="button" class="btn tiny ghost" data-lo-act="gear-preset" data-v="own">专属 4+2</button>' +
       '<button type="button" class="btn tiny ghost" data-lo-act="gear-preset" data-v="222">2+2+2 散套</button>' +
       '<button type="button" class="btn tiny ghost" data-lo-act="gear-preset" data-v="loose">全散件</button></div></div>' +
-      '<div class="lo-hint">前 4 件为四件套槽、后 2 件为两件套槽；每件都能单独选套装/主属性，所以天然支持 4+2、<b>2+2+2（三套各 2 件 → 三个二件套效果）</b>与散件。含 4 件同套才触发四件套；2 件同套触发二件套。<br>副词条：初始 4 条各 1 次（+3 补第 4 条），5 次强化命中可自由分配；数值 = min(上限, 满级/5 ×(1+命中))。</div>'
+      '<div class="lo-hint">前 4 件为四件套槽、后 2 件为两件套槽；每件都能单独选套装/主属性，所以天然支持 4+2、<b>2+2+2（三套各 2 件 → 三个二件套效果）</b>与散件。含 4 件同套才触发四件套；2 件同套触发二件套。<br>副词条：初始 4 条各 1 次（+3 补第 4 条），5 次强化命中可自由分配；数值 = min(上限, 满级/5 ×(1+命中))。<b>编辑时</b>每条命中可独立 0–5（4 条不重复；合计可暂时不足/超出 5 次，0–20 均可）；<b>保存时</b>校验 6 件每件合计恰好 5 次，不满足会提示并拒绝保存。</div>'
     if (r && r.setEffects && r.setEffects.length) {
       html += '<div class="lo-set-summary">' + r.setEffects.map(function (se) {
         return '<div class="lo-set-line' + (se.pieces === 4 ? ' four' : '') + '"><b>' + esc(se.setName) + ' ×' + se.pieces + '</b> → ' + (se.pieces === 4 ? '4 件套' : (se.pieces === 2 ? '2 件套' : se.pieces + ' 件')) + ' · ' + esc(se.description) + '</div>'
@@ -230,29 +242,76 @@
     state.config.gear[pi] = Object.assign({}, state.config.gear[pi], patch)
   }
 
-  function moveHit(pi, j, dir) {
-    var subs = state.config.gear[pi].subStats
-    var h = subs.map(function (s) { return Number(s.hits) || 0 })
-    if (dir > 0) {
-      if (h[j] >= 5) return
-      var from = -1
-      for (var k = 1; k <= 3; k++) { var idx = (j + k) % 4; if (h[idx] > 0) { from = idx; break } }
-      if (from < 0) return
-      h[from]--; h[j]++
-    } else {
-      if (h[j] <= 0) return
-      var to = -1
-      for (var k2 = 1; k2 <= 3; k2++) { var idx2 = (j + k2) % 4; if (h[idx2] < 5) { to = idx2; break } }
-      if (to < 0) return
-      h[j]--; h[to]++
+  // 2026-12-28 task-19：只改当前这一条副词条的命中（0..5），绝不从其它副词条挪用/补入。
+  // 编辑期间每件 4 条各自 0..5，合计可暂时 ≠5；保存时由 validateSaveConfig 校验合计=5。
+  function adjustHit(pi, j, delta) {
+    var gear = state && state.config && state.config.gear
+    var piece = gear && gear[pi]
+    var sub = piece && piece.subStats && piece.subStats[j]
+    if (!sub) return
+    var cur = Number(sub.hits) || 0
+    var next = cur
+    if (delta > 0) next = Math.min(5, cur + 1)
+    else if (delta < 0) next = Math.max(0, cur - 1)
+    sub.hits = next
+  }
+
+  function pieceLabel(pi, p) {
+    var si = slotInfo(p && p.slot)
+    return '第 ' + (pi + 1) + ' 件装备（' + (si ? si.name : (p && p.slot) || '未知槽位') + '）'
+  }
+
+  // 编辑器保存前校验（只校验装备副词条；严格程度 = loadout.js 的 validatePieceHits 或更细）：
+  // 6 件 × 4 条：key 合法且不重复、hits 为 0..5 整数、每件合计恰好 5。
+  // 返回 { ok, message }；message 为中文可操作提示（第几件/槽位名/当前合计/还差或超出几次）。
+  function validateSaveConfig(cfg) {
+    var gear = cfg && cfg.gear
+    if (!Array.isArray(gear) || gear.length !== 6) {
+      return { ok: false, message: '无法保存：配装需为 6 件装备（当前 ' + (Array.isArray(gear) ? gear.length : 0) + ' 件）' }
     }
-    for (var i = 0; i < 4; i++) subs[i].hits = h[i]
+    var probs = []
+    for (var i = 0; i < 6; i++) {
+      var p = gear[i] || {}
+      var label = pieceLabel(i, p)
+      var subs = p.subStats
+      if (!Array.isArray(subs) || subs.length !== 4) {
+        probs.push(label + '副词条必须正好 4 条（当前 ' + (Array.isArray(subs) ? subs.length : 0) + ' 条）')
+        continue
+      }
+      var seen = {}
+      var bad = false
+      var total = 0
+      for (var j = 0; j < 4; j++) {
+        var s = subs[j] || {}
+        var key = s.key
+        var def = key ? DATA.gear.subStats[key] : null
+        var name = def ? (def.name || key) : (key || '（空）')
+        if (!def) { probs.push(label + '第 ' + (j + 1) + ' 条副词条「' + name + '」不是合法词条'); bad = true; continue }
+        if (seen[key]) { probs.push(label + '副词条「' + name + '」重复'); bad = true }
+        seen[key] = true
+        var h = Number(s.hits)
+        if (!isFinite(h) || Math.floor(h) !== h) {
+          probs.push(label + '「' + name + '」命中须为 0–5 的整数（当前 ' + s.hits + '）'); bad = true; continue
+        }
+        if (h < 0 || h > 5) { probs.push(label + '「' + name + '」命中须在 0–5 之间（当前 ' + h + '）'); bad = true }
+        total += h
+      }
+      if (bad) continue
+      if (total !== 5) {
+        probs.push(label + '副词条合计 ' + total + ' 次，' + (total < 5 ? '还差 ' + (5 - total) + ' 次' : '超出 ' + (total - 5) + ' 次'))
+      }
+    }
+    if (probs.length) {
+      return { ok: false, message: '无法保存：' + probs.join('；') + '。每件装备 4 条副词条合计须恰好 5 次；请调整后再保存（可继续编辑）。' }
+    }
+    return { ok: true }
   }
 
   function applyGearPreset(kind) {
     var char = charOf(state.charId)
-    var own = char.gearSet || null
-    var ids = Object.keys(DATA.gearSets).filter(function (x) { return x !== own })
+    // 2026-12-27 q3：orphan（卡尔旧专属）不算「专属」；无专属角色的「专属 4+2」按散件处理
+    var own = char.gearSet && DATA.gearSets[char.gearSet] && !DATA.gearSets[char.gearSet]._orphan ? char.gearSet : null
+    var ids = Object.keys(DATA.gearSets).filter(function (x) { return x !== own && !DATA.gearSets[x]._orphan })
     state.config.gear.forEach(function (p, i) {
       if (kind === 'own') p.setId = own
       else if (kind === 'loose') p.setId = null
@@ -265,12 +324,18 @@
 
   function handleClick(ev) {
     var tb = ev.target.closest('[data-lo-tab]')
-    if (tb) { state.tab = tb.dataset.loTab; render(); return }
+    // 切 tab 不保留滚动（回顶）；同 tab 的编辑一律 render(true) 保持当前滚动位置。
+    if (tb) { state.saveError = null; state.tab = tb.dataset.loTab; render(); return }
     var b = ev.target.closest('[data-lo-act]'); if (!b) return
     var act = b.dataset.loAct
     if (act === 'close' || act === 'cancel') { close(true); return }
     if (act === 'save') {
-      var built = safeBuild(); if (!built.ok) return
+      // 2026-12-28 task-19：先做编辑器侧装备副词条校验（6 件 × 4 条、不重复、0..5 整数、每件合计=5）。
+      // 不满足 → 保留弹窗、把原因显示在底部状态（role=alert）、允许继续编辑；不静默 return。
+      var check = validateSaveConfig(state.config)
+      if (!check.ok) { state.saveError = check.message; render(true); return }
+      var built = safeBuild()
+      if (!built.ok) { state.saveError = '当前配装无效，无法保存：' + built.error; render(true); return }
       var saved = clone(state.config); var cb = state.onSave
       state.onSave = null; close(false)
       if (cb) cb(saved)
@@ -278,45 +343,50 @@
     }
     if (act === 'defaults') {
       var ch = charOf(state.charId)
+      state.saveError = null
       state.config = explicitConfig(state.charId, state.mode, { eidolon: 0, weaponTier: 1, skillLevels: 10, gear: 'default' })
       if (ch.id === 'char-vera') { /* default eidolon 0 etc */ }
-      render(); return
+      render(true); return
     }
-    if (act === 'eidolon') { state.config.eidolon = Number(b.dataset.v) || 0; normalizeAfterEdit(); render(); return }
+    if (act === 'eidolon') { state.saveError = null; state.config.eidolon = Number(b.dataset.v) || 0; normalizeAfterEdit(); render(true); return }
     if (act === 'skill+' || act === 'skill-') {
       var k = b.dataset.k; var caps = L.skillCapsFor(state.charId, Number(state.config.eidolon) || 0)
       var v = Number(state.config.skillLevels[k]) || 1
       v += act === 'skill+' ? 1 : -1
-      state.config.skillLevels[k] = Math.max(1, Math.min(caps[k] || 10, v)); render(); return
+      state.saveError = null
+      state.config.skillLevels[k] = Math.max(1, Math.min(caps[k] || 10, v)); render(true); return
     }
-    if (act === 'wtier') { state.config.weaponTier = Math.max(1, Math.min(5, Number(b.dataset.v) || 1)); render(); return }
+    if (act === 'wtier') { state.saveError = null; state.config.weaponTier = Math.max(1, Math.min(5, Number(b.dataset.v) || 1)); render(true); return }
     if (act === 'hits+' || act === 'hits-') {
-      moveHit(Number(b.dataset.slot), Number(b.dataset.j), act === 'hits+' ? 1 : -1); render(); return
+      state.saveError = null
+      adjustHit(Number(b.dataset.slot), Number(b.dataset.j), act === 'hits+' ? 1 : -1); render(true); return
     }
-    if (act === 'gear-preset') { applyGearPreset(b.dataset.v); render(); return }
+    if (act === 'gear-preset') { state.saveError = null; applyGearPreset(b.dataset.v); render(true); return }
   }
 
   function handleChange(ev) {
     var el = ev.target; if (!el || !el.dataset) return
     var kind = el.dataset.loChange
     if (kind === 'weapon') {
+      state.saveError = null
       state.config.weaponId = el.value || null
       if (state.config.weaponId) state.config.weaponTier = Math.max(1, Number(state.config.weaponTier) || 1)
       else state.config.weaponTier = 1
-      render(); return
+      render(true); return
     }
-    if (kind === 'set') { setGearPiece(Number(el.dataset.slot), { setId: el.value || null }); render(); return }
-    if (kind === 'main') { setGearPiece(Number(el.dataset.slot), { mainStat: el.value }); render(); return }
+    if (kind === 'set') { state.saveError = null; setGearPiece(Number(el.dataset.slot), { setId: el.value || null }); render(true); return }
+    if (kind === 'main') { state.saveError = null; setGearPiece(Number(el.dataset.slot), { mainStat: el.value }); render(true); return }
     if (kind === 'subkey') {
       var pi = Number(el.dataset.slot), j = Number(el.dataset.j)
       var subs = state.config.gear[pi].subStats
       var old = subs[j].key, neu = el.value
       if (old === neu) return
+      state.saveError = null
       var dup = -1
       for (var i = 0; i < 4; i++) if (i !== j && subs[i].key === neu) { dup = i; break }
       if (dup >= 0) subs[dup].key = old
       subs[j].key = neu
-      render(); return
+      render(true); return
     }
   }
 
@@ -340,7 +410,7 @@
     state = {
       charId: opts.charId, mode: mode, tab: ['basic', 'weapon', 'gear'].indexOf(opts.tab) >= 0 ? opts.tab : 'basic',
       config: explicitConfig(opts.charId, mode, opts.config || {}),
-      onSave: opts.onSave || null, onClose: opts.onClose || null,
+      onSave: opts.onSave || null, onClose: opts.onClose || null, saveError: null,
     }
     normalizeAfterEdit()
     rootEl.hidden = false
@@ -360,6 +430,7 @@
     closeLoadoutEditor: function () { close(true) },
     // reusable for tests / app
     explicitConfig: explicitConfig,
+    validateSaveConfig: validateSaveConfig,
     formatStat: statNum,
     _state: function () { return state },
   }

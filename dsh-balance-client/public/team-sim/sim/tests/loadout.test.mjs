@@ -44,21 +44,21 @@ function throws(fn, re) {
   if (re) assert.match(String(threw.message), re)
 }
 const CHAR_IDS = Object.keys(D.characters)
-const roles = ['dps', 'hpDps', 'subDps', 'frailSupport', 'survival']
+const roles = ['dps', 'hpDps', 'subDps', 'support', 'frailSupport', 'survival']
 
 function ownSetId(char) { return D.characters[char].gearSet }
 function setRow(char) { return D.anchorRows[D.characters[char].anchorRow] }
 
 // ═════════════════════════════════════════════════════════════════════════════
-console.log('\n[1] 静态数据：13 角色 / 17 武器 / 13 套装 / gear + growth')
+console.log('\n[1] 静态数据：19 角色 / 23 武器 / 19 套装 / gear + growth')
 // ═════════════════════════════════════════════════════════════════════════════
-test('counts: 13 characters, 17 weapons (12×5★ + 1×4★ + 4×3★ = 13 sig + 4 generic), 13 sets', () => {
-  assert.equal(CHAR_IDS.length, 13)
-  assert.equal(Object.keys(D.weapons).length, 17)
-  assert.equal(Object.keys(D.gearSets).length, 13)
-  assert.equal(D.meta.counts.signatureWeapons, 13)
+test('counts: 19 characters, 23 weapons (18×5★ + 1×4★ + 4×3★ = 19 sig + 4 generic), 19 sets', () => {
+  assert.equal(CHAR_IDS.length, 19)
+  assert.equal(Object.keys(D.weapons).length, 23)
+  assert.equal(Object.keys(D.gearSets).length, 19)
+  assert.equal(D.meta.counts.signatureWeapons, 19)
   assert.equal(D.meta.counts.genericWeapons, 4)
-  assert.equal(D.meta.counts.fiveStarWeapons, 12)
+  assert.equal(D.meta.counts.fiveStarWeapons, 18)
   assert.equal(D.meta.counts.fourStarWeapons, 1)
   assert.equal(D.meta.counts.threeStarWeapons, 4)
   assert.equal(D.meta.counts.gearSlots, 6)
@@ -243,7 +243,9 @@ test('buildLoadout(id) defaults: e0, weaponTier 1, signature weapon, skills 10, 
         ? ['hpPct', 'atkPct', 'hpPct', 'effectHit', 'hpPct', 'energyRegen']
         : r.anchorRow === 'survival'
           ? ['hpPct', 'atkPct', 'hpPct', 'hpPct', 'healBonus', 'energyRegen']
-          : ['hpPct', 'atkPct', 'atkPct', 'atkPct', 'critDmg', 'critRate']
+          : r.anchorRow === 'support'
+            ? ['hpPct', 'atkPct', 'hpPct', 'effectHit', 'hpPct', 'energyRegen']
+            : ['hpPct', 'atkPct', 'atkPct', 'atkPct', 'critDmg', 'critRate']
     assert.deepEqual(r.gear.pieces.map((p) => p.mainStat), expectedMains, id + ' default mains')
     if (r.anchorRow === 'hpDps') {
       assert.deepEqual(r.gear.pieces[0].subStats.map((s) => s.key), ['critRate', 'critDmg', 'hpPct', 'atkPct'], id + ' hpDps sub keys')
@@ -251,12 +253,19 @@ test('buildLoadout(id) defaults: e0, weaponTier 1, signature weapon, skills 10, 
     assert.equal(r.gear.hitTotal, 30, id + ' 30 hits')
     assert.equal(r.gear.wasted, 0, id + ' no wasted')
     const counts = r.setCounts
-    assert.equal(counts.length, 1, id + ' one set')
-    assert.equal(counts[0].setId, c.gearSet)
-    assert.equal(counts[0].count, 6)
-    assert.deepEqual(counts[0].tiers, [2, 4])
-    assert.deepEqual(r.setEffects.map((e) => e.pieces), [2, 4])
-    assert.deepEqual(r.setEffects.map((e) => e.setId), [c.gearSet, c.gearSet])
+    if (id === 'char-karni') {
+      // 2026-12-27 q3：旧专属「罪业与天平」下架（orphan 留档）→ 默认 6 散件、无套装效果
+      assert.equal(counts.length, 0, id + ' no set (orphan gear set down)')
+      assert.deepEqual(r.setEffects, [], id + ' no set effects')
+      assert.ok(r.gear.pieces.every((p) => p.setId === null), id + ' default = 6 loose pieces')
+    } else {
+      assert.equal(counts.length, 1, id + ' one set')
+      assert.equal(counts[0].setId, c.gearSet)
+      assert.equal(counts[0].count, 6)
+      assert.deepEqual(counts[0].tiers, [2, 4])
+      assert.deepEqual(r.setEffects.map((e) => e.pieces), [2, 4])
+      assert.deepEqual(r.setEffects.map((e) => e.setId), [c.gearSet, c.gearSet])
+    }
     for (const p of r.gear.pieces) {
       assert.equal(p.hitTotal, 5, id + ' ' + p.slot + ' hits=5')
       for (const s of p.subStats) close(s.value, Math.min(s.max, s.perRoll * (1 + s.hits)), 1e-9, 'sub value formula')
@@ -287,7 +296,10 @@ test('default panels: 02 §7 双暴/速度 targets met; HP/ATK deviation documen
       spd: s.speed, spdAnchor: row.speedFull,
     })
     if (['dps', 'hpDps', 'subDps'].includes(r.anchorRow)) {
-      assert.ok(Math.abs(s.critRate - row.critRateFull) <= 0.031, `${id} critRate ${s.critRate} vs ${row.critRateFull}`)
+      // 2026-12-28 task-22：K 专武主属性为「暴击率 +25%」（原稿）→ 默认面板 critRate 0.726，高出 0.65 锚点；
+      // 按原稿主属性保留（不改数值），此处只豁免 K 的 critRate 锚点断言，其余双暴断言照旧。
+      if (id === 'char-k') assert.ok(Math.abs(s.critRate - 0.726) <= 0.02, `${id} critRate ${s.critRate}（专武暴击率 +25% 口径）`)
+      else assert.ok(Math.abs(s.critRate - row.critRateFull) <= 0.031, `${id} critRate ${s.critRate} vs ${row.critRateFull}`)
       assert.ok(s.critDmgRaw >= row.critDmgFull - 1e-6, `${id} critDmg ${s.critDmgRaw} should reach ${row.critDmgFull}`)
       assert.ok(s.critDmg <= 2.99 + 1e-9, `${id} critDmg cap`)
     }
@@ -330,7 +342,8 @@ test('default panels: 02 §7 双暴/速度 targets met; HP/ATK deviation documen
   close(b.stats.critRate, 0.656, 1e-9)
   close(b.stats.critDmg, 2.712, 1e-9)
   const k = L.buildLoadout('char-karni')
-  close(k.stats.critDmgRaw, 2.952, 1e-9) // own 4p +20% CD pushes past 270 target (still below 299 cap)
+  // 2026-12-27 q3：旧专属下架 → 无 4p +20% 暴伤；dps 锚 2.7 仍由 1.5+0.42+0.4+0.432=2.752 达到
+  close(k.stats.critDmgRaw, 2.752, 1e-9)
   const v = L.buildLoadout('char-vera')
   close(v.stats.critDmgRaw, 2.768, 1e-9) // own 4p +20% CD
   close(v.stats.energyRegen, 1.25, 1e-9) // 2p +10% + weapon main 15%
@@ -371,8 +384,9 @@ test('default set effects are folded correctly (unconditional only; conditional 
   assert.ok(r.setEffects.find((e) => e.pieces === 4).pending.some((e) => e.triggerHook === 'onCombustDetonate'))
 
   r = L.buildLoadout('char-karni')
-  close(r.stats.dmgAmp, 0.1, 1e-9) // 罪业与天平 2p
-  close(r.stats.critDmgRaw, 2.952, 1e-9) // 1.5 + 0.42 core + 0.4 weapon + 0.432 sub + 0.2 set 4p
+  // 2026-12-27 q3：旧专属「罪业与天平」下架 → 默认 6 散件；不再有 2p dmgAmp +10% / 4p 暴伤 +20%
+  close(r.stats.dmgAmp, 0, 1e-9)
+  close(r.stats.critDmgRaw, 2.752, 1e-9) // 1.5 + 0.42 core + 0.4 weapon + 0.432 sub（无 set 4p +20%）
 
   r = L.buildLoadout('char-hoshimi-aino')
   close(r.stats.healBonus, 1.12, 1e-9) // 0.25 main + 0.36 initial sub + 0.36 hits + 0.15 set 4p
@@ -383,7 +397,8 @@ test('default set effects are folded correctly (unconditional only; conditional 
   close(r.stats.dmgBonus.wind, 0.1, 1e-9)
   assert.equal(r.stats.enhancedResonanceBounces, 1) // 如约之证 4p unconditional knob
   assert.ok(r.setEffects.find((e) => e.pieces === 4).pending.some((e) => e.condition === 'hasStack:windSurge'))
-  assert.equal(r.stats.critDmgRaw, 2.712, 1e-9) // conditional +30% CD NOT folded
+  // 2026-12-27 q3：anchorRow dps→subDps → 默认双暴按副C锚（critDmgFull 2.4）分配 → 2.424（原 dps 锚 2.712）；条件 +30% CD 仍未折
+  assert.equal(r.stats.critDmgRaw, 2.424, 1e-9)
 
   r = L.buildLoadout('char-lin-jingyuan')
   // 公理序列 2p atk+12% folded: breakdown contains exactly one set entry for it; stat = sum of atkPct entries
@@ -1024,6 +1039,41 @@ test('all 13: default, MAX, no-weapon 0+0, naked builds construct without throwi
     assert.ok(naked.stats.atk >= 0 && naked.stats.hp > 0)
     assert.ok(noW.stats.atk > 0)
     assert.ok(max.stats.critRate <= 1 && max.stats.critDmg <= 2.99)
+  }
+})
+
+// ═════════════════════════════════════════════════════════════════════════════
+console.log('\n[11] 2026-12-27 q3 按新稿字面：卡尔旧专属下架 / anchorRow 对齐')
+// ═════════════════════════════════════════════════════════════════════════════
+test('q3：卡尔旧专属「罪业与天平」下架（orphan 留档；默认/显式均散件）', () => {
+  const legacy = L.getGearSet('gear-zuize-tianping')
+  assert.ok(legacy, '旧 gear 文件保留留档')
+  assert.equal(legacy._orphan, true, '旧 gear 标 _orphan')
+  const r = L.buildLoadout('char-karni')
+  assert.equal(r.setCounts.length, 0)
+  assert.equal(r.setEffects.length, 0)
+  assert.ok(r.gear.pieces.every((p) => p.setId === null), '默认 6 件全散件')
+  close(r.stats.dmgAmp, 0, 1e-9)
+  // 显式传旧 setId 也按散件（不再生效），并给 warning
+  const forced = L.buildLoadout('char-karni', { gear: Array.from({ length: 6 }, () => ({ setId: 'gear-zuize-tianping' })) })
+  assert.equal(forced.setEffects.length, 0, '显式旧 setId 也不再生效')
+  close(forced.stats.dmgAmp, 0, 1e-9)
+  assert.ok(forced.warnings.some((w) => /orphan setId/.test(w)), '显式 orphan 有 warning')
+  // 其它角色专属套装不受影响（抽查薇拉/贝尔兰德）
+  assert.equal(L.buildLoadout('char-vera').setCounts[0].setId, 'gear-changxia-yusheng')
+  assert.equal(L.buildLoadout('char-belrand').setCounts[0].setId, 'gear-slag-and-ember')
+})
+
+test('q3：anchorRow 对齐新稿定位（林靖远→dps；守约人→subDps；其余 11 人不动）', () => {
+  assert.equal(D.characters['char-lin-jingyuan'].path, 'dps')
+  assert.equal(D.characters['char-lin-jingyuan'].anchorRow, 'dps')
+  assert.equal(D.characters['char-shouyueren'].path, 'sub_dps')
+  assert.equal(D.characters['char-shouyueren'].anchorRow, 'subDps')
+  assert.equal(L.buildLoadout('char-lin-jingyuan').anchorRow, 'dps')
+  assert.equal(L.buildLoadout('char-shouyueren').anchorRow, 'subDps')
+  // 其余 11 人（抽查）
+  for (const [id, row] of [['char-alice', 'hpDps'], ['char-belrand', 'dps'], ['char-vera', 'dps'], ['char-karni', 'dps'], ['char-rolanda', 'survival']]) {
+    assert.equal(D.characters[id].anchorRow, row, id)
   }
 })
 

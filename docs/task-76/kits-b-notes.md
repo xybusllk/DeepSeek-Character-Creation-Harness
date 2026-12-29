@@ -1,5 +1,7 @@
 # kits-b notes — 林靖远 / 千语镜星 / 千语星遥 / 千语星遥·群星誓约
 
+> **2026-12-27 g1 修订（星遥 11:05 拍板；task-18）**：7 个全队型定时增益——追光者、秩序、我为君影·攻击力、星辰有联结、记忆里的欢宴、不落星辰·冰伤、今日是昨天的明天——已由「逐人挂 owner tick」改为**光环 / source tick（aura on source，挂在来源身上；按来源行动计时；来源死亡/失能自动失效）**。本文相关条目已按此更新（历史 v1.0 变更记录保留原貌）；完整改动见 `DCCH/docs/maintenance-20261227/tick-aura-report.md`。
+
 > task-84 ｜ 工坊：t76-spec-b ｜ 2026-12-26
 > 交付：`DCCH/dsh-balance-client/public/team-sim/sim/kits/group-b.js`、`sim/tests/kits-b-{helpers,lin,jx,xy-qx,integration}*.mjs`、本文件。
 > spec：`DCCH/docs/task-76/specs/B-林靖远-镜星-星遥-群星.md`（按 lead 已拍口径）；engine：`sim/engine.js` v0.1.0（contract 已冻结）。
@@ -46,7 +48,7 @@ node --test sim/tests/kits-b-*.test.mjs
 - 4 件套：`mirrorAlive` 时 beforeDamage 施加 `maxDamageReduction=0.10`（与 90% 取最高）；`mirrorMarkCap` 7。
 - 天赋④附伤：`battle.on('damage')` 中对**星遥形态**的冰/离谒/绽放伤害实例各追加 1 段（`0.30/0.50 × 星遥该形态镜印层数 × 镜星 ATK`；`sourceKind:'talent'`, `category:'additional'`, `accumulateAnomaly:false`, 用镜星暴击）；递归自防（source=镜星 不再被套）。
 - 终结技：`(3.80 + 0.05×N) × ultimate 系数`；生成 N 把 `镜面之刃`（内部状态 `me._jx.blades {count,duration,createdTurn}`，**不是 status**）：每次触发事件 1 把（镜星自己 basic/resonance；队友 resonance/ultimate）；`dealDamage` 80% 共振、`sourceKind:'ultimate'`、`category:'additional'`、+5 能量；触发事件集合/排除项见 spec §2.4.4；duration 3 回合按镜星行动（onTurnEnd，createdTurn 跳过当回合）。
-- 专武：onUltimateCast 全队 `advanceAction`（1..5 阶 15/18/20/23/25%）；E6：自身 critRate+0.20、全队 atk flat+300（2 回合，owner tick）。
+- 专武：onUltimateCast 全队 `advanceAction`（1..5 阶 15/18/20/23/25%）；E6：自身 critRate+0.20（自身 status，owner tick）、全队 atk flat+300（**aura on 镜星 / source tick**，2 回合）。
 - 能量溢出：engine `energy.max=110 / overflowCap=20` 已由 loadout 给出；`spendEnergy(110)` 保留余量（130→20）已测。
 
 ### 3.3 千语星遥（`xy`）
@@ -54,7 +56,7 @@ node --test sim/tests/kits-b-*.test.mjs
 - 天赋：`onUltimateCast`（任意我方）→ `battle.followUp(me.id,'follow_up',{target})`；`onResonanceCast`（E4 才有；`ctx.isAttack===false` 的相位镜像不触发）。目标：`ctx.target`（见 §5 偏差）。追击执行：105/210%（E4）、`ignoreDef 30%`（beforeDamage + tag `xy-e4-ignore`）、冰易伤 15% / 防御 −15% / 全队暴击+10%/暴伤+20%（2 回合，owner tick）、+10 能量。
 - 终结技：540% → 欢宴（1 回合；E6 3）→ 30% 易伤（1 回合）→ ≤3 敌 5×45%（E6 6×100% 必暴）→ **E6 忆库回溯**（`damageLog` 里 `actorId=星遥 & targetId=主目标 & round>=当前round-2` 的 value 和 ×0.30；`precomputedBase=sum, multiplier .30`；category additional；只过暴击/越级/环境）。
 - E1 普攻追加 45% 段 + 回能 15；E2 共鸣 RI cost 0 且不透支；E5 ult cost 85 / 等级 cap 14；E6 常驻 `critDmg+0.50, ice+0.20` 以 `xy-e6-passive` 挂上。
-- 专武：loadout 已给 energyRegen 1.2（已测）；`onSkillCast` 中 `skillKind==='follow_up'` 时给全队挂 `xy-weapon-ice`（各自 owner tick，2 回合）；4 件套：beforeDamage 给 `follow_up` 伤害 `+0.25` 增伤；`xy-4pc-critdmg` 用**星遥身上的 aura**（`aura:{scope:'allies',critDmg+0.15}`，duration 2，owner=星遥）实现「自身行动计数」（engine 的 status tickSource 只对 owner 生效，见 §5）。
+- 专武：loadout 已给 energyRegen 1.2（已测）；`onSkillCast` 中 `skillKind==='follow_up'` 时为来源星遥挂 `xy-weapon-ice` aura（`scope:'allies'`，source tick，2 回合）；4 件套：beforeDamage 给 `follow_up` 伤害 `+0.25` 增伤；`xy-4pc-critdmg` 用**星遥身上的 aura**（`aura:{scope:'allies',critDmg+0.15}`，duration 2，owner=星遥）实现「自身行动计数」（engine 的 status tickSource 只对 owner 生效，见 §5）。
 - 一号位 CCRF：`faction` 从 unit.faction / build.faction / `DCCHSimData.characters[charId].faction` 取（前缀 CCRF）；给 `xy-slot1-ice`（+0.25 冰伤，2 回合，owner tick）。
 
 ### 3.4 千语星遥·群星誓约（`qx`）

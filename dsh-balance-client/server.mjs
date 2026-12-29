@@ -279,6 +279,33 @@ function readPersonas() {
   return map
 }
 
+// 2026-12-29 task-46：立绘 / 皮肤目录（DCCH/data/tables/portraits.json；由 tools/build_portraits.mjs 生成）。
+// 静态图片在 public/portraits/（与 WaningOath/Assets/Portraits 逐字节一致）；here 只做映射注入，不改游戏本体。
+const PORTRAIT_SPEC_FILE = path.join(HERE, '..', 'data', 'tables', 'portraits.json')
+let portraitsCache = null
+function readPortraits() {
+  if (portraitsCache) return portraitsCache
+  const map = new Map()
+  try {
+    const spec = JSON.parse(fs.readFileSync(PORTRAIT_SPEC_FILE, 'utf8').replace(/^\uFEFF/, ''))
+    for (const [id, item] of Object.entries(spec.characters || {})) {
+      if (item && item.id) map.set(id, item)
+    }
+  } catch { /* 缺文件时角色页不显示立绘区，不影响其余展示 */ }
+  portraitsCache = map
+  return map
+}
+function readPortraitFor(characterId) {
+  const item = readPortraits().get(characterId)
+  if (!item || !Array.isArray(item.skins) || !item.skins.length) return null
+  return {
+    assetBase: 'portraits/',
+    skins: item.skins.map(s => ({ id: s.id, name: s.name, file: s.file, url: s.url, art: s.art || 'formal', ...(s.gender ? { gender: s.gender } : {}), note: s.note || '' })),
+    extras: (item.extras || []).map(e => ({ id: e.id, name: e.name, file: e.file, url: e.url || ('portraits/' + e.file), kind: e.kind || 'extra', note: e.note || '' })),
+    note: '立绘图片：WaningOath/Assets/Portraits → DCCH 静态副本 public/portraits/；新皮肤见 tools/build_portraits.mjs。',
+  }
+}
+
 function readPendingCharacters() {
   if (pendingCharsCache) return pendingCharsCache
   const map = new Map()
@@ -344,6 +371,7 @@ function characterProfile(character, model) {
     },
     tags,
     lore: { ...lore },
+    portraits: readPortraitFor(character.id),
     eidolons: characterEidolons(character),
     weapon: model.growth?.weapon || (weapon ? { name: weapon.name || '' } : null),
     gearSet: gear

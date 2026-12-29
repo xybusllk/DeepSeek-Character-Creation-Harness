@@ -1,0 +1,73 @@
+{
+  "version": 1,
+  "updatedAt": "2026-12-28",
+  "_note": "2026-12-28 task-27：601–604 图鉴条目（文案摘要据骰子设定档案；完整档案见 未尽之誓/异常体设定/CCRF_60*.md）。图鉴美术缺口：601/602/603/604 base+icon、602-1、603-full（见 dice-game-anomalies-report.md §4）。",
+  "entries": [
+    {
+      "id": "anom-ccrf-601",
+      "name": "瓮城",
+      "ccrfCode": "CCRF-601",
+      "tier": "elite",
+      "title": "CCRF-601 · 瓮城（「门壳」）",
+      "tierLabel": "响应级-P · elite",
+      "summary": "重甲行为循环的瓮城：P1 外壁 20% → 空壳/合壁窗口 1 行动（对本体 HP ≥12% maxHP → 跳过内壁直接 P3）→ P2 内壁 12%（<50% 可砌壳，+3% 最多 2 次）→ 内壁破触发碎壳（全体 40% + 蒙灰 1）→ P3 裸胎满闸（蓄力 1 行动，窗口 ≥10% maxHP 失闸；否则全体 200% → 过载 1 行动）。落闸挂闸影→闭闸 2×85%+夹击60%（中间破盾断闸）；扬灰 50% 全体 + 蒙灰（Atk−10%、Spd−8%/层，2层/2自然回合，可净化）；有壳受伤 −15%；破盾反震 70%。DEF 820、异常抗性全 0。",
+      "unlock": "stage-sim-elite / stage-core-* 首次遭遇后解锁（建议）",
+      "source": "未尽之誓/异常体设定/CCRF_601_瓮城_行为补全.md（覆盖旧 CCRF_601_瓮城.md 通用技能）"
+    },
+    {
+      "id": "anom-ccrf-602",
+      "name": "悬丝",
+      "ccrfCode": "CCRF-602",
+      "tier": "elite",
+      "title": "CCRF-602 · 悬丝（「吊线」）",
+      "tierLabel": "活跃级-P · elite",
+      "summary": "开场吊起 2 具「线偶」（CCRF-602-1）；场上 1/2 具时本体最终减伤 25%/45%；线偶全灭 → 落梁（眩晕+易伤 20%），之后每场最多续丝 2 次（首轮 2 具、次轮 1 具）。",
+      "unlock": "stage-sim-elite / stage-exp-* / stage-hazard-* 首次遭遇后解锁（建议）",
+      "source": "未尽之誓/异常体设定/CCRF_602_悬丝.md"
+    },
+    {
+      "id": "anom-ccrf-602-1",
+      "name": "线偶",
+      "ccrfCode": "CCRF-602-1",
+      "tier": "minion",
+      "title": "CCRF-602-1 · 线偶（衍生）",
+      "tierLabel": "衍生 · minion",
+      "summary": "CCRF-602 的敌方召唤物；HP 约 15.5k，1 段 90% 物理；被击破 → 对召唤者「悬丝」施加「露底」+12%（沈砚天赋）。",
+      "unlock": "随 CCRF-602 图鉴",
+      "source": "未尽之誓/异常体设定/CCRF_602_悬丝.md（衍生条）"
+    },
+    {
+      "id": "anom-ccrf-603",
+      "name": "碾磨",
+      "ccrfCode": "CCRF-603",
+      "tier": "elite",
+      "title": "CCRF-603 · 碾磨（「磨盘」）",
+      "tierLabel": "活跃级 · elite",
+      "summary": "高血多段重装：4 段 × 58% 物理；每单位回合首次受击反磨 75%；无冻结免疫（可反复冻结）；引雷容量 3。",
+      "unlock": "stage-sim-elite / stage-core-* / stage-hazard-* 首次遭遇后解锁（建议）",
+      "source": "未尽之誓/异常体设定/CCRF_603_碾磨.md"
+    },
+    {
+      "id": "anom-ccrf-603-full",
+      "name": "碾磨·满载",
+      "ccrfCode": "CCRF-603",
+      "tier": "boss",
+      "title": "CCRF-603 · 碾磨·满载（同源 Boss 变体）",
+      "tierLabel": "活跃级 · boss",
+      "summary": "CCRF-603 的高难档：HP 475k；6 段 × 60% 物理；反磨 80%；引雷容量 5；不设冻结免疫。每 3 次自身行动 → 满载（1 回合窗口）；下一行动「满磨」全体 3 段 × 90% 物理（被冻结/眩晕/延后则顺延不取消）。",
+      "unlock": "stage-sim-boss / stage-weekly-boss（建议；不替换 502-61 故事 Boss）",
+      "source": "未尽之誓/异常体设定/CCRF_603_碾磨-满载.md"
+    },
+    {
+      "id": "anom-ccrf-604",
+      "name": "余炉",
+      "ccrfCode": "CCRF-604",
+      "tier": "elite",
+      "title": "CCRF-604 · 余炉（「闷炉」）",
+      "tierLabel": "活跃级 · elite",
+      "summary": "只吞火：火伤 −30%、火异常无法积蓄；其余属性不抗。「炉息」每 2 自然回合对我方全体施加「呛咳」（攻/速 −8%/层，最多 2 层）。连续 2 自然回合未受火伤 → 「冷炉」1 回合：不行动/不炉息、受到最终伤害 +10%；被火伤命中解除。",
+      "unlock": "stage-sim-elite / stage-exp-* 首次遭遇后解锁（建议；不建议放 stage-hazard-fire）",
+      "source": "未尽之誓/异常体设定/CCRF_604_余炉.md"
+    }
+  ]
+}

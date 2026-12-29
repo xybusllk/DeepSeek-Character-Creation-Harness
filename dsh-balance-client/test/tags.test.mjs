@@ -86,9 +86,11 @@ check('查询页标签 ⊆ 工作区选项（人设卡全量扫描）', () => {
     nonTagCount += unknown.length
     for (const tag of unknown) nonTags.add(tag)
   }
-  assert.ok(nonTagCount > 0, '预期人设卡存在非标签自由描述（如「主C」「生命倍率」）')
+  // 2026-12-26 重制稿起，18 张人设卡 tags 已全部改写为真源标签（旧「主C」「生命倍率」等非标签自由描述清零）。
+  // 这里只保留不变量：真源标签 ⊆ 工作区选项；将来若再出现自由描述，splitKnownTags 仍归入 unknown（其他/待登记）。
+  assert.ok(knownCount > 0, '人设卡应至少命中一个真源标签')
   console.log(`  - 人设卡标签：chip ${knownCount} 个（⊆ ${KNOWN_TAGS.length} 条真源），非标签文字 ${nonTagCount} 个（去重 ${nonTags.size} 个，归入其他/待登记）`)
-  console.log(`  - 非标签示例：${[...nonTags].slice(0, 8).join('、')}…`)
+  if (nonTags.size) console.log(`  - 非标签示例：${[...nonTags].slice(0, 8).join('、')}…`)
 })
 
 check('data/characters 自带 tags 也在真源内', () => {

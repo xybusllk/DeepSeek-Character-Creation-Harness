@@ -1,0 +1,55 @@
+{
+  "id": "weap-jingzhi-de-chuntian",
+  "name": "静止的春天",
+  "rarity": 5,
+  "weaponType": "focus",
+  "owner": "char-shuang-xu",
+  "mainStat": {
+    "kind": "EnergyRegen",
+    "op": "Pct",
+    "value": 0.15,
+    "note": "5★ 满级值（原稿主属性）"
+  },
+  "subStat": {
+    "kind": "Atk",
+    "op": "Add",
+    "value": 520,
+    "note": "5★ 满级值（原稿副属性）"
+  },
+  "effect": {
+    "appliesWhen": {
+      "weaponType": "focus"
+    },
+    "initialOverrideRank": 1,
+    "tiers": [
+      {
+        "rank": 1,
+        "description": "装备者触发冻结时，我方全体冰属性伤害提高5%，最多4层"
+      },
+      {
+        "rank": 2,
+        "description": "装备者触发冻结时，我方全体冰属性伤害提高8%，最多4层"
+      },
+      {
+        "rank": 3,
+        "description": "装备者触发冻结时，我方全体冰属性伤害提高10%，最多4层"
+      },
+      {
+        "rank": 4,
+        "description": "装备者触发冻结时，我方全体冰属性伤害提高12%，最多4层"
+      },
+      {
+        "rank": 5,
+        "description": "装备者触发冻结时，我方全体冰属性伤害提高15%，最多4层"
+      }
+    ],
+    "description": "装备者触发冻结时，我方全体冰属性伤害提高5%，最多4层"
+  },
+  "growth": {
+    "mainAndSubGrowWithLevel": true,
+    "levelFactor": 2.195,
+    "effectGrowsWithOverrideOnly": true
+  },
+  "note": "2026-12-28 task-22：多级加速原型机 等新角色专武，1–5 阶特效原文逐字取自 新角色原始稿/霜序-角色档案.md；阶段一仅做数据/展示，专属机制未接入 kit 引擎。",
+  "flavor": ""
+}

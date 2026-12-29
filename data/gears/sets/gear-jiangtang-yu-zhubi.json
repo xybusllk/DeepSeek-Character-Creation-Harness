@@ -1,0 +1,42 @@
+{
+  "id": "gear-jiangtang-yu-zhubi",
+  "name": "讲堂与朱笔",
+  "rarity": 5,
+  "_note": "2026-12-28 task-22：『K』 专属套装；2/4 件效果原文逐字取自 新角色原始稿/『K』-角色档案.md 的「专属装备」。",
+  "tiers": [
+    {
+      "pieces": 2,
+      "description": "生命上限 +12%。",
+      "effects": [
+        {
+          "type": "modifyStat",
+          "stat": "hpPct",
+          "value": 0.12,
+          "target": "self"
+        }
+      ]
+    },
+    {
+      "pieces": 4,
+      "description": "「复伤记录」比例 30% → 45%；K装备者每次结算「复伤记录」后，暴击伤害 +20%，持续 2 自然回合，可叠 2 层。",
+      "effects": [
+        {
+          "type": "modifyStat",
+          "stat": "replayRecordRatio",
+          "value": 0.45,
+          "target": "self"
+        },
+        {
+          "type": "modifyStat",
+          "stat": "critDmg",
+          "value": 0.2,
+          "target": "self",
+          "duration": 2,
+          "cap": 2,
+          "triggerHook": "onReplaySettle"
+        }
+      ]
+    }
+  ],
+  "description": "『K』 · 专属套装。"
+}

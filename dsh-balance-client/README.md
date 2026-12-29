@@ -11,9 +11,11 @@ node dsh-balance-client/server.mjs
 
 依赖同级的 `dsh-balance-model/` 与 `data/`。API Key 仅保存在浏览器 localStorage，不在仓库中。
 
-当前正式版：**Release 1.2.3**（2026-12-26）。此前正式版 Release 1.2.2（2026-12-26）/ 1.2.1（2026-12-26）/ 1.2.0（2026-12-26）/ 1.1.0（2026-12-26）/ 1.0.0（2026-12-24）；更早的 2.4.x 为「早期测试版本号」。
+当前正式版：**Release 1.2.4**（2026-12-29）。此前正式版 Release 1.2.3（2026-12-26）/ 1.2.2（2026-12-26）/ 1.2.1（2026-12-26）/ 1.2.0（2026-12-26）/ 1.1.0（2026-12-26）/ 1.0.0（2026-12-24）；更早的 2.4.x 为「早期测试版本号」。
 
 ## 维护提示（2.4.6 起）
+
+- **Release 1.2.4**：陆雁回全量入档（19 实装）+ team-sim 核心机制版；角色详情页新增立绘/皮肤区（19 角色 / 25 皮肤 / 1 剪影 / 26 文件，可切换）；领域规则最终口径：已有异域时「展开领域」技能整招不可用（`FIELD_EXISTS` 无副作用），同域可刷新，群星誓约 E4 `fieldLimit=2` 共存例外照旧，至暗 E4/其他无例外；移除陆雁回专属标签「回执」「退信」（标签 25→23，机制保留）；收编 5 名新角色（洛伦莎/霜序/卫暖/『K』/沈砚）、异常体 601–604、配装编辑器修复、team-sim 立绘头像更新。
 
 - **Release 1.2.3**：撤回 1.2.2 每回合 1 次终结技硬顶（单自然回合同角色可多放大招必须保留）；改为回能削弱：星光迸发回能 25→15、同人只 +15 一次、每角色每自然回合最多 1 次星光迸发回能（伤害/触发照旧）。新增 `sim/tests/regression-energy-loop.test.mjs`；sim tests 181/181。
 
@@ -21,11 +23,11 @@ node dsh-balance-client/server.mjs
 
 - **Release 1.2.1**：队伍模拟战配置页新增「武器与装备选择」面板与每名队员位「武器 / 6 件装备 / 权阶·等级」直达按钮；配装编辑器标签改名「武器选择」「装备选择（6 件）」，可从面板/队员位直接打开对应 tab。仅 UI 入口与文案调整（引擎 / 数值 / kit 不变）。
 
-- **角色覆盖纪律**：查询区必须覆盖全部已知角色；新增角色先改 `character-coverage.json`，再跑 `npm run check:coverage`。正式覆盖 = 13 实装 + 5 名未实装 = **18 名**（洛伦莎/霜序/卫暖/『K』/沈砚；沈砚 2026-12-14 校订后由 `drafts` 转 `unimplemented`，状态「未实装·设定基本完整（P2 待补）」）；`drafts` 仅留给未来未完成草稿（当前为空）。
+- **角色覆盖纪律**：查询区必须覆盖全部已知角色；新增角色先改 `character-coverage.json`，再跑 `npm run check:coverage`。**★ 2026-12-29 task-46：19 名全部实装**（18 名 + 陆雁回；`data/characters` / 专武 / 套装 / team-sim v2 核心 kit / 立绘与皮肤展示）；`character-coverage.json` = 18 implemented / 0 unimplemented）；下文历史记录中「13 实装 + 5 未实装」「13 人」为当时口径，未逐条回改。`drafts` 仅留未来未完成草稿（当前为空）。
 - **中译表**：展示层数值一律走 `dsh-balance-model/lib/zh-labels.js`（数据源 `zh-labels-data.js`，由角色组《111-dcch-zh-labels.json》生成）。重新生成：
   `node dsh-balance-client/tools/import-zh-labels.mjs <111-dcch-zh-labels.json>`；缺映射会显示「待补中文名」并打日志。
 - **DSML**：`public/dsml.js` 是源文件，修改后运行 `node dsh-balance-client/tools/build-dsml-classic.mjs` 同步经典脚本 `dsml-classic.js`（浏览器/Android 用）。`npm test` 会校验两份是否同步。
-- **自检**：`npm test` = DSML 单元测试 + 中译测试 + 标签真源 + 展示文案 + 沈砚/18 人口径 + 角色覆盖自检；端到端 DSML 测试需先起服务再跑 `npm run test:e2e`。
+- **自检**：`npm test` = DSML 单元测试 + 中译测试 + 标签真源 + 展示文案 + 沈砚/19 人口径 + 陆雁回入档/立绘 + 角色覆盖自检；端到端 DSML 测试需先起服务再跑 `npm run test:e2e`。
 - **充能参数（2.4.11）**：只保留「无能量系统 + 能量上限」；联动状态机纯函数在 `public/charge-link.js`（`tools/verify-charge-ui/` 为可重复 Electron DOM 验收，需先起服务）；`test/charge.test.mjs` 覆盖 `chargeFrom`、importer 与状态机。`dsh-balance-model/lib/custom.js` 不再读 `energyRegen/energyOnHit/ultimateCost`。
 - **查询页技能原文（2.4.12）**：`#character-detail` 的 `skillTable(..., { raw: true })` 原样展示 `rawText`（pre-wrap，不压缩）；`server.mjs`/`android/offline-entry.mjs` 的 `characterSkills()` 同时返回 `rawText`/`description`/`summary`；raw≠description 的 4 人折叠「当前生效描述」。自定义评估（`#custom-result`）仍走 `summary`「简评」列。验收：`test/skill-raw.test.mjs` + `tools/verify-skill-raw-ui/`（Electron，需先起服务）。
 - **LLM 验证 / 思考等级（2.4.13）**：`lib/llm.mjs` 的 `normaliseEffort/reasoningFields` 把 `off→none`、其余原样、未知不裸发、`deepseek-chat` 不发；chat/workspace/workspace-stream/plain 全覆盖；`validateLLM` max_tokens 4096（截断自动 8192 重试）；400/422 不认 `reasoning_effort` 去字段重试一次。回归：`test/llm-validate.test.mjs`（本地 mock，不真调 API）。

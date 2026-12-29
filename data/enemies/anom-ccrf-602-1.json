@@ -1,0 +1,67 @@
+{
+  "id": "anom-ccrf-602-1",
+  "name": "线偶",
+  "ccrfCode": "CCRF-602-1",
+  "tier": "minion",
+  "category": "anomaly",
+  "level": 90,
+  "base": {
+    "atk": 1500,
+    "hp": 15500,
+    "def": 250,
+    "speed": 110,
+    "critRate": 0.05,
+    "critDmg": 1.5,
+    "energyMax": 0,
+    "threat": 20
+  },
+  "resistAll": 0,
+  "resist": {},
+  "anomalyResist": {},
+  "aiProfile": "default",
+  "derivedFrom": "anom-ccrf-602",
+  "summon": true,
+  "acts": true,
+  "skills": [
+    {
+      "id": "skill-6021-laixian",
+      "kind": "basic",
+      "name": "扯线",
+      "targetType": "single",
+      "scalingBase": "atk",
+      "cost": {
+        "energy": 0,
+        "resonanceIndex": 0
+      },
+      "gain": {
+        "energy": 0,
+        "resonanceIndex": 0
+      },
+      "hits": [
+        {
+          "multiplier": 0.9,
+          "target": "main",
+          "element": "physical"
+        }
+      ],
+      "description": "对指定我方单体造成 90% 攻击力的物理伤害。",
+      "rawText": "一具无脸的麻布线偶，关节有丝拉向画外。"
+    }
+  ],
+  "teamSim": {
+    "summon": true,
+    "basic": {
+      "name": "扯线",
+      "multiplier": 0.9,
+      "targetType": "single"
+    }
+  },
+  "codex": {
+    "title": "CCRF-602-1 · 线偶（衍生）",
+    "tierLabel": "衍生 · minion",
+    "summary": "CCRF-602 的敌方召唤物；HP 约 15.5k，1 段 90% 物理；被击破 → 对召唤者「悬丝」施加「露底」+12%（沈砚天赋）。",
+    "unlock": "随 CCRF-602 图鉴"
+  },
+  "source": "未尽之誓/异常体设定/CCRF_602_悬丝.md（衍生条）",
+  "_note": "2026-12-28 task-27：由骰子 task-25（dice-game-anomalies-report.md + 未尽之誓/异常体设定/CCRF_60*.md）落地 DCCH/data/enemies；base 为骰子数值方向中值占位（待 M2/数值组校准）；mechanics 见 teamSim。"
+}

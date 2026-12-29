@@ -748,6 +748,55 @@ function gearSection(character) {
   return `<h3>套装</h3><div class="growth-panel">${rows}</div>`
 }
 
+﻿/**
+ * 2026-12-29 task-46：角色详情页「立绘」区（人设组下面 / 技能组上面）。
+ * 数据：profile.portraits = { skins:[{id,name,file,url,art,gender?,note}], extras:[...], note }（server 注入）。
+ * 支持多点皮肤切换（data-portrait-skin）与后续在 portraits.json 追加皮肤；无立绘数据时返回空串。
+ */
+function portraitSection(character) {
+  const p = character.profile && character.profile.portraits
+  const skins = p && Array.isArray(p.skins) ? p.skins : []
+  if (!skins.length) return ''
+  const artLabel = skin => skin.art === 'intake-20261229' ? '2026-12-29 初版图（待定稿）' : '正式立绘'
+  const skinLabel = skin => `${skin.gender === 'female' ? '女 · ' : skin.gender === 'male' ? '男 · ' : ''}${skin.name}`
+  const first = skins[0]
+  const buttons = skins.map((skin, i) => `<button type="button" class="portrait-skin${i === 0 ? ' active' : ''}" data-portrait-skin data-portrait-src="${escapeHtml(skin.url)}" data-portrait-name="${escapeHtml(skinLabel(skin))}" data-portrait-art="${escapeHtml(skin.art || 'formal')}" data-portrait-file="${escapeHtml(skin.file || '')}" title="${escapeHtml(skin.note || skin.file || '')}">${escapeHtml(skinLabel(skin))}</button>`).join('')
+  const extras = (p.extras || []).map(extra => `<div class="portrait-extra"><img class="portrait-extra-img" src="${escapeHtml(extra.url || ('portraits/' + extra.file))}" alt="${escapeHtml(extra.name)}" loading="lazy"><div><strong>${escapeHtml(extra.name)}</strong>（<code>${escapeHtml(extra.file)}</code>）：${escapeHtml(extra.note || '')}</div></div>`).join('')
+  return `<h3>立绘</h3>
+  <div class="portrait-panel" data-portrait-section>
+    <div class="portrait-stage"><img class="portrait-img" data-portrait-img src="${escapeHtml(first.url)}" alt="${escapeHtml(character.name)} · ${escapeHtml(skinLabel(first))}" loading="lazy"></div>
+    <div class="portrait-meta">
+      <div class="portrait-caption"><strong data-portrait-caption>${escapeHtml(skinLabel(first))}</strong><span class="portrait-art-badge" data-portrait-art-label>${escapeHtml(artLabel(first))}</span></div>
+      <div class="portrait-hint">皮肤立绘可切换（共 ${skins.length} 套${extras ? ' · 另见下方剪影说明' : ''}）；图片来自 <code>WaningOath/Assets/Portraits</code> 的 DCCH 静态副本。</div>
+      <div class="portrait-skins" role="group" aria-label="选择皮肤立绘">${buttons}</div>
+      ${p.note ? `<div class="portrait-note">${escapeHtml(p.note)}</div>` : ''}
+      ${extras ? `<div class="portrait-extras">${extras}</div>` : ''}
+    </div>
+  </div>`
+}
+
+/* 皮肤立绘切换：事件委托（renderCharacter 会重写 innerHTML，委托在 document 上只绑一次） */
+document.addEventListener('click', event => {
+  const button = event.target && event.target.closest ? event.target.closest('[data-portrait-skin]') : null
+  if (!button) return
+  const section = button.closest('[data-portrait-section]')
+  if (!section) return
+  const img = section.querySelector('[data-portrait-img]')
+  if (img && button.dataset.portraitSrc) {
+    img.src = button.dataset.portraitSrc
+    img.alt = (img.alt || '').split(' · ')[0] + ' · ' + (button.dataset.portraitName || '')
+  }
+  for (const btn of section.querySelectorAll('[data-portrait-skin]')) {
+    const on = btn === button
+    btn.classList.toggle('active', on)
+    btn.setAttribute('aria-pressed', on ? 'true' : 'false')
+  }
+  const caption = section.querySelector('[data-portrait-caption]')
+  if (caption) caption.textContent = button.dataset.portraitName || ''
+  const badge = section.querySelector('[data-portrait-art-label]')
+  if (badge) badge.textContent = button.dataset.portraitArt === 'intake-20261229' ? '2026-12-29 初版图（待定稿）' : '正式立绘'
+})
+
 function renderCharacter(character, target = '#character-detail', options = {}) {
   const host = $(target)
   if (!host) return
@@ -809,6 +858,7 @@ function renderCharacter(character, target = '#character-detail', options = {}) 
 
       <div class="summary-box">${escapeHtml(dsmlPlain(narrative(character)))}</div>
       ${profileSections(character)}
+      ${portraitSection(character)}
       ${character.reasoning ? `<details class="llm-reasoning"><summary>LLM 思考过程</summary><pre>${escapeHtml(dsmlPlain(character.reasoning))}</pre></details>` : ''}
       ${generation.note ? `<p class="hint">${escapeHtml(generation.note)}</p>` : ''}
       <p class="hint">${escapeHtml(generation.comparison?.note || '代际只在同定位、同 i+j、同星级内比较；跨条件不比较。')}</p>

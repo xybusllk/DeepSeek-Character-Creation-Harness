@@ -55,12 +55,17 @@ test('X-03 天赋追击：任意我方终结技后 1 次；105%=534.6；冰易�
   near(fu[0].value, 534.645 * 1.1, 1);
   assert.ok(b.hasStatus(enemy(b, 1), 'xy-ice-vuln'));
   assert.ok(b.hasStatus(enemy(b, 1), 'xy-def-down'));
-  assert.ok(b.hasStatus(xy, 'xy-starlink'));
-  assert.ok(b.hasStatus(lin, 'xy-starlink'));
+  // task-18：星辰有联结改为 aura on source（挂在星遥身上）；林不再持有独立 status，但光环仍给全队属性
+  assert.ok(b.hasStatus(xy, 'xy-starlink'), '星辰有联结 aura 挂在来源星遥身上');
+  assert.equal(b.hasStatus(lin, 'xy-starlink'), false, '不再逐人挂 status');
+  assert.ok(Math.abs(b.getStat(lin, 'critDmg') - (lin.stats.critDmg + 0.20)) < 1e-9, '光环给林暴伤 +20%');
+  // 本夹具 critRateCap=0 → getStat(critRate) 恒被 clamp 0；改查 aura.mods 是否含暴击 +10%
+  const starMods = b.getStatus(xy, 'xy-starlink').aura.mods;
+  assert.ok(starMods.some(m => m.key === 'critRate' && Math.abs(m.value - 0.10) < 1e-9), '光环含暴击 +10%');
   near(b.getEnergy(xy), 105); // 起始 full=105；+10 截到 105
 });
 
-test('X-04 E0：任意我方元素共鸣不触发追击（林 信火一体）；E4 才触发', () => {
+test('X-04 新稿字面：我方元素共鸣不触发星遥追击（E0/E4 同）；E4 只强化终结技触发的追击（210%、无视 30% 防御）', () => {
   const xy0 = makeUnit(env, XY, { position: 1 });
   const lin0 = makeUnit(env, LIN, { position: 2 });
   let b = makeBattle(env, [xy0, lin0], { dummies: 3 });
@@ -73,9 +78,15 @@ test('X-04 E0：任意我方元素共鸣不触发追击（林 信火一体）；
   b = makeBattle(env, [xy4, lin4], { dummies: 3 });
   doAction(b, XY, 'basic', 'dummy-1');
   doAction(b, LIN, 'resonance', 'dummy-1');
-  const fu = b.damageLog.filter(x => x.source === 'follow_up');
+  // 旧 07「E4 追加：任意我方元素共鸣也触发天赋追击」已按 q3 删除 → E4 也不触发
+  assert.equal(b.damageLog.filter(x => x.source === 'follow_up').length, 0);
+
+  // E4 新稿字面：任意我方终结技触发追击（天赋本体）→ 210% 且无视 30% 防御；终结技给 1 层脆弱(+10% 易伤)
+  const b4 = makeBattle(env, [makeUnit(env, XY, { position: 1, eidolon: 4 }), makeUnit(env, LIN, { position: 2 })], { dummies: 3, startEnergy: 'full' });
+  doAction(b4, XY, 'basic', 'dummy-1');
+  doAction(b4, LIN, 'ultimate', 'dummy-1');
+  const fu = b4.damageLog.filter(x => x.source === 'follow_up');
   assert.equal(fu.length, 1);
-  // E4：210%，无视 30% 防御；信火先施加 1 层脆弱(+10% 易伤)
   const expect = 2.10 * 636.48 * (1 - 420 / 2820) * 1.1;
   near(fu[0].value, expect, 1.2);
 });
@@ -88,7 +99,10 @@ test('X-06 永不落幕的星辰（E0，5 敌）：每敌 4776.1；欢宴 1 回�
   ult.forEach(x => near(x.value, 4776.1));
   assert.equal(b.damageLog.filter(x => x.source === 'follow_up').length, 1);
   near(b.damageLog.find(x => x.source === 'follow_up').value, 695.0, 0.6);
-  assert.equal(b.getStatus(u, 'xy-memory-feast').remaining, 1);
+  const mf = b.getStatus(u, 'xy-memory-feast');
+  assert.equal(mf.remaining, 1);
+  assert.ok(mf.aura, '记忆里的欢宴 = aura on 星遥');
+  assert.equal(mf.mods, null);
   assert.equal(b.getStatus(enemy(b, 1), 'xy-vuln-30').remaining, 1);
   assert.ok(b.hasStatus(enemy(b, 1), 'xy-vuln-30'));
 });
@@ -169,9 +183,12 @@ test('X-14/15 专武：能量恢复效率 +20%（普攻 12 能）；追击后全
   assert.equal(b.getEnergy(U(b, XY)), 12);   // 10 × 1.2
   U(b, LIN).energy.current = 105;             // 给林填满能量（startEnergy=empty 只服务星遥回能断言）
   doAction(b, LIN, 'ultimate', 'dummy-1');   // 触发追击
+  // task-18：不落星辰·冰伤改为 aura on source（挂在星遥身上）→ 林不持 status，但冰伤 +15% 仍由 aura 扩散
   assert.ok(b.hasStatus(U(b, XY), 'xy-weapon-ice'));
-  assert.ok(b.hasStatus(U(b, LIN), 'xy-weapon-ice'));
+  assert.ok(b.getStatus(U(b, XY), 'xy-weapon-ice').aura, '不落星辰·冰伤 = aura on 星遥');
+  assert.equal(b.hasStatus(U(b, LIN), 'xy-weapon-ice'), false);
   near(b.getStat(U(b, XY), 'dmgBonus', { element: 'ice' }), 0.15, 1e-9);
+  near(b.getStat(U(b, LIN), 'dmgBonus', { element: 'ice' }), 0.15, 1e-9);
 });
 
 test('X-16 4 件套：追击伤害 +25%；追击后全队暴伤 +15%（自身行动计数光环）', () => {

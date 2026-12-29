@@ -10,7 +10,7 @@ import { fileURLToPath } from 'node:url'
 
 const HERE = path.dirname(fileURLToPath(import.meta.url))
 const CLIENT = path.resolve(HERE, '..')
-const GAME = path.resolve(CLIENT, '..', '..') // Desktop/game（新角色原始稿 与 DCCH 同级）
+const GAME = path.resolve(CLIENT, '..', '..', '未尽之誓') // 2026-12-27 归并后：game\未尽之誓（新角色原始稿 不再与 DCCH 同级）
 const SOURCE_DIR = path.join(GAME, '新角色原始稿')
 const OUT = path.join(CLIENT, 'pending-raw-texts.json')
 

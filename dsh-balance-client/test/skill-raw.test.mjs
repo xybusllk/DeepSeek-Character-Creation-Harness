@@ -1,15 +1,16 @@
-/**
+﻿/**
  * 2.4.12 查询页「技能原文（原稿）」API 回归：
  *   - 启动独立端口服务（BALANCE_CLIENT_PORT，默认 18812），对 13 名实装角色逐个请求 /api/character；
  *   - 断言每个 skills 项的 rawText 与 data/characters 源 JSON 逐字一致（含空格/换行/X%/Y% 占位），
  *     description 字段存在且等于源 description；summary 字段仍保留（兼容其它调用方）；
- *   - 断言 rawText≠description 恰好 4 人（贝尔兰德/薇拉·爱丽丝/罗兰达，全部技能都不同），
- *     其余 9 人 rawText===description；群星终结技 283 字、瓦列里娅最长 590 字不被截断。
+ *   - 2026-12-26 重制稿起 13 人共 100 条技能，rawText 与 description 同为完整新稿原文（全部同文）；
+ *     群星终结技 290 字、瓦列里娅最长 418 字不被截断。
  *
  * 运行：node dsh-balance-client/test/skill-raw.test.mjs
  */
 import assert from 'node:assert/strict'
 import fs from 'node:fs'
+import os from 'node:os'
 import path from 'node:path'
 import { spawn } from 'node:child_process'
 import { fileURLToPath } from 'node:url'
@@ -51,14 +52,16 @@ for (const file of fs.readdirSync(DATA_DIR).filter(name => name.endsWith('.json'
 }
 
 // 独立端口起服务（不碰作者正在用的 18788 / 开发端口 8788）
+// 本机沙箱里 spawn 的管道 stdio 可能 EPERM；服务日志改接临时文件（断言不变）。
+const serverLogPath = path.join(os.tmpdir(), `dcch-skill-raw-${process.pid}.log`)
+const readServerLog = () => { try { return fs.readFileSync(serverLogPath, 'utf8') } catch { return '' } }
+const logFd = fs.openSync(serverLogPath, 'w')
 const child = spawn(process.execPath, [path.join(CLIENT, 'server.mjs')], {
   cwd: ROOT,
   env: { ...process.env, BALANCE_CLIENT_PORT: String(PORT) },
-  stdio: ['ignore', 'pipe', 'pipe'],
+  stdio: ['ignore', logFd, logFd],
 })
-let serverLog = ''
-child.stdout.on('data', chunk => { serverLog += String(chunk) })
-child.stderr.on('data', chunk => { serverLog += String(chunk) })
+fs.closeSync(logFd)
 
 let records = []
 try {
@@ -70,7 +73,7 @@ try {
     } catch {}
     await sleep(100)
   }
-  if (!ready) throw new Error(`测试服务未就绪（端口 ${PORT}）：${serverLog.slice(-400)}`)
+  if (!ready) throw new Error(`测试服务未就绪（端口 ${PORT}）：${readServerLog().slice(-400)}`)
 
   for (const [id, character] of source) {
     const res = await fetch(`${BASE}/api/character?id=${encodeURIComponent(id)}`)
@@ -81,19 +84,18 @@ try {
   }
 } finally {
   child.kill()
+  try { fs.rmSync(serverLogPath, { force: true }) } catch {}
 }
 
-const diffChars = new Set(['char-alice', 'char-belrand', 'char-rolanda', 'char-vera'])
-
-check('13 名实装角色：skills 数量 = 源默认模态技能数（共 74 条）', () => {
-  assert.equal(records.length, 13)
+check('19 名实装角色：skills 数量 = 源默认模态技能数（共 144 条）', () => {
+  assert.equal(records.length, 19)
   let total = 0
   for (const record of records) {
     const expected = expectedSkills(record.character)
     assert.equal(record.skills.length, expected.length, `${record.id} 技能数`)
     total += record.skills.length
   }
-  assert.equal(total, 74)
+  assert.equal(total, 144)
 })
 
 check('每条技能 rawText 与 data/characters 源 JSON 逐字一致（含空格/X%/Y%/标点）', () => {
@@ -123,46 +125,40 @@ check('每条技能 description 字段存在且等于源 description；summary �
   }
 })
 
-check('rawText≠description 恰好 4 人（全部技能都不同，共 21 条）；其余 9 人完全一致', () => {
+check('全量 144 条技能 rawText 与 description 同文（每个技能同时写描述/原文）', () => {
   const diffIds = []
   let diffRows = 0
   for (const record of records) {
     const rows = record.skills.filter(skill => skill.rawText !== skill.description)
     if (rows.length) diffIds.push(record.id)
     diffRows += rows.length
-    if (diffChars.has(record.id)) {
-      assert.equal(rows.length, record.skills.length, `${record.id} 应全部技能 rawText≠description`)
-    } else {
-      assert.equal(rows.length, 0, `${record.id} 不应有 rawText≠description`)
-    }
   }
-  assert.deepEqual(diffIds.sort(), [...diffChars].sort())
-  assert.equal(diffRows, 21)
+  assert.deepEqual(diffIds, [], `仍有 rawText≠description 的角色：${diffIds.join(',')}`)
+  assert.equal(diffRows, 0)
 })
 
-check('数据样本：贝尔兰德 X%/Y% 占位原样；群星终结技 283 字；瓦列里娅最长 590 字', () => {
+check('数据样本：重制稿实数值（贝尔兰德 55% 攻击力）；群星终结技 290 字；瓦列里娅最长 418 字', () => {
   const belrand = records.find(r => r.id === 'char-belrand')
   const basic = belrand.skills.find(s => s.slot === '普攻')
   const talent = belrand.skills.find(s => s.slot === '天赋')
-  assert.match(basic.rawText, /X%/, '贝尔兰德普攻 rawText 应保留 X%')
-  assert.match(basic.rawText, /X% 攻击力/, 'X% 后应仍是「攻击力」原文占位')
-  assert.match(talent.rawText, /X%/, '贝尔兰德天赋 rawText 应保留 X%')
-  assert.match(talent.rawText, /Y%/, '贝尔兰德天赋 rawText 应保留 Y%')
-  assert.ok(!/\b55%/.test(basic.rawText), '不得把当前生效描述 55% 写回 rawText')
+  // 2026-12-26 重制稿把旧稿 X%/Y% 占位写成了实数值，rawText 与 description 同为完整原文。
+  assert.match(basic.rawText, /55% 攻击力/, '贝尔兰德普攻 rawText 应使用重制稿实数值 55% 攻击力')
+  assert.match(talent.rawText, /余火/, '贝尔兰德天赋 rawText 应为「余火」原文')
+  assert.ok(!/[XY]%/.test(basic.rawText + talent.rawText), '重制稿技能原文不应再有 X%/Y% 占位')
 
   const starOath = records.find(r => r.id === 'char-xingyao-star-oath')
   const ultimate = starOath.skills.find(s => s.slot === '终结技')
-  assert.equal(ultimate.rawText.length, 283)
+  assert.equal(ultimate.rawText.length, 290)
   assert.equal(ultimate.rawText, source.get('char-xingyao-star-oath').skills.ultimate.rawText)
 
   const valeria = records.find(r => r.id === 'char-valeria')
   const longest = Math.max(...valeria.skills.map(s => s.rawText.length))
-  assert.equal(longest, 590)
+  assert.equal(longest, 418)
 
   const vera = records.find(r => r.id === 'char-vera')
   const veraTalent = vera.skills.find(s => s.slot === '天赋')
-  assert.equal(veraTalent.rawText, '天赋「龙裔，永不腐朽」（防御）', '薇拉早期简稿原样展示')
-  assert.ok(veraTalent.description.length > veraTalent.rawText.length, '薇拉当前生效描述更长，应可折叠对照')
+  assert.equal(veraTalent.rawText, veraTalent.description, '重制稿薇拉天赋 rawText 与 description 同文（早期简稿已被新稿替换）')
+  assert.ok(veraTalent.description.length > 20)
 })
 
 const failed = cases.filter(item => !item.ok)

@@ -1,0 +1,36 @@
+{
+  "id": "gear-weiji-zhixin",
+  "name": "未寄之信",
+  "rarity": 5,
+  "_note": "2026-12-29 task-46：陆雁回 专属套装 未寄之信；2/4 件效果原文逐字取自 新角色原始稿/陆雁回-角色档案.md 的「专属装备」；4 件套 team-sim 已接（消耗回执→全队 4 能量，每自然回合最多 3 次）。",
+  "tiers": [
+    {
+      "pieces": 2,
+      "description": "能量恢复效率 +10%。",
+      "effects": [
+        {
+          "type": "modifyStat",
+          "stat": "energyRegen",
+          "value": 0.1,
+          "target": "self"
+        }
+      ]
+    },
+    {
+      "pieces": 4,
+      "description": "装备者每次消耗 1 层「回执」后，我方全体回复 4 点能量（每自然回合最多触发 3 次）。",
+      "effects": [
+        {
+          "type": "trigger",
+          "hook": "onHuiZhiSpent",
+          "effect": "partyEnergy",
+          "value": 4,
+          "capPerRound": 3,
+          "target": "partyAll",
+          "note": "装备者每次消耗 1 层「回执」后，我方全体回复 4 点能量（每自然回合最多 3 次）"
+        }
+      ]
+    }
+  ],
+  "description": "陆雁回 · 专属套装。"
+}

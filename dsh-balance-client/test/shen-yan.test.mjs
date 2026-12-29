@@ -15,6 +15,7 @@
  */
 import assert from 'node:assert/strict'
 import fs from 'node:fs'
+import os from 'node:os'
 import path from 'node:path'
 import { spawnSync } from 'node:child_process'
 import { fileURLToPath } from 'node:url'
@@ -44,51 +45,55 @@ const coverage = readJson('dsh-balance-client/character-coverage.json')
 const personas = readJson('dsh-balance-client/character-personas.json')
 const pendingChars = readJson('dsh-balance-client/pending-characters.json')
 const rawTexts = readJson('dsh-balance-client/pending-raw-texts.json')
-const shenCoverage = (coverage.unimplemented || []).find(item => item.id === 'char-shen-yan')
+const shenCoverage = (coverage.implemented || []).find(item => item.id === 'char-shen-yan')
 const shenPersona = (personas.characters || []).find(item => item.id === 'char-shen-yan')
 const shenPending = (pendingChars.characters || []).find(item => item.id === 'char-shen-yan')
 const shenRaw = rawTexts.characters?.['char-shen-yan']
 
-check('18 人口径：13 实装 + 5 未实装（含沈砚），drafts 为空', () => {
-  assert.equal(coverage.implemented.length, 13)
-  assert.equal(coverage.unimplemented.length, 5)
-  assert.equal(coverage.implemented.length + coverage.unimplemented.length, 18)
+check('19 人口径（2026-12-29 task-46 起）：19 实装 / 0 未实装（含沈砚/陆雁回），drafts 为空', () => {
+  assert.equal(coverage.implemented.length, 19)
+  assert.equal(coverage.unimplemented.length, 0)
+  assert.equal(coverage.implemented.length + coverage.unimplemented.length, 19)
   assert.deepEqual((coverage.drafts || []).map(item => item.id), [])
-  const names = coverage.unimplemented.map(item => item.name)
+  const names = coverage.implemented.map(item => item.name)
   for (const name of ['洛伦莎·维恩', '霜序', '卫暖', '『K』', '沈砚']) assert.ok(names.includes(name), `未实装名单缺 ${name}`)
   assert.ok(shenCoverage, '未实装名单缺沈砚')
-  assert.match(shenCoverage.status, /未实装/)
-  assert.match(shenCoverage.status, /设定基本完整/)
-  assert.match(shenCoverage.status, /P2 待补/)
-  assert.match(coverage.rule, /18 名/)
-  assert.match(coverage.rule, /沈砚/)
+  assert.match(shenCoverage.status, /已实装/)
+  assert.match(coverage.rule, /19 名/)
+  assert.match(coverage.rule, /已实装 19/)
+  assert.ok(names.includes('陆雁回'), '已实装名单缺陆雁回')
 })
 
-check('覆盖报告（lib/coverage）18 人通过；沈砚在未实装、不在草稿', () => {
+check('覆盖报告（lib/coverage）19 人通过；沈砚/陆雁回在已实装、不在草稿', () => {
   const rows = listCharacters(loadGame(path.join(ROOT, 'data')))
   const report = buildCoverageReport(coverage, rows)
   assert.equal(report.ok, true, JSON.stringify(report.errors))
-  assert.equal(report.total, 18)
-  assert.equal(report.implemented.length, 13)
-  assert.equal(report.unimplemented.length, 5)
+  assert.equal(report.total, 19)
+  assert.equal(report.implemented.length, 19)
+  assert.equal(report.unimplemented.length, 0)
   assert.equal(report.drafts.length, 0)
-  assert.ok(report.unimplemented.some(item => item.id === 'char-shen-yan'))
+  assert.ok(report.implemented.some(item => item.id === 'char-shen-yan'))
 })
 
-check('check-coverage 自检输出 13 实装 + 5 未实装 = 18', () => {
-  const result = spawnSync(process.execPath, [path.join(CLIENT, 'check-coverage.mjs')], { cwd: ROOT, encoding: 'utf8' })
-  assert.equal(result.status, 0, result.stderr || result.stdout)
-  assert.match(result.stdout, /13 实装 \+ 5 未实装 = 18 名正式覆盖/)
-  assert.match(result.stdout, /沈砚（未实装·设定基本完整（P2 待补））/)
+check('check-coverage 自检输出 19 实装 + 0 未实装 = 19', () => {
+  // 本机沙箱里 spawnSync 的管道 stdio 可能 EPERM；改由临时文件承接子进程输出（断言不变）。
+  const logPath = path.join(os.tmpdir(), `dcch-coverage-${process.pid}.log`)
+  const logFd = fs.openSync(logPath, 'w')
+  const result = spawnSync(process.execPath, [path.join(CLIENT, 'check-coverage.mjs')], { cwd: ROOT, stdio: ['ignore', logFd, logFd] })
+  fs.closeSync(logFd)
+  const output = fs.readFileSync(logPath, 'utf8')
+  fs.rmSync(logPath, { force: true })
+  assert.equal(result.status, 0, output || String(result.error))
+  assert.match(output, /19 实装 \+ 0 未实装 = 19 名正式覆盖/)
 })
 
-check('人设卡（13 v1.5）：沈砚 status=unimplemented、秘密 3/关系 4、基础档案含年龄 34/义眼', () => {
+check('人设卡（13 v1.5）：沈砚 status=implemented（2026-12-28 task-22 入档）、秘密 3/关系 4、基础档案含年龄 34/义眼', () => {
   assert.equal(personas.version, '1.5')
   assert.equal(personas.generatedAt, '2026-12-15')
-  assert.equal(personas.characters.length, 18)
-  assert.equal((personas.characters || []).filter(item => item.status === 'unimplemented').length, 5)
+  assert.equal(personas.characters.length, 19)
+  assert.equal((personas.characters || []).filter(item => item.status === 'unimplemented').length, 0)
   assert.ok(shenPersona, '人设快照缺沈砚')
-  assert.equal(shenPersona.status, 'unimplemented')
+  assert.equal(shenPersona.status, 'implemented')
   assert.equal(shenPersona.name, '沈砚')
   assert.equal(shenPersona.title, '共统·白垩重垣')
   assert.equal(shenPersona.faction, 'UNEG')
@@ -115,9 +120,9 @@ check('P2 待补项只标待补、不编造（3 项：生日/剧情叙事技能/
   assert.match(p2Note, /P2 待补（3 项）/)
   for (const item of ['生日', '剧情叙事技能', '喜好']) assert.ok(p2Note.includes(item), `P2 说明缺 ${item}`)
   assert.ok(!/秘密的展示尺度|secrets 展示尺度/.test(p2Note), 'P2 说明不应再含已拆条的 secrets 展示尺度')
-  // 沈砚在 data/characters 中不存在（不伪装成已实装）
+  // 2026-12-28 task-22：沈砚已全量入 DCCH/data（不再只是未实装只读）
   const ids = listCharacters(loadGame(path.join(ROOT, 'data'))).map(item => item.id)
-  assert.ok(!ids.includes('char-shen-yan'), '沈砚不应进入 data/characters（仍为未实装只读）')
+  assert.ok(ids.includes('char-shen-yan'), '沈砚应已进入 data/characters（task-22）')
 })
 
 check('字段级对照：技能 4 / 权阶 6 / 专武五段中文 / 套装 2·4 件 / 能量 100', () => {

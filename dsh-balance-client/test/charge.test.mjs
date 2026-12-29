@@ -4,7 +4,7 @@
  *      有效回能 = 技能卡平均回能；终结技耗能 = 终结技/二段终结技技能卡最大耗能（可文本兜底）；energyMax ≥ cost。
  *   B. importer：旧「充能参数」只读能量上限（旧三项忽略）；无能量系统识别；缺 能量上限 时留给导入收敛兜底。
  *   C. charge-link 纯函数状态机（与页面同一文件 public/charge-link.js）：自动跟随 / 手改更高保留 / 低于耗能拒绝 /
- *      多终结技取最大 / 无能量系统 / 取消勾选恢复 / 导入真实 base.energyMax（含 0→无能量、至暗 200/150）。
+ *      多终结技取最大 / 无能量系统 / 取消勾选恢复 / 导入真实 base.energyMax（含 0→无能量、至暗 200/200、守约人 120/120）。
  *
  * 运行：node dsh-balance-client/test/charge.test.mjs
  */
@@ -335,7 +335,7 @@ check('C6 导入收敛：缺失 energyMax → max(耗能, 100) 兜底；显式 0
   assert.equal(res.energyMax, 150)
 })
 
-check('C7 13 名实装角色导入：真实 base.energyMax（0→无能量；至暗 200/150 手动；守约人 120/100）', () => {
+check('C7 13 名实装角色导入：真实 base.energyMax（0→无能量；至暗 200/200；守约人 120/120）', () => {
   const expected = {
     'char-alice': { energyMax: 0, noEnergy: true },
     'char-valeria': { energyMax: 0, noEnergy: true },
@@ -343,8 +343,10 @@ check('C7 13 名实装角色导入：真实 base.energyMax（0→无能量；至
     'char-qianyu-xingyao': { energyMax: 105, noEnergy: false, cost: 105, auto: true },
     'char-hoshimi-aino': { energyMax: 130, noEnergy: false, cost: 130, auto: true },
     'char-qianyu-jingxing': { energyMax: 110, noEnergy: false, cost: 110, auto: true },
-    'char-xingyao-darknight': { energyMax: 200, noEnergy: false, cost: 150, auto: false },
-    'char-shouyueren': { energyMax: 120, noEnergy: false, cost: 100, auto: false },
+    // 重制稿技能卡耗能：至暗「西风尽头，花香永溢」200（E1「西风不候满弦」才降到 150，由 kit group-c 结算）；
+    // 守约人「风，如约而至」120。两者 energyMax 均等于耗能 → 自动态（auto:true），不再是旧稿的手动高上限。
+    'char-xingyao-darknight': { energyMax: 200, noEnergy: false, cost: 200, auto: true },
+    'char-shouyueren': { energyMax: 120, noEnergy: false, cost: 120, auto: true },
     'char-vera': { energyMax: 100, noEnergy: false, cost: 100, auto: true },
     'char-lin-jingyuan': { energyMax: 105, noEnergy: false, cost: 105, auto: true },
     'char-belrand': { energyMax: 120, noEnergy: false, cost: 120, auto: true },

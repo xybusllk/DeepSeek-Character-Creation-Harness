@@ -1,0 +1,109 @@
+{
+  "id": "anom-ccrf-603",
+  "name": "碾磨",
+  "ccrfCode": "CCRF-603",
+  "tier": "elite",
+  "category": "anomaly",
+  "level": 90,
+  "base": {
+    "atk": 3850,
+    "hp": 255000,
+    "def": 850,
+    "speed": 75,
+    "critRate": 0.05,
+    "critDmg": 1.5,
+    "energyMax": 100,
+    "threat": 80
+  },
+  "resistAll": 0,
+  "resist": {},
+  "anomalyResist": {},
+  "aiProfile": "default",
+  "skills": [
+    {
+      "id": "skill-603-nianmo",
+      "kind": "skill",
+      "name": "碾磨",
+      "targetType": "single",
+      "scalingBase": "atk",
+      "cost": {
+        "energy": 0,
+        "resonanceIndex": 1
+      },
+      "gain": {
+        "energy": 30,
+        "resonanceIndex": 0
+      },
+      "hits": [
+        {
+          "multiplier": 0.58,
+          "target": "randomEnemy",
+          "element": "physical"
+        },
+        {
+          "multiplier": 0.58,
+          "target": "randomEnemy",
+          "element": "physical"
+        },
+        {
+          "multiplier": 0.58,
+          "target": "randomEnemy",
+          "element": "physical"
+        },
+        {
+          "multiplier": 0.58,
+          "target": "randomEnemy",
+          "element": "physical"
+        }
+      ],
+      "description": "对随机我方单体 4 段 × 58% 攻击力的物理伤害。",
+      "rawText": "磨盘转起来的时候，没有一块料能保持原样。"
+    },
+    {
+      "id": "skill-603-fanmo",
+      "kind": "talent",
+      "name": "反磨",
+      "targetType": "single",
+      "scalingBase": "atk",
+      "cost": {
+        "energy": 0,
+        "resonanceIndex": 0
+      },
+      "gain": {
+        "energy": 0,
+        "resonanceIndex": 0
+      },
+      "hits": [
+        {
+          "multiplier": 0.75,
+          "target": "attacker",
+          "element": "physical"
+        }
+      ],
+      "description": "每单位回合首次受到直接攻击时，对攻击者造成 75% 攻击力的物理伤害（不占行动）。",
+      "rawText": "石头记住了上一次的力。"
+    }
+  ],
+  "teamSim": {
+    "basic": {
+      "name": "碾磨",
+      "multiplier": 0.58,
+      "hits": 4,
+      "targetType": "single"
+    },
+    "counter": {
+      "multiplier": 0.75,
+      "perTurn": 1
+    },
+    "shockCap": 3,
+    "freezeImmune": false
+  },
+  "codex": {
+    "title": "CCRF-603 · 碾磨（「磨盘」）",
+    "tierLabel": "活跃级 · elite",
+    "summary": "高血多段重装：4 段 × 58% 物理；每单位回合首次受击反磨 75%；无冻结免疫（可反复冻结）；引雷容量 3。",
+    "unlock": "stage-sim-elite / stage-core-* / stage-hazard-* 首次遭遇后解锁（建议）"
+  },
+  "source": "未尽之誓/异常体设定/CCRF_603_碾磨.md",
+  "_note": "2026-12-28 task-27：由骰子 task-25（dice-game-anomalies-report.md + 未尽之誓/异常体设定/CCRF_60*.md）落地 DCCH/data/enemies；base 为骰子数值方向中值占位（待 M2/数值组校准）；mechanics 见 teamSim。"
+}

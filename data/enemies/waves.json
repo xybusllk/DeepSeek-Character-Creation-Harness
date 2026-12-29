@@ -1,0 +1,94 @@
+{
+  "version": 1,
+  "updatedAt": "2026-12-28",
+  "_note": "2026-12-28 task-27：骰子 task-25 §3.4 的投放建议落成 DCCH 端波次表；stage* 为“建议挂载的既有 stage id”，本轮未改 game 端 stage 文件。",
+  "waves": [
+    {
+      "id": "wave-601-wengcheng",
+      "name": "瓮城·破壁",
+      "enemies": [
+        "anom-ccrf-601"
+      ],
+      "suggestedStage": "stage-sim-elite",
+      "refs": [
+        "沈砚 按图拆除/露底",
+        "罗兰达 拆垒特攻"
+      ]
+    },
+    {
+      "id": "wave-602-xuansi",
+      "name": "悬丝·清偶",
+      "enemies": [
+        "anom-ccrf-602"
+      ],
+      "suggestedStage": "stage-sim-elite",
+      "refs": [
+        "沈砚 击破线偶→露底给悬丝",
+        "AoE 清场"
+      ]
+    },
+    {
+      "id": "wave-603-nianmo",
+      "name": "碾磨·长线",
+      "enemies": [
+        "anom-ccrf-603"
+      ],
+      "suggestedStage": "stage-sim-elite",
+      "refs": [
+        "霜序/卫暖 反复冻结",
+        "洛伦莎 引雷 3 层",
+        "K 复伤账本"
+      ]
+    },
+    {
+      "id": "wave-603-full",
+      "name": "碾磨·满载",
+      "enemies": [
+        "anom-ccrf-603-full"
+      ],
+      "suggestedStage": "stage-sim-boss",
+      "refs": [
+        "霜序/卫暖 冻结顺延",
+        "洛伦莎 引雷 5 层",
+        "K 满账清算"
+      ]
+    },
+    {
+      "id": "wave-604-yulu",
+      "name": "余炉·吞火",
+      "enemies": [
+        "anom-ccrf-604"
+      ],
+      "suggestedStage": "stage-sim-elite",
+      "refs": [
+        "卫暖 清点盘存驱散呛咳",
+        "火队 counter"
+      ]
+    },
+    {
+      "id": "wave-elite-rotate",
+      "name": "精英轮换（601/602/603/604）",
+      "enemies": [
+        "anom-ccrf-601",
+        "anom-ccrf-602",
+        "anom-ccrf-603",
+        "anom-ccrf-604"
+      ],
+      "suggestedStage": "stage-sim-elite",
+      "refs": [
+        "解绑 502 唯一精英"
+      ]
+    },
+    {
+      "id": "wave-boss-603-full",
+      "name": "Boss 位（603-full）",
+      "enemies": [
+        "anom-ccrf-603-full"
+      ],
+      "suggestedStage": "stage-weekly-boss",
+      "refs": [
+        "解绑 411 boss 位"
+      ]
+    }
+  ]
+}

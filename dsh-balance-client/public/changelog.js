@@ -1,10 +1,24 @@
 window.WO_CHANGELOG = {
-  appVersion: '1.2.3',
-  releaseName: 'Release 1.2.3',
-  updatedAt: '2026-12-26',
-  versioning: 'Release 1.0.0（2026-12-24）起使用正式版号；当前为 Release 1.2.3（2026-12-26）。2.4.x 与更早版本均为「早期测试版本号」，仅作历史存档，不指代当前版本。',
-  lost: '早期测试阶段的 1.1.0 ~ 1.1.9 以及个别中间版本（如 1.5.x）的日志已丢失（与 Release 1.1.0 / 1.2.0 / 1.2.1 / 1.2.2 / 1.2.3 等正式版号无关）；这里只保留能够确认的版本，未确认的版本不补写具体改动。',
+  appVersion: '1.2.4',
+  releaseName: 'Release 1.2.4',
+  updatedAt: '2026-12-29',
+  versioning: 'Release 1.0.0（2026-12-24）起使用正式版号；当前为 Release 1.2.4（2026-12-29）。2.4.x 与更早版本均为「早期测试版本号」，仅作历史存档，不指代当前版本。',
+  lost: '早期测试阶段的 1.1.0 ~ 1.1.9 以及个别中间版本（如 1.5.x）的日志已丢失（与 Release 1.1.0 / 1.2.0 / 1.2.1 / 1.2.2 / 1.2.3 / 1.2.4 等正式版号无关）；这里只保留能够确认的版本，未确认的版本不补写具体改动。',
   entries: [
+    {
+      version: '1.2.4',
+      releaseName: 'Release 1.2.4',
+      date: '2026-12-29',
+      title: 'Release 1.2.4：陆雁回入档 + 立绘/皮肤展示 + 领域技能整招禁用 + 移除专属标签',
+      items: [
+        '陆雁回（5★ 风 辅助 配枪 男 G3 暴风眼「末班邮路·退信员」）全量入 DCCH：data/characters/char-lu-yanhui.json（rawMarkdown 逐字=原稿 12,878 字符）、专武「未签收」、套装「未寄之信」、8 技能位 / 6 权阶 / 人设卡；character-coverage = 19 实装 / 0 未实装。team-sim 核心机制版：回执/挂号/末班邮路领域/退信/加急投递/顺路邮路/专武/4 件套/权阶 E1–E6。',
+        '角色详情页新增「立绘」区（人设组下面、技能组上面）：base 立绘 + 皮肤切换 + 剪影缩略图；data/tables/portraits.json + tools/build_portraits.mjs 可扩展。盘点 19 角色 / 25 皮肤 / 1 剪影 / 26 文件一一对应（守约人 6、星遥 2、至暗长夜剪影单列）；public/portraits/ 与 WaningOath/Assets/Portraits 逐字节一致；2026-12-29 初版图标「待定稿」。',
+        '领域规则（星遥最终口径）：已有异域时，任何效果中带「展开领域」的技能整招不可用（canUseSkill/_executeSkill/castSkill 统一 FIELD_EXISTS；不扣能量/回执/星忆/归溟，无伤害/状态/自身 buff/行动提前，不进 actionHistory/不标记已施放）；同域可放并刷新；群星誓约 E4 的 fieldLimit=2 共存例外照旧（E0 不共存、上限 2、第 3 个被拦）；至暗长夜 E4 与其他角色 E4 无例外；addField 的 fieldBlocked 兜底保留。',
+        '标签：按星遥「标签系统是通用的，不存在专属标签」——移除上一轮为陆雁回新增的「回执」「退信」两个专属标签；真源/静态副本/角色与 persona tags/counts 同步（25→23 条）；技能/状态中的「回执」「退信」机制完整保留。',
+        '同包收编 2026-12-28 起改动：洛伦莎·维恩 / 霜序 / 卫暖 / 『K』 / 沈砚 5 名新角色入档（18 实装 → 19）、异常体 601–604 与 team-sim 行为、配装编辑器修复（task-19）、team-sim 立绘头像替换为 2026.12.29 初版图（task-52）、统一数据/测试/README 口径。',
+        '版本：1.2.4（root / electron package / About）；Android versionCode 71 / versionName 1.2.4；public/changelog.js + CHANGELOG.md 同步；data.js 重生成 dcchVersion=1.2.4；旧 1.0.0–1.2.3 产物保留。',
+      ],
+    },
     {
       version: '1.2.3',
       releaseName: 'Release 1.2.3',

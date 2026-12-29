@@ -1,0 +1,15 @@
+{
+  "version": 1,
+  "updatedAt": "2026-12-29",
+  "source": "星遥 2026-12-29 口径（经 lead 转达）",
+  "note": "元素族 / 异化属性：『冰属性及其异化属性』= 冰族 ice→[ice,liye]（当前冰异化只有至暗长夜的离谒 liye）；共振族 resonance→[resonance,aria,dalaoshi]（爱乃的咏叹 aria、K 的『大老师』是共振异化，不是冰异化）。『大老师』尚未进入 9 属性枚举（G-03 缺口），当前以 element=resonance 作临时映射并在此登记别名。",
+  "families": {
+    "ice": ["ice", "liye"],
+    "resonance": ["resonance", "aria", "dalaoshi"]
+  },
+  "aliases": {
+    "dalaoshi": { "name": "大老师", "family": "resonance", "base": "resonance", "isAlien": true, "enumStatus": "9 属性缺口 G-03；未入 ELEMENTS 枚举，当前 char-k.element=resonance 作映射（非等同普通共振）" },
+    "liye": { "name": "离谒", "family": "ice", "base": "ice", "isAlien": true },
+    "aria": { "name": "咏叹", "family": "resonance", "base": "resonance", "isAlien": true }
+  }
+}

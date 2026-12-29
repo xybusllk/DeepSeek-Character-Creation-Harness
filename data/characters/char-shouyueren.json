@@ -5,7 +5,7 @@
   "rarity": 5,
   "element": "wind",
   "path": "sub_dps",
-  "anchorRow": "dps",
+  "anchorRow": "subDps",
   "weaponType": "dao",
   "faction": [
     "CCRF-SITE14",

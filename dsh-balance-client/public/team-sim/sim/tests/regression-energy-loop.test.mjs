@@ -12,7 +12,7 @@ const url = (p) => new URL(p, 'file:///' + base.replace(/\\/g, '/') + '/').href;
 await import(url('data.js'));
 await import(url('loadout.js'));
 await import(url('engine.js'));
-for (const g of ['group-a', 'group-b', 'group-c']) await import(url('kits/' + g + '.js'));
+for (const g of ['group-a', 'group-b', 'group-c', 'group-d']) await import(url('kits/' + g + '.js'));
 await import(url('workspace.js'));
 await import(url('adapter.js'));
 

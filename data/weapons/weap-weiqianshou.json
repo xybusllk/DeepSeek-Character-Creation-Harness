@@ -1,0 +1,55 @@
+{
+  "id": "weap-weiqianshou",
+  "name": "未签收",
+  "rarity": 5,
+  "weaponType": "gun",
+  "owner": "char-lu-yanhui",
+  "mainStat": {
+    "kind": "EnergyRegen",
+    "op": "Pct",
+    "value": 0.15,
+    "note": "5★ 满级值（原稿主属性）"
+  },
+  "subStat": {
+    "kind": "Atk",
+    "op": "Add",
+    "value": 520,
+    "note": "5★ 满级值（原稿副属性）"
+  },
+  "effect": {
+    "appliesWhen": {
+      "weaponType": "gun"
+    },
+    "initialOverrideRank": 1,
+    "tiers": [
+      {
+        "rank": 1,
+        "description": "装备者施加的「挂号」使目标受到的我方伤害额外 +4%；装备者每次使用终结技后，回复 1 层「回执」。"
+      },
+      {
+        "rank": 2,
+        "description": "装备者施加的「挂号」使目标受到的我方伤害额外 +5%；装备者每次使用终结技后，回复 1 层「回执」。"
+      },
+      {
+        "rank": 3,
+        "description": "装备者施加的「挂号」使目标受到的我方伤害额外 +6%；装备者每次使用终结技后，回复 1 层「回执」。"
+      },
+      {
+        "rank": 4,
+        "description": "装备者施加的「挂号」使目标受到的我方伤害额外 +7%；装备者每次使用终结技后，回复 1 层「回执」。"
+      },
+      {
+        "rank": 5,
+        "description": "装备者施加的「挂号」使目标受到的我方伤害额外 +8%；装备者每次使用终结技后，回复 1 层「回执」。"
+      }
+    ],
+    "description": "装备者施加的「挂号」使目标受到的我方伤害额外 +4%；装备者每次使用终结技后，回复 1 层「回执」。"
+  },
+  "growth": {
+    "mainAndSubGrowWithLevel": true,
+    "levelFactor": 2.195,
+    "effectGrowsWithOverrideOnly": true
+  },
+  "note": "2026-12-29 task-46：未签收（配枪，陆雁回专属）；1–5 阶特效原文逐字取自 新角色原始稿/陆雁回-角色档案.md；专属机制已接入 team-sim 核心机制版（挂号易伤额外 +4~8%、装备者每次终结技后回复 1 层「回执」）。",
+  "flavor": ""
+}

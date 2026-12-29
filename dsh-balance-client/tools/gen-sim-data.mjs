@@ -3,9 +3,9 @@
  * gen-sim-data.mjs — regenerate `public/team-sim/sim/data.js` from DCCH's live data.
  *
  * Source of truth (read-only):
- *   DCCH/data/characters/*.json      (13)
- *   DCCH/data/weapons/*.json         (17)
- *   DCCH/data/gears/sets/*.json      (13)
+ *   DCCH/data/characters/*.json      (19; 2026-12-28 task-22 补入 5 名 + 2026-12-29 task-46 陆雁回)
+ *   DCCH/data/weapons/*.json         (23; +5 新角色专武 + 未签收)
+ *   DCCH/data/gears/sets/*.json      (19; +5 新角色专属套装 + 未寄之信)
  *   DCCH/data/tables/gear.json
  *   DCCH/data/tables/growth.json
  *   DCCH/data/tables/tiers.json      (02 §7 anchor rows — used for default-build targets only)
@@ -291,6 +291,27 @@ function build() {
     gearSets[s.id] = out
   }
 
+  // ── enemies (2026-12-28 task-27: CCRF-601…604 / 602-1 / 603-full; 其余敌人仍在 game data) ──
+  const enemies = {}
+  const enemyDir = path.join(DATA_DIR, 'enemies')
+  const enemyFiles = fs.existsSync(enemyDir) ? listJson(enemyDir).filter((f) => /^anom-.*\.json$/.test(f)) : []
+  for (const f of enemyFiles) {
+    const rel = `enemies/${f}`
+    const buf = record(rel, path.join(enemyDir, f))
+    const e = JSON.parse(buf.toString('utf8'))
+    enemies[e.id] = e
+  }
+  let enemyWaves = null
+  let enemyCodex = null
+  for (const [key, file] of [['enemyWaves', 'waves.json'], ['enemyCodex', 'codex.json']]) {
+    const p = path.join(enemyDir, file)
+    if (!fs.existsSync(p)) continue
+    record(`enemies/${file}`, p)
+    const parsed = JSON.parse(fs.readFileSync(p, 'utf8'))
+    if (key === 'enemyWaves') enemyWaves = parsed
+    else enemyCodex = parsed
+  }
+
   // ── tables ─────────────────────────────────────────────────────────────────
   const gearBuf = record('tables/gear.json', path.join(DATA_DIR, 'tables', 'gear.json'))
   const gear = JSON.parse(gearBuf.toString('utf8'))
@@ -311,6 +332,14 @@ function build() {
 
   const growthBuf = record('tables/growth.json', path.join(DATA_DIR, 'tables', 'growth.json'))
   const growth = JSON.parse(growthBuf.toString('utf8'))
+
+  // 2026-12-29 task-34：元素族/异化属性（星遥口径）：ice→[ice,liye]；resonance→[resonance,aria,dalaoshi]
+  let elementFamilies = null
+  const elemFamPath = path.join(DATA_DIR, 'tables', 'element-families.json')
+  if (fs.existsSync(elemFamPath)) {
+    const buf = record('tables/element-families.json', elemFamPath)
+    elementFamilies = JSON.parse(buf.toString('utf8'))
+  }
 
   // hydrate character levelCapByEidolon from growth.skill.capsByEidolon
   for (const c of Object.values(characters)) {
@@ -417,6 +446,7 @@ function build() {
         threeStarWeapons: Object.values(weapons).filter((w) => w.rarity === 3).length,
         tags: Object.keys(tags).length,
         gearSlots: (gear.slots || []).length,
+        enemies: Object.keys(enemies).length,
       },
       sourceNotes: [
         'characters/weapons/gears/tables copied from DCCH/data verbatim (full raw fields, including modes and remake notes).',
@@ -434,8 +464,12 @@ function build() {
     characters,
     weapons,
     gearSets,
+    enemies,
+    enemyWaves,
+    enemyCodex,
     gear: gearOut,
     growth,
+    elementFamilies,
     tiers: tiers ? { source: tiers.source || null, rows: tiers.rows, _note: tiers._panelNote || null } : null,
     anchorRows,
     tags,
@@ -520,11 +554,11 @@ if (isCheck) {
 
 const data = build()
 // 基础完整性断言（生成期就炸，而不是把坏数据写进 bundle）
-assert(data.meta.counts.characters === 13, `expected 13 characters, got ${data.meta.counts.characters}`)
-assert(data.meta.counts.weapons === 17, `expected 17 weapons, got ${data.meta.counts.weapons}`)
-assert(data.meta.counts.gearSets === 13, `expected 13 gear sets, got ${data.meta.counts.gearSets}`)
+assert(data.meta.counts.characters === 19, `expected 19 characters, got ${data.meta.counts.characters}`)
+assert(data.meta.counts.weapons === 23, `expected 23 weapons, got ${data.meta.counts.weapons}`)
+assert(data.meta.counts.gearSets === 19, `expected 19 gear sets, got ${data.meta.counts.gearSets}`)
 assert(data.meta.counts.dualModeCharacters === 2, `expected 2 dual-mode characters, got ${data.meta.counts.dualModeCharacters}`)
-assert(data.meta.counts.signatureWeapons === 13, `expected 13 signature weapons, got ${data.meta.counts.signatureWeapons}`)
+assert(data.meta.counts.signatureWeapons === 19, `expected 19 signature weapons, got ${data.meta.counts.signatureWeapons}`)
 assert(data.meta.counts.genericWeapons === 4, `expected 4 generic weapons, got ${data.meta.counts.genericWeapons}`)
 assert(data.meta.counts.gearSlots === 6, `expected 6 gear slots, got ${data.meta.counts.gearSlots}`)
 assert(data.missingTags.length === 0, `character tags missing from CHARACTER_TAGS: ${data.missingTags.join(', ')}`)

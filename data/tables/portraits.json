@@ -1,0 +1,602 @@
+{
+  "version": 1,
+  "updatedAt": "2026-12-29",
+  "task": "task-46",
+  "sources": [
+    "未尽之誓/WaningOath/Assets/Portraits（26 个实际文件）",
+    "未尽之誓/WaningOath/Scripts/Portraits.cs（17 角色映射；原皮/皮肤名与性别变体）",
+    "DCCH/docs/maintenance-20261228/palette-20261229-intake-audit.md（2026.12.29 12 张 base 替换/新增 + 4 异常体；本轮只接角色立绘，不接异常体）"
+  ],
+  "assetBase": "portraits/",
+  "assetDir": "WaningOath/Assets/Portraits",
+  "staticCopy": "DCCH/dsh-balance-client/public/portraits/（26 张原文件逐字节复制；展示只读这一份）",
+  "notes": [
+    "共 19 名角色 / 26 个文件：25 张皮肤立绘（含守约人 6 张：女 原皮/波斯神域/晴日微风/风眼半日闲 + 男 原皮/波斯神域；星遥 原皮+冰镇的夏日梦；其余 17 人各 1 张原皮）+ 1 张至暗长夜序章剪影（extras，不作皮肤）。",
+    "2026-12-29 初版图 12 张（11 张替换旧占位 + 陆雁回新增）：art=intake-20261229，待星遥定稿；初版图不是 27/28/14 v3 终稿。",
+    "旧 14 张正式/剪影（含守约人皮肤、星遥夏日、至暗长夜/群星誓约）art=formal；画板审计旧图 0 张需修。",
+    "Portraits.cs 仍有 11 处「原皮（占位）」文案且无 char-lu-yanhui entry（画板 task-42 未改代码）；本轮遵「不改游戏本体」，只在 DCCH 映射中按实际文件修正为「原皮」，未改 Portraits.cs。",
+    "另有 4 张 2026.12.29 异常体 base 在 Assets/Enemies（601–604），按任务口径不进角色立绘区；本轮不接。",
+    "原图未改；DCCH 静态副本在 public/portraits/（26 张，37.4MB），DCCH server 的 serveStatic 已支持 .png。",
+    "添加入口：改 DCCH/tools/build_portraits.mjs 的 SKINS/EXTRAS（或 data/tables/portraits.json）后重跑本脚本；新皮肤只需追加 {id,name,file} 并放图到 Assets/Portraits 与 public/portraits。"
+  ],
+  "characters": {
+    "char-shouyueren": {
+      "id": "char-shouyueren",
+      "name": "守约人",
+      "skins": [
+        {
+          "id": "base",
+          "name": "原皮",
+          "file": "shouyueren-f-base.png",
+          "url": "portraits/shouyueren-f-base.png",
+          "art": "formal",
+          "gender": "female",
+          "note": "正式立绘（Portraits.cs，female）"
+        },
+        {
+          "id": "persia",
+          "name": "波斯神域",
+          "file": "shouyueren-f-persia.png",
+          "url": "portraits/shouyueren-f-persia.png",
+          "art": "formal",
+          "gender": "female",
+          "note": "正式立绘（Portraits.cs，female）"
+        },
+        {
+          "id": "breeze",
+          "name": "晴日微风",
+          "file": "shouyueren-f-breeze.png",
+          "url": "portraits/shouyueren-f-breeze.png",
+          "art": "formal",
+          "gender": "female",
+          "note": "正式立绘（Portraits.cs，female）"
+        },
+        {
+          "id": "eyecalm",
+          "name": "风眼半日闲",
+          "file": "shouyueren-f-eyecalm.png",
+          "url": "portraits/shouyueren-f-eyecalm.png",
+          "art": "formal",
+          "gender": "female",
+          "note": "正式立绘（Portraits.cs，female）"
+        },
+        {
+          "id": "base-m",
+          "name": "原皮",
+          "file": "shouyueren-m-base.png",
+          "url": "portraits/shouyueren-m-base.png",
+          "art": "formal",
+          "gender": "male",
+          "note": "正式立绘（Portraits.cs，male）"
+        },
+        {
+          "id": "persia-m",
+          "name": "波斯神域",
+          "file": "shouyueren-m-persia.png",
+          "url": "portraits/shouyueren-m-persia.png",
+          "art": "formal",
+          "gender": "male",
+          "note": "正式立绘（Portraits.cs，male）"
+        }
+      ],
+      "extras": []
+    },
+    "char-qianyu-xingyao": {
+      "id": "char-qianyu-xingyao",
+      "name": "千语星遥",
+      "skins": [
+        {
+          "id": "base",
+          "name": "原皮",
+          "file": "xingyao-base.png",
+          "url": "portraits/xingyao-base.png",
+          "art": "formal",
+          "note": "正式立绘（Portraits.cs）"
+        },
+        {
+          "id": "summer",
+          "name": "冰镇的夏日梦",
+          "file": "xingyao-summer.png",
+          "url": "portraits/xingyao-summer.png",
+          "art": "formal",
+          "note": "正式立绘（Portraits.cs）"
+        }
+      ],
+      "extras": []
+    },
+    "char-xingyao-darknight": {
+      "id": "char-xingyao-darknight",
+      "name": "千语星遥·至暗长夜",
+      "skins": [
+        {
+          "id": "base",
+          "name": "原皮",
+          "file": "darknight-base.png",
+          "url": "portraits/darknight-base.png",
+          "art": "formal",
+          "note": "正式立绘（Portraits.cs）"
+        }
+      ],
+      "extras": [
+        {
+          "characterId": "char-xingyao-darknight",
+          "id": "silhouette",
+          "name": "序章剪影（？？？）",
+          "file": "darknight-silhouette.png",
+          "kind": "silhouette",
+          "note": "序章专用剪影（`Portraits.cs` DarknightSilhouette）；序章显示「？？？」不挂正式立绘，不作为可选皮肤。",
+          "url": "portraits/darknight-silhouette.png"
+        }
+      ]
+    },
+    "char-xingyao-star-oath": {
+      "id": "char-xingyao-star-oath",
+      "name": "千语星遥·群星誓约",
+      "skins": [
+        {
+          "id": "base",
+          "name": "原皮",
+          "file": "star-oath-base.png",
+          "url": "portraits/star-oath-base.png",
+          "art": "formal",
+          "note": "正式立绘（Portraits.cs）"
+        }
+      ],
+      "extras": []
+    },
+    "char-qianyu-jingxing": {
+      "id": "char-qianyu-jingxing",
+      "name": "千语镜星",
+      "skins": [
+        {
+          "id": "base",
+          "name": "原皮",
+          "file": "jingxing-base.png",
+          "url": "portraits/jingxing-base.png",
+          "art": "formal",
+          "note": "正式立绘（Portraits.cs）"
+        }
+      ],
+      "extras": []
+    },
+    "char-hoshimi-aino": {
+      "id": "char-hoshimi-aino",
+      "name": "星见爱乃",
+      "skins": [
+        {
+          "id": "base",
+          "name": "原皮",
+          "file": "aino-base.png",
+          "url": "portraits/aino-base.png",
+          "art": "formal",
+          "note": "正式立绘（Portraits.cs）"
+        }
+      ],
+      "extras": []
+    },
+    "char-alice": {
+      "id": "char-alice",
+      "name": "爱丽丝",
+      "skins": [
+        {
+          "id": "base",
+          "name": "原皮",
+          "file": "alice-base.png",
+          "url": "portraits/alice-base.png",
+          "art": "formal",
+          "note": "正式立绘（Portraits.cs）"
+        }
+      ],
+      "extras": []
+    },
+    "char-belrand": {
+      "id": "char-belrand",
+      "name": "贝尔兰德",
+      "skins": [
+        {
+          "id": "base",
+          "name": "原皮",
+          "file": "belrand-base.png",
+          "url": "portraits/belrand-base.png",
+          "art": "intake-20261229",
+          "note": "2026-12-29 初版图替换旧占位（旧占位备份于 staging；待定稿）"
+        }
+      ],
+      "extras": []
+    },
+    "char-valeria": {
+      "id": "char-valeria",
+      "name": "瓦列里娅",
+      "skins": [
+        {
+          "id": "base",
+          "name": "原皮",
+          "file": "valeria-base.png",
+          "url": "portraits/valeria-base.png",
+          "art": "intake-20261229",
+          "note": "2026-12-29 初版图替换旧占位（旧占位备份于 staging；待定稿）"
+        }
+      ],
+      "extras": []
+    },
+    "char-vera": {
+      "id": "char-vera",
+      "name": "薇拉·约克",
+      "skins": [
+        {
+          "id": "base",
+          "name": "原皮",
+          "file": "vera-base.png",
+          "url": "portraits/vera-base.png",
+          "art": "intake-20261229",
+          "note": "2026-12-29 初版图替换旧占位（旧占位备份于 staging；待定稿）"
+        }
+      ],
+      "extras": []
+    },
+    "char-karni": {
+      "id": "char-karni",
+      "name": "卡尔尼菲琪亚",
+      "skins": [
+        {
+          "id": "base",
+          "name": "原皮",
+          "file": "karni-base.png",
+          "url": "portraits/karni-base.png",
+          "art": "intake-20261229",
+          "note": "2026-12-29 初版图替换旧占位（旧占位备份于 staging；待定稿）"
+        }
+      ],
+      "extras": []
+    },
+    "char-rolanda": {
+      "id": "char-rolanda",
+      "name": "罗兰达",
+      "skins": [
+        {
+          "id": "base",
+          "name": "原皮",
+          "file": "rolanda-base.png",
+          "url": "portraits/rolanda-base.png",
+          "art": "intake-20261229",
+          "note": "2026-12-29 初版图替换旧占位（旧占位备份于 staging；待定稿）"
+        }
+      ],
+      "extras": []
+    },
+    "char-lin-jingyuan": {
+      "id": "char-lin-jingyuan",
+      "name": "林靖远",
+      "skins": [
+        {
+          "id": "base",
+          "name": "原皮",
+          "file": "lin-base.png",
+          "url": "portraits/lin-base.png",
+          "art": "intake-20261229",
+          "note": "2026-12-29 初版图替换旧占位（旧占位备份于 staging；待定稿）"
+        }
+      ],
+      "extras": []
+    },
+    "char-lorenza-venn": {
+      "id": "char-lorenza-venn",
+      "name": "洛伦莎·维恩",
+      "skins": [
+        {
+          "id": "base",
+          "name": "原皮",
+          "file": "lorenza-base.png",
+          "url": "portraits/lorenza-base.png",
+          "art": "intake-20261229",
+          "note": "2026-12-29 初版图替换旧占位（旧占位备份于 staging；待定稿）"
+        }
+      ],
+      "extras": []
+    },
+    "char-shuang-xu": {
+      "id": "char-shuang-xu",
+      "name": "霜序",
+      "skins": [
+        {
+          "id": "base",
+          "name": "原皮",
+          "file": "shuangxu-base.png",
+          "url": "portraits/shuangxu-base.png",
+          "art": "intake-20261229",
+          "note": "2026-12-29 初版图替换旧占位（旧占位备份于 staging；待定稿）"
+        }
+      ],
+      "extras": []
+    },
+    "char-wei-nuan": {
+      "id": "char-wei-nuan",
+      "name": "卫暖",
+      "skins": [
+        {
+          "id": "base",
+          "name": "原皮",
+          "file": "weinuan-base.png",
+          "url": "portraits/weinuan-base.png",
+          "art": "intake-20261229",
+          "note": "2026-12-29 初版图替换旧占位（旧占位备份于 staging；待定稿）"
+        }
+      ],
+      "extras": []
+    },
+    "char-k": {
+      "id": "char-k",
+      "name": "『K』",
+      "skins": [
+        {
+          "id": "base",
+          "name": "原皮",
+          "file": "k-base.png",
+          "url": "portraits/k-base.png",
+          "art": "intake-20261229",
+          "note": "2026-12-29 初版图替换旧占位（旧占位备份于 staging；待定稿）"
+        }
+      ],
+      "extras": []
+    },
+    "char-shen-yan": {
+      "id": "char-shen-yan",
+      "name": "沈砚",
+      "skins": [
+        {
+          "id": "base",
+          "name": "原皮",
+          "file": "shenyan-base.png",
+          "url": "portraits/shenyan-base.png",
+          "art": "intake-20261229",
+          "note": "2026-12-29 初版图替换旧占位（旧占位备份于 staging；待定稿）"
+        }
+      ],
+      "extras": []
+    },
+    "char-lu-yanhui": {
+      "id": "char-lu-yanhui",
+      "name": "陆雁回",
+      "skins": [
+        {
+          "id": "base",
+          "name": "原皮",
+          "file": "luyanhui-base.png",
+          "url": "portraits/luyanhui-base.png",
+          "art": "intake-20261229",
+          "note": "2026-12-29 新增（此前无文件；初版图，待定稿）"
+        }
+      ],
+      "extras": []
+    }
+  },
+  "extras": [
+    {
+      "characterId": "char-xingyao-darknight",
+      "id": "silhouette",
+      "name": "序章剪影（？？？）",
+      "file": "darknight-silhouette.png",
+      "kind": "silhouette",
+      "note": "序章专用剪影（`Portraits.cs` DarknightSilhouette）；序章显示「？？？」不挂正式立绘，不作为可选皮肤。",
+      "url": "portraits/darknight-silhouette.png"
+    }
+  ],
+  "fileIndex": {
+    "shouyueren-f-base.png": {
+      "characterId": "char-shouyueren",
+      "characterName": "守约人",
+      "skinId": "base",
+      "skinName": "原皮",
+      "gender": "female",
+      "art": "formal",
+      "kind": "skin"
+    },
+    "shouyueren-f-persia.png": {
+      "characterId": "char-shouyueren",
+      "characterName": "守约人",
+      "skinId": "persia",
+      "skinName": "波斯神域",
+      "gender": "female",
+      "art": "formal",
+      "kind": "skin"
+    },
+    "shouyueren-f-breeze.png": {
+      "characterId": "char-shouyueren",
+      "characterName": "守约人",
+      "skinId": "breeze",
+      "skinName": "晴日微风",
+      "gender": "female",
+      "art": "formal",
+      "kind": "skin"
+    },
+    "shouyueren-f-eyecalm.png": {
+      "characterId": "char-shouyueren",
+      "characterName": "守约人",
+      "skinId": "eyecalm",
+      "skinName": "风眼半日闲",
+      "gender": "female",
+      "art": "formal",
+      "kind": "skin"
+    },
+    "shouyueren-m-base.png": {
+      "characterId": "char-shouyueren",
+      "characterName": "守约人",
+      "skinId": "base-m",
+      "skinName": "原皮",
+      "gender": "male",
+      "art": "formal",
+      "kind": "skin"
+    },
+    "shouyueren-m-persia.png": {
+      "characterId": "char-shouyueren",
+      "characterName": "守约人",
+      "skinId": "persia-m",
+      "skinName": "波斯神域",
+      "gender": "male",
+      "art": "formal",
+      "kind": "skin"
+    },
+    "xingyao-base.png": {
+      "characterId": "char-qianyu-xingyao",
+      "characterName": "千语星遥",
+      "skinId": "base",
+      "skinName": "原皮",
+      "art": "formal",
+      "kind": "skin"
+    },
+    "xingyao-summer.png": {
+      "characterId": "char-qianyu-xingyao",
+      "characterName": "千语星遥",
+      "skinId": "summer",
+      "skinName": "冰镇的夏日梦",
+      "art": "formal",
+      "kind": "skin"
+    },
+    "darknight-base.png": {
+      "characterId": "char-xingyao-darknight",
+      "characterName": "千语星遥·至暗长夜",
+      "skinId": "base",
+      "skinName": "原皮",
+      "art": "formal",
+      "kind": "skin"
+    },
+    "star-oath-base.png": {
+      "characterId": "char-xingyao-star-oath",
+      "characterName": "千语星遥·群星誓约",
+      "skinId": "base",
+      "skinName": "原皮",
+      "art": "formal",
+      "kind": "skin"
+    },
+    "jingxing-base.png": {
+      "characterId": "char-qianyu-jingxing",
+      "characterName": "千语镜星",
+      "skinId": "base",
+      "skinName": "原皮",
+      "art": "formal",
+      "kind": "skin"
+    },
+    "aino-base.png": {
+      "characterId": "char-hoshimi-aino",
+      "characterName": "星见爱乃",
+      "skinId": "base",
+      "skinName": "原皮",
+      "art": "formal",
+      "kind": "skin"
+    },
+    "alice-base.png": {
+      "characterId": "char-alice",
+      "characterName": "爱丽丝",
+      "skinId": "base",
+      "skinName": "原皮",
+      "art": "formal",
+      "kind": "skin"
+    },
+    "belrand-base.png": {
+      "characterId": "char-belrand",
+      "characterName": "贝尔兰德",
+      "skinId": "base",
+      "skinName": "原皮",
+      "art": "intake-20261229",
+      "kind": "skin"
+    },
+    "valeria-base.png": {
+      "characterId": "char-valeria",
+      "characterName": "瓦列里娅",
+      "skinId": "base",
+      "skinName": "原皮",
+      "art": "intake-20261229",
+      "kind": "skin"
+    },
+    "vera-base.png": {
+      "characterId": "char-vera",
+      "characterName": "薇拉·约克",
+      "skinId": "base",
+      "skinName": "原皮",
+      "art": "intake-20261229",
+      "kind": "skin"
+    },
+    "karni-base.png": {
+      "characterId": "char-karni",
+      "characterName": "卡尔尼菲琪亚",
+      "skinId": "base",
+      "skinName": "原皮",
+      "art": "intake-20261229",
+      "kind": "skin"
+    },
+    "rolanda-base.png": {
+      "characterId": "char-rolanda",
+      "characterName": "罗兰达",
+      "skinId": "base",
+      "skinName": "原皮",
+      "art": "intake-20261229",
+      "kind": "skin"
+    },
+    "lin-base.png": {
+      "characterId": "char-lin-jingyuan",
+      "characterName": "林靖远",
+      "skinId": "base",
+      "skinName": "原皮",
+      "art": "intake-20261229",
+      "kind": "skin"
+    },
+    "lorenza-base.png": {
+      "characterId": "char-lorenza-venn",
+      "characterName": "洛伦莎·维恩",
+      "skinId": "base",
+      "skinName": "原皮",
+      "art": "intake-20261229",
+      "kind": "skin"
+    },
+    "shuangxu-base.png": {
+      "characterId": "char-shuang-xu",
+      "characterName": "霜序",
+      "skinId": "base",
+      "skinName": "原皮",
+      "art": "intake-20261229",
+      "kind": "skin"
+    },
+    "weinuan-base.png": {
+      "characterId": "char-wei-nuan",
+      "characterName": "卫暖",
+      "skinId": "base",
+      "skinName": "原皮",
+      "art": "intake-20261229",
+      "kind": "skin"
+    },
+    "k-base.png": {
+      "characterId": "char-k",
+      "characterName": "『K』",
+      "skinId": "base",
+      "skinName": "原皮",
+      "art": "intake-20261229",
+      "kind": "skin"
+    },
+    "shenyan-base.png": {
+      "characterId": "char-shen-yan",
+      "characterName": "沈砚",
+      "skinId": "base",
+      "skinName": "原皮",
+      "art": "intake-20261229",
+      "kind": "skin"
+    },
+    "luyanhui-base.png": {
+      "characterId": "char-lu-yanhui",
+      "characterName": "陆雁回",
+      "skinId": "base",
+      "skinName": "原皮",
+      "art": "intake-20261229",
+      "kind": "skin"
+    },
+    "darknight-silhouette.png": {
+      "characterId": "char-xingyao-darknight",
+      "characterName": "千语星遥·至暗长夜",
+      "skinId": null,
+      "skinName": "序章剪影（？？？）",
+      "kind": "silhouette",
+      "art": "formal",
+      "note": "序章专用剪影（`Portraits.cs` DarknightSilhouette）；序章显示「？？？」不挂正式立绘，不作为可选皮肤。"
+    }
+  },
+  "unassigned": []
+}

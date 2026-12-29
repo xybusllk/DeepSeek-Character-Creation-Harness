@@ -1,0 +1,41 @@
+{
+  "id": "gear-baie-huixiang",
+  "name": "白垩回响",
+  "rarity": 5,
+  "_note": "2026-12-28 task-22：沈砚 专属套装；2/4 件效果原文逐字取自 新角色原始稿/沈砚-角色档案.md 的「专属装备」。",
+  "tiers": [
+    {
+      "pieces": 2,
+      "description": "生命上限 +12%。",
+      "effects": [
+        {
+          "type": "modifyStat",
+          "stat": "hpPct",
+          "value": 0.12,
+          "target": "self"
+        }
+      ]
+    },
+    {
+      "pieces": 4,
+      "description": "护盾强度 +20%；我方任意「白垩护盾」被击破时，我方全体造成的伤害提高 10%（**增伤区，非「全属性伤害加深」**；不可叠加，重复触发刷新持续时间），持续 2 自然回合。",
+      "effects": [
+        {
+          "type": "modifyStat",
+          "stat": "shieldBonus",
+          "value": 0.2,
+          "target": "self"
+        },
+        {
+          "type": "modifyStat",
+          "stat": "dmgAmp",
+          "value": 0.1,
+          "target": "partyAll",
+          "duration": 2,
+          "triggerHook": "onBaieShieldBroken"
+        }
+      ]
+    }
+  ],
+  "description": "沈砚 · 专属套装。"
+}

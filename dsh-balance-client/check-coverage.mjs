@@ -1,8 +1,8 @@
 /**
  * 角色覆盖自检：data/characters 必须与 character-coverage.json 的正式覆盖名单一致。
  *
- * 正式覆盖 = 已实装 13 + 未实装 5（洛伦莎·维恩 / 霜序 / 卫暖 / 『K』 / 沈砚）= 18 名。
- * 沈砚 2026-12-14 校订后以「未实装·设定基本完整（P2 待补）」进入正式覆盖，不再挂 drafts。
+ * 正式覆盖 = 已实装 19 名（2026-12-28 task-22 的 5 名 + 2026-12-29 task-46 的 陆雁回 已全量入 data）。
+ * 原「13 实装 + 5 未实装 = 18」口径作废：未实装 0。
  * 若后续作者再投尚未完成的草稿，仍登记在 drafts（只读展示、不计入覆盖、不阻塞发布）；
  * 完成后由维护者从 drafts 升级进 unimplemented/implemented。
  *
@@ -69,23 +69,11 @@ function main() {
   const duplicates = formalIds.filter((id, index) => formalIds.indexOf(id) !== index)
   for (const id of new Set(duplicates)) errors.push(`正式覆盖名单 id 重复：${id}`)
 
-  // 18 人口径（2026-12-14 起）：13 已实装 + 5 未实装；沈砚在 unimplemented 且保留 P2 标识。
+  // 2026-12-29 task-46 起：19 名全部实装；unimplemented 必须为 0。
   const formal = implemented.length + unimplemented.length
-  if (formal !== 18) errors.push(`正式覆盖应为 18 名（13 实装 + 5 未实装），当前 ${formal} 名`)
-  if (implemented.length !== 13) errors.push(`已实装应为 13 名，当前 ${implemented.length} 名`)
-  if (unimplemented.length !== 5) errors.push(`未实装应为 5 名，当前 ${unimplemented.length} 名`)
-  const shen = unimplemented.find(item => item.id === 'char-shen-yan' || item.name === '沈砚')
-  if (!shen) {
-    errors.push('18 人口径缺少「沈砚」（char-shen-yan）——沈砚 2026-12-14 校订后应进未实装只读区')
-  } else {
-    if (!/未实装/.test(String(shen.status || ''))) errors.push(`沈砚 status 应标「未实装·设定基本完整（P2 待补）」，当前：${shen.status}`)
-    if (!/P2 待补/.test(String(shen.status || '')) && !/P2 待补/.test(String(shen.note || ''))) {
-      errors.push('沈砚条目缺少 P2 待补标识（生日/剧情叙事技能/喜好/secrets 展示尺度）')
-    }
-  }
-  if (drafts.some(item => item.id === 'char-shen-yan' || item.name === '沈砚')) {
-    errors.push('沈砚已转「未实装·设定基本完整（P2 待补）」，不应再留在 drafts')
-  }
+  if (formal !== 19) errors.push(`正式覆盖应为 19 名，当前 ${formal} 名`)
+  if (implemented.length !== 19) errors.push(`已实装应为 19 名，当前 ${implemented.length} 名`)
+  if (unimplemented.length !== 0) errors.push(`未实装应为 0 名（18+1 名均已入 data），当前 ${unimplemented.length} 名`)
 
   for (const error of errors) fail(error)
   if (errors.length === 0) {

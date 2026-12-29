@@ -1,0 +1,35 @@
+{
+  "id": "gear-diweng-shourong-guicheng",
+  "name": "低温收容规程",
+  "rarity": 5,
+  "_note": "2026-12-28 task-22：霜序 专属套装；2/4 件效果原文逐字取自 新角色原始稿/霜序-角色档案.md 的「专属装备」。",
+  "tiers": [
+    {
+      "pieces": 2,
+      "description": "冰属性伤害提高15%",
+      "effects": [
+        {
+          "type": "modifyStat",
+          "stat": "dmgBonusIce",
+          "value": 0.15,
+          "target": "self"
+        }
+      ]
+    },
+    {
+      "pieces": 4,
+      "description": "我方施加「冻结」时，自身能量恢复效率提高10%，最多叠加2层。",
+      "effects": [
+        {
+          "type": "modifyStat",
+          "stat": "energyRegen",
+          "value": 0.1,
+          "target": "self",
+          "cap": 2,
+          "triggerHook": "onFrozen"
+        }
+      ]
+    }
+  ],
+  "description": "霜序 · 专属套装。"
+}

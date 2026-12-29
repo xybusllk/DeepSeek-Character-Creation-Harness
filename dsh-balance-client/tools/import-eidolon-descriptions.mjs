@@ -3,7 +3,7 @@
 import fs from 'node:fs'
 import path from 'node:path'
 
-const REPORT = 'C:/Users/mc/Desktop/game/审查记录/2026-12-12-DCCH专武权阶文本核对.md'
+const REPORT = 'C:/Users/mc/Desktop/game/未尽之誓/审查记录/2026-12-12-DCCH专武权阶文本核对.md' // 2026-12-27 归并后
 const OUT = 'C:/Users/mc/Desktop/game/DCCH/dsh-balance-model/lib/display-text-data.js'
 const DATA_DIR = 'C:/Users/mc/Desktop/game/DCCH/data/characters'
 

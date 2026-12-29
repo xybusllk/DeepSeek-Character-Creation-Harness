@@ -1,5 +1,7 @@
 # task-76 · 机制 Spec C：罗兰达 / 守约人（双模态） / 瓦列里娅 / 薇拉·约克 / 千语星遥·至暗长夜
 
+> **2026-12-27 g1 修订（星遥 11:05 拍板；task-18）**：7 个全队型定时增益——追光者、秩序、我为君影·攻击力、星辰有联结、记忆里的欢宴、不落星辰·冰伤、今日是昨天的明天——已由「逐人挂 owner tick」改为**光环 / source tick（aura on source，挂在来源身上；按来源行动计时；来源死亡/失能自动失效）**。本文相关条目已按此更新（历史 v1.0 变更记录保留原貌）；完整改动见 `DCCH/docs/maintenance-20261227/tick-aura-report.md`。
+
 > 版本 **v1.0（2026-12-26）** · 作者 **t76-spec-c** · 对应 **task-79** · 供 kit 实现与 QA 直接使用。
 > 范围：5 名角色全部**参与战斗**的槽位（含双模态、强化位、天赋、绽放、固有、领域、召唤、协同、资源、权阶、专武、套装、标签），以及“档案 ↔ DCCH JSON ↔ 引擎处理”逐条对照。
 > **只写 spec**：不改 data、不写代码、不 commit。
@@ -1156,7 +1158,7 @@ onLethal(me): if not valeriaFatalUsed:
 | **伙伴，果真如此？**（敌方 debuff） | 1 | 普攻施加（3 层主 tick，重施刷新；鳞隙满 3 时→**4** 层） | 持有者对我方全体发动**攻击**时：该次攻击 **攻击力 −20%**（持续该次行动；3 回合内每次攻击反复生效）；**若该次攻击击中了薇拉** → 立刻移除该 debuff + 对攻击者造成 **100% 攻击力雷属性附加伤害** + 薇拉对其 **伤害加深 24%**（2 层主 tick，仅薇拉吃） |
 | **借你羽梢一瞬**（自 buff） | 1 | 其他**角色**释放元素绽放时（`bloomCast`，actor≠薇拉；召唤物不算） | 自 `dmgAmp +0.12`（全属性），**2 层主 tick**（薇拉）；刷新；不占行动 |
 | **鳞隙**（自 buff） | **3** | 天龙在场时，**每回合（单位回合窗口）首次**受到伤害 → 天龙代承其中 30% 的那一次 → +1 层 | 每层 `damageReduction +0.06`（取 max 聚合；3 层=18%）；**2 层主 tick**（薇拉）；获得新层刷新；**满 3 层时：下一次普攻「伙伴，会是谁呢？」的 debuff 持续 +1 层主 tick**（本 spec 默认：触发一次后消耗“满层就绪”标志，**不消耗层数**；再次获得鳞隙层后可重新就绪） |
-| **今日是昨天的明天**（全队 buff） | 1 | 强化终结技 | 每个我方单位（含召唤物）各自获得：**暴击率→100%（锁定/clamp 1.0）**、速度 **+20%**、暴击伤害 **+0.20**、攻击力 **+20%**；**2 层主 tick（各自 owner）**；AV 立即按新速度重算 |
+| **今日是昨天的明天**（全队 buff） | 1 | 强化终结技 | **2026-12-27 g1：aura on 薇拉（`scope:'allies'`；source tick，按薇拉行动计）**：我方全体（含召唤物）获得 **暴击率→100%（锁定/clamp 1.0）**、速度 **+20%**、暴击伤害 **+0.20**、攻击力 **+20%**；**2 回合**；**AV 立即按新速度重算**（engine：aura 增/删/来源死亡 → `_refreshAllSpeeds`）；来源死亡/失能失效 |
 | **终将逝去的黯夜**（敌方 debuff） | 1 | 强化终结技 | 防御 **−35%**（`def` pct −0.35）、**全属性抗性 −20%**（`resist` 全部 −0.20）；**3 层主 tick（敌方 owner）** |
 | **龙裔共鸣**（自 buff） | 1 | 天龙在场时自动 | 生命上限 **+30%**、暴击率 **+10%**、暴击伤害 **+30%**；随天龙消失移除；E2 开局即生效 |
 | **火枪手·减伤** | 1 | 火枪手内**首次受伤后** | `damageReduction +0.35`，1 层主 tick（薇拉）；触发的那一击**不**吃；每个火枪手状态仅 1 次 |
@@ -1303,7 +1305,7 @@ onCast(me, main):
 | 目标 / 类型 | 敌方全体（aoe / 群攻） |
 | scalingBase / 等级 | `atk`；`ultimate` 数组（与终结技共用；**强化终结技**） |
 | 1 级倍率 / 段数 | **1132%** 攻击力物理 × 每敌 1 段 |
-| 效果（**先 buff/debuff，后伤害**） | ① 我方全体（含召唤物）获得「今日是昨天的明天」2 层主 tick：暴击率锁 100%、速度 +20%、暴伤 +0.20、攻击 +20%；② 敌方全体获得「终将逝去的黯夜」3 层主 tick：防御 −35%、全抗 −20%；③ 对敌方全体造成 1132% 物理；④ `enhancedUltUsed=true`（本次火枪手结算跳过猎印）；⑤ 【旧补全】引爆余烬天龙（若在场）→ 移除龙+龙裔共鸣 → 触发天龙消失（回 30% HP + 弹射 4/6 段 140% 雷）见 §4.3.9 |
+| 效果（**先 buff/debuff，后伤害**） | ① 为来源薇拉 addStatus「今日是昨天的明天」aura（`scope:'allies'`；source tick，按薇拉行动 2 回合）：全队（含召唤物）获得暴击率锁 100%、速度 +20%、暴伤 +0.20、攻击 +20%；② 敌方全体获得「终将逝去的黯夜」3 层主 tick：防御 −35%、全抗 −20%；③ 对敌方全体造成 1132% 物理；④ `enhancedUltUsed=true`（本次火枪手结算跳过猎印）；⑤ 【旧补全】引爆余烬天龙（若在场）→ 移除龙+龙裔共鸣 → 触发天龙消失（回 30% HP + 弹射 4/6 段 140% 雷）见 §4.3.9 |
 | 时点 | 插队（不占回合）；`attack`→伤害→`ultimateCast`（武器暴伤在伤害后）；HP 代价与 buff 在伤害前 |
 | 暴击 / 积蓄 | 每敌 1 段可暴击（暴击率已被锁 100%）；命中积蓄物理 10% |
 | 账本 | `enhanced_resonance`（**建议归入 `enhanced_ultimate` 语义桶**；至少 `skillKey:'enhancedResonance'` 便于对账） |
@@ -1312,9 +1314,9 @@ onCast(me, main):
 canUse: hasStatus('火枪手') and energy.current>=100
 onCast(me):
   payEnergy(100); reduceHp(me, 0.40*getMaxHp(me), {reason:'hpCost', minHp:1})   // 不致死
-  for a in allAliveAllies(withSummons): a.addStatus({id:'今日是昨天的明天', duration:2, tickSource:'owner',
+  addStatus(me, {id:'今日是昨天的明天', duration:2, tickSource:'owner', unremovable:true, aura:{scope:'allies',
         mods:[{key:'critRate',mode:'set',value:1.0},{key:'speed',mode:'pct',value:0.20},
-              {key:'critDmg',value:0.20},{key:'atk',mode:'pct',value:0.20}]})
+              {key:'critDmg',value:0.20},{key:'atk',mode:'pct',value:0.20}]}})   // aura on 薇拉（source tick）
   for e in aliveEnemies(): e.addStatus({id:'终将逝去的黯夜', duration:3, tickSource:'owner',
         mods:[{key:'def',mode:'pct',value:-0.35},{key:'resist',value:-0.20}]})
   for e in aliveEnemies(): dealDamage(me,e,{element:'physical', scalingBase:'atk', mult:11.32*coeffUlt,

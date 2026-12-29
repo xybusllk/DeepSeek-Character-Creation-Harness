@@ -186,6 +186,10 @@ test('J-18 E6：终结技后自身暴击率 +20%（5→25%），我方全体攻�
   near(b.getStat(u, 'atk'), atk0 + 300, 0.01);
   assert.ok(b.hasStatus(u, 'jx-e6-crit'));
   assert.ok(b.hasStatus(u, 'jx-e6-atk'));
+  // task-18：全队 +300 攻改为 aura on source（挂镜星身上）；自身暴击 +20% 仍为普通自身 buff（owner=镜星）
+  assert.ok(b.getStatus(u, 'jx-e6-atk').aura, '我为君影·攻击力 = aura on 镜星');
+  assert.equal(b.getStatus(u, 'jx-e6-atk').mods, null, 'aura 状态不带顶层 mods');
+  assert.equal(b.getStatus(u, 'jx-e6-crit').aura, null, '自身暴击仍普通 status');
 });
 
 test('J-13 E4：附伤 50%/层（6层 → 1264.2）', () => {

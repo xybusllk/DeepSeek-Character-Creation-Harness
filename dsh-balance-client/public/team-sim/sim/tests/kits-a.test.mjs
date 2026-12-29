@@ -393,11 +393,13 @@ test('Aino: 终结技（130 能）→ 领域 3 自然回合 + 追光者 3 回合
   assert.ok(b.getStatus(d[0], 'finale').remaining === 3);
   // 追光者 ATK = 7.5% × 8779.07 = 658.43；暴击率 +17.5%；暴伤 +25%
   const lc = b.getStatus(A, 'lightchaser');
-  near(lc.mods[0].value, 658.43, 0.5);
+  // task-18：追光者改为 aura on source（挂在爱乃身上）→ mods 在 aura.mods
+  near(lc.aura.mods[0].value, 658.43, 0.5);
+  assert.equal(lc.mods, null, 'aura 状态自身不带顶层 mods（否则来源会双吃）');
   assert.equal(lc.stacks, 1);
 });
 
-test('Aino: 追光者 3 回合 tickSource=持有者自己；终幕 tickSource=被挂载者（只有该目标行动才掉）', () => {
+test('Aino: 追光者 3 回合 aura on 爱乃（source tick）；终幕 tickSource=被挂载者（只有该目标行动才掉）', () => {
   // 2 个木桩速度不同：d1=100, d2=50 → 爱乃结束回合后只有 d1 行动，d2 不动
   const d1 = dummy(1, { stats: { atk: 0, hp: 1, def: 0, speed: 100, critRate: 0, critDmg: 1.5 } });
   const d2 = dummy(2, { stats: { atk: 0, hp: 1, def: 0, speed: 50, critRate: 0, critDmg: 1.5 } });
@@ -408,8 +410,9 @@ test('Aino: 追光者 3 回合 tickSource=持有者自己；终幕 tickSource=�
   const u1 = b.getUnit('dummy-1'), u2 = b.getUnit('dummy-2');
   assert.equal(b.getStatus(u1, 'finale').remaining, 2, 'tick only on acted target');
   assert.equal(b.getStatus(u2, 'finale').remaining, 3, 'unacted target not ticked');
-  // 追光者 owner tick：Aino 的追光者在施放当回合不扣（createdTurn 同 turn）
+  // 追光者 aura on source：挂在爱乃身上、按爱乃行动 tick；施放当回合不扣（createdTurn 同 turn），d1 行动也不扣
   assert.equal(b.getStatus(A, 'lightchaser').remaining, 3);
+  assert.equal(b.getStatus(u1, 'lightchaser'), null, '追光者不再逐人挂');
 });
 
 test('Aino: E1 110 能非满能放 → 不二段；E4 → 有 110 也二段；E5 追光者 4 回合', () => {
@@ -529,7 +532,10 @@ test('Karni: 绝罚 120 能 → 全体+1裁决 → 880% → sweep 逐个处决 �
   const ord = b.getStatus(K, 'order');
   assert.ok(ord);
   assert.equal(ord.remaining, 2);
-  near(ord.mods.find(m => m.key === 'dmgBonus').value, 0.10, 1e-9);
+  // task-18：秩序改为 aura on source（挂在卡尔身上）→ mods 在 aura.mods
+  assert.ok(ord.aura, '秩序应为 aura on 卡尔');
+  assert.equal(ord.mods, null);
+  near(ord.aura.mods.find(m => m.key === 'dmgBonus').value, 0.10, 1e-9);
   // 绝罚内处决击杀不发额外回合（此处不死）；且绝罚 sweep 不发额外回合
   // 用 E6：裁决 +2，sweep 全体（即使 0 层也处决）
   const e6 = mkBattle('char-karni', Object.assign({}, BARE, { eidolon: 6 }), [dummy(1), dummy(2)]);
@@ -539,8 +545,8 @@ test('Karni: 绝罚 120 能 → 全体+1裁决 → 880% → sweep 逐个处决 �
   assert.equal(records(e6.b, x => x.label === '处决·主段').length, 2, 'E6: all enemies executed');
   const ord6 = e6.b.getStatus(e6.u, 'order');
   assert.ok(ord6);
-  near(ord6.mods.find(m => m.key === 'dmgBonus').value, 0.15, 1e-9, 'E4 strengthens order');
-  assert.ok(ord6.mods.find(m => m.key === 'damageReduction'), 'E4 order damageReduction');
+  near(ord6.aura.mods.find(m => m.key === 'dmgBonus').value, 0.15, 1e-9, 'E4 strengthens order');
+  assert.ok(ord6.aura.mods.find(m => m.key === 'damageReduction'), 'E4 order damageReduction');
   // 额外回合：E6 最多 2 次/自然回合（计数）
   assert.equal(e6.b.getEnergy(e6.u), 40);
 });

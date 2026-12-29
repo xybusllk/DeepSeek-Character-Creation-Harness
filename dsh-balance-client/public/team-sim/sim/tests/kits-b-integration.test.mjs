@@ -52,7 +52,7 @@ test('INT-02 镜印消耗不清副本（镜星终结技）；星遥之后仍可�
   near(add.value, 0.30 * 526.74 * 0.8 * (0.824742268 / 0.8), 0.8);
 });
 
-test('INT-03 星遥 E4：镜星相位镜像（无敌方目标）不触发；星遥自己的元素共鸣触发', () => {
+test('INT-03 星遥 E4：镜星相位镜像（无敌方目标）不触发；星遥自己的元素共鸣也不触发（新稿仅终结技）', () => {
   const jx = makeUnit(env, JX, { position: 1 });
   const xy = makeUnit(env, XY, { position: 2, eidolon: 4 });
   const lin = makeUnit(env, LIN, { position: 3 });
@@ -63,12 +63,8 @@ test('INT-03 星遥 E4：镜星相位镜像（无敌方目标）不触发；星�
   doAction(b, JX, 'resonance');             // 相位镜像：治疗/召唤，无敌方目标
   assert.equal(b.damageLog.filter(x => x.source === 'follow_up').length, 0);
   assert.equal(b.awaiting.actorId, XY);
-  doAction(b, XY, 'resonance', 'dummy-1');  // 星遥自己的元素共鸣 → E4 追加 210% 追击
-  const fu = b.damageLog.filter(x => x.source === 'follow_up');
-  assert.equal(fu.length, 1);
-  assert.equal(fu[0].isCrit, false);
-  // 星遥自己的共鸣命中了带坐标? 坐标在 dummy-1（林 basic 打的）：不影响暴击；2 层？
-  assert.ok(fu[0].value > 1000, 'E4 追击 210% 且无视 30% 防御');
+  doAction(b, XY, 'resonance', 'dummy-1');  // 新稿字面：星遥自己的元素共鸣不触发天赋追击（旧 07 E4 追加已删）
+  assert.equal(b.damageLog.filter(x => x.source === 'follow_up').length, 0);
 });
 
 test('INT-04 镜刃：星遥终结技（队友终结技）触发 1 把；林元素共鸣也触发 1 把', () => {
