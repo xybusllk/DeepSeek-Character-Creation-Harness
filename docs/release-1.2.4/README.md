@@ -50,7 +50,7 @@
 ## 五、Git / 发布
 
 - 仓库：`DCCH`（`origin` = `https://github.com/xybusllk/DeepSeek-Character-Creation-Harness.git`，分支 `main`）。`未尽之誓` 仓库本轮未动。
-- commit / tag / push 结果见 `docs/maintenance-20261228/release-1.2.4-report.md`（本文件随该报告一同提交）。
+- commit：`a55774b`（1.2.4 主提交）+ `5cd7f44`（docs/发布报告）；tag **`v1.2.4`**；GitHub Release **Release 1.2.4**：<https://github.com/xybusllk/DeepSeek-Character-Creation-Harness/releases/tag/v1.2.4>（APK / ZIP / SHA256SUMS.txt 3 资产）。详细见 `docs/maintenance-20261228/release-1.2.4-report.md`。
 
 ## 六、剩余 / 待办
 

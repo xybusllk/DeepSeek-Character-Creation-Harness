@@ -1,6 +1,6 @@
 # DCCH Release 1.2.4 报告（task-53）
 
-> 负责人：工坊（workshop）｜2026-12-29 13:34→14:00 HKT｜状态：**1.2.4 已构建并推送 GitHub**
+> 负责人：工坊（workshop）｜2026-12-29 13:34→14:05 HKT｜状态：**1.2.4 已构建、推送 GitHub、发布 GitHub Release**
 > 来源：星遥 13:33 直接指令（明确授权改版本/打包/commit+push）：去掉上一轮为陆雁回新加的「回执」「退信」两个标签；版本升 1.2.4；重建 APK + win-x64 ZIP/文件夹 exe；commit + push GitHub。
 > 边界：未动 8720/8080 服务、未改玩家存档、未启动客户端、未叫醒其他 agent；`未尽之誓` 仓库未碰（本轮只动 `DCCH`）。
 > 关联：`docs/release-1.2.4/README.md`、`logs/task53-*`、`evidence/task53-*`；前序报告 `waning-phase2-dcch-report.md` / `waning-phase2c-field-skill-report.md`。
@@ -13,7 +13,7 @@
 | ② 版本 1.2.4 | ✅ root package / electron package / electron About / Android versionName + versionCode 71 / manifest / index.html 两处版本 pill / `public/changelog.js` 新条目 / `CHANGELOG.md`（与 client 硬链接同 inode）/ 两份 README / sim/data.js。 |
 | ③ 重打包 | ✅ exe 目录 425,858,577 B / 347 文件；ZIP 196,317,581 B；APK 47,462,882 B；旧 1.0.0–1.2.3 保留；`latest`→1.2.4；SHA256SUMS 更新。**exe/目录 Medium IL 已由 PM 补设并复核通过**。 |
 | ④ 测试 | ✅ `npm test` exit 0（标签 9/9，23 条；陆雁回/立绘 11/11）；sim **30 文件 29 过**（仅既有 loadout.gen EPERM）。 |
-| ⑤ Git | ✅ `DCCH` `origin` = `https://github.com/xybusllk/DeepSeek-Character-Creation-Harness.git`，分支 `main`；主提交 **`a55774be9c38bcc2720a9796004bd12bb4aa4e42`** 已 push；tag `v1.2.4` 与 GitHub Release 见 §5。 |
+| ⑤ Git | ✅ `DCCH` `origin` = `https://github.com/xybusllk/DeepSeek-Character-Creation-Harness.git`，分支 `main`；主提交 **`a55774be9c38bcc2720a9796004bd12bb4aa4e42`** + docs 提交 **`5cd7f44db5371bfd97743b659fba7c116584f2b0`** 已 push；tag **`v1.2.4`**；GitHub Release **v1.2.4**（3 资产）已创建。 |
 
 ## 1. 去标签（task-53 ①）
 
@@ -105,9 +105,16 @@
 - 已 push：`main` → `a55774be9c38bcc2720a9796004bd12bb4aa4e42`（`git ls-remote` 核对 remote main 一致）。docs 提交 push 与 `v1.2.4` tag / GitHub Release 见 §5.1（若失败如实列）。
 - 旧惯例：tag 为 annotated tag（如 `v1.2.3`），GitHub Release `Release 1.2.3` 带 APK / ZIP / SHA256SUMS.txt 3 资产 → 本轮按同惯例尝试。
 
-### 5.1 docs 提交 / tag / Release（完成后回填）
+### 5.1 docs 提交 / tag / GitHub Release（结果）
 
-- 初始写报告时：docs 提交 / tag / Release 尚待执行；如成功，`git log -1` 为 docs 提交、tag `v1.2.4` 指向它；Release 资产 APK/ZIP/SHA256SUMS。若认证/API 失败将保留本地 commit/tag 并在下方注记。
+- docs 提交：**`5cd7f44db5371bfd97743b659fba7c116584f2b0`** — `docs(release): 1.2.4 报告 — 标签移除/版本点/产物 SHA 验签/Medium IL/推送记录`（含本报告 + `docs/release-1.2.4/README.md` IL 更新；已 push）。
+- tag：**`v1.2.4`** annotated（tag object `da3ef071c5f96ee23eac219f4c8a85283b364101` → commit `5cd7f44`）已 push；`git ls-remote` 核对 `refs/tags/v1.2.4` 与 `refs/heads/main`。
+- **GitHub Release：已创建** — `Release 1.2.4`，id `501927235`，<https://github.com/xybusllk/DeepSeek-Character-Creation-Harness/releases/tag/v1.2.4>；资产 3 个（上传 API 均 201）：
+  - `DeepSeekCharacterCreationHarness-Release-1.2.4-release.apk` — 47,462,882 B
+  - `DeepSeekCharacterCreationHarness-Release-1.2.4-win-x64.zip` — 196,317,581 B
+  - `SHA256SUMS.txt` — 252 B
+- 说明：GitHub API 通过 Node fetch（OpenSSL）成功；GitHub Release 与 tag 对齐到 docs 提交 `5cd7f44`。本报告随后的「回填 release 结果」follow-up docs 提交在 tag 之后，仅文档更新（见 `git log --oneline -3`）。
+- 未改 remote URL/凭据配置；未 push 到 `未尽之誓` 或其他仓库。
 
 ## 6. 剩余 / 待办
 
