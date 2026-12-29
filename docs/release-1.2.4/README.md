@@ -36,9 +36,7 @@
 
 - 旧版本 `1.0.0 / 1.1.0 / 1.2.0 / 1.2.1 / 1.2.2 / 1.2.3` 的目录 / zip / APK 全部保留；1.2.3 zip SHA `1fba6dfd…a2cd1`、APK SHA `2e50447f…496bc` 校验未变。
 - APK：`com.waningoath.balance`，**versionCode 71 / versionName 1.2.4**，minSdk 24 / targetSdk 34；**正式 release keystore** 签名；`apksigner verify` **Verifies**，v2 = true、v3 = true；证书 DN `CN=MD Viewer, O=DSH, C=CN`，证书 SHA-256 `ba7ce62bee8af44b52be08f53ceb42fc73fbd470331535e99cbd340e5988f1aa`。
-- **exe IL：新 1.2.4 目录/ exe 仍是 Low IL**（当前执行 token 为 Low；`icacls ... /setintegritylevel` 对目录与 exe 均 Access denied）。**需 PM 以 Medium/管理员补设**：
-  `icacls "C:\Users\mc\Desktop\game\DCCH\dsh-balance-client\release\DeepSeekCharacterCreationHarness-Release-1.2.4-win32-x64" /setintegritylevel "(OI)(CI)M" /T`
-  然后确认 `icacls ...\DeepSeekCharacterCreationHarness.exe` 显示 `Mandatory Label\Medium Mandatory Level`。旧 1.2.3 目录仍为 Medium；`latest` 已指向 1.2.4。
+- **exe IL：已解决（PM 补设）** — PM 于 2026-12-29 把 `release\DeepSeekCharacterCreationHarness-Release-1.2.4-win32-x64` 递归 370 文件设为 **Medium**；`icacls` 复核：目录 `Mandatory Label\Medium Mandatory Level:(OI)(CI)(NW)`、`DeepSeekCharacterCreationHarness.exe` `Mandatory Label\Medium Mandatory Level:(I)(NW)`；`latest` 指向 1.2.4、目标目录 Medium；1.2.3 仍 Medium 未动。此前我（Low token）尝试 `icacls` 目录/递归/exe 单文件均 Access denied，已由 PM 补设。
 - 进包核对：exe 目录关键文件与源码 SHA-256 一致（`app.js` / `style.css` / `engine.js` / `data.js` / `group-d.js` / `luyanhui-base.png` / `char-lu-yanhui.json` / `portraits.json`）；zip 与 APK 解出的 `data.js`（dcchVersion 1.2.4 / tags 23 / char-lu-yanhui）、`engine.js`（`_fieldSkillGate`）、`app.js`（`portraitSection`、无 `id:'回执'` 标签）、`luyanhui-base.png` 与源码逐字节一致；26 张立绘在包内。
 - 详见 `docs/maintenance-20261228/release-1.2.4-report.md`、`logs/task53-*`。
 
@@ -56,7 +54,7 @@
 
 ## 六、剩余 / 待办
 
-1. **PM 补设 1.2.4 目录 Medium IL**（见上；否则 exe 可能 0x80000003）。已尝试 `icacls`（目录/递归/exe 单文件）均 Access denied（Low token）。
+1. ~~PM 补设 1.2.4 目录 Medium IL~~ → **已完成**（PM 已补设为 Medium，`icacls` 复核通过）。
 2. 真机安装 APK、Electron 启动冒烟：按约定未启动客户端，未做；仅静态产物校验 + 签名验证。
 3. 真浏览器 UI 点击（立绘切换、领域技能按钮 reason）沿用 task-46/50 的说明：CUA/Edge 限制未做真实点击；以 availableActions + 函数级测试/静态检查为证。
 4. `docs/maintenance-20261228/logs`、`evidence`、`_replaced_backups` 未提交（按「不提交日志/备份」约定留在工作区）。
