@@ -117,6 +117,7 @@
   - `DeepSeekCharacterCreationHarness-Release-1.2.5-win-x64.zip` — 197,998,953 B — <https://github.com/xybusllk/DeepSeek-Character-Creation-Harness/releases/download/v1.2.5/DeepSeekCharacterCreationHarness-Release-1.2.5-win-x64.zip>
   - `SHA256SUMS.txt` — 250 B — <https://github.com/xybusllk/DeepSeek-Character-Creation-Harness/releases/download/v1.2.5/SHA256SUMS.txt>
 - Release JSON 存档（未提交）：`.tmp/task83-release.json`；上传日志 `.tmp/task83-gh-release.log`；release API token 仅用环境变量，未落盘/未改配置。
+- **docs 回填提交**：**`dfa03b63a3c20b67f35253a94be5d715ca49c6ea`**（remote main 当前 HEAD；`docs(release): 1.2.5 回填 GitHub Release / 推送结果（IL 待 PM）`）。因 12:58–13:03 `github.com:443` git 推送临时 reset/无法连接（`api.github.com` 正常），该 docs follow-up 用 GitHub API 建 blob/tree/commit 并 update ref（无 force）成功；本地等价提交 8088afc 随后 `git fetch` + `reset --hard dfa03b6` 同步（树内容一致）；未改 remote/token 配置。
 - 未 push 其它分支/仓库；未改 remote/token 配置；未提交 `未尽之誓`。
 
 ## 8. 剩余 / 待办
