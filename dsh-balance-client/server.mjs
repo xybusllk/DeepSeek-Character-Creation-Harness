@@ -31,6 +31,7 @@ import * as workdir from './lib/workdir.mjs'
 import { configureWorlds, listWorlds, getWorld, importWorld, listCharacters as listWorldCharacters, getDraft, saveDraft, publishDraft, addCharacter } from './lib/worlds.mjs'
 import { buildCoverageReport } from './lib/coverage.mjs'
 import { parseAgeParts } from '../dsh-balance-model/lib/persona-age.js'
+import { slimTeamRankingBundle, buildTeamReportHtml } from './lib/team-ranking-data.mjs'
 
 const HERE = path.dirname(fileURLToPath(import.meta.url))
 const PUBLIC = path.join(HERE, 'public')
@@ -96,6 +97,9 @@ async function buildWorldBoard(worldId) {
           cost: `${result.rarity || 5}★`,
           declaredGeneration: result.generation?.declared || '',
           suggestedGeneration: result.generation?.suggested || '',
+          referenceGeneration: result.generation?.reference || result.generation?.suggested || '',
+          referenceGenerationBasis: result.generation?.referenceBasis || '',
+          referenceOnly: true,
           comparisonKey: result.generation?.comparison?.key || '',
           comparisonScope: result.generation?.comparison?.scope || '',
           referenceLevel: result.generation?.referenceLevel || '',
@@ -452,6 +456,52 @@ function readLeaderboard() {
   }
 }
 
+// task-77：统一队伍天梯榜 v6（TeamRankingUnifiedV6；只读，不重算、不写回）
+function readTeamRanking() {
+  // 开发：DCCH/data；Electron 打包：main.js 设 DSH_BALANCE_DATA_ROOT=<runtime>/data。
+  const dataRoot = process.env.DSH_BALANCE_DATA_ROOT || path.join(HERE, '..', 'data')
+  const dir = path.join(dataRoot, 'team-ranking')
+  const read = name => {
+    const file = path.join(dir, name)
+    if (!fs.existsSync(file)) return null
+    try { return JSON.parse(fs.readFileSync(file, 'utf8')) } catch { return null }
+  }
+  const leaderboard = read('team-leaderboard.json')
+  if (!leaderboard || leaderboard.schema !== 'TeamRankingUnifiedV6') return null
+  return {
+    generatedAt: leaderboard.generatedAt || null,
+    leaderboard,
+    recommendations: read('character-recommendations.json'),
+  }
+}
+
+// task-77/83：/api/team-ranking 只读紧凑投影（slim 实现在 lib/team-ranking-data.mjs，打包脚本共用）。
+// 浏览器单榜只需要 rows + 筛选/阈值/E6/双C 元数据；去掉 teams 重复副本与 skillUsage/buffEvents 等非 UI 字段，
+// 并把 24MB 美化 JSON 改为紧凑 JSON（否则 ~48MB/加载慢）。原始数据文件未改。
+function jsonCompact(res, code, value) {
+  const body = JSON.stringify(value)
+  res.writeHead(code, {
+    'content-type': 'application/json; charset=utf-8',
+    'content-length': Buffer.byteLength(body),
+    'cache-control': 'no-store',
+  })
+  res.end(body)
+}
+
+// task-77/83：报告只读 HTML 视图（供 whyMissed / reportRef 的“为何之前漏了”链接；
+// 不改报告原文，仅转义 + 标题锚点。开发在 docs/...；exe 包内 build-exe 复制到 runtime/data/team-ranking/。
+function readTeamReportHtml() {
+  const dataRoot = process.env.DSH_BALANCE_DATA_ROOT || path.join(HERE, '..', 'data')
+  const candidates = [
+    path.join(dataRoot, 'team-ranking', 'waning-team-ranking-dice-report.md'),
+    path.join(HERE, '..', 'docs', 'maintenance-20261228', 'waning-team-ranking-dice-report.md'),
+    path.join(HERE, 'data', 'team-ranking', 'waning-team-ranking-dice-report.md'),
+  ]
+  const file = candidates.find(f => fs.existsSync(f))
+  if (!file) return null
+  return buildTeamReportHtml(fs.readFileSync(file, 'utf8'))
+}
+
 function serveStatic(req, res) {
   const url = new URL(req.url, 'http://localhost')
   const clean = decodeURIComponent(url.pathname === '/' ? '/index.html' : url.pathname)
@@ -579,6 +629,22 @@ const server = http.createServer(async (req, res) => {
       } catch (error) {
         return json(res, 400, { ok: false, error: String(error?.message || error) })
       }
+    }
+    if (req.method === 'GET' && url.pathname === '/api/team-ranking') {
+      try {
+        const bundle = readTeamRanking()
+        if (!bundle) return json(res, 503, { ok: false, error: '队伍榜数据尚未生成（DCCH/data/team-ranking/team-leaderboard.json 缺失）' })
+        return jsonCompact(res, 200, { ok: true, ...slimTeamRankingBundle(bundle) })
+      } catch (error) {
+        return json(res, 500, { ok: false, error: String(error?.message || error) })
+      }
+    }
+    if (req.method === 'GET' && url.pathname === '/api/team-ranking/report') {
+      const html = readTeamReportHtml()
+      if (!html) { res.writeHead(404); res.end('report not found'); return }
+      res.writeHead(200, { 'content-type': 'text/html; charset=utf-8', 'cache-control': 'no-store' })
+      res.end(html)
+      return
     }
     if (req.method === 'GET' && url.pathname === '/api/worlds/characters') {
       return json(res, 200, { ok: true, characters: await listWorldCharacters(url.searchParams.get('id') || '') })

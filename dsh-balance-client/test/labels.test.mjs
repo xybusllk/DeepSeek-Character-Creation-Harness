@@ -23,6 +23,9 @@ import {
   missingLabels,
 } from '../../dsh-balance-model/lib/zh-labels.js'
 
+// task-56：评分 v2 / 参考单角色代际回归（单独文件，随 npm test 一起跑）。
+await import('./reference-score.test.mjs')
+
 const ROOT = path.dirname(fileURLToPath(import.meta.url))
 const GAME = path.resolve(ROOT, '..', '..')
 const DATA_ROOT = process.env.DSH_BALANCE_DATA_ROOT || path.join(GAME, 'data')

@@ -829,6 +829,9 @@
       basic: {
         name: '传递星火', kind: 'basic', element: 'fire', targetType: 'single', scalingBase: 'atk',
         levelKind: 'basic', cost: { energy: 0, resonanceIndex: 0 }, gain: { energy: 0, resonanceIndex: 1 }, isAttack: true,
+        // task-60：燎原期间「传递星火」被「燎原·星火连射」替换（01/瓦列里娅档案）；普通普攻不可用。
+        canUse: function (ctx) { return !hasLiao(ctx.battle, ctx.actor); },
+        unavailableReason: '燎原期间普攻被替换为「燎原·星火连射」',
         execute: function (ctx) {
           var me = ctx.actor, b = ctx.battle, t = ctx.target;
           if (!t) return;
@@ -853,7 +856,13 @@
         execute: function (ctx) {
           var me = ctx.actor, b = ctx.battle, t = ctx.target;
           if (!t) return;
-          if (res(me, '意志') >= 5) {
+          var fire = res(me, '火种'), freeWill = res(me, '意志') >= 5;
+          // task-66（星遥拍板）：乘胜追击的「免费共鸣」只免共鸣指数/触发条件，**不免瓦列里娅的
+          // 施放资源条件**——无火种且不满足意志满 5 的合法替代时，不能释放「斗争标记」。
+          // 所有入口（play / cowerPursuit / Aino 额外回合重放 / castSkill）都必须过同一门槛；
+          // 火种消耗只在通过门槛后发生，绝不扣成负数。
+          if (!freeWill && fire < 1) return;
+          if (freeWill) {
             setRes(me, '意志', 0);
             addRes(b, me, '无人机', 2, droneCap(me));
           } else {
@@ -918,6 +927,7 @@
         execute: function (ctx) {
           var me = ctx.actor, b = ctx.battle, t = ctx.target;
           if (!t) return;
+          if (res(me, '火种') < 1) return; // task-62：重放不得绕过火种条件（cower 用普通 resonance，不走这里）
           addRes(b, me, '火种', -1);
           if (hasMark(t)) {
             ctx.damage({ target: t, element: 'fire', multiplier: 3.80, canCrit: true });

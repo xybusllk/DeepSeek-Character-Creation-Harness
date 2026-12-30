@@ -3,6 +3,9 @@
 DeepSeek Character Creation Harness 是一个在开发过程中使用 AI 辅助、面向角色创作与游戏化数值评估的本地工作台。
 
 - 角色评估：输出 / 辅助 / 生存三轴、i+j 天梯、专武与套装
+- 评分模型 v2：文本参考分（单人参考分，非 DPR）+ 参考单角色代际（与设计代际/队伍代际分开）
+- 队伍天梯榜 v6：统一 1035 行（动态输出核心 / 主C 模态 / 纯色补队 / 4+1 双C / 高金 core-carry / E6 held）
+- 队伍模拟战：逐人金数档（8 档独立）与敌人逐位选择（木桩 / 601–604）
 - LLM 创作工作区：角色草稿 / 角色卡草稿、工具调用、联网搜索
 - 角色对话（RoleChat 集成）：多角色回复、多会话、角色卡、主控人设、参考图与背景音乐
 - 世界观隔离：内置《未尽之誓》与独立导入世界观
@@ -13,10 +16,11 @@ DeepSeek Character Creation Harness 是一个在开发过程中使用 AI 辅助�
 
 角色评估模型不是 DPR / 战斗模拟器，具体边界见 `dsh-balance-model/README.md`。
 
-## 当前版本：Release 1.2.4（2026-12-29）
+## 当前版本：Release 1.2.5（2026-12-30）
 
-> 正式版号 **Release 1.2.4**（上一正式版 Release 1.2.3 / 1.2.2 / 1.2.1 / 1.2.0 / 1.1.0 / 1.0.0）；2.4.x 及更早均为「早期测试版本号」，保留在 `CHANGELOG.md` 与 `public/changelog.js` 中仅作历史存档。Android versionCode **71** / versionName **1.2.4**；1.2.2 及更早构建产物保留。
+> 正式版号 **Release 1.2.5**（上一正式版 Release 1.2.4 / 1.2.3 / 1.2.2 / 1.2.1 / 1.2.0 / 1.1.0 / 1.0.0）；2.4.x 及更早均为「早期测试版本号」，保留在 `CHANGELOG.md` 与 `public/changelog.js` 中仅作历史存档。Android versionCode **72** / versionName **1.2.5**；1.2.4 及更早构建产物保留。
 
+- **1.2.5（2026-12-30）**：① **评分模型 v2**：重制稿 19 人无结构化 hits/triggers/effects，新增 `lib/text-reference.js` 文本派生（description/rawText + role/path/tags/base/charge/eidolon），有结构化 hits 仍走旧公式；`MODEL_INFO 2.0.0`；19 人三轴均 >0 可区分，标「单人参考分，非 DPR/非队伍结论/非平衡依据」；② **参考单角色代际** `generation.reference`（0+1 基准单人参考分推导）与设计代际 `declared`、队伍代际分开；`suggested` 为兼容别名；③ **逐人金数档**：team-sim 每名队员独立 8 档（0+0…6+5，设置行保留全员同档快捷；模拟/结算按各自 config；不做不均排轴）；④ **敌人逐位**：5 个敌人位各自选木桩或 601–604（6 个敌人）可混搭，全空回退木桩；`adapter.createBattleFromTeam({enemySlots})`；⑤ **高金异常修复**：Valeria 0+1 传导星火 `basic` 缺 canUse（燎原中 basic 被替换）→ 修 `group-c`；星遥 E6「忆库回溯」跳过 replay 自身基数 → 修 `group-b`；K+林+Valeria「乘胜追击→斗争标记」自持循环按星遥口径：乘胜追击免共鸣指数/触发但**不免火种**，cowerPursuit/重放/各入口统一资源门槛（task-60/62/66）；⑥ **统一队伍天梯榜 v6**：`TeamRankingUnifiedV6` 唯一 `rows` **1035**（0+0–2+1 各 135、4+1 136 含 4+1 双C special、6+1/6+5 各 112 无星遥）；动态输出核心 `actualOutputCore`=实际输出最高者（第二/三/四主C、carry 不叫主C）；`mainCUnits` 12（征战/肃清林靖远、风涌/风蚀守约人）；纯色队补入（爱丽丝+风蚀守约人+陆雁回+星见爱乃=1,085,558，真实低 DPR+whyMissed/reportRef）；4+1 双C 成立（6.2849M>6.092M +3.2%；0+1 未成立）；高金 core 10/carryOnly 18 并入同榜（high-gold-flex raw 不再独立）；E6 星遥 6+1/6+5 held（37/74，并集 41/82）；Valeria 正常回榜；阈值 G2 4,582,478.81 / G3 5,043,759.76；旧 119/91/旧阈值/旧 byChar/held 清；⑦ **队伍天梯榜 UI v6**：单榜（删 highGoldFlex/双C 独立视图）、默认全看（全金数×全输出核心×全主C定位，按档分组/档内 rank）、三下拉（金数档 / 输出核心 / 主C定位+模态）+ chips（4+1双C / 高金输出核心 / 高金适配carry / 补队）+ 搜索；详情动态核心/输出顺位/8档/双C scope/whyMissed 报告链接/高金；角色页 12 mainCKey/mode 推荐 + 守约 modeVariants 高金；旧角色 i+j 榜折叠归档；E6 折叠；⑧ 接口/包：`/api/team-ranking` 只读紧凑投影（~7.1MB）+ `/api/team-ranking/report`；APK 离线 API 支持队伍榜；`data/team-ranking/` 为唯一源；旧 1.0.0–1.2.4 产物保留。详见 `docs/release-1.2.5/README.md`、`docs/maintenance-20261228/release-1.2.5-report.md`。
 - **1.2.4（2026-12-29）**：① **陆雁回**（5★ 风 辅助 配枪 男 G3 暴风眼「末班邮路·退信员」）全量入 DCCH（角色/人设/专武「未签收」/套装「未寄之信」/8 技能位/6 权阶；coverage 19 实装）并接 team-sim 核心机制版；② 角色详情页新增**立绘/皮肤区**（人设组下面、技能组上面；19 角色 / 25 皮肤 / 1 剪影 / 26 文件，可切换、可扩展）；③ **领域规则**（星遥最终口径）：已有异域时「展开领域」技能**整招不可用**（`FIELD_EXISTS`，无耗能/伤害/状态/行动提前/已施放标记），同域可放刷新；**群星誓约 E4** `fieldLimit=2` 共存例外照旧，至暗 E4/其他角色无例外；`addField` 的 `fieldBlocked` 兜底保留；④ **移除专属标签**：「回执」「退信」两标签从标签真源/静态副本/陆雁回 tags/counts 移除（25→23 条；标签系统通用、无专属标签），技能/状态里的回执/退信机制保留；⑤ 同包收编 2026-12-28 起 5 名新角色（洛伦莎/霜序/卫暖/『K』/沈砚）入档、异常体 601–604、配装编辑器修复、team-sim 立绘头像更新（task-52）等。
 - **1.2.3 回能削弱（撤回 1.2.2 次数硬顶）**：星遥确认「同一角色同自然回合有资格放多个大招」必须保留 → 移除 1.2.2 的每回合 1 次硬顶；改为削弱爱乃/星遥回能：**星光迸发回能 25→15、同人只 +15 一次、每名角色每自然回合最多 1 次星光迸发回能**（伤害/触发照旧）。E0+1 4 人 5 靶 24 次 / 8 回合 / 47.80M；E6+5 38 次 / 45.73B（原同一 AV 40 连 / 11.18 万亿）；同角色多放大招保留（E0 星遥 r3 2 次、E6 星遥 r3 3 次）；另修至暗 E6 领域回能每行动最多 1 次（E6 4 人 45 次 / 29.52B finite）；sim tests **183/183**。
 - **1.2.2 修复 0AV 终结技无限连放**：群星誓约+常态星遥+镜星+爱乃满能量时，爱乃/星遥靠星光迸发回能可在同一 AV 无限插队终结技（实测 E0+1 40 次同一 AV / 5,000 万，E6+5 40 次 / 11 万亿）。引擎新增 `maxUltPerRound:1`：每名我方角色每自然回合最多**主动施放** 1 次基础终结技 + 1 次强化终结技（分桶；薇拉 combo 保留；二段/至暗 E6 免费终结技等 kit 派生另计）；超限返回 `ULT_ROUND_LIMIT` 并显示原因；不改能量数值。新增 5 条回归测试，sim tests **182/182**。**（1.2.3 已撤回本版次数硬顶，改为回能削弱；单自然回合多大招保留。）**
@@ -26,7 +30,7 @@ DeepSeek Character Creation Harness 是一个在开发过程中使用 AI 辅助�
 - **口径**：持续时间按被挂载目标行动递减（tickSource）；终结技仍可 1–4 随时插队、不占回合；结算按全部伤害来源拆分（含属性异常 / 紊乱 / 追加 / 召唤物等）并给出全队汇总 + 每角色 × 来源明细；治疗 / 护盾单独统计。
 - **创作工作区角色临时入队**：支持从创作工作区临时加入新角色（details 自然语言可解释解析，未建模机制明示不支持 / 近似）；同名角色可选「临时覆盖 / 保留原角色（别名）/ 取消」，仅本会话内存，刷新 / 重启恢复，不写 data / worlds / localStorage。
 - **⚠️ 边界**：本版是 DCCH 的纯 JS 木桩模拟（按 01 设定 + 重制稿数据，手工排轴 / 默认策略），**不是游戏内实机引擎，也不是最终平衡结论**；仍有待作者拍板的 open questions 与已知近似（`docs/task-76/engine/open-questions.md`）。不接真实 LLM API。
-- **版本 / 产物**：版本 **1.2.4**（root / electron package、About 显示 Release 1.2.4）；Android versionCode **71** / versionName **1.2.4**；`public/index.html` 静态 fallback 同步 1.2.4 / Release 1.2.4；构建产物沿用 `Release-<version>` 命名：`…-Release-1.2.0-win32-x64/`、`…-win-x64.zip`、`…-release.apk`。build / GitHub release 由 lead 执行；发布说明见 `docs/release-1.2.0/`。
+- **版本 / 产物**：版本 **1.2.5**（root / electron package、About 显示 Release 1.2.5）；Android versionCode **72** / versionName **1.2.5**；`public/index.html` 静态 fallback 同步 1.2.5 / Release 1.2.5；构建产物沿用 `Release-<version>` 命名：`…-Release-1.2.5-win32-x64/`、`…-Release-1.2.5-win-x64.zip`、`…-Release-1.2.5-release.apk`。构建/发布说明见 `docs/release-1.2.5/`；旧 1.0.0–1.2.4 产物保留。
 - **沿用 1.1.0**：队伍模拟战入口 / 13 人立绘 / 双模态切换 / 终结技入场演出 + 准备阶段 / Q/E · Space · Enter / A · D 目标 / 行动记录 / 重来 / `?demo=result` 保留；查询角色、创作工作区、评估、角色对话等 1.0.0 功能不变。1.1.0 记录见 `docs/release-1.1.0/`。
 
 ## 目录结构

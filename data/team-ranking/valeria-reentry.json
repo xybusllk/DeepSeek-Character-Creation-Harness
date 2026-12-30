@@ -1,0 +1,357 @@
+{
+ "schema": "ValeriaReentryV1",
+ "version": "1.0.0-task68",
+ "task": "task-68",
+ "generatedAt": "2026-12-30T00:44:33.640Z",
+ "status": "reentered-post-task66",
+ "held": false,
+ "title": "Valeria 重入主榜（task-66 修复后）：0+1 新最优 / 阈值 / 8档 / 推荐 / 高金",
+ "fixes": [
+  "task-60: Valeria basic 在燎原期 canUse=!hasLiao",
+  "task-62: K+林+Valeria 二次异常",
+  "task-66: 撤回 cowerPursuit 0 火种豁免 → 火种≥1 || 意志=5；K+爱乃+林+Valeria 185.32M→13.635667M 总伤 / 1.3636M DPR；可燃 1；task-67 判官 P1 关闭"
+ ],
+ "before": {
+  "KLin": {
+   "dpr": 18531858,
+   "specLabel": "『K』 + 星见爱乃 + 林靖远 + 瓦列里娅"
+  },
+  "oldTop4": [
+   {
+    "mainCName": "洛伦莎·维恩",
+    "beforeDpr": 18957863.15,
+    "afterTask60Dpr": 3219213.33
+   },
+   {
+    "mainCName": "千语星遥·群星誓约",
+    "beforeDpr": 9005865.83,
+    "afterTask60Dpr": 3780429.74
+   },
+   {
+    "mainCName": "贝尔兰德",
+    "beforeDpr": 5543753.29,
+    "afterTask60Dpr": 2172822.76
+   },
+   {
+    "mainCName": "『K』",
+    "beforeDpr": 5231302.88,
+    "afterTask60Dpr": 2761993.42
+   }
+  ],
+  "thresholds": {
+   "g2Min": 4249908.58,
+   "g3Min": 5043759.76
+  },
+  "starOptimal": {
+   "dpr": 4145319.59,
+   "teamId": "team-95683b290c"
+  },
+  "highGoldHeld": {
+   "core61": 740617,
+   "core65": 816574,
+   "carry61": 11365731,
+   "carry65": 18356546
+  }
+ },
+ "after": {
+  "KLin": {
+   "dpr": 1363566.7,
+   "teamId": "team-4f1c444772",
+   "specLabel": "『K』+星见爱乃+林靖远+瓦列里娅"
+  },
+  "bestTeam": {
+   "mainCId": "char-xingyao-star-oath",
+   "mainCName": "千语星遥·群星誓约",
+   "teamId": "team-1c846acdc5",
+   "avgDpr": 4281323.23,
+   "rank0plus1": 19,
+   "specLabel": "千语星遥·群星誓约 + 爱丽丝 + 瓦列里娅 + 卫暖",
+   "isOptimalFor": [
+    "char-xingyao-star-oath"
+   ],
+   "members": [
+    {
+     "slot": 1,
+     "name": "千语星遥·群星誓约",
+     "slotRole": "core"
+    },
+    {
+     "slot": 2,
+     "name": "爱丽丝",
+     "slotRole": "sub_dps"
+    },
+    {
+     "slot": 3,
+     "name": "瓦列里娅",
+     "slotRole": "sub_dps"
+    },
+    {
+     "slot": 4,
+     "name": "卫暖",
+     "slotRole": "healer"
+    }
+   ]
+  },
+  "oldNoVOptimal": {
+   "teamId": "team-95683b290c",
+   "avgDpr": 4145319.59,
+   "newRank": 24,
+   "sources": [
+    "substitute",
+    "adapt"
+   ],
+   "runs": {
+    "0+0": {
+     "avgDpr": 2096900.96,
+     "rank": 39,
+     "generation": "G1"
+    },
+    "0+1": {
+     "avgDpr": 4145319.59,
+     "rank": 24,
+     "generation": "G1"
+    },
+    "1+0": {
+     "avgDpr": 3860443.4,
+     "rank": 1,
+     "generation": "G1"
+    },
+    "1+1": {
+     "avgDpr": 6740875.23,
+     "rank": 2,
+     "generation": "G3"
+    },
+    "2+1": {
+     "avgDpr": 8571299.94,
+     "rank": 1,
+     "generation": "G3"
+    },
+    "4+1": {
+     "avgDpr": 9682763.03,
+     "rank": 2,
+     "generation": "G3"
+    }
+   }
+  },
+  "newTeam8tiers": {
+   "0+0": {
+    "avgDpr": 1338794.57,
+    "total": 13387945.73,
+    "rank": 80,
+    "generation": "G1"
+   },
+   "0+1": {
+    "avgDpr": 4281323.23,
+    "total": 42813232.29,
+    "rank": 19,
+    "generation": "G2"
+   },
+   "1+0": {
+    "avgDpr": 1939611.51,
+    "total": 19396115.06,
+    "rank": 46,
+    "generation": "G1"
+   },
+   "1+1": {
+    "avgDpr": 4164759.22,
+    "total": 41647592.22,
+    "rank": 32,
+    "generation": "G1"
+   },
+   "2+1": {
+    "avgDpr": 5405005.1,
+    "total": 54050050.96,
+    "rank": 7,
+    "generation": "G3"
+   },
+   "4+1": {
+    "avgDpr": 6092037.88,
+    "total": 60920378.84,
+    "rank": 17,
+    "generation": "G3"
+   },
+   "6+1": {
+    "avgDpr": 7484915.3,
+    "total": 74849152.95,
+    "rank": 16,
+    "generation": "G3"
+   },
+   "6+5": {
+    "avgDpr": 10121610.45,
+    "total": 101216104.54,
+    "rank": 7,
+    "generation": "G3"
+   }
+  },
+  "thresholds": {
+   "g2Min": 4281323.23,
+   "g3Min": 5043759.76,
+   "g2Before": 4249908.58,
+   "g3Before": 5043759.76
+  },
+  "generationChanges": [
+   {
+    "mainCId": "char-belrand",
+    "name": "贝尔兰德",
+    "before": "G2",
+    "after": "G1"
+   },
+   {
+    "mainCId": "char-xingyao-star-oath",
+    "name": "千语星遥·群星誓约",
+    "before": "G1",
+    "after": "G2"
+   }
+  ],
+  "thresholdsChanged": true,
+  "teamCount": 128,
+  "tierCounts": {
+   "0+0": 128,
+   "0+1": 128,
+   "1+0": 128,
+   "1+1": 128,
+   "2+1": 128,
+   "4+1": 128,
+   "6+1": 91,
+   "6+5": 91
+  },
+  "rolePage": {
+   "mainCs": [
+    {
+     "mainCId": "char-xingyao-star-oath",
+     "mainCName": "千语星遥·群星誓约",
+     "teamId": "team-1c846acdc5",
+     "avgDpr": 4281323.23,
+     "gapPct": 0
+    },
+    {
+     "mainCId": "char-lorenza-venn",
+     "mainCName": "洛伦莎·维恩",
+     "teamId": "team-38c7dd6222",
+     "avgDpr": 3572038.04,
+     "gapPct": 38.13
+    },
+    {
+     "mainCId": "char-lin-jingyuan",
+     "mainCName": "林靖远",
+     "teamId": "team-6383f77a22",
+     "avgDpr": 2888308.87,
+     "gapPct": 40.54
+    },
+    {
+     "mainCId": "char-k",
+     "mainCName": "『K』",
+     "teamId": "team-744d47aa25",
+     "avgDpr": 2761993.42,
+     "gapPct": 45.24
+    },
+    {
+     "mainCId": "char-belrand",
+     "mainCName": "贝尔兰德",
+     "teamId": "team-1e4ba496e3",
+     "avgDpr": 2172822.76,
+     "gapPct": 48.87
+    },
+    {
+     "mainCId": "char-alice",
+     "mainCName": "爱丽丝",
+     "teamId": "team-6040a131b7",
+     "avgDpr": 2287700.11,
+     "gapPct": 50.08
+    },
+    {
+     "mainCId": "char-xingyao-darknight",
+     "mainCName": "千语星遥·至暗长夜",
+     "teamId": "team-92a8d136d7",
+     "avgDpr": 1982262.37,
+     "gapPct": 51.32
+    },
+    {
+     "mainCId": "char-karni",
+     "mainCName": "卡尔尼菲琪亚",
+     "teamId": "team-ad7d8fdc91",
+     "avgDpr": 2680968.76,
+     "gapPct": 54.59
+    },
+    {
+     "mainCId": "char-vera",
+     "mainCName": "薇拉·约克",
+     "teamId": "team-9221bfba50",
+     "avgDpr": 67486.18,
+     "gapPct": 91
+    }
+   ],
+   "topMainCs": [
+    "千语星遥·群星誓约",
+    "洛伦莎·维恩",
+    "林靖远"
+   ],
+   "teamMembers": [
+    "team-1c846acdc5",
+    "team-38c7dd6222",
+    "team-6383f77a22",
+    "team-744d47aa25",
+    "team-1e4ba496e3",
+    "team-6040a131b7",
+    "team-92a8d136d7",
+    "team-ad7d8fdc91",
+    "team-9221bfba50"
+   ]
+  },
+  "highGold": {
+   "flag": "highGoldMainCCandidate",
+   "canMainC": true,
+   "tiers": {
+    "6+1": {
+     "bestOverall": {
+      "teamId": "team-aa1dc3fd74",
+      "avgDpr": 11365730.6,
+      "mainOutputPct": 1.79,
+      "isOutputCore": false,
+      "teamLabel": "瓦列里娅 + 霜序 + 卫暖 + 千语星遥·群星誓约",
+      "bucket": "carry"
+     },
+     "bestCore": {
+      "teamId": "team-0061ef96ba",
+      "avgDpr": 740616.68,
+      "mainOutputPct": 39.39,
+      "isOutputCore": true,
+      "teamLabel": "瓦列里娅 + 沈砚 + 霜序 + 卫暖"
+     },
+     "canMainC": true,
+     "bucket": "carry+core"
+    },
+    "6+5": {
+     "bestOverall": {
+      "teamId": "team-aa1dc3fd74",
+      "avgDpr": 18356545.51,
+      "mainOutputPct": 1.28,
+      "isOutputCore": false,
+      "teamLabel": "瓦列里娅 + 霜序 + 卫暖 + 千语星遥·群星誓约",
+      "bucket": "carry"
+     },
+     "bestCore": {
+      "teamId": "team-c961abd2d3",
+      "avgDpr": 816574.23,
+      "mainOutputPct": 36.8,
+      "isOutputCore": true,
+      "teamLabel": "瓦列里娅 + 陆雁回 + 霜序 + 卫暖"
+     },
+     "canMainC": true,
+     "bucket": "carry+core"
+    }
+   }
+  }
+ },
+ "afterFile": "team-leaderboard.json",
+ "recFile": "character-recommendations.json",
+ "highGoldFile": "high-gold-flex.json",
+ "e6File": "e6-anomaly.json",
+ "archiveBefore": "archive-before-valeria-reentry-20261230/",
+ "notes": [
+  "Valeria 不再 held；0+1 新最优：群星+爱丽丝+瓦列里娅+卫暖（4,281,323），成为 群星 最优队；旧 群星 4,145,320 队降为替代/适配（有新0+1 rank 24）。",
+  "阈值更新：G2≥4,281,323.23（旧 4,249,908.58），G3≥5,043,759.76 不变；贝尔兰德 G2→G1，群星 G1→G2。",
+  "Valeria 6+1/6+5 作为普通 sub_dps：进 highGoldFlex 第9位 eligible；core 0.74/0.82M、carry 11.37/18.36M（carryOnly不是主C）。星遥仍 E6 held。",
+  "Valeria 的旧异常（18.96M/18.53M）只留在 archive/before-after；不再作为当前结论。"
+ ]
+}

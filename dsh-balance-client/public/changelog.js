@@ -1,10 +1,27 @@
 window.WO_CHANGELOG = {
-  appVersion: '1.2.4',
-  releaseName: 'Release 1.2.4',
-  updatedAt: '2026-12-29',
-  versioning: 'Release 1.0.0（2026-12-24）起使用正式版号；当前为 Release 1.2.4（2026-12-29）。2.4.x 与更早版本均为「早期测试版本号」，仅作历史存档，不指代当前版本。',
-  lost: '早期测试阶段的 1.1.0 ~ 1.1.9 以及个别中间版本（如 1.5.x）的日志已丢失（与 Release 1.1.0 / 1.2.0 / 1.2.1 / 1.2.2 / 1.2.3 / 1.2.4 等正式版号无关）；这里只保留能够确认的版本，未确认的版本不补写具体改动。',
+  appVersion: '1.2.5',
+  releaseName: 'Release 1.2.5',
+  updatedAt: '2026-12-30',
+  versioning: 'Release 1.0.0（2026-12-24）起使用正式版号；当前为 Release 1.2.5（2026-12-30）。2.4.x 与更早版本均为「早期测试版本号」，仅作历史存档，不指代当前版本。',
+  lost: '早期测试阶段的 1.1.0 ~ 1.1.9 以及个别中间版本（如 1.5.x）的日志已丢失（与 Release 1.1.0 / 1.2.0 / 1.2.1 / 1.2.2 / 1.2.3 / 1.2.4 / 1.2.5 等正式版号无关）；这里只保留能够确认的版本，未确认的版本不补写具体改动。',
   entries: [
+    {
+      version: '1.2.5',
+      releaseName: 'Release 1.2.5',
+      date: '2026-12-30',
+      title: 'Release 1.2.5：评分模型 v2（文本参考分/参考单角色代际）+ 逐人金数档 + 敌人逐位选择 + 统一队伍天梯榜 v6 + 高金异常修复',
+      items: [
+        '评分模型 v2（dsh-balance-model v2.0.0 / MODEL_INFO 2.0.0）：19 人重制稿缺少结构化 hits/triggers/effects，旧模型 output/support 全 0；新增 lib/text-reference.js 文本派生（description/rawText 的倍率/段数/目标/关键词 + role/path/tags/base/charge/eidolon 文本），有结构化 hits 时仍走旧公式。19 人 output 14.9~287.2 / support 13.9~176.5 / survival 19.9~220.1，均 >0 可区分；标注「单人参考分，非 DPR、非队伍结论、非平衡依据」。',
+        '参考单角色代际：generation.reference（G1/G2/G3）由 0+1 基准单人参考分推导；generation.declared 为设计代际、suggested 为兼容别名（=reference）、referenceOnly=true；参考代际 ≠ 设计代际 ≠ 队伍代际。查询/评估/LLM 评估与 build-leaderboard 同步该字段，旧角色 i+j 榜标归档。',
+        '逐人金数档：team-sim 从「全队同档」改为每名队员独立的 8 档（0+0、0+1、1+0、1+1、2+1、4+1、6+1、6+5）；设置行保留全员同档快捷，配装区每名角色一个金数档下拉；模拟与结算按各自 config 生效并逐人显示档位（DCCHSimInvest 纯函数；不做金数不均排轴）。',
+        '敌人逐位选择：5 个敌人位置各自可选木桩（默认）或 team-sim 现有 6 个敌人（601 瓮城 / 602 悬丝 / 602-1 线偶 / 603 碾磨 / 603-full 满载 / 604 余炉），可与木桩/同敌人混搭；全空回退原木桩路径；adapter.createBattleFromTeam({enemySlots}) 新接口、旧 enemies 兼容；602-1 补独立 basic kit。',
+        '高金伤害异常修复（不砍数值，只恢复原稿/原有公式语义）：① 瓦列里娅 0+1「可燃/星火」异常——燎原期间「传递星火」应被「燎原·星火连射」替换，basic 缺 canUse 导致 autoPlay 白送火种，已修（group-c）；② 千语星遥 E6「忆库回溯」把上次回溯（xy-replay）自身计入基数造成复利膨胀，已跳过回溯自身（group-b）；③ K+林靖远+瓦列里娅「乘胜追击→斗争标记→自持循环」——星遥拍板：乘胜追击免共鸣指数/触发条件但**不免火种**，cowerPursuit / 重放 / 各入口统一资源门槛（task-66 撤回 cower 0 火种豁免；group-c）；新增 valeria-lingyuan-task60 / xingyao-replay-task60 / valeria-cower-task62 回归。',
+        '统一队伍天梯榜 v6（TeamRankingUnifiedV6，task-76）：唯一 rows 1035 行（0+0–2+1 各 135、4+1 136 含 4+1 双C special、6+1/6+5 各 112 无星遥）；动态输出核心 actualOutputCore = 该队实际输出占比最高者，outputRank/isOutputCore/carry、第二/第三/第四主C，carry 不叫主C；mainCUnits 12（新增 征战/肃清林靖远、风涌/风蚀守约人）；纯色队补入（爱丽丝+风蚀守约人+陆雁回+星见爱乃 0+1 = 1,085,558 / 档内 #120，如实低 DPR + whyMissed/reportRef）；4+1 双C 成立（6.2849M > 6.092M，+3.2%；0+1 未成立）；高金 core 10 / carryOnly 18 并入同榜（carry 不叫主C；high-gold-flex raw 不再独立成榜）；E6 星遥 6+1/6+5 held（37 队/74 条；并集 41/82）不占正常主榜；Valeria 正常回榜；阈值重算 G2 4,582,478.81 / G3 5,043,759.76，旧 G2 4,281,323.23 仅归档。',
+        '队伍天梯榜 UI v6（task-77）：只留一个统一列表，删 highGoldFlex/双C 独立视图；默认全看（全部金数 × 全部输出核心 × 全部主C定位），按金数档分组、档内 rank；三个下拉（金数档 / 输出核心 actualOutputCore / 主C定位+模态）+ 4 个快捷 chips（4+1 双C / 高金输出核心 / 高金适配 carry / 补队）+ 搜索 + 当前范围 readout；动态核心/输出顺位/第二三四主C/carry 标记、8 档对比、双C scope（verdictScope=0+1、applicableTiers=[4+1]）、whyMissed + 报告链接、高金标注；旧角色 i+j 榜页底折叠；E6 折叠提示；角色页按 12 个 mainCKey/mode 推荐（征战/肃清林靖远、风涌/风蚀守约人），守约高金 modeVariants（windsurge carryOnly / winderosion core）；旧 119/91/旧阈值/旧 byChar/held 文案清。',
+        '接口/数据：GET /api/team-ranking 只读返回 TeamRankingUnifiedV6 + TeamRecommendationsV6（紧凑投影，约 7.1MB）；新增 GET /api/team-ranking/report 只读报告页；exe/APK 进包包含 1035 行队伍榜数据与 UI v6（APK 离线 API 支持 /api/team-ranking 与报告）；data/team-ranking 为唯一数据源（未重算/未改原意）；sim/data.js 重生成 dcchVersion=1.2.5。',
+        '测试与版本：team-ranking-ui 21/21；npm test exit 0（含 reference-score 回归、labels/charge/llm-validate/release 等）；validate-v6 0 error；版本 1.2.5（root / electron package / About）；Android versionCode 72 / versionName 1.2.5；public/changelog.js + CHANGELOG.md 同步；旧 1.0.0–1.2.4 产物保留；exe ProductVersion 1.2.5；APK 正式 keystore、v2/v3 签名。',
+      ],
+    },
     {
       version: '1.2.4',
       releaseName: 'Release 1.2.4',

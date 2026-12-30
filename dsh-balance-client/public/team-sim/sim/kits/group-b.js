@@ -833,7 +833,13 @@
       var sum = 0;
       for (var d = 0; d < b.damageLog.length; d++) {
         var rec = b.damageLog[d];
-        if (rec.actorId === me.id && rec.targetId === main.id && rec.round >= b.round - 2) sum += N(rec.value, 0);
+        if (rec.actorId !== me.id || rec.targetId !== main.id || rec.round < b.round - 2) continue;
+        // task-60：E6「忆库回溯」的基数只累计星遥对主目标的真实伤害实例；**不能把此前
+        // 的「忆库回溯」自身（tags: ['xy-replay']）再计入**，否则每次回溯会把上次回溯当基数，
+        // 按 30% 复利式膨胀（0+1 正常，6+1/6+5 会到 10^9~10^10；X-4 的“含附加伤害”
+        // 不应包含回溯自身；见 task-60 报告）。当前窗口的主段/额外段/追击/其它附加仍计入。
+        if ((rec.tags || []).indexOf('xy-replay') >= 0) continue;
+        sum += N(rec.value, 0);
       }
       if (sum > 0) {
         c.damage({

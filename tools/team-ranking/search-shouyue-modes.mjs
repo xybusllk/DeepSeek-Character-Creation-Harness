@@ -1,0 +1,14 @@
+﻿import fs from 'node:fs'; import path from 'node:path'; import { Worker } from 'node:worker_threads'; import { ALL_IDS, CHAR, variantsFor, chooseCombos, orderedSpec, teamIdOf, SEED, ROUNDS, TARGET_COUNT } from './lib.mjs';
+const DATA='DCCH/data/team-ranking/'; const WORKERS=4; const MAIN='char-shouyueren';
+const allVars=ALL_IDS.filter(id=>id!==MAIN&&id!=='char-vera').flatMap(id=>variantsFor(id)); const combos=chooseCombos(allVars,3); const jobs=[]; const seen=new Set();
+for(const mode of [null,'winderosion']) for(const combo of combos){const spec=orderedSpec(MAIN,[{charId:MAIN,mode},...combo]); const tid=teamIdOf(spec); const k=mode+'|'+tid; if(seen.has(k))continue; seen.add(k); jobs.push({jobId:jobs.length,mainCId:MAIN,mainCMode:mode,spec,teamId:tid});}
+console.log('shouyue mode jobs',jobs.length,'variants',allVars.length,'combos',combos.length);
+const results=new Array(jobs.length); let next=0,done=0; const ws=[]; let resolveAll; const allDone=new Promise(r=>resolveAll=r); const t0=Date.now();
+function dispatch(w){ if(next>=jobs.length)return; const start=next; const end=Math.min(jobs.length,start+30); next=end; w.postMessage({type:'search',id:0,jobs:jobs.slice(start,end).map(j=>({jobId:j.jobId,spec:j.spec}))}); }
+for(let wi=0;wi<WORKERS;wi++){const w=new Worker(new URL('./worker.mjs',import.meta.url)); ws.push(w); w.on('message',m=>{if(m.type==='searchResult'){for(const r of m.results) results[r.jobId]=r; done+=m.results.length; if(done%200<30) console.log('done',done,'/',jobs.length,((Date.now()-t0)/1000).toFixed(0)+'s'); dispatch(w); if(done>=jobs.length) resolveAll();}}); w.on('error',e=>console.error(e)); dispatch(w);}
+await allDone; await Promise.all(ws.map(w=>w.terminate()));
+const ok=jobs.map((j,i)=>({...j,...results[i]})).filter(r=>r.ok);
+const out={version:'team-ranking-search-v1-shouyue-modes',generatedAt:new Date().toISOString(),baseline:{tier:'0+1',targetCount:TARGET_COUNT,dummyDef:0,dummyResist:0,dummyAnomalyResist:0,dummyInfiniteHp:true,startEnergy:'full',seed:SEED,rounds:ROUNDS,dummyAttack:'none',note:'守约人主C双模态（风涌 default / 风蚀 winderosion）0+1全组合：队友池=除守约人/Vera外全部角色变体（含林靖远2模态/瓦列里娅），C(18,3)=816×2=1632；4 workers。'},counts:{totalJobs:jobs.length,ok:ok.length,failed:jobs.length-ok.length},candidates:ok.map(r=>({teamId:r.teamId,mainCId:r.mainCId,mainCMode:r.mainCMode,spec:r.spec,total:r.total,avgDpr:r.avgDpr,outcome:r.outcome,ok:r.ok}))};
+fs.writeFileSync(DATA+'team-search-0plus1-shouyue-modes.json',JSON.stringify(out,null,1));
+for(const mode of [null,'winderosion']){const arr=ok.filter(r=>r.mainCMode===mode).sort((a,b)=>b.avgDpr-a.avgDpr); console.log('\nmode',mode||'windsurge','count',arr.length,'best',Math.round(arr[0]?.avgDpr),arr[0]?.spec.map(x=>CHAR[x.charId].name+(x.mode?'['+x.mode+']':'')).join('+')); console.log(' top10',arr.slice(0,10).map(r=>Math.round(r.avgDpr)).join(','));}
+console.log('search done',((Date.now()-t0)/1000).toFixed(1)+'s');

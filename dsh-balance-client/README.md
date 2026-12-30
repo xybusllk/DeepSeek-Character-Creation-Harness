@@ -11,9 +11,27 @@ node dsh-balance-client/server.mjs
 
 依赖同级的 `dsh-balance-model/` 与 `data/`。API Key 仅保存在浏览器 localStorage，不在仓库中。
 
-当前正式版：**Release 1.2.4**（2026-12-29）。此前正式版 Release 1.2.3（2026-12-26）/ 1.2.2（2026-12-26）/ 1.2.1（2026-12-26）/ 1.2.0（2026-12-26）/ 1.1.0（2026-12-26）/ 1.0.0（2026-12-24）；更早的 2.4.x 为「早期测试版本号」。
+当前正式版：**Release 1.2.5**（2026-12-30）。此前正式版 Release 1.2.4（2026-12-29）/ 1.2.3（2026-12-26）/ 1.2.2（2026-12-26）/ 1.2.1（2026-12-26）/ 1.2.0（2026-12-26）/ 1.1.0（2026-12-26）/ 1.0.0（2026-12-24）；更早的 2.4.x 为「早期测试版本号」。
+
+## Release 1.2.5 内容（2026-12-30，已发版）
+
+- **统一队伍天梯榜 v6（task-77 UI / task-76 数据）**：只留一个 `TeamRankingUnifiedV6` 单榜（rows 1035；0+0–2+1 各 135、4+1 136 含 4+1 双C special、6+1/6+5 各 112 无星遥）；默认全看（全部金数×全部输出核心×全部主C定位，按档分组/档内 rank）；三个下拉（金数档 / 输出核心 actualOutputCore / 主C定位+模态 `mainCUnits` 12：征战/肃清林靖远、风涌/风蚀守约人）+ chips（4+1双C / 高金输出核心 / 高金适配carry / 补队）+ 搜索；动态输出核心（第二/第三/第四主C；carry 不叫主C）；纯色队补入（爱丽丝+风蚀守约人+陆雁回+星见爱乃 0+1=1,085,558，whyMissed/reportRef）；高金 core/carry 并入同榜（carry18/core10，raw 不再独立榜）；4+1 双C 成立（6.2849M>6.092M +3.2%；0+1 未成立）；E6 星遥 6+1/6+5 held；Valeria 正常；G2 4,582,478.81 / G3 5,043,759.76；旧 119/91/旧阈值/旧 byChar/held 清。API：`/api/team-ranking` 只读紧凑投影；`/api/team-ranking/report` 报告页；APK 离线 API 支持。
+- **评分模型 v2 / 参考单角色代际 / 逐人金数档 / 敌人逐位选择**：见下「基础改造」；`MODEL_INFO 2.0.0`、`lib/text-reference.js` 已随 1.2.5 发布；`generation.reference` 与设计代际/队伍代际分开；team-sim 每名队员独立 8 档金数 + 5 个敌人位各自选择木桩/601–604（6 个敌人可混搭）；`DCCHSimInvest`、`ADP.createBattleFromTeam({enemySlots})` 新接口。
+- **高金异常修复**：Valeria 0+1 传导星火 basic 缺 canUse（燎原中 basic 被替换）→ `kits/group-c.js`；星遥 E6「忆库回溯」基数跳过 replay 自身 → `kits/group-b.js`；K+林+Valeria「乘胜追击→斗争标记」自持循环：乘胜追击免共鸣指数/触发但**不免火种**，cowerPursuit/重放/各入口统一资源门槛（task-60/62/66）；回归测试 `valeria-lingyuan-task60` / `xingyao-replay-task60` / `valeria-cower-task62`。
+- 发布说明：`docs/release-1.2.5/README.md`；报告：`docs/maintenance-20261228/release-1.2.5-report.md`；旧 1.0.0–1.2.4 产物保留。
+
+## 基础改造（task-56；已随 Release 1.2.5 发布）
+
+- **评分 v2 单人参考**：`dsh-balance-model` v2.0.0。重制稿 19 人没有 `hits/triggers/effects` → 走 `lib/text-reference.js` 文本派生（description/rawText 的倍率/段数/目标/关键词 + role/path/tags/base/charge）；有结构化 `hits` 时仍走旧公式。三角均非零可区分；标注「单人参考分，非 DPR、非队伍结论、非平衡依据」。
+- **参考单角色代际**：`generation.reference`（G1/G2/G3）由 **0+1 基准**单人参考分推导；`generation.declared` 仍是设计代际；`generation.suggested` 仅兼容别名；`referenceOnly=true`。参考代际 ≠ 设计代际 ≠ 队伍代际。
+- **团队模拟器（team-sim）**：金数档从「全队一个档」改为**逐人独立 8 档**（`0+0,0+1,1+0,1+1,2+1,4+1,6+1,6+5`）；设置行保留全员同档快捷，配装区每人一个「金数档」下拉，模拟与结算按各自 config 生效。`invest.js` 提供纯函数 `DCCHSimInvest`。
+- **敌人逐位**：5 个敌人位置各自可选木桩（默认）或已有敌人（当前 team-sim 库 6 个：601/602/602-1/603/603-full/604）；可与木桩混合。`adapter.createBattleFromTeam({enemySlots})` 支持逐槽；全空回退原木桩路径。旧 7 敌人不在 DCCH team-sim 数据/kit 里，未列入。
+- **接口**：`__DCCH_TEAM_SIM__.getRequest()` / `getResultData()` / `getSnapshot()`、`ADP.createBattleFromTeam`、`ADP.slotEnemyUnits`、`DCCHSimInvest`。现有 `leaderboard.json` 仍是旧 v1.6.0 i+j 快照，未重算（见维护报告 §5）。
+- 详细规则/测试/未做：`docs/maintenance-20261228/waning-phase2e-dcch-foundation-report.md`。
 
 ## 维护提示（2.4.6 起）
+
+- **Release 1.2.5**：评分模型 v2（文本参考分 / 参考单角色代际）、逐人金数档、敌人逐位选择、Valeria/星遥 E6 等高金异常修复、统一队伍天梯榜 v6（1035 rows、动态输出核心、双模态主C、纯色补队、4+1 双C、高金 core/carry、E6 held、Valeria 回榜）、队伍榜 UI v6；Android versionCode 72 / versionName 1.2.5；旧 1.0.0–1.2.4 产物保留。完整内容见根 README、`docs/release-1.2.5/README.md`、`docs/maintenance-20261228/release-1.2.5-report.md`。
 
 - **Release 1.2.4**：陆雁回全量入档（19 实装）+ team-sim 核心机制版；角色详情页新增立绘/皮肤区（19 角色 / 25 皮肤 / 1 剪影 / 26 文件，可切换）；领域规则最终口径：已有异域时「展开领域」技能整招不可用（`FIELD_EXISTS` 无副作用），同域可刷新，群星誓约 E4 `fieldLimit=2` 共存例外照旧，至暗 E4/其他无例外；移除陆雁回专属标签「回执」「退信」（标签 25→23，机制保留）；收编 5 名新角色（洛伦莎/霜序/卫暖/『K』/沈砚）、异常体 601–604、配装编辑器修复、team-sim 立绘头像更新。
 

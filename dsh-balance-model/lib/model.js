@@ -29,6 +29,12 @@ import {
   stripMd,
   weaponDisplay,
 } from './display-text.js'
+import {
+  TEXT_REFERENCE_DISCLAIMER,
+  TEXT_REFERENCE_VERSION,
+  deriveTextReference,
+  isTextReferenceCharacter,
+} from './text-reference.js'
 
 const TARGET_GROUP = new Set(['partyAll', 'partyCharacters'])
 const TARGET_SINGLE_ALLY = new Set(['partyLowestHp', 'partySlot1', 'coopTarget'])
@@ -38,8 +44,10 @@ const TARGET_SUMMON = new Set(['ownSummons', 'allSummons'])
 
 export const MODEL_INFO = {
   name: 'WaningOath 三角色值模型',
-  version: '1.6.0',
+  version: '2.0.0',
   scale: '0~300；同一版本内可比，跨版本不一定',
+  referenceModel: TEXT_REFERENCE_VERSION,
+  referenceNote: TEXT_REFERENCE_DISCLAIMER,
   axes: {
     output: '个人输出：回合内直伤 50% + 追击 17% + 反击 8% + DOT 压力 25%',
     support: '辅助：自拐 8% + 单友 17% + 群友 22% + 光环 18% + 领域 8% + 削敌 12% + 功能/团队增伤 15%',
@@ -54,9 +62,12 @@ export const MODEL_INFO = {
   },
   teamDependency: '从 ally/allyOther 触发器、协同、光环、领域、DOT 叠层等估计；0=自洽，100=高度吃队友。',
   charge: '终结技循环 = 消耗 /（按技能卡回能估算的平均回能 ×（1 + 能量恢复效率）+ 命中额外回能 × 0.5）；i+j 为权阶 i（0~6）与专武覆写 j（0~5）。',
-  generation: '主C / 副C / 辅助 / 生存治疗各自使用 G1~G3 内部代际；建议代际统一按 0+1 标准（0 权 / 专武 1 阶）的综合分映射，当前 i+j 只影响分数展示，不再改变建议代际。',
+  generation: '主C / 副C / 辅助 / 生存治疗各自使用 G1~G3：declared 是设计代际（DECLARED_GENERATIONS 或 data/characters.generation）；reference 是参考单角色代际（由 0+1 基准的单人参考分 composite 按现有阈值推导，仅参考、不权威）；suggested 为兼容别名（=reference）。当前 i+j 只影响分数展示，不改变 reference。参考代际≠设计代际≠队伍代际。',
   caveats: [
+    TEXT_REFERENCE_DISCLAIMER,
     '不是 DPR，不含暴击/防御/敌人抗性/实际排轴；只用于同一版本内筛选。',
+    '重制稿角色（当前 19 人）没有结构化 hits/triggers/effects → 走文本派生 v2（description/rawText + role/path/tags/base/charge）；有结构化 hits 时仍走旧公式。文本派生是粗粒度单人参考，会高估/低估，不是平衡依据，也不替代 Sim。',
+    '参考单角色代际 reference 由 0+1 基准单人参考分推导，只作参考；与设计代际 declared（data.generation / 策划标注）和队伍代际（队伍平均 DPR）是三件事。',
     '生命倍率按角色 80 级锚点的实际 HP/ATK 比折算，不再用旧的 5 倍常数。',
     '治疗/护盾按面板百分比 + 固定值估算；群体治疗/护盾按 4 人队折算，未计受治疗加成、护盾强度与过量治疗。',
     '生存轴先计基础耐久（HP/8000×12，上限36），再叠加嘲讽/承伤/减伤/治疗/护盾；没有回复手段的主C仍有基础生存分，不会因“没有治疗按钮”掉到接近0。',
@@ -160,15 +171,26 @@ function suggestedGeneration(role, composite) {
 }
 
 function generationInfo(character, role, composite, build = null, override = '', mode = '', modeLabel = '') {
-  const registered = DECLARED_GENERATIONS[character.id] || { generation: '未归档', role, note: '尚未登记代际' }
+  // task-56：新 6 人未写入 DECLARED_GENERATIONS 时，以 data/characters.generation
+  // （重制稿的设计代际字段）作为设计标注兜底；不再让 19 人里 6 人「未归档」。
+  const registered = DECLARED_GENERATIONS[character.id]
+    || (character.generation ? {
+      generation: String(character.generation),
+      role,
+      note: `取自 data/characters.generation（设计代际 ${character.generation}）`,
+    } : { generation: '未归档', role, note: '尚未登记代际' })
   const modeDeclaration = registered.modes?.[mode]
   const effectiveRole = modeDeclaration?.role || role
   const validOverride = ['G1', 'G2', 'G3'].includes(override) ? override : ''
   const declared = validOverride
     ? { generation: validOverride, role: effectiveRole, note: `评估台手动指定设计代际 ${validOverride}` }
     : (modeDeclaration || registered)
-  const suggested = suggestedGeneration(effectiveRole, composite)
-  const mismatch = declared.generation !== '未归档' && suggested !== declared.generation
+  // task-56：把旧「建议代际」降格并明确为 **参考单角色代际**。
+  // 它只由单人参考分（默认 0+1 基准的 composite）推导；`declared` 是设计标注，二者独立。
+  // `suggested` 保留为兼容别名（值相同），新代码/UI 请用 `reference`。
+  const reference = suggestedGeneration(effectiveRole, composite)
+  const suggested = reference
+  const mismatch = declared.generation !== '未归档' && reference !== declared.generation
   const rarity = character.rarity ? `${character.rarity}★` : '未知星级'
   const comparison = {
     scope: '同一模态 · 同定位 · 同 i+j · 同星级',
@@ -188,6 +210,9 @@ function generationInfo(character, role, composite, build = null, override = '',
     declaredRole: declared.role || effectiveRole,
     declaredNote: declared.note,
     overridden: Boolean(validOverride),
+    reference,
+    referenceBasis: '单人参考分 · 0+1 基准（0 权 / 专武 1 阶）',
+    referenceOnly: true,
     suggested,
     standardBuild: '0+1',
     standardComposite: Math.round(composite * 10) / 10,
@@ -195,8 +220,8 @@ function generationInfo(character, role, composite, build = null, override = '',
     referenceLevel,
     mismatch,
     note: mismatch
-      ? `设计标注 ${declared.generation}，按 0+1 标准模型落在 ${suggested}；这是“设计定位”与“基础构建表现”的差异，不是自动改代际。`
-      : `设计标注与 0+1 标准建议一致：${declared.generation}。`,
+      ? `设计代际 ${declared.generation} 是设计标注；参考单角色代际 ${reference} 由 0+1 基准的单人参考分推导。两者独立，仅为参考，不自动改设计档，也不代表队伍代际。`
+      : `设计代际 ${declared.generation} 与参考单角色代际 ${reference} 一致（参考分仅作参考，不代表队伍代际）。`,
   }
 }
 
@@ -995,17 +1020,28 @@ export function evaluateCharacter(game, character, options = {}) {
   const selectedMode = modes.find(item => item.id === options.mode) || modes.find(item => item.default) || modes[0]
   const mode = selectedMode?.id || ''
   const effectiveRole = selectedMode?.role || roleLabel(character)
-  const metrics = createMetrics()
   const anchor = game.anchor(character)
   // Actual 80-level HP/ATK ratio, not the old 5x design constant. Life-scaling
   // characters are compared on the same panel they actually reach.
   const lifeScale = clamp(anchor.hp / Math.max(1, anchor.atk), 3, 12)
   const charge = chargeProfile(game, character, weaponRank, mode)
-  walkCharacter(game, metrics, character, lifeScale, { eidolonRank, mode })
-  // DOT characters can be fed by teammates (wind erosion / combustible etc.);
-  // this is a coarse dependency signal, not a simulated rotation.
-  metrics.output.teamDependency += Math.min(24, metrics.output.dotStacks * 5)
-  const direct = collectDirect(character, lifeScale, charge, mode)
+  // task-56：重制稿只有 description/rawText，旧公式读到的 hits/triggers/effects 全空。
+  // 有结构化原子的角色仍走旧公式；没有的 19 人走文本派生（v2 单人参考模型）。
+  const textReference = isTextReferenceCharacter(character)
+  let metrics
+  let direct
+  if (textReference) {
+    const derived = deriveTextReference(character, { lifeScale, mode, charge })
+    metrics = derived.metrics
+    direct = derived.direct
+  } else {
+    metrics = createMetrics()
+    walkCharacter(game, metrics, character, lifeScale, { eidolonRank, mode })
+    // DOT characters can be fed by teammates (wind erosion / combustible etc.);
+    // this is a coarse dependency signal, not a simulated rotation.
+    metrics.output.teamDependency += Math.min(24, metrics.output.dotStacks * 5)
+    direct = collectDirect(character, lifeScale, charge, mode)
+  }
   const basicTurn = Math.max(direct.basic, direct.resonance, direct.enhancedBasic, direct.enhancedResonance)
   const bloomContribution = direct.bloom * 0.25
   const ultimateContribution = direct.ultimate / Math.max(1, direct.ultimateCycleActions)
@@ -1123,6 +1159,14 @@ export function evaluateCharacter(game, character, options = {}) {
     skillLevel,
     skillLevelMultiplier: Math.round(skillLevelFactor * 1000) / 1000,
     summary,
+    reference: {
+      kind: 'single-character',
+      method: textReference ? 'text-reference-v2' : 'structured-v1',
+      referenceOnly: true,
+      disclaimer: TEXT_REFERENCE_DISCLAIMER,
+      generation: generation.reference,
+      generationBasis: generation.referenceBasis,
+    },
     scores: {
       output: Math.round(outputScore * 10) / 10,
       support: Math.round(supportScore * 10) / 10,
@@ -1131,6 +1175,8 @@ export function evaluateCharacter(game, character, options = {}) {
       grade: grade(composite),
       bestAxis,
       teamDependency: Math.round(dependency * 10) / 10,
+      basis: textReference ? 'text-reference-v2' : 'structured-v1',
+      referenceOnly: true,
     },
     generation,
     charge,
@@ -1155,6 +1201,11 @@ export function evaluateCharacter(game, character, options = {}) {
     evidence: metrics.evidence,
     notes: [
       '评分是 0~300 的相对筛选值，不是 DPR；同一模型版本内可比。',
+      TEXT_REFERENCE_DISCLAIMER,
+      textReference
+        ? '当前 19 名重制稿角色没有结构化 hits/triggers/effects：本分由 description/rawText 的倍率/层数/关键词 + role/path/tags/base/charge 文本派生，属粗粒度单人参考，不是实际排轴、不是队伍贡献、不是平衡依据。'
+        : '该角色带结构化 hits/triggers/effects：走旧结构化公式，未使用文本派生。',
+      '`generation.reference` 是参考单角色代际（由 0+1 基准的单人参考分按现有定位阈值推导，仅参考）；`generation.declared` 是设计代际；`generation.suggested` 为兼容别名（= reference）；二者独立，均不等于队伍代际。',
       '生命倍率按角色 80 级锚点的实际 HP/ATK 比折算；实际面板见 Sim loadout。',
       '充能按基础回能 + 突破 + 专武主/副词条 + 套装 2 件套 + 专武 onHit 回能估算；不含队友回能。',
       'i+j 为权阶 i（0~6）与专武覆写 j（0~5）；0+0 仅本体，6+5 全开。',

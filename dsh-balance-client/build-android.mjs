@@ -2,6 +2,7 @@ import fs from 'node:fs'
 import path from 'node:path'
 import { fileURLToPath, pathToFileURL } from 'node:url'
 import { spawnSync } from 'node:child_process'
+import { slimTeamRankingBundle, buildTeamReportHtml } from './lib/team-ranking-data.mjs'
 
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)))
 const GAME = path.resolve(ROOT, '..')
@@ -117,6 +118,22 @@ function prepareAssets() {
   }
 
   copyDir(path.join(ROOT, 'public'), ASSETS)
+  // task-83：统一队伍天梯榜 v6 离线数据 + 报告 HTML（供 APK 内 UI v6 单榜/角色页推荐使用）。
+  // 与 server 的 /api/team-ranking 紧凑投影、/api/team-ranking/report 同一份逻辑；不进 raw 搜索中间文件。
+  const trLbRaw = readJson(path.join(GAME, 'data', 'team-ranking', 'team-leaderboard.json'))
+  const trRecRaw = readJson(path.join(GAME, 'data', 'team-ranking', 'character-recommendations.json'))
+  const trBundle = slimTeamRankingBundle({ generatedAt: trLbRaw.generatedAt, leaderboard: trLbRaw, recommendations: trRecRaw })
+  const trReportMd = fs.readFileSync(path.join(GAME, 'docs', 'maintenance-20261228', 'waning-team-ranking-dice-report.md'), 'utf8')
+  const trReportHtml = buildTeamReportHtml(trReportMd, { offline: true })
+  fs.mkdirSync(path.join(ASSETS, 'team-ranking'), { recursive: true })
+  fs.writeFileSync(path.join(ASSETS, 'team-ranking', 'team-leaderboard.json'), JSON.stringify(trBundle.leaderboard), 'utf8')
+  fs.writeFileSync(path.join(ASSETS, 'team-ranking', 'character-recommendations.json'), JSON.stringify(trRecRaw), 'utf8')
+  fs.writeFileSync(path.join(ASSETS, 'team-ranking-report.html'), trReportHtml, 'utf8')
+  fs.writeFileSync(
+    path.join(ASSETS, 'offline-team-ranking.js'),
+    `window.__DCCH_OFFLINE__ = true;\nwindow.__DCCH_TEAM_REPORT_HTML__ = ${JSON.stringify(trReportHtml)};\nwindow.__DCCH_TEAM_RANKING__ = ${JSON.stringify(trBundle)};\n`,
+    'utf8',
+  )
   const html = fs.readFileSync(path.join(ASSETS, 'index.html'), 'utf8')
     .replace('href="/style.css"', 'href="style.css"')
     // 桌面版用绝对路径 /charge-link.js；离线页统一按相对路径注入（见下方替换列表），先去掉原标签避免重复/失效。
@@ -124,6 +141,10 @@ function prepareAssets() {
     .replace(
       '<script src="/app.js"></script>',
       '<script src="offline-data.js"></script>\n  <script src="offline-leaderboard.js"></script>\n  <script src="workspace-context.js"></script>\n  <script src="character-coverage.js"></script>\n  <script src="character-personas.js"></script>\n  <script src="pending-characters.js"></script>\n  <script src="pending-raw-texts.js"></script>\n  <script src="missing-elems.js"></script>\n  <script src="offline-app.js"></script>\n  <script src="charge-link.js"></script>\n  <script src="app.js"></script>',
+    )
+    .replace(
+      '<script src="offline-data.js"></script>',
+      '<script src="offline-team-ranking.js"></script>\n  <script src="offline-data.js"></script>',
     )
   fs.writeFileSync(path.join(ASSETS, 'index.html'), html, 'utf8')
   return data

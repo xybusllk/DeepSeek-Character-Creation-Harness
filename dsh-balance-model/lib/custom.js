@@ -469,7 +469,7 @@ export function evaluateCustom(input = {}) {
   lines.push(`团队依赖 ${Math.round(dependency * 10) / 10}/100${dependency >= 55 ? '，高度吃队友' : dependency >= 30 ? '，中等依赖' : '，偏自洽'}。`)
   lines.push(`权阶：${eidolonSummary}。`)
   lines.push(`专武：${weaponSummary}。`)
-  lines.push(`设计代际 ${declaredGeneration}，模型建议 ${suggested}${generationMismatch ? '（存在差异）' : ''}；此结果来自文本输入估算，正式数据落盘后应以 JSON 数据模型复评。`)
+  lines.push(`设计代际 ${declaredGeneration}，参考单角色代际 ${suggested}${generationMismatch ? '（存在差异）' : ''}（仅参考，由 0+1 基准的单人参考分推导）；此结果来自文本输入估算，正式数据落盘后应以 JSON 数据模型复评。`)
 
   return {
     ok: true,
@@ -508,6 +508,9 @@ export function evaluateCustom(input = {}) {
       declaredRole: role,
       declaredNote: generationOverride ? `评估台手动指定设计代际 ${generationOverride}` : '自定义草稿未指定设计代际',
       overridden: Boolean(generationOverride),
+      reference: suggested,
+      referenceBasis: '单人参考分 · 0+1 基准（0 权 / 专武 1 阶）',
+      referenceOnly: true,
       suggested,
       standardBuild: '0+1',
       standardComposite: Math.round(standardComposite * 10) / 10,

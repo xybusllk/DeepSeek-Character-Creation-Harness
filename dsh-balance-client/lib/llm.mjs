@@ -760,6 +760,7 @@ export async function llmEvaluate(raw = {}, input = {}, quick = {}) {
       : role === '副C'
         ? (composite >= 82 ? 'G3' : composite >= 58 ? 'G2' : 'G1')
         : (composite >= 82 ? 'G3' : composite >= 60 ? 'G2' : 'G1'))
+  const reference = quick?.generation?.reference || suggested
   const teamDependency = clamp(Number(result?.teamDependency) || Number(baseline.teamDependency) || 0, 0, 100)
   const bestAxis = [['output', output], ['support', support], ['survival', survival]]
     .sort((a, b) => b[1] - a[1])[0][0]
@@ -795,9 +796,12 @@ export async function llmEvaluate(raw = {}, input = {}, quick = {}) {
     },
     generation: {
       ...quick?.generation,
+      reference,
       suggested,
+      referenceOnly: true,
+      referenceBasis: quick?.generation?.referenceBasis || '单人参考分 · 0+1 基准（0 权 / 专武 1 阶）',
       standardBuild: '0+1',
-      note: `建议代际按 0+1 标准（${quick?.generation?.standardComposite ?? '—'} 分）；当前 ${quick?.build?.label || 'i+j'} 的 LLM 评分为 ${scores.output}/${scores.support}/${scores.survival}。`,
+      note: `参考单角色代际按 0+1 基准的单人参考分（${quick?.generation?.standardComposite ?? '—'} 分）推导，仅参考；当前 ${quick?.build?.label || 'i+j'} 的 LLM 评分为 ${scores.output}/${scores.support}/${scores.survival}。参考代际≠设计代际≠队伍代际。`,
     },
     summary: [quick?.summary, result?.summary, result?.eidolonSummary, result?.weaponSummary]
       .filter(Boolean)

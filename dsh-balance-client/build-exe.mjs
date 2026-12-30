@@ -82,6 +82,19 @@ function buildRuntime() {
   for (const dir of ['characters', 'effects', 'weapons', 'gears', 'tables']) {
     copy(p('data', dir), path.join(RUNTIME, 'data', dir))
   }
+  // task-83：统一队伍天梯榜 v6 数据 + 只读报告进包（server.mjs 通过 DSH_BALANCE_DATA_ROOT=<runtime>/data 读取）。
+  // 只复制运行时需要的两份 JSON + 报告 md；不把高金 raw/搜索中间文件带进 exe。
+  const trSrc = p('data', 'team-ranking')
+  const trDst = path.join(RUNTIME, 'data', 'team-ranking')
+  fs.mkdirSync(trDst, { recursive: true })
+  for (const file of ['team-leaderboard.json', 'character-recommendations.json']) {
+    const src = path.join(trSrc, file)
+    if (!fs.existsSync(src)) throw new Error(`缺少队伍榜数据：${src}（task-76 未生成？）`)
+    fs.copyFileSync(src, path.join(trDst, file))
+  }
+  const trReport = p('docs', 'maintenance-20261228', 'waning-team-ranking-dice-report.md')
+  if (!fs.existsSync(trReport)) throw new Error(`缺少队伍榜报告：${trReport}`)
+  fs.copyFileSync(trReport, path.join(trDst, 'waning-team-ranking-dice-report.md'))
   console.log(`runtime ready: ${RUNTIME}`)
 }
 

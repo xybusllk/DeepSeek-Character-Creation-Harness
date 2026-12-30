@@ -55,6 +55,18 @@ const state = {
   presets: null,
   characters: [],
   board: null,
+  // task-58：队伍天梯榜 / 队伍详情 / 角色推荐（骰子 task-57/64 v3；单份懒加载缓存）
+  teamRanking: {
+    data: null,
+    loading: null,
+    error: '',
+    tier: 'all',
+    core: 'all',
+    mainC: 'all',
+    query: '',
+    quick: '',
+    selectedRowId: null,
+  },
   lastCharacter: null,
   lastCustom: null,
   customSource: null,
@@ -570,7 +582,7 @@ function narrative(character) {
   const scores = character.scores || {}
   const team = character.team || {}
   const generation = character.generation || {}
-  return `${character.name}：定位 ${character.role || '未知'}，综合 ${scores.composite ?? '—'}（${scores.grade ?? '—'}），最强轴 ${scores.bestAxis || '—'}；团队依赖 ${team.dependency ?? '—'}/100；设计代际 ${generation.declared || '—'}，模型建议 ${generation.suggested || '—'}。`
+  return `${character.name}：定位 ${character.role || '未知'}，综合 ${scores.composite ?? '—'}（${scores.grade ?? '—'}），最强轴 ${scores.bestAxis || '—'}；团队依赖 ${team.dependency ?? '—'}/100；设计代际 ${generation.declared || '—'}，参考单角色代际 ${generation.reference ?? generation.suggested ?? '—'}（仅参考；非设计代际、非队伍代际）。`
 }
 
 function growthPanels(character) {
@@ -828,9 +840,9 @@ function renderCharacter(character, target = '#character-detail', options = {}) 
           ${character.modeLabel ? `<span class="badge">${escapeHtml(character.modeLabel)}</span>` : ''}
           ${generationTag(generation.declared || '未归档')}
           ${character.build?.label ? `<span class="badge">${escapeHtml(character.build.label)}</span>` : ''}
-          ${generation.suggested && generation.suggested !== generation.declared
-            ? `<span class="badge red">建议 ${escapeHtml(generation.suggested)}</span>`
-            : `<span class="badge green">建议 ${escapeHtml(generation.suggested || '—')}</span>`}
+          ${(generation.reference ?? generation.suggested) !== generation.declared
+            ? `<span class="badge red" title="由 0+1 基准的单人参考分推导，仅参考；不是设计代际、不是队伍代际">参考单角色代际 ${escapeHtml(generation.reference ?? generation.suggested ?? '—')}</span>`
+            : `<span class="badge green" title="由 0+1 基准的单人参考分推导，仅参考；不是设计代际、不是队伍代际">参考单角色代际 ${escapeHtml(generation.reference ?? generation.suggested ?? '—')}</span>`}
           ${charge.label ? `<span class="badge">${escapeHtml(charge.label)}</span>` : ''}
         </div>
       </div>
@@ -847,7 +859,8 @@ function renderCharacter(character, target = '#character-detail', options = {}) 
         <div><span>参考等级</span><span>${escapeHtml(generation.referenceLevel || '80级 / 0权 / 10级技能 / 角色本体')}</span></div>
         <div><span>技能等级</span><span>${character.skillLevel ?? 10} 级${character.skillLevelMultiplier ? `（×${character.skillLevelMultiplier}）` : ''}</span></div>
         <div><span>设计代际</span><span>${escapeHtml(generation.declared || '—')}</span></div>
-        <div><span>建议代际</span><span>${escapeHtml(generation.suggested || '—')}</span></div>
+        <div><span>参考单角色代际（仅参考）</span><span>${escapeHtml(generation.reference ?? generation.suggested ?? '—')}</span></div>
+        <div><span>单人参考模型</span><span>${escapeHtml((character.reference?.method === 'text-reference-v2' || scores.basis === 'text-reference-v2') ? '文本派生 v2（description/rawText + 角色字段）' : '结构化 v1（hits/triggers/effects）')}</span></div>
         <div><span>团队依赖</span><span>${Number(team.dependency ?? scores.teamDependency ?? 0).toFixed(1)} / 100</span></div>
         <div><span>单人输出参考</span><span>${team.soloOutput ?? '—'}</span></div>
         <div><span>团队输出参考</span><span>${team.teamOutput ?? '—'}</span></div>
@@ -859,8 +872,10 @@ function renderCharacter(character, target = '#character-detail', options = {}) 
       <div class="summary-box">${escapeHtml(dsmlPlain(narrative(character)))}</div>
       ${profileSections(character)}
       ${portraitSection(character)}
+      ${target === '#character-detail' ? `<div id="character-reco" class="character-reco" data-char-id="${escapeHtml(character.id || '')}"></div>` : ''}
       ${character.reasoning ? `<details class="llm-reasoning"><summary>LLM 思考过程</summary><pre>${escapeHtml(dsmlPlain(character.reasoning))}</pre></details>` : ''}
       ${generation.note ? `<p class="hint">${escapeHtml(generation.note)}</p>` : ''}
+      <p class="hint">单人参考分（文本派生 v2）：非 DPR、非队伍结论、非平衡依据；只用于同一模型版本内的粗筛。参考单角色代际由 0+1 基准的单人参考分推导，仅参考、不权威；与设计代际、队伍代际三者为不同概念。</p>
       <p class="hint">${escapeHtml(generation.comparison?.note || '代际只在同定位、同 i+j、同星级内比较；跨条件不比较。')}</p>
 
       ${advisoryPanels(character)}
@@ -1376,6 +1391,7 @@ async function loadCharacter(id, mode = '', generation = '') {
       }
     }
     renderCharacter(result.character)
+    hydrateCharacterRecommendations(result.character)
   } catch (error) {
     host.className = 'empty'
     host.textContent = `加载失败：${error.message}`
@@ -3238,7 +3254,9 @@ function injectReviewContext(result, source = 'manual') {
     scores: result.scores,
     generation: {
       declared: result.generation?.declared || '',
+      reference: result.generation?.reference || result.generation?.suggested || '',
       suggested: result.generation?.suggested || '',
+      referenceBasis: result.generation?.referenceBasis || '',
       comparison: result.generation?.comparison?.scope || '',
     },
     summary: result.summary || '',
@@ -3291,6 +3309,7 @@ async function reviewDraftFromTool() {
         support: row.scores?.support,
         survival: row.scores?.survival,
         composite: row.scores?.composite,
+        referenceGeneration: row.generation?.reference ?? row.generation?.suggested,
         suggestedGeneration: row.generation?.suggested,
       }
     }),
@@ -4572,6 +4591,627 @@ async function rebuildBoard() {
 }
 
 /* ------------------------------------------------------------------ */
+/* task-58：队伍天梯榜 / 队伍详情 / 角色推荐（骰子 v3 只读数据）       */
+/* ------------------------------------------------------------------ */
+
+/* ------------------------------------------------------------------ */
+/* task-77：统一队伍天梯榜 v6（TeamRankingUnifiedV6；单榜/动态核心/双模态/补队/4+1双C） */
+/* ------------------------------------------------------------------ */
+
+const TEAM_ROLE_ORDER = { dps: 0, sub_dps: 1, support: 2, healer: 3 }
+const TEAM_ROLE_LABEL_FALLBACK = { 主C: 'dps', 副C: 'sub_dps', 辅助: 'support', 生存: 'healer' }
+const TEAM_TIER_ORDER = ['0+0', '0+1', '1+0', '1+1', '2+1', '4+1', '6+1', '6+5']
+const TEAM_SOURCE_LABEL = { main: '主线', newMode: '新模态', curated: '补队', highGoldFlex: '高金', dualCore: '双C' }
+const TEAM_QUICK_LABEL = { dual: '4+1 双C', core: '高金输出核心（core）', carry: '高金适配 carry（非输出核心）', supplement: '补队 / 纯色 / 新模态' }
+
+function teamNum(value, digits = 0) {
+  const n = Number(value)
+  if (!Number.isFinite(n)) return '—'
+  return n.toLocaleString('en-US', { minimumFractionDigits: digits, maximumFractionDigits: digits })
+}
+function teamPct(value) { const n = Number(value); return Number.isFinite(n) ? `${n.toFixed(1)}%` : '—' }
+function teamPortraitUrl(portrait) {
+  const s = String(portrait || '')
+  if (!s) return ''
+  if (/^(https?:|data:|\/)/.test(s)) return s
+  return 'team-sim/' + s.replace(/^\.?\//, '')
+}
+function teamPortraitImg(portrait, name, cls = '') {
+  const url = teamPortraitUrl(portrait)
+  if (!url) return `<span class="team-avatar-fallback ${cls}" aria-hidden="true">${escapeHtml((name || '?').slice(0, 1))}</span>`
+  return `<img class="team-avatar ${cls}" src="${escapeHtml(url)}" alt="${escapeHtml(name || '')} 原皮立绘" loading="lazy" onerror="this.style.display='none';this.nextElementSibling&&(this.nextElementSibling.style.display='inline-grid')"><span class="team-avatar-fallback ${cls}" style="display:none" aria-hidden="true">${escapeHtml((name || '?').slice(0, 1))}</span>`
+}
+function teamReportHref(ref) {
+  const s = String(ref || '')
+  const anchor = s.includes('#') ? s.split('#').pop() : ''
+  const offline = typeof window !== 'undefined' && window.__DCCH_OFFLINE__
+  return (offline ? 'team-ranking-report.html' : '/api/team-ranking/report') + (anchor ? '#' + anchor : '')
+}
+function teamReportLink(row) {
+  const href = row.reportRef ? teamReportHref(row.reportRef) : teamReportHref('')
+  return `<a class="report-link" href="${escapeHtml(href)}" target="_blank" rel="noopener">查看 dice v6 报告说明 →</a>`
+}
+function teamModeName(m) {
+  const s = m && (m.modeName || m.mainCModeName || m.mode || '')
+  return s && s !== '默认' && s !== 'default' ? String(s) : ''
+}
+function teamModeText(m) { const s = teamModeName(m); return s ? `（${s}）` : '' }
+
+// v6 roleOrder 展示序（保留供参考/测试）；UI 成员默认按动态输出顺位展示。
+function teamOrderMembers(members, mainCIds = []) {
+  const list = Array.isArray(members) ? members.slice() : []
+  if (list.some(m => m && m.charId === 'char-vera')) return list
+  const isMain = id => Array.isArray(mainCIds) && mainCIds.indexOf(id) >= 0
+  return list.map((m, i) => ({ m, i })).sort((a, b) => {
+    if (isMain(a.m?.charId) !== isMain(b.m?.charId)) return isMain(a.m?.charId) ? -1 : 1
+    const ra = TEAM_ROLE_ORDER[a.m?.path] ?? 9
+    const rb = TEAM_ROLE_ORDER[b.m?.path] ?? 9
+    if (ra !== rb) return ra - rb
+    return a.i - b.i
+  }).map(x => x.m)
+}
+function teamOrderRecommendations(list) {
+  return (Array.isArray(list) ? list.slice() : []).map((m, i) => ({ m, i })).sort((a, b) => {
+    const pa = a.m.disabled ? 9 : (TEAM_ROLE_ORDER[a.m.path] ?? TEAM_ROLE_ORDER[TEAM_ROLE_LABEL_FALLBACK[a.m.pathLabel]] ?? 9)
+    const pb = b.m.disabled ? 9 : (TEAM_ROLE_ORDER[b.m.path] ?? TEAM_ROLE_ORDER[TEAM_ROLE_LABEL_FALLBACK[b.m.pathLabel]] ?? 9)
+    return pa !== pb ? pa - pb : a.i - b.i
+  }).map(x => x.m)
+}
+function teamOutputMembers(row) {
+  const list = Array.isArray(row?.members) ? row.members.slice() : []
+  const rankMap = new Map((row?.outputRanking || []).map((x, i) => [x.charId, x.outputRank ?? i + 1]))
+  return list.map((m, i) => ({ m, i })).sort((a, b) => {
+    const ra = rankMap.get(a.m.charId) ?? a.m.outputRank ?? 99
+    const rb = rankMap.get(b.m.charId) ?? b.m.outputRank ?? 99
+    return ra !== rb ? ra - rb : a.i - b.i
+  }).map(x => x.m)
+}
+function teamCoreLabel(row) {
+  const m = (row?.members || []).find(x => x.charId === row?.actualOutputCore) || (row?.members || []).find(x => x.isOutputCore)
+  const mode = teamModeName(m)
+  return `${row?.actualOutputCoreName || m?.name || row?.actualOutputCore || '—'}${mode ? ' · ' + mode : ''}`
+}
+function teamCoreKey(row) { return `${row?.actualOutputCore || ''}::${teamCoreLabel(row)}` }
+function teamMemberTag(m, row) {
+  if (m.isOutputCore) return `<span class="mini-tag core">输出核心</span>`
+  if (m.carryOnly || ((row?.flags || []).includes('carryOnly') && m.charId === row.mainCId) || (row?.mainCRankLabel || '').includes('carryOnly') && m.charId === row.mainCId) return `<span class="mini-tag carry">carry · 非输出核心</span>`
+  if (m.pathMainC && m.mainCRankLabel && /第[二三四]主C/.test(m.mainCRankLabel)) return `<span class="mini-tag">${escapeHtml(m.mainCRankLabel)}</span>`
+  if (m.mainCRankLabel) return `<span class="mini-tag muted">${escapeHtml(m.mainCRankLabel)}</span>`
+  return `<span class="mini-tag muted">${escapeHtml(m.pathLabel || '')}</span>`
+}
+function teamOutputMembersHtml(row, withTags = true) {
+  const ms = teamOutputMembers(row)
+  return `<div class="team-name-cell"><span class="team-avatars">${ms.map(m => teamPortraitImg(m.portrait, m.name)).join('')}</span><span class="team-members-inline">${ms.map(m => `<span class="team-member-name${m.isOutputCore ? ' is-core' : (m.pathMainC && m.mainCRankLabel && /第[二三四]主C/.test(m.mainCRankLabel) ? ' is-main' : '')}">${escapeHtml(m.name)}<small class="out-rank">#${m.outputRank ?? '—'}</small></span>${withTags ? teamMemberTag(m, row) : ''}`).join('<span class="team-plus">+</span>')}</span></div>`
+}
+function teamCoreCell(row) {
+  const core = teamCoreLabel(row)
+  const m = (row.members || []).find(x => x.isOutputCore)
+  return `<div class="v6-core-cell"><strong>${escapeHtml(core)}</strong><span class="v6-core-pct">${teamPct(row.actualOutputCorePct)}</span><div class="hint">actualOutputCore${m && !m.pathMainC ? ' · 非主C定位' : ''}${row.carry ? ' · declared mainC 被 carry' : ''}</div></div>`
+}
+function teamMainCCell(row) {
+  const mode = teamModeText({ modeName: row.mainCModeName })
+  const label = row.mainCLabel || row.mainCName || '—'
+  const carryOnly = (row.flags || []).includes('carryOnly') || row.highGold?.bucket === 'carry' || (row.mainCRankLabel || '').includes('carryOnly')
+  let rank = row.mainCRankLabel || ''
+  if (carryOnly) rank = 'carry · 非输出核心（不叫主C）'
+  else if (row.isOutputCore) rank = '输出核心'
+  return `<div class="v6-mainc-cell"><strong>${escapeHtml(label)}</strong>${mode}<div class="hint">${row.mainCPathLabel ? escapeHtml(row.mainCPathLabel) + ' · ' : ''}${escapeHtml(rank)}${row.pathMainCCount > 1 ? ` · 多主C×${row.pathMainCCount}` : ''}</div></div>`
+}
+function teamSpecialBadges(row) {
+  const f = row.flags || []
+  const out = []
+  if (row.special === 'dualCore' || f.includes('dualCore')) out.push('<span class="badge red">4+1 双C special</span>')
+  if (row.highGold?.bucket === 'core' || f.includes('core')) out.push('<span class="badge gold">高金输出核心 core</span>')
+  if (row.highGold?.bucket === 'carry' || f.includes('carryOnly')) out.push('<span class="badge">高金适配 carry · 非输出核心</span>')
+  if (f.includes('curated') || f.includes('pureColor')) out.push('<span class="badge">补队 · 纯色</span>')
+  if (f.includes('newMode')) out.push('<span class="badge">新模态</span>')
+  if (f.includes('multiMainC') || row.pathMainCCount > 1) out.push(`<span class="badge">多主C×${row.pathMainCCount}</span>`)
+  if (f.includes('nonStarHighAlt')) out.push('<span class="badge">无星遥高金补行</span>')
+  if (!out.length) out.push(`<span class="badge muted">${escapeHtml(TEAM_SOURCE_LABEL[row.source] || row.source || '主线')}</span>`)
+  return `<div class="v6-badges">${out.join('')}</div>`
+}
+function teamSearchHaystack(row, lb) {
+  const units = lb.mainCUnits || []
+  const aliases = []
+  for (const u of units) {
+    if ((row.members || []).some(m => m.charId === u.charId && (u.modeKey === (m.mode || 'default') || (u.modeName && m.modeName === u.modeName)))) aliases.push(u.mainCLabel)
+  }
+  const f = row.flags || []
+  const extraTags = []
+  if (f.includes('curated') || f.includes('pureColor')) extraTags.push('补队', '纯色')
+  if (f.includes('newMode')) extraTags.push('新模态')
+  if (f.includes('highGoldFlex') || f.includes('core') || f.includes('carryOnly')) extraTags.push('高金')
+  if (f.includes('core')) extraTags.push('输出核心')
+  if (f.includes('carryOnly')) extraTags.push('carry 适配')
+  if (row.special === 'dualCore' || f.includes('dualCore')) extraTags.push('双C', 'special')
+  return [row.rowId, row.teamId, row.tier, row.source, row.special, ...(row.flags || []),
+    row.mainCLabel, row.mainCName, row.mainCModeName, row.teamLabel, row.displayLabel,
+    row.actualOutputCoreName, row.actualOutputCore, row.whyMissed || '', TEAM_SOURCE_LABEL[row.source] || '',
+    ...extraTags,
+    ...aliases, ...(row.members || []).flatMap(m => [m.name, m.modeName, m.pathLabel]),
+    ...(row.outputRanking || []).map(x => x.name),
+  ].join(' ').toLowerCase()
+}
+
+async function ensureTeamRanking(force = false) {
+  const tr = state.teamRanking
+  if (tr.data && !force) return tr.data
+  if (tr.loading) return tr.loading
+  tr.loading = api('/api/team-ranking')
+    .then(result => {
+      if (result?.leaderboard?.schema !== 'TeamRankingUnifiedV6' || !Array.isArray(result.leaderboard.rows)) throw new Error('队伍榜数据不是 TeamRankingUnifiedV6')
+      tr.data = result; tr.error = ''; return result
+    })
+    .catch(error => { tr.error = error?.message || String(error); throw error })
+    .finally(() => { tr.loading = null })
+  return tr.loading
+}
+
+function teamBoardNotesHtml(data) {
+  const lb = data.leaderboard || {}
+  const c = lb.counts || {}
+  const bt = c.byTier || {}
+  const bf = c.byFlags || {}
+  const bs = c.bySource || {}
+  const th = lb.thresholds || {}
+  const items = []
+  items.push(`<li><strong>一个统一列表：</strong><code>TeamRankingUnifiedV6</code> · <strong>${teamNum(c.rows)} 行</strong>（0+0–2+1 各 ${teamNum(bt['0+0'])}、4+1 ${teamNum(bt['4+1'])} 含 1 条 4+1 双C special、6+1/6+5 各 ${teamNum(bt['6+1'])} 无星遥）；来源 main ${teamNum(bs.main)} / newMode ${teamNum(bs.newMode)} / curated ${teamNum(bs.curated)} / highGoldFlex ${teamNum(bs.highGoldFlex)} / dualCore ${teamNum(bs.dualCore)}。high-gold-flex 仅 raw 归档，不再独立成榜。</li>`)
+  items.push(`<li><strong>动态输出核心：</strong>actualOutputCore = 该队 <strong>实际输出占比最高者</strong>（不看 path）；carry ${teamNum(bf.carry)}/${teamNum(c.rows)}；path 主C 非最高标 <strong>第二/第三/第四主C</strong>；carry 明确被队友 carry、<strong>不叫主C</strong>。默认按输出顺位展示；v6 roleOrder / 实战斗 spec 在详情另列。</li>`)
+  items.push(`<li><strong>筛选：</strong>金数档 / 输出核心（actualOutputCore）/ 主C定位+模态（mainCUnits ${teamNum((lb.mainCUnits || []).length)} 个：含征战/肃清林靖远、风涌/风蚀守约人）；默认<strong>全看</strong>，按档分组、档内 rank，不排跨档总 rank；快捷 chips：4+1双C / 高金输出核心 / 高金适配carry / 补队。</li>`)
+  items.push(`<li><strong>补队 / 纯色：</strong>curated ${teamNum(bf.curated)} + newMode ${teamNum(bf.newMode)} 行带 whyMissed/reportRef；例：<strong>爱丽丝 + 风蚀守约人 + 陆雁回 + 星见爱乃 = 1,085,558（0+1 档内 #120）</strong>，真实低 DPR 不美化；点开有「为何之前漏了」+ 报告链接。其他纯色/双模态/无星遥高金补行同样入榜。</li>`)
+  items.push(`<li><strong>4+1 双C：</strong>统一榜 <code>special="dualCore"</code> 行（4+1 档内 #13）；详情带 scope：<strong>0+1 未成立</strong>（scope 0+1，72.44%）、<strong>4+1 成立</strong>（6.2849M > 6.0920M，+3.2%，103.17%，applicableTiers=[4+1]）；6+1/6+5 E6 held。</li>`)
+  items.push(`<li><strong>高金 / carry：</strong>highGold 行并入同一 rows（core ${teamNum(bf.core)} 行 / carryOnly ${teamNum(bf.carryOnly)} 行）；carry 行显示真正输出核心，适配角色不叫主C；高金不再有独立入口。</li>`)
+  items.push(`<li><strong>阈值：</strong>G2 <strong>${teamNum(th.g2Min, 2)}</strong>、G3 <strong>${teamNum(th.g3Min, 2)}</strong>（0+1 三分位，含 12 个 mode-aware 主C 单位；非官方/待拍板；高金与 6+1/6+5 不套代际）；旧计数/旧阈值已清。</li>`)
+  items.push(`<li><strong>只读口径：</strong>10 轮单木桩（∞血 / DEF 0 / 0 抗 / 不还手 / 满能量 / seed 20261226 / autoPlay）；<code>avgDpr=total/10</code>（队伍总 DPR，不除人数）；输出/辅助/生存三分母不同，不可相加；<a class="report-link" href="${teamReportHref('')}" target="_blank" rel="noopener">dice v6 报告 →</a> · 数据 ${escapeHtml(lb.generatedAt || data.generatedAt || '—')}。</li>`)
+  return `<ul>${items.join('')}</ul>`
+}
+
+function renderE6HoldBox(lb) {
+  const box = $('#e6-hold-box')
+  if (!box) return
+  const e6 = lb.e6Held || {}
+  const bt = lb.counts?.byTier || {}
+  box.innerHTML = `<summary>E6 待核专项 · 千语星遥（${escapeHtml(e6.status || 'E6 强度待 M2 待核')}）· 不参与正常排名 / 不占主榜</summary>
+    <div class="e6-hold-body">
+      <p>6+1/6+5 正常主榜 ${teamNum(bt['6+1'])} / ${teamNum(bt['6+5'])} 行（<strong>无星遥</strong>）；E6 主线移出 ${teamNum(e6.currentMainStarTeams ?? '—')} 队 / ${teamNum(e6.currentMainMovedRecords ?? '—')} 条（E6 并集 ${teamNum(e6.teams ?? '—')} 队 / ${teamNum(e6.teamTierRecords ?? '—')} 行）→ <code>${escapeHtml(e6.file || 'e6-anomaly.json')}</code>。</p>
+      <p>星遥仅 E6 held；0+1 正常保留/排名；高金无星遥独立核心；6+1/6+5 双C 亦 E6 held。E6 不参与统一榜正常筛选/排名/代际，仅本折叠提示。</p>
+    </div>`
+}
+
+function renderTeamBoard() {
+  const tr = state.teamRanking
+  const data = tr.data
+  const body = $('#team-board-body')
+  if (!data) return
+  const lb = data.leaderboard || {}
+  const rows = Array.isArray(lb.rows) ? lb.rows : []
+  const tiers = Array.isArray(lb.tiers) ? lb.tiers.slice() : TEAM_TIER_ORDER.slice()
+  const tierSel = $('#team-tier-filter')
+  if (tierSel) {
+    tierSel.innerHTML = option('all', `全部金数（全看 · ${teamNum(rows.length)} 行）`) + tiers.map(t => option(t, `${t}（${teamNum(rows.filter(r => r.tier === t).length)} 行）`)).join('')
+    if (tr.tier !== 'all' && !tiers.includes(tr.tier)) tr.tier = 'all'
+    tierSel.value = tr.tier
+  }
+  const coreMap = new Map()
+  for (const r of rows) coreMap.set(teamCoreKey(r), teamCoreLabel(r))
+  const coreSel = $('#team-core-filter')
+  if (coreSel) {
+    coreSel.innerHTML = option('all', `全部输出核心（${coreMap.size} 个）`) + [...coreMap.entries()].sort((a, b) => a[1].localeCompare(b[1], 'zh-CN')).map(([k, v]) => option(k, v)).join('')
+    if (tr.core !== 'all' && !coreMap.has(tr.core)) tr.core = 'all'
+    coreSel.value = tr.core
+  }
+  const mainSel = $('#team-main-filter')
+  if (mainSel) {
+    const units = Array.isArray(lb.mainCUnits) ? lb.mainCUnits.slice().sort((a, b) => (a.order ?? 99) - (b.order ?? 99)) : []
+    mainSel.innerHTML = option('all', `全部主C定位 / 模态（${units.length} 个主C单位）`) + units.map(u => option(u.key, `${u.mainCLabel || u.name} · ${u.pathLabel || ''}${u.isModeMainC ? ' · 模态主C' : ''}`)).join('')
+    if (tr.mainC !== 'all' && !units.some(u => u.key === tr.mainC)) tr.mainC = 'all'
+    mainSel.value = tr.mainC
+  }
+  for (const btn of $$('[data-team-quick]')) btn.classList.toggle('active', btn.dataset.teamQuick === tr.quick)
+  const q = String(tr.query || '').trim().toLowerCase()
+  let list = rows.filter(row => {
+    if (tr.tier !== 'all' && row.tier !== tr.tier) return false
+    if (tr.core !== 'all' && teamCoreKey(row) !== tr.core) return false
+    if (tr.mainC !== 'all' && row.mainCKey !== tr.mainC) return false
+    if (tr.quick === 'dual' && row.special !== 'dualCore') return false
+    if (tr.quick === 'core' && !(row.highGold?.bucket === 'core' || (row.flags || []).includes('core'))) return false
+    if (tr.quick === 'carry' && !(row.highGold?.bucket === 'carry' || (row.flags || []).includes('carryOnly'))) return false
+    if (tr.quick === 'supplement' && !((row.flags || []).includes('curated') || (row.flags || []).includes('pureColor') || (row.flags || []).includes('newMode'))) return false
+    if (q && !teamSearchHaystack(row, lb).includes(q)) return false
+    return true
+  })
+  if (tr.tier === 'all') list = list.slice().sort((a, b) => {
+    const ia = tiers.indexOf(a.tier), ib = tiers.indexOf(b.tier)
+    return ia !== ib ? ia - ib : (Number(a.tierRank) || 9999) - (Number(b.tierRank) || 9999)
+  })
+  else list = list.slice().sort((a, b) => (Number(a.tierRank) || 9999) - (Number(b.tierRank) || 9999))
+  const meta = $('#team-board-meta')
+  if (meta) meta.textContent = `TeamRankingUnifiedV6 · ${teamNum(rows.length)} 行（0+0–2+1 各 ${teamNum(lb.counts?.byTier?.['0+0'])}；4+1 ${teamNum(lb.counts?.byTier?.['4+1'])}；6+1/6+5 各 ${teamNum(lb.counts?.byTier?.['6+1'])}）· 阈值 G2 ${teamNum(lb.thresholds?.g2Min, 2)} / G3 ${teamNum(lb.thresholds?.g3Min, 2)} · 动态输出核心 · 生成 ${escapeHtml(lb.generatedAt || data.generatedAt || '')}`
+  const note = $('#team-board-note')
+  if (note) note.textContent = '排序：金数档分组 → 档内 tierRank（无跨档总 rank）；默认全看 · 全输出核心 · 全主C定位。输出核心=实际输出占比最高者；主C定位（含模态）≠ 输出核心；carry 不叫主C。'
+  const readout = $('#team-board-readout')
+  if (readout) {
+    const parts = [tr.tier === 'all' ? '全部金数' : tr.tier, tr.core === 'all' ? '全部输出核心' : '输出核心=' + ((rows.find(r => teamCoreKey(r) === tr.core) ? teamCoreLabel(rows.find(r => teamCoreKey(r) === tr.core)) : tr.core)), tr.mainC === 'all' ? '全部主C定位' : '主C定位=' + (((lb.mainCUnits || []).find(u => u.key === tr.mainC) || {}).mainCLabel || tr.mainC)]
+    if (tr.quick) parts.push('快捷=' + (TEAM_QUICK_LABEL[tr.quick] || tr.quick))
+    if (tr.query) parts.push('搜索“' + tr.query + '”')
+    readout.textContent = `当前：${parts.join(' · ')} · 显示 ${list.length} / ${rows.length} 行` + (tr.tier === 'all' ? ' · 按金数档分组，档内 rank' : ` · ${tr.tier} 档内 rank`)
+  }
+  const notes = $('#team-board-notes')
+  if (notes) notes.innerHTML = teamBoardNotesHtml(data)
+  renderE6HoldBox(lb)
+  if (!body) return
+  if (!list.length) { body.innerHTML = '<tr><td colspan="9">没有符合条件的队伍。可点「全看（清空筛选）」。</td></tr>'; return }
+  const rowHtml = row => `<tr class="team-row v6-row${row.special === 'dualCore' ? ' is-dual' : ''}" data-row-id="${escapeHtml(row.rowId)}" data-tier="${escapeHtml(row.tier)}" data-team-id="${escapeHtml(row.teamId)}">
+    <td class="rank">${row.tierRank ?? '—'}</td>
+    <td><span class="tier-chip">${escapeHtml(row.tier)}</span></td>
+    <td>${teamOutputMembersHtml(row)}<div class="hint team-label-sub">${escapeHtml(row.teamLabel || row.displayLabel || '')}</div></td>
+    <td>${teamCoreCell(row)}</td>
+    <td>${teamMainCCell(row)}</td>
+    <td>${teamSpecialBadges(row)}</td>
+    <td>${generationTag(row.teamGeneration || '—')}${row.tier !== '0+1' ? '<div class="hint">0+1 阈值参考</div>' : ''}</td>
+    <td class="num"><strong>${teamNum(row.avgDpr)}</strong></td>
+    <td class="num">${teamNum(row.total)}</td>
+  </tr>`
+  let html = ''
+  if (tr.tier === 'all') {
+    for (const t of tiers) {
+      const group = list.filter(r => r.tier === t)
+      if (!group.length) continue
+      html += `<tr class="tier-group-row"><td colspan="9"><strong>${escapeHtml(t)}</strong> · ${teamNum(group.length)} 队 · 档内 rank 1–${group.length}${t === '4+1' && group.some(r => r.special === 'dualCore') ? ' · 含 4+1 双C special' : ''}${t === '6+1' || t === '6+5' ? ' · 无星遥主榜（E6 折叠）' : ''}</td></tr>`
+      html += group.map(rowHtml).join('')
+    }
+  } else html = list.map(rowHtml).join('')
+  body.innerHTML = html
+}
+
+function teamCompositionRows(m) {
+  const comp = m.damageComposition || {}
+  const rows = Array.isArray(comp.bySource) ? comp.bySource.slice() : []
+  if (!rows.length) return '<div class="muted">无伤害组成数据。</div>'
+  return rows.map(s => {
+    const share = Math.max(0, Math.min(100, Number(s.share) || 0))
+    return `<div class="dmg-comp-row"><span class="dmg-comp-name">${escapeHtml(s.name || s.key || '未知')}</span><span class="dmg-bar"><i style="width:${share.toFixed(1)}%"></i></span><span class="dmg-comp-val">${teamNum(s.value)}</span><span class="dmg-comp-share">${Number(s.share).toFixed(1)}%${s.hits ? ` · ${teamNum(s.hits)} hit` : ''}</span></div>`
+  }).join('')
+}
+
+function renderTeamDetail(rowId) {
+  const data = state.teamRanking.data
+  if (!data) return '<p>队伍数据加载中…</p>'
+  const lb = data.leaderboard || {}
+  const rows = lb.rows || []
+  const row = rows.find(r => r.rowId === rowId)
+  const back = `<div class="team-detail-head"><button type="button" class="btn small" data-team-back>← 返回统一队伍天梯榜</button><span class="hint">队伍详情 · 统一榜 v6 单行（${escapeHtml(rowId || '')}）</span></div>`
+  if (!row) return `${back}<p class="hint">未找到该队伍行（${escapeHtml(rowId || '')}）。</p>`
+  const members = teamOutputMembers(row)
+  const specNames = (row.spec || []).map(s => `${(row.members || []).find(m => m.charId === s.charId)?.name || s.charId}${s.mode ? `（${(row.members || []).find(m => m.charId === s.charId)?.modeName || s.mode}）` : ''}`).join(' → ')
+  const f = row.flags || []
+  const carryOnly = f.includes('carryOnly') || row.highGold?.bucket === 'carry'
+  const isDual = row.special === 'dualCore' || !!row.dualCoreMeta
+  const mainRankLabel = carryOnly ? 'carry · 非输出核心（不叫主C）' : (row.isOutputCore ? '输出核心' : (row.mainCRankLabel || '—'))
+  const extraMains = (row.extraPathMainCs || []).map(x => `${escapeHtml(x.name)}（${escapeHtml(x.mainCRankLabel || '')}，${teamPct(x.outputPct)}）`).join('、')
+  const stack = (row.pathMainCStack || []).map(x => `${escapeHtml(x.name)} #${x.outputRank} ${teamPct(x.outputPct)} ${escapeHtml(x.mainCRankLabel || '')}`).join(' → ')
+
+  const memberCards = members.map(m => {
+    const rank = m.outputRank ?? (row.outputRanking || []).find(x => x.charId === m.charId)?.outputRank
+    const label = teamMemberTag(m, row)
+    return `<article class="team-member-card v6-member" data-member="${escapeHtml(m.charId)}">
+      <div class="team-member-head">${teamPortraitImg(m.portrait, m.name, 'team-portrait')}
+        <div class="team-member-id">
+          <div class="team-member-title"><span class="out-rank-big">#${rank ?? '—'} 输出</span><strong>${escapeHtml(m.name)}</strong>${label}<span class="badge">${escapeHtml(m.pathLabel || '')}</span>${teamModeName(m) ? `<span class="badge">${escapeHtml(teamModeName(m))}</span>` : ''}</div>
+          <div class="muted">${escapeHtml(m.title || '')} · ${escapeHtml(elementLabel(m.element))}${m.modeName ? ' · ' + escapeHtml(m.modeName) : ''}${m.isOutputCore ? ' · 实际输出核心' : ''}</div>
+          <div class="team-member-metrics"><span>个人伤害 <strong>${teamNum(m.damage)}</strong></span><span>输出贡献 <strong>${teamPct(m.outputPct)}</strong></span><span>辅助贡献 <strong>${teamPct(m.supportPct)}</strong></span><span>压力生存贡献 <strong>${teamPct(m.survivalPct)}</strong></span></div>
+        </div>
+      </div>
+      <div class="dmg-comp">${teamCompositionRows(m)}</div>
+      <div class="hint">输出顺位 #${rank ?? '—'} · ${escapeHtml(m.mainCRankLabel || m.pathLabel || '')}${m.pathMainC ? ' · path 主C' : ''}${m.carryOnly || m.carry ? ' · carry / 被队友 carry' : ''} · supportPoints ${teamNum(m.supportPoints)} · ultCount ${m.ultCount ?? '—'}</div>
+    </article>`
+  }).join('')
+
+  const whyBox = row.whyMissed ? `<div class="why-missed-box"><div class="why-head"><strong>为何之前漏了 / 补队说明</strong>${teamReportLink(row)}</div><p>${escapeHtml(row.whyMissed)}</p>${row.reportRef ? `<div class="hint">报告定位：<code>${escapeHtml(row.reportRef)}</code></div>` : ''}</div>` : ''
+  const hgBox = row.highGold ? `<div class="held-box hg-detail-box"><strong>高金标注（已并入统一榜，不是独立榜）：</strong>bucket=<code>${escapeHtml(row.highGold.bucket || '')}</code> · isOutputCore=${row.highGold.isOutputCore ? 'true' : 'false'} · 适配角色输出占比 ${teamPct(row.highGold.mainOutputPct)}${row.highGold.bucket === 'carry' ? ' · <strong>carry 被队友 carry，不叫主C</strong>' : ' · core（输出核心）'}${row.highGold.rawFile ? ` · raw 归档 <code>${escapeHtml(row.highGold.rawFile)}</code>` : ''}</div>` : ''
+
+  let tierHtml = ''
+  if (isDual && row.dualCoreMeta) {
+    const meta = row.dualCoreMeta
+    const applicable = meta.applicableTiers || []
+    const trows = (meta.tiers || []).map(t => `<tr class="${t.tier === row.tier ? 'active' : ''}"><td><strong>${escapeHtml(t.tier)}</strong>${applicable.includes(t.tier) ? ' <span class="badge gold">applicableTiers</span>' : ''}</td><td class="num"><strong>${teamNum(t.dualAvgDpr)}</strong></td><td class="num">${teamNum(t.darkOptimalAvgDpr)}</td><td class="num">${teamNum(t.starOptimalAvgDpr)}</td><td class="num">${teamNum(Math.max(t.darkOptimalAvgDpr || 0, t.starOptimalAvgDpr || 0))}</td><td class="num">${Number(t.ratioToBetterSinglePct).toFixed(2)}%</td><td>${t.beatsBetterSingle ? '<span class="badge green">成立</span>' : '<span class="badge red">未成立</span>'}<div class="muted">dual #${t.dualRank ?? '—'}</div></td></tr>`).join('')
+    const heldRows = (lb.dualCore?.e6HeldTiers || ['6+1', '6+5']).map(t => `<tr><td><strong>${escapeHtml(t)}</strong></td><td colspan="5" class="muted">含千语星遥 → E6 held 专项（e6-anomaly.json）；不列正常双C结论</td><td><span class="badge red">E6 held</span></td></tr>`).join('')
+    const t4 = (meta.tiers || []).find(t => t.tier === '4+1') || {}
+    const t0 = (meta.tiers || []).find(t => t.tier === '0+1') || {}
+    tierHtml = `<section class="team-detail-section dual-block"><h3>4+1 双C special · 跨档对照（applicableTiers 读数据）</h3>
+      <p class="hint"><strong>scope：<code>verdictScope=${escapeHtml(meta.verdictScope || '0+1')}</code></strong> · 顶部 <code>verdict=「${escapeHtml(meta.verdict || '未成立')}」仅指 ${escapeHtml(meta.verdictScope || '0+1')}</code>；<strong>4+1 成立：${teamNum(t4.dualAvgDpr)} > ${teamNum(Math.max(t4.darkOptimalAvgDpr || 0, t4.starOptimalAvgDpr || 0))}（${Number(t4.ratioToBetterSinglePct || 0).toFixed(2)}%，+${(Number(t4.ratioToBetterSinglePct || 0) - 100).toFixed(1)}%）</strong>；<strong>0+1 未成立（${Number(t0.ratioToBetterSinglePct || 0).toFixed(2)}%）</strong>；applicableTiers=<code>${escapeHtml(JSON.stringify(applicable))}</code>。6+1/6+5 E6 held。</p>
+      <div class="table-wrap"><table class="board tier-compare dual-table"><thead><tr><th>档位</th><th>双C DPR</th><th>至暗最优单C</th><th>群星最优单C</th><th>较优单C</th><th>双C/较优单C</th><th>结论</th></tr></thead><tbody>${trows}${heldRows}</tbody></table></div>
+      <p class="hint">双C队：${escapeHtml(row.teamLabel || '')}；双C 行 tierRank #${row.tierRank}；0+1 双C 未成立，不纳入推荐核心；4+1 成立仅单档成立，非全档。</p></section>`
+  } else {
+    const fam = rows.filter(r => r.teamId === row.teamId)
+    const pick = t => {
+      const cand = fam.filter(r => r.tier === t)
+      return cand.find(r => r.source === row.source && r.mainCKey === row.mainCKey) || cand.find(r => r.mainCKey === row.mainCKey) || cand.find(r => r.source === row.source) || null
+    }
+    const trs = (lb.tiers || TEAM_TIER_ORDER).map(t => {
+      const rr = pick(t)
+      if (!rr) return `<tr class="${t === row.tier ? 'active' : ''}"><td><strong>${escapeHtml(t)}</strong>${t === row.tier ? ' <span class="badge gold">当前</span>' : ''}</td><td class="num">—</td><td class="num">—</td><td>—</td><td>—</td><td class="muted">同一 teamId 本档未入榜</td></tr>`
+      return `<tr class="${rr.rowId === row.rowId ? 'active' : ''}" ${rr.rowId !== row.rowId ? `data-goto-row="${escapeHtml(rr.rowId)}"` : ''}><td><strong>${escapeHtml(t)}</strong>${rr.rowId === row.rowId ? ' <span class="badge gold">当前</span>' : ''}</td><td>#${rr.tierRank ?? '—'}</td><td class="num"><strong>${teamNum(rr.avgDpr)}</strong></td><td class="num">${teamNum(rr.total)}</td><td>${escapeHtml(rr.mainCLabel || '—')} · ${escapeHtml(rr.actualOutputCoreName || '—')}</td><td>${rr.rowId !== row.rowId ? '点击查看' : '当前'}</td></tr>`
+    }).join('')
+    tierHtml = `<section class="team-detail-section"><h3>8 金数档对比（同一 teamId，跨档仅作量级参考）</h3>
+      <p class="hint">建议代际仍只按 0+1 阈值（G2 ${teamNum(lb.thresholds?.g2Min, 2)} / G3 ${teamNum(lb.thresholds?.g3Min, 2)}）；6+1/6+5 不套代际；同 teamId 跨档行存在才展示，未入榜如实写「未入榜」，不伪造。</p>
+      <div class="table-wrap"><table class="board tier-compare"><thead><tr><th>档位</th><th>档内 #</th><th>10 轮平均 DPR</th><th>10 轮总伤</th><th>主C定位 → 输出核心</th><th>说明</th></tr></thead><tbody>${trs}</tbody></table></div></section>`
+  }
+
+  return `${back}
+    <div class="team-detail-hero"><div class="team-detail-title">
+      <span class="eyebrow">${escapeHtml(row.tier)} · 档内 #${row.tierRank ?? '—'} · ${escapeHtml(TEAM_SOURCE_LABEL[row.source] || row.source || '')}${isDual ? ' · 4+1 双C special' : ''}</span>
+      <h2>${escapeHtml(row.teamLabel || members.map(m => m.name).join(' + '))}</h2>
+      <p class="muted">展示（输出顺位）：${escapeHtml(members.map(m => m.name).join(' → '))}</p>
+      <p class="muted">v6 roleOrder 展示序：${escapeHtml(row.displayLabel || row.teamLabel || '—')} · 实战斗槽序 spec：${escapeHtml(specNames || '—')}</p>
+      <div class="v6-badges">${teamSpecialBadges(row)}</div>
+    </div><div class="team-hero-metrics">
+      <div><span>建议代际</span><strong>${escapeHtml(row.teamGeneration || '—')}</strong><small>0+1 阈值参考；高金/6+1/6+5 不套代际</small></div>
+      <div><span>10 轮平均 DPR</span><strong>${teamNum(row.avgDpr)}</strong><small>队伍总 DPR，不除人数</small></div>
+      <div><span>10 轮循环理论总伤</span><strong>${teamNum(row.total)}</strong><small>10 自然回合 · 单木桩 · timeout</small></div>
+    </div></div>
+    <div class="v6-core-grid">
+      <div class="v6-core-card"><span>输出核心（actualOutputCore）</span><strong>${escapeHtml(teamCoreLabel(row))}</strong><small>${teamPct(row.actualOutputCorePct)} 实际输出占比 · 该队最高（不是按 path 定）</small></div>
+      <div class="v6-core-card"><span>主C定位 / 模态</span><strong>${escapeHtml(row.mainCLabel || row.mainCName || '—')}${teamModeText({ modeName: row.mainCModeName })}</strong><small>${escapeHtml(row.mainCPathLabel || '')} · 输出顺位 #${row.mainCOutputRank ?? '—'} · ${escapeHtml(mainRankLabel)}${row.carry ? ' · carry=true' : ''}</small></div>
+      <div class="v6-core-card"><span>主C堆叠</span><strong>pathMainC × ${row.pathMainCCount ?? 0}</strong><small>${extraMains ? '其他主C：' + extraMains : '本队仅 1 位 path 主C'}${row.extraPathMainCCount ? `（extra×${row.extraPathMainCCount}）` : ''}</small></div>
+      <div class="v6-core-card"><span>输出顺位（全员）</span><strong>${escapeHtml((row.outputRanking || []).map(x => x.name).join(' → ') || '—')}</strong><small>${escapeHtml(stack || '—')}</small></div>
+    </div>
+    ${whyBox}${hgBox}
+    <div class="team-detail-grid"><section class="team-detail-section">
+      <h3>队员 · 按输出顺位（实际伤害占比降序；动态核心 / 第二三四主C / carry）</h3>
+      <p class="hint">默认按 <strong>输出顺位 #1→#${members.length}</strong> 展示（#1=实际输出核心）；每位同时保留 path 定位与 <code>mainCRankLabel</code>：path 主C 非最高→第二/第三/第四主C，非 path 主C 但最高→输出核心（非主C定位），carryOnly→carry 不叫主C。v6 roleOrder 展示序 / 实战斗 spec 槽序见顶部；薇拉 1+1 例外。</p>
+      ${memberCards || '<p class="hint">无成员数据。</p>'}
+      <p class="hint"><strong>三分母不同，不可相加：</strong>输出贡献 = 个人伤害 / 全队总伤；辅助贡献 = 个人辅助分 / 全队辅助分；压力生存贡献 = (有效治疗 + 有效护盾) / 全队合计（压力口径 dummyAttack:'basic'，不参与主榜 DPR）。</p>
+    </section>${tierHtml}</div>
+    <details class="team-assumptions"><summary>口径 / 假设 / 引用（统一榜 v6 · task-76）</summary><ul>
+      <li><strong>轴：</strong>10 轮自动轴（autoPlay，非手排最优）；<code>seed 20261226</code>；<code>startEnergy:'full'</code> 满能量；单木桩 ∞ 血、DEF 0、全抗 0、无减伤、不还手；zeroDummy 覆写（team-sim UI 默认 DEF600 不能直接复现）。</li>
+      <li><strong>动态输出核心：</strong>actualOutputCore = 该队 outputPct 最高者；outputRank 1..N、isOutputCore；path 主C 非最高 → 第二/第三/第四主C；carry=true 表示 declared mainC 非输出最高（或被队友 carry），不叫主C；carry ${teamNum(lb.counts?.byFlags?.carry)}/${teamNum(lb.counts?.rows)}。</li>
+      <li><strong>统一榜：</strong>rows ${teamNum(lb.counts?.rows)} 行 = main ${teamNum(lb.counts?.bySource?.main)} + newMode ${teamNum(lb.counts?.bySource?.newMode)} + curated ${teamNum(lb.counts?.bySource?.curated)} + highGoldFlex ${teamNum(lb.counts?.bySource?.highGoldFlex)} + dualCore ${teamNum(lb.counts?.bySource?.dualCore)}；high-gold-flex / dual-core 不再独立成榜；high-gold-flex.json raw 归档。6+1/6+5 正常主榜 ${teamNum(lb.counts?.byTier?.['6+1'])}/${teamNum(lb.counts?.byTier?.['6+5'])} 行无星遥。</li>
+      <li><strong>阈值：</strong>G2 ${teamNum(lb.thresholds?.g2Min, 2)} / G3 ${teamNum(lb.thresholds?.g3Min, 2)}（0+1 三分位，12 个 mode-aware 主C 单位；非官方；高金/6+1/6+5 不套；旧计数/旧阈值已清）。</li>
+      <li><strong>槽序 / 展示序：</strong>v6 roleOrder 仍为数据展示序（core→副C→辅助→生存；薇拉1+1例外）；本页为了动态核心可读性默认按输出顺位排成员/头像；实战斗槽序为 spec（主C首位+ALL_IDS）；同 teamId 换主C位/战斗槽序是不同 row/teamId，不可按 charId 重排比较。</li>
+      <li><strong>补队 / 纯色：</strong>curated/newMode 行带 whyMissed/reportRef；如 爱丽丝+风蚀守约人+陆雁回+星见爱乃 0+1 = 1,085,558（tierRank 120）是真实低 DPR；旧规则只收最优/替代/适配，纯色被挤出，不是没跑（详见报告 §16.4）；未穷举全组合。${row.whyMissed ? teamReportLink(row) : ''}</li>
+      <li><strong>E6：</strong>星遥 6+1/6+5 不进正常 rows/排名（主线移出 ${teamNum(lb.e6Held?.currentMainStarTeams)} 队/${teamNum(lb.e6Held?.currentMainMovedRecords)} 条；并集 ${teamNum(lb.e6Held?.teams)}/${teamNum(lb.e6Held?.teamTierRecords)}）；E6 强度待 M2 待核；0+1 星遥正常。</li>
+      <li><strong>数据来源：</strong><code>DCCH/data/team-ranking/team-leaderboard.json</code>（TeamRankingUnifiedV6，${escapeHtml(lb.generatedAt || data.generatedAt || '—')}）、<code>character-recommendations.json</code>（TeamRecommendationsV6）；dice 报告 <a class="report-link" href="${teamReportHref('')}" target="_blank" rel="noopener">waning-team-ranking-dice-report.md</a>；只读展示，未重算。</li>
+      <li><strong>未核：</strong>无真浏览器点击截图验收；未逐状态 uptime；辅助分不含无 source 充能/拉条；新模态 6+1/6+5 未独立高金重搜（覆盖边界见报告）；E6/星遥不参与正常结论。</li>
+    </ul></details>`
+}
+
+function showTeamDetail(rowId) {
+  const tr = state.teamRanking
+  tr.selectedRowId = rowId
+  const panel = $('#team-detail-panel')
+  const list = $('#team-list-panel')
+  if (!panel) return
+  if (!tr.data) { ensureTeamRanking().then(() => showTeamDetail(rowId)).catch(() => {}); return }
+  panel.innerHTML = renderTeamDetail(rowId)
+  panel.hidden = false
+  if (list) list.hidden = true
+  panel.scrollIntoView({ behavior: 'smooth', block: 'start' })
+}
+function hideTeamDetail() {
+  state.teamRanking.selectedRowId = null
+  const panel = $('#team-detail-panel')
+  const list = $('#team-list-panel')
+  if (panel) { panel.hidden = true; panel.innerHTML = '' }
+  if (list) list.hidden = false
+}
+
+function teamRecoCard(item, opts = {}) {
+  const portrait = opts.portrait || item.portrait || item.mainCPortrait || ''
+  const name = opts.name || item.name || item.mainCName || '—'
+  const roleRaw = item.pathLabel || item.mainCPath || ''
+  const role = ({ dps: '主C', sub_dps: '副C', support: '辅助', healer: '生存' })[roleRaw] || roleRaw
+  const feature = opts.feature != null ? opts.feature : (item.feature || '')
+  const badge = opts.badge || ''
+  const stat = opts.stat || ''
+  const reason = item.reason || item.note || ''
+  const linkCharId = opts.charId || item.charId || item.mainCId || ''
+  const mode = teamModeName(item) || teamModeName({ modeName: item.mainCModeName })
+  return `<article class="reco-card">
+    <div class="reco-portrait-wrap">${teamPortraitImg(portrait, name, 'reco-portrait')}</div>
+    <div class="reco-body">
+      <div class="reco-title"><strong>${escapeHtml(name)}</strong>${role ? `<span class="badge">${escapeHtml(role)}</span>` : ''}${mode ? `<span class="badge">${escapeHtml(mode)}</span>` : ''}${badge}</div>
+      ${feature ? `<div class="muted reco-feature">${escapeHtml(feature)}</div>` : ''}
+      ${stat ? `<div class="reco-stat">${stat}</div>` : ''}
+      ${reason ? `<p class="reco-reason">${escapeHtml(reason)}</p>` : ''}
+      ${linkCharId ? `<button type="button" class="btn small ghost" data-reco-char="${escapeHtml(linkCharId)}">查看角色 →</button>` : ''}
+    </div>
+  </article>`
+}
+
+// 高金旗标/卡按当前模态：守约 windsurge 走 modeVariants.windsurge（carryOnly，不叫主C）；winderosion 走 core。
+function getHighGoldForCharacter(character, data) {
+  const entry = data?.recommendations?.byChar?.[character?.id]?.highGoldFlex
+  if (!entry) return null
+  const modeKey = character?.mode && character.mode !== 'default' ? character.mode : 'default'
+  if (entry.modeVariants && entry.modeVariants[modeKey]) return entry.modeVariants[modeKey]
+  return entry
+}
+
+function renderHighGoldCharacterSection(character, data) {
+  const c = getHighGoldForCharacter(character, data)
+  if (!c) return ''
+  const hg = data?.recommendations?.highGoldFlex || {}
+  const flag = c.canMainC
+    ? '<span class="badge gold">高金可当主C / 输出核心（core）</span>'
+    : c.held
+      ? '<span class="badge red">E6 held</span>'
+      : '<span class="badge">高金适配（carry · 非输出核心）</span>'
+  const modeName = character?.mode && character.mode !== 'default' ? (character.modeLabel || character.mode) : ''
+  if (c.held || c.flag === 'held-e6') {
+    return `<section class="character-reco-section highgold-section" aria-label="高金转主C">
+      <h3>高金（6+1 / 6+5）${flag}</h3>
+      <div class="held-box"><strong>E6 强度待 M2 待核 · held</strong>
+        <p>${escapeHtml(c.heldReason || hg.heldChars?.[character.id] || 'E6 待核；不参与高金 core / carry 正常排名。')}</p>
+        <p class="hint">星遥仅 E6 held；0+1 主榜与 0+1 推荐正常保留。E6 专项见 <code>e6-anomaly.json</code>（不参与正常排名）。</p>
+      </div>
+    </section>`
+  }
+  const tiers = hg.tiers || ['6+1', '6+5']
+  const tierBlocks = tiers.map(tier => {
+    const tt = c.tiers?.[tier]
+    if (!tt) return ''
+    const core = tt.bestCore
+    const overall = tt.bestOverall
+    const coreCard = core ? `<div class="hg-mini-card core"><div class="hg-mini-head"><span class="badge gold">core · 输出核心</span><span class="muted">${escapeHtml(tier)} · bestCore</span></div><strong>${teamNum(core.avgDpr)} DPR</strong><div>核心输出占比 <strong>${teamPct(core.mainOutputPct)}</strong> · isOutputCore=${core.isOutputCore === true ? 'true' : 'false'}</div><div class="muted">${escapeHtml(core.teamLabel || '—')}</div><div class="hint">高金转主C 独立于 0+1 阈值；${c.canMainC ? 'core 可当输出核心' : '非 core'}。</div></div>` : ''
+    const overallIsCore = overall && overall.isOutputCore === true
+    const overallCard = overall ? `<div class="hg-mini-card ${overallIsCore ? 'core' : 'carry'}"><div class="hg-mini-head"><span class="badge ${overallIsCore ? 'gold' : ''}">${overallIsCore ? 'bestOverall · 输出核心（core）' : 'carry · 非输出核心（不叫主C）'}</span><span class="muted">${escapeHtml(tier)} · bestOverall</span></div><strong>${teamNum(overall.avgDpr)} DPR</strong><div>${overallIsCore ? '核心输出占比' : '适配角色输出占比'} <strong>${teamPct(overall.mainOutputPct)}</strong> · bucket=${escapeHtml(overall.bucket || (overallIsCore ? 'core' : 'carry'))}</div><div class="muted">${escapeHtml(overall.teamLabel || '—')}</div>${overallIsCore ? '' : '<div class="hint">carry：该角色非输出核心，被队友 carry；不能称为主C。</div>'}</div>` : ''
+    const notes = []
+    if (!core && !overall) notes.push('<p class="hint">该档暂无高金数据。</p>')
+    if (overall && core && overall.teamId === core.teamId) notes.push('<p class="hint">此档 bestOverall 与 bestCore 为同一队（均为输出核心）。</p>')
+    return `<div class="hg-tier-block"><h4>${escapeHtml(tier)}</h4><div class="hg-mini-grid">${coreCard}${overallCard}</div>${notes.join('')}</div>`
+  }).join('')
+  return `<section class="character-reco-section highgold-section" aria-label="高金转主C">
+    <h3>高金（6+1 / 6+5）· core / carry ${flag}${modeName ? `<span class="muted"> · 当前模态：${escapeHtml(modeName)}</span>` : ''}</h3>
+    <p class="hint">来自 <code>character-recommendations.json</code> v6（byChar.highGoldFlex${c.modeVariants ? ' / modeVariants' : ''}，同源 high-gold-flex V2 raw 归档）；<strong>core = isOutputCore=true</strong>；<strong>carry = isOutputCore=false（高金适配，不是主C）</strong>；高金已并入统一榜 rows，不独立成榜；不进入 0+1 阈值/代际；星遥仅 E6 held。${c.note ? ' ' + escapeHtml(c.note) : ''}</p>
+    ${tierBlocks || '<p class="hint">该角色/模态暂无高金分档数据（新模态未独立高金重搜）。</p>'}
+  </section>`
+}
+
+function renderCharacterRecommendations(character, data) {
+  const rec = data?.recommendations
+  if (!rec) return ''
+  const id = character?.id || ''
+  const modeKey = character?.mode && character.mode !== 'default' ? character.mode : 'default'
+  const charModeText = character?.mode && character.mode !== 'default' ? `（${character.modeLabel || character.mode}）` : ''
+  const mainUnits = (rec.mainCs || []).filter(x => x.mainCId === id)
+  const mainEntry = mainUnits.find(x => (x.modeKey || x.mode || 'default') === modeKey) || (modeKey === 'default' && mainUnits.length === 1 ? mainUnits[0] : null)
+  const nonMain = rec.byChar?.[id]
+  let mainHtml = ''
+  if (mainEntry) {
+    const label = mainEntry.mainCLabel || mainEntry.name || id
+    const modeName = teamModeName({ modeName: mainEntry.mainCModeName }) || teamModeName({ modeName: mainEntry.modeName })
+    const mates = teamOrderRecommendations(mainEntry.recommendedTeammates || [])
+    const mateCards = mates.map(m => teamRecoCard(m, {
+      badge: `<span class="badge gold">推荐队友 · 槽 ${m.slot ?? '—'}</span>`,
+      stat: `<span>个人伤害 ${teamNum(m.damage)}</span> · <span>输出 ${teamPct(m.outputPct)}</span> · <span>辅助 ${teamPct(m.supportPct)}</span> · <span>生存 ${teamPct(m.survivalPct)}</span>`,
+    })).join('')
+    const subs = (mainEntry.substituteSlots || []).map(slot => {
+      const alts = (slot.alternatives || []).slice().sort((a, b) => Number(a.gapPct ?? a.gapPctToOptimalTeam ?? 0) - Number(b.gapPct ?? b.gapPctToOptimalTeam ?? 0)).slice(0, 2)
+      const cards = alts.map(a => teamRecoCard(a, {
+        badge: `<span class="badge ${Number(a.gapPct ?? a.gapPctToOptimalTeam) > 0 ? 'red' : 'green'}">与最优队友差距 ${Number(a.gapPct ?? a.gapPctToOptimalTeam ?? 0).toFixed(2)}%</span>`,
+        stat: `<span>队伍 DPR ${teamNum(a.avgDpr)}</span> · <span>${escapeHtml(a.teamGeneration || '—')}</span>`,
+      })).join('')
+      const total = (slot.alternatives || []).length
+      return `<div class="reco-slot-block"><h4>换下 ${escapeHtml(slot.original?.name || '—')}</h4><p class="hint">下位替代 ${total} 个${total > 2 ? '，展示与最优队友差距最小的 2 个' : ''}；差距% =（最优队 DPR − 替代队 DPR）/ 最优队 DPR。</p><div class="reco-grid">${cards || '<p class="hint">暂无替代数据。</p>'}</div></div>`
+    }).join('')
+    const rankLine = mainEntry.carry
+      ? `declared mainC 输出顺位 #${mainEntry.mainCOutputRank ?? '—'} · ${mainEntry.mainCRankLabel && !/carryOnly/i.test(mainEntry.mainCRankLabel) ? escapeHtml(mainEntry.mainCRankLabel) + ' · ' : ''}<strong>carry：非输出核心（被队友 carry；不叫主C）</strong>`
+      : (mainEntry.isOutputCore ? 'declared mainC 即实际输出核心（#1）' : `declared mainC 输出顺位 #${mainEntry.mainCOutputRank ?? '—'} · ${escapeHtml(mainEntry.mainCRankLabel || '')}`)
+    mainHtml = `<section class="character-reco-section mainc-reco-section" aria-label="队伍推荐·主C">
+      <h3>队伍推荐 · ${escapeHtml(label)}${modeName ? `（${escapeHtml(modeName)}）` : ''} · 0+1 最优主C队（v6）</h3>
+      <p class="hint">来自 <code>character-recommendations.json</code>（TeamRecommendationsV6；mainCs ${rec.mainCs?.length ?? '—'} 个 charId+mode 主C单位；0+1 统一榜 ${teamNum((data?.leaderboard?.rows || []).filter(r => r.tier === '0+1').length)} 行）。<strong>主C定位：${escapeHtml(label)}${modeName ? ' · ' + escapeHtml(modeName) : ''}</strong> · 实际输出核心：<strong>${escapeHtml(mainEntry.actualOutputCoreName || '—')}（${teamPct(mainEntry.actualOutputCorePct)}）</strong> · ${rankLine}。队伍 <code>${escapeHtml(mainEntry.teamId || '—')}</code> · DPR <strong>${teamNum(mainEntry.avgDpr)}</strong> · 总伤 ${teamNum(mainEntry.total)} · 建议代际 ${generationTag(mainEntry.teamGeneration || '—')}。</p>
+      <h4>推荐队友</h4>
+      <div class="reco-grid">${mateCards || '<p class="hint">暂无推荐队友。</p>'}</div>
+      <h4>队友下位替代（与最优队友差距%）</h4>
+      ${subs || '<p class="hint">暂无下位替代数据。</p>'}
+      <p class="hint">口径：0+1 单木桩 10 轮自动轴；最优队友=该主C单位最优4人队槽位；下位替代=换下该槽、其余人不动重跑；队友含模态（如征战/肃清林靖远、风蚀守约人）按数据标注。</p>
+    </section>`
+  }
+  let roleHtml = ''
+  if (nonMain) {
+    if (nonMain.anomaly || nonMain.excludedFromMainBoard || nonMain.status === 'held-task-62' || !((nonMain.topMainCs || nonMain.mainCs || []).length)) {
+      roleHtml = `<section class="character-reco-section" aria-label="队伍推荐"><h3>队伍推荐 · ${escapeHtml(nonMain.name || character?.name || '')}</h3><div class="held-box"><strong>held / 暂无适配数据</strong><p>${escapeHtml(nonMain.note || '该角色暂无适配主C数据；不编造推荐。')}</p></div></section>`
+    } else {
+      const allMainCs = nonMain.mainCs || []
+      const topMainCs = (nonMain.topMainCs && nonMain.topMainCs.length ? nonMain.topMainCs : allMainCs).slice(0, 3)
+      const cards = topMainCs.map(item => teamRecoCard(item, {
+        portrait: item.mainCPortrait || item.portrait || '',
+        name: item.mainCName || item.mainCId || '—',
+        feature: '',
+        badge: `<span class="badge gold">适配主C${item.isOptimal ? ' · 最优' : ''}${item.mainCModeName && item.mainCModeName !== '默认' ? ' · ' + escapeHtml(item.mainCModeName) : ''}</span>`,
+        stat: `<span>队伍 DPR ${teamNum(item.avgDpr)}</span> · <span>${escapeHtml(item.teamGeneration || '—')}</span> · <span>较最优队 ${item.gapPct != null ? '-' + Number(item.gapPct).toFixed(2) + '%' : '—'}</span>`,
+        charId: item.mainCId || '',
+      })).join('')
+      roleHtml = `<section class="character-reco-section" aria-label="队伍推荐·适配主C">
+        <h3>适配主C（0+1，v6）${charModeText}</h3>
+        <p class="hint">${escapeHtml(nonMain.name || character?.name || '')} · ${escapeHtml(nonMain.pathLabel || '')} · ${escapeHtml(nonMain.feature || '')}。<strong>含 ${escapeHtml(nonMain.name || '该角色')} 的最佳队伍（展示 top ${topMainCs.length} / 共 ${allMainCs.length} 个适配主C）</strong>；排序按 gapPct（相对该主C最优队 DPR 降幅）${id === 'char-valeria' ? '；Valeria 已回榜，正常展示 top3（群星 / 洛伦莎 / 林）' : ''}。各适配主C含模态标注；展示顺序不改变实际战斗槽序。</p>
+        <div class="reco-grid">${cards || '<p class="hint">暂无适配主C数据。</p>'}</div>
+        <p class="hint">gapPct =（该主C最优队 DPR − 含本角色队伍 DPR）/ 该主C最优队 DPR；每条均来自 0+1 单木桩 10 轮自动轴。副C/辅助/生存页在新模态上未全量重算的适配主C 以数据 coverage 为准（风涌/风蚀守约人—见 mainC 页）。</p>
+      </section>`
+    }
+  }
+  const hgHtml = renderHighGoldCharacterSection(character, data)
+  return mainHtml + roleHtml + hgHtml
+}
+
+async function hydrateCharacterRecommendations(character) {
+  const host = $('#character-reco')
+  if (!host || !character?.id || !String(character.id).startsWith('char-')) return
+  const wantId = character.id
+  host.innerHTML = '<p class="hint">队伍推荐加载中…</p>'
+  try {
+    const data = await ensureTeamRanking()
+    const current = $('#character-reco')
+    if (!current || current.dataset.charId !== wantId) return
+    const html = renderCharacterRecommendations(character, data)
+    current.innerHTML = html || '<p class="hint">该角色/模态暂无队伍推荐数据。</p>'
+    const hgc = getHighGoldForCharacter(character, data)
+    const badges = document.querySelector('#character-detail .hero .badges')
+    if (hgc && badges) {
+      for (const old of badges.querySelectorAll('[data-highgold-flag]')) old.remove()
+      const cls = hgc.held ? 'red' : (hgc.canMainC ? 'gold' : '')
+      const label = hgc.held ? 'E6 待核 · 高金 held' : (hgc.canMainC ? '高金可当主C（6+1/6+5）' : '高金适配 · carry（非输出核心）')
+      badges.insertAdjacentHTML('beforeend', `<span class="badge ${cls}" data-highgold-flag title="character-recommendations v6：${hgc.canMainC ? 'canMainC=true / core 可当输出核心' : hgc.held ? 'E6 强度待 M2 待核 held' : 'carry：非输出核心，不叫主C'}">${label}</span>`)
+    }
+  } catch (error) {
+    const current = $('#character-reco')
+    if (current) current.innerHTML = `<p class="hint">队伍推荐暂不可用：${escapeHtml(error.message || String(error))}</p>`
+  }
+}
+
+function bindTeamBoardEvents() {
+  const board = $('#tab-board')
+  if (!board) return
+  board.addEventListener('click', event => {
+    const target = event.target
+    if (!target || !target.closest) return
+    const quickBtn = target.closest('[data-team-quick]')
+    if (quickBtn) {
+      const q = quickBtn.dataset.teamQuick
+      const tr = state.teamRanking
+      if (tr.quick === q) { tr.quick = ''; tr.tier = 'all' }
+      else { tr.quick = q; tr.tier = q === 'dual' ? '4+1' : 'all'; tr.core = 'all'; tr.mainC = 'all'; tr.query = '' }
+      hideTeamDetail(); renderTeamBoard(); return
+    }
+    if (target.closest('[data-team-back]')) { hideTeamDetail(); return }
+    const goto = target.closest('[data-goto-row]')
+    if (goto) { showTeamDetail(goto.dataset.gotoRow); return }
+    const rowEl = target.closest('[data-row-id]')
+    if (rowEl) { showTeamDetail(rowEl.dataset.rowId); return }
+    const recoChar = target.closest('[data-reco-char]')
+    if (recoChar) {
+      const cid = recoChar.dataset.recoChar
+      const select = $('#character-select')
+      if (select) select.value = cid
+      activateTab('query'); loadCharacter(cid, '', ''); return
+    }
+  })
+  $('#team-tier-filter')?.addEventListener('change', event => { state.teamRanking.tier = event.target.value; state.teamRanking.quick = ''; hideTeamDetail(); renderTeamBoard() })
+  $('#team-core-filter')?.addEventListener('change', event => { state.teamRanking.core = event.target.value; state.teamRanking.quick = ''; hideTeamDetail(); renderTeamBoard() })
+  $('#team-main-filter')?.addEventListener('change', event => { state.teamRanking.mainC = event.target.value; state.teamRanking.quick = ''; hideTeamDetail(); renderTeamBoard() })
+  $('#team-search')?.addEventListener('input', event => { state.teamRanking.query = event.target.value || ''; renderTeamBoard() })
+  $('#clear-team-filters')?.addEventListener('click', () => {
+    const tr = state.teamRanking
+    tr.tier = 'all'; tr.core = 'all'; tr.mainC = 'all'; tr.query = ''; tr.quick = ''
+    const q = $('#team-search'); if (q) q.value = ''
+    hideTeamDetail(); renderTeamBoard()
+  })
+  $('#refresh-team-board')?.addEventListener('click', () => {
+    ensureTeamRanking(true).then(() => { hideTeamDetail(); renderTeamBoard() }).catch(error => {
+      const body = $('#team-board-body'); if (body) body.innerHTML = `<tr><td colspan="9">刷新失败：${escapeHtml(error.message || String(error))}</td></tr>`
+    })
+  })
+  document.addEventListener('click', event => {
+    const recoChar = event.target && event.target.closest ? event.target.closest('[data-reco-char]') : null
+    if (!recoChar) return
+    const cid = recoChar.dataset.recoChar
+    const select = $('#character-select'); if (select) select.value = cid
+    activateTab('query'); loadCharacter(cid, '', '')
+  })
+}
+
+/* ------------------------------------------------------------------ */
 /* 说明 / 初始化                                                       */
 /* ------------------------------------------------------------------ */
 
@@ -4662,6 +5302,8 @@ function buildEvaluationMarkdown(character) {
   lines.push(`| 最强轴 | ${mdCell(scores.bestAxis)} |`)
   lines.push(`| 团队依赖 | ${scores.teamDependency ?? team.dependency ?? '—'} / 100 |`)
   lines.push('')
+  lines.push('> 三轴为单人参考分（文本派生 v2；有结构化原子时走旧公式）：非 DPR、非队伍结论、非平衡依据，只用于同一模型版本内粗筛。')
+  lines.push('')
   lines.push('## 构建与模态')
   lines.push('')
   lines.push('| 项目 | 内容 |')
@@ -4717,7 +5359,9 @@ function buildEvaluationMarkdown(character) {
   lines.push('| --- | --- |')
   lines.push(`| 设计代际 | ${mdCell(generation.declared || '—')} |`)
   lines.push(`| 设计战位 | ${mdCell(generation.declaredRole || '—')} |`)
-  lines.push(`| 模型建议 | ${mdCell(generation.suggested || '—')} |`)
+  lines.push(`| 参考单角色代际（仅参考） | ${mdCell(generation.reference ?? generation.suggested ?? '—')} |`)
+  lines.push(`| 单人参考模型 | ${mdCell(scores.basis === 'text-reference-v2' ? '文本派生 v2（description/rawText + 角色字段）' : '结构化 v1（hits/triggers/effects）')} |`)
+  lines.push(`| 推导基准 | ${mdCell(generation.referenceBasis || '单人参考分 · 0+1 基准')} |`)
   lines.push(`| 比较口径 | ${mdCell(comparison.scope || '同一模态 · 同定位 · 同 i+j · 同星级')} |`)
   lines.push(`| 比较键 | \`${mdCell(comparison.key || '—')}\` |`)
   lines.push('')
@@ -5318,7 +5962,13 @@ function activateTab(name) {
   for (const tab of $$('.tab')) tab.classList.toggle('active', tab.dataset.tab === name)
   for (const tab of $$('[data-mobile-tab]')) tab.classList.toggle('active', tab.dataset.mobileTab === name)
   for (const panel of $$('.panel')) panel.classList.toggle('active', panel.id === `tab-${name}`)
-  if (name === 'board') refreshBoard()
+  if (name === 'board') {
+    refreshBoard()
+    ensureTeamRanking().then(() => renderTeamBoard()).catch(error => {
+      const meta = $('#team-board-meta')
+      if (meta) meta.textContent = `队伍榜加载失败：${error.message || error}`
+    })
+  }
   if (name === 'settings') {
     renderModelInfo()
     syncRolechatPlayerUI()
@@ -5488,6 +6138,7 @@ async function init() {
     })
     $('#refresh-board').addEventListener('click', refreshBoard)
     $('#rebuild-board').addEventListener('click', rebuildBoard)
+    bindTeamBoardEvents()
     $('#llm-validate').addEventListener('click', validateLLM)
     $('#llm-clear').addEventListener('click', clearLLM)
     $('#rolechat-key-mode').addEventListener('change', event => {
@@ -5543,6 +6194,21 @@ window.__DCCH_TEST__ = {
   state,
   activateTab,
   loadCharacter,
+  ensureTeamRanking,
+  renderTeamBoard,
+  showTeamDetail,
+  renderTeamDetail,
+  renderCharacterRecommendations,
+  renderHighGoldCharacterSection,
+  hydrateCharacterRecommendations,
+  teamOrderMembers,
+  teamOutputMembers,
+  teamCoreKey,
+  teamCoreLabel,
+  teamSearchHaystack,
+  getHighGoldForCharacter,
+  renderE6HoldBox,
+  teamRankingState: () => ({ ...state.teamRanking }),
   renderMarkdown,
   renderChat,
   renderWorldChat,

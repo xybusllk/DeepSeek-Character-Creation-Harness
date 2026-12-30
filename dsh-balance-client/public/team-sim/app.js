@@ -16,6 +16,10 @@
   const $$ = (sel, root = document) => Array.from(root.querySelectorAll(sel));
 
   const ROLE_LABEL = { dps: '主C', sub_dps: '副C', support: '辅助', healer: '生存/治疗' };
+  // 8 个金数档（task-56）：0+0 / 0+1 / 1+0 / 1+1 / 2+1 / 4+1 / 6+1 / 6+5。
+  // 全员同档快捷（设置行）与逐人档（配装区 each select）共用这一张表。
+  const INVEST = window.DCCHSimInvest || null;
+  const INVEST_TIERS = INVEST ? INVEST.TIERS : ['0+0', '0+1', '1+0', '1+1', '2+1', '4+1', '6+1', '6+5'];
   const ELEMENT_LABEL = { wind: '风', fire: '火', ice: '冰', lightning: '雷', physical: '物理', resonance: '共振', liye: '离谒', aria: '咏叹' };
   const ELEMENT_COLOR = { wind: '#58D6C0', fire: '#FF6A2B', ice: '#7FD6F2', lightning: '#B98BFF', physical: '#C9CDD4', resonance: '#E255A8', liye: '#C41E2E', aria: '#FF4D9A' };
   const MARKS = { 'char-alice': '丽', 'char-belrand': '贝', 'char-hoshimi-aino': '乃', 'char-karni': '卡', 'char-lin-jingyuan': '林', 'char-qianyu-jingxing': '镜', 'char-qianyu-xingyao': '遥', 'char-rolanda': '罗', 'char-shouyueren': '守', 'char-valeria': '瓦', 'char-vera': '薇', 'char-xingyao-darknight': '暗', 'char-xingyao-star-oath': '群', 'char-lorenza-venn': '洛', 'char-shuang-xu': '霜', 'char-wei-nuan': '暖', 'char-k': 'K', 'char-shen-yan': '砚', 'char-lu-yanhui': '陆' };
@@ -35,6 +39,7 @@
     targetCount: 5,
     startEnergy: 'full',
     invest: '0+1',
+    enemySlots: ['', '', '', '', ''], // 5 个敌人位置：'' = 木桩（默认），否则为已有敌人 id
     modeChoice: {},
     roster: [],
     ws: null,
@@ -47,7 +52,6 @@
     dummyAttack: false,
     dummyFinite: false,
     dummyShield: false,
-    enemyPreset: '', // 2026-12-29 task-31：CCRF-601…604 敌人预设（空 = 原木桩）
     // battle
     battle: null,
     battleInfo: null,
@@ -246,13 +250,14 @@
       if (slot >= 0) {
         const mem = memberMeta(rosterEntry(newId));
         nextTeam = nextTeam.slice();
-        nextTeam[slot] = { id: newId, mode: '', config: defaultConfigFor(newId) };
+        nextTeam[slot] = { id: newId, mode: '', config: defaultConfigFor(newId), invest: '0+1' };
         if (mem && mem.isCustom) { nextTeam[slot] = { id: newId }; }
         const rep = state.ws.teamLimitReport(nextTeam);
         if (!rep.ok) { toast(rep.message + '（临时角色已加入角色库，尚未入队）'); nextTeam = res.team || state.team; }
       } else toast('队伍已满 4 人：临时角色已加入角色库，先点队员位选中再点角色卡替换');
     }
     state.team = nextTeam;
+    syncGlobalInvest();
     if (res.remappedSlots) toast(`已将 ${res.remappedSlots} 个队伍槽位切到临时角色；原角色已临时隐藏，可在角色库上方撤销`);
     if (res.teamLimit && res.teamLimit.ok === false) toast(res.teamLimit.message || '队伍人数不符合限制');
     state.pendingCandidate = null; state.pendingPreview = null;
@@ -267,6 +272,7 @@
     try { res = state.ws.removeTemp(id, { team: state.team }); } catch (e) { toast(String(e && e.message || e)); return; }
     if (!res || !res.ok) { toast((res && res.message) || '撤销失败'); return; }
     state.team = (res.team || state.team).slice(0, 4);
+    syncGlobalInvest();
     refreshRoster(); renderSetup();
     toast('已撤销临时角色 / 覆盖' + (res.restoredBuiltinIds && res.restoredBuiltinIds.length ? '，原角色已恢复' : ''));
   }
@@ -275,6 +281,7 @@
     try { res = state.ws.reset({ team: state.team }); } catch (e) { toast(String(e && e.message || e)); return; }
     if (!res || !res.ok) { toast((res && res.message) || '恢复失败'); return; }
     state.team = (res.team || state.team).slice(0, 4);
+    syncGlobalInvest();
     refreshRoster(); renderSetup();
     toast('已全部恢复为内置角色；临时状态已清除');
   }
@@ -323,7 +330,7 @@
       return `<div class="team-slot${active ? ' active' : ''}${m.isCustom ? ' custom' : ''}" data-team-slot="${i}">
         <span class="slot-badge">${i + 1}</span>
         <div class="team-avatar" aria-hidden="true">${m.isCustom ? '' : `<img src="${portraitSrc(m.id)}" alt="" loading="lazy" onerror="this.remove()">`}${esc(m.mark)}</div>
-        <div class="team-info"><div class="team-name">${esc(m.name)} ${m.isCustom ? `<span class="mini-badge custom">${m.override ? '覆盖中' : '临时'}</span>` : ''} ${m.teamLimit === 2 ? '<span class="mini-badge warn">孤胆 ≤2</span>' : ''}</div><div class="team-meta">${esc(m.roleLabel)} · ${esc(m.elementLabel)} · ${m.modeInfo ? esc(m.modeInfo.label) : '标准'} · ${esc(summary)}</div>${loadoutBtns}</div>
+        <div class="team-info"><div class="team-name">${esc(m.name)} <span class="mini-badge" title="该角色独立金数档（可在下方配装区修改）">${esc(investOf(m))}</span> ${m.isCustom ? `<span class="mini-badge custom">${m.override ? '覆盖中' : '临时'}</span>` : ''} ${m.teamLimit === 2 ? '<span class="mini-badge warn">孤胆 ≤2</span>' : ''}</div><div class="team-meta">${esc(m.roleLabel)} · ${esc(m.elementLabel)} · ${m.modeInfo ? esc(m.modeInfo.label) : '标准'} · ${esc(summary)}</div>${loadoutBtns}</div>
         ${modes}<button type="button" class="slot-remove" data-remove-slot="${i}" aria-label="移除 ${esc(m.name)}" title="移除">×</button></div>`;
     }).join('');
     const rep = state.ws ? state.ws.teamLimitReport(state.team) : { ok: true };
@@ -348,6 +355,9 @@
         return `<div class="lo-ov-row error"><div class="lo-ov-head"><b>${i + 1} · ${esc(m.name)}</b><span class="lo-ov-note">配装错误：${esc(built.error)}</span></div><div class="lo-ov-actions"><button type="button" class="lo-ov-btn primary" data-loadout-open data-slot="${i}" data-tab="gear">重新编辑装备</button></div></div>`;
       }
       const r = built.r; const lv = r.skillLevels || {};
+      const inv = investOf(m);
+      const invOpts = INVEST_TIERS.map(v => `<option value="${v}"${v === inv ? ' selected' : ''}>${v}</option>`).join('')
+        + `<option value="自定义"${inv === '自定义' ? ' selected' : ''}>自定义</option>`;
       const weaponLine = r.weaponId
         ? `<b>${esc(r.weaponName || '武器')}</b> <span class="lo-ov-tier">覆写 ${r.weaponTier} 阶</span>${r.weaponEffect && r.weaponEffect.matched === false ? ' <span class="lo-ov-warn">类型不契合 · 仅主副属性生效</span>' : ''}${r.weaponEffect && r.weaponEffect.matched === true ? ' <span class="lo-ov-ok">类型契合</span>' : ''}`
         : '<span class="lo-ov-muted">空武器（0+0 本体；主副属性/特效均不生效）</span>';
@@ -355,7 +365,7 @@
       const tierTxt = (r.setEffects || []).map(x => x.pieces === 4 ? '4 件套' : (x.pieces === 2 ? '2 件套' : x.pieces + ' 件')).join(' + ') || '无套装效果';
       const slotChips = (r.gear && r.gear.pieces || []).map(p => `<span class="lo-ov-slot" title="${esc((p.slotName || p.slot) + ' · ' + (p.setName || '散件') + ' · 主属性 ' + p.mainStat)}">${esc(String(p.slotName || p.slot).slice(0, 2))}<small>${esc(p.setName || '散件')}</small></span>`).join('');
       return `<div class="lo-ov-row">
-        <div class="lo-ov-head"><b>${i + 1} · ${esc(m.name)}</b><span class="lo-ov-meta">E${r.eidolon} · 技 ${lv.basic || 10}/${lv.resonance || 10}/${lv.ultimate || 10}${r.mode && r.mode !== 'default' ? ' · ' + esc(r.mode) : ''}</span></div>
+        <div class="lo-ov-head"><b>${i + 1} · ${esc(m.name)}</b><span class="lo-ov-meta">E${r.eidolon} · 技 ${lv.basic || 10}/${lv.resonance || 10}/${lv.ultimate || 10}${r.mode && r.mode !== 'default' ? ' · ' + esc(r.mode) : ''}</span><label class="lo-ov-invest" title="该角色的独立金数档（8 档）"><span>金数档</span><select data-slot-invest="${i}" aria-label="${esc(m.name)} 独立金数档">${invOpts}</select></label></div>
         <div class="lo-ov-line"><span class="lo-ov-k">武器</span><span class="lo-ov-v">${weaponLine}</span><button type="button" class="lo-ov-btn primary" data-loadout-open data-slot="${i}" data-tab="weapon">选择武器</button></div>
         <div class="lo-ov-line"><span class="lo-ov-k">6 件装备</span><span class="lo-ov-v">${sets} <small>（${tierTxt}）</small></span><button type="button" class="lo-ov-btn" data-loadout-open data-slot="${i}" data-tab="gear">选择装备</button></div>
         <div class="lo-ov-slots">${slotChips}</div>
@@ -366,7 +376,7 @@
   function renderStartState() {
     const members = activeMembers();
     let ok = members.length >= 1;
-    let msg = ok ? `已就绪 · ${members.length} 人队 · ${state.invest === '自定义' ? '自定义配装' : state.invest}` : '至少选择 1 名角色';
+    let msg = ok ? `已就绪 · ${members.length} 人队 · 金数档：${investSummary()}` : '至少选择 1 名角色';
     if (ok && state.ws) {
       const v = state.ws.validateTeam(state.team, { enemyCategories: ['anomaly'] });
       if (!v.ok) { ok = false; msg = (v.issues || []).map(x => x.message || x).join('；'); }
@@ -379,19 +389,12 @@
     const D = window.DCCHSimData;
     return (D && D.enemies) ? Object.values(D.enemies) : [];
   }
-  function selectedEnemyDef() {
-    if (!state.enemyPreset) return null;
-    return enemyPresetDefs().find(e => e.id === state.enemyPreset) || null;
+  function selectedEnemyDefs() {
+    return Array.from({ length: state.targetCount }, (_, i) => state.enemySlots[i]).filter(Boolean)
+      .map(id => enemyPresetDefs().find(e => e.id === id)).filter(Boolean);
   }
-  function initEnemyPresetOptions() {
-    const sel = $('#optEnemyPreset'); if (!sel) return;
-    const opts = enemyPresetDefs().map(d => `<option value="${esc(d.id)}">${esc(d.ccrfCode || '')} ${esc(d.name)}（${esc(d.tier || 'elite')}）</option>`).join('');
-    sel.innerHTML = '<option value="">木桩（默认，1–5 个）</option>' + opts;
-  }
-  function renderEnemyCodex() {
-    const box = $('#enemyCodex'); if (!box) return;
-    const d = selectedEnemyDef();
-    if (!d) { box.hidden = true; box.innerHTML = ''; return; }
+  // 2026-12-29 task-31 的敌人图鉴扩展为逐位（task-56）：把选中的每个敌人分别渲染。
+  function enemyCodexHtml(d) {
     const b = d.base || {}, ts = d.teamSim || {};
     const sk = (d.skills || []).map(s => `<b>${esc(s.name)}</b>${s.kind === 'talent' ? '（天赋）' : ''}`).join(' · ');
     let mech = '';
@@ -399,24 +402,38 @@
     if (ts.curtain) mech += `<div class="ec-sk">开场召唤 2 具「线偶」（1 段 90% 物理）；丝幕：场上 1/2 具 → 本体最终减伤 25%/45%；全灭 → 落梁（1 行动眩晕 + 易伤 20%）→ 下回合续丝 1 具（每场 ≤2 次）。</div>`;
     if (ts.counter) mech += `<div class="ec-sk">碾磨 ${ts.basic.hits} 段 × ${Math.round(ts.basic.multiplier * 100)}% 物理（随机我方单体）；反磨：每单位回合首次受到直接伤害 → 对攻击者 ${Math.round(ts.counter.multiplier * 100)}% 物理；引雷容量 ${ts.shockCap}${ts.shockCap >= 5 ? '（可叠到 5 层）' : ''}；无冻结免疫。</div>`;
     if (ts.choke) mech += `<div class="ec-sk">只吞火：火伤 −30%、火异常无法积蓄（冰/雷/共振不抗）；炉息：我方全体「呛咳」（每层 攻−8% / 速−8%，最多 2 层，2 自然回合）；普攻 150% 物理。</div>`;
-    box.innerHTML = `<div class="ec-head"><b>${esc(d.name)}</b><span class="ec-code">${esc(d.ccrfCode || d.id)}</span><span class="ec-tier">${esc(d.tier || '')} · Lv${d.level || 90}</span></div>`
+    return `<div class="ec-head"><b>${esc(d.name)}</b><span class="ec-code">${esc(d.ccrfCode || d.id)}</span><span class="ec-tier">${esc(d.tier || '')} · Lv${d.level || 90}</span></div>`
       + `<div class="ec-stats">HP ${fmt(b.hp)} · ATK ${fmt(b.atk)} · DEF ${fmt(b.def)} · SPD ${b.speed} · 能量 ${b.energyMax == null ? 0 : b.energyMax} · threat ${b.threat == null ? '-' : b.threat}</div>`
       + `<div class="ec-sum">${esc((d.codex && d.codex.summary) || '')}</div>${mech}`
       + `<div class="ec-sk">技能：${sk || '—'}${d.resist && Object.keys(d.resist).length ? ' · 抗性：' + esc(Object.entries(d.resist).map(([k, v]) => k + ' ' + Math.round(v * 100) + '%').join(' / ')) : ''}</div>`;
+  }
+  function renderEnemyCodex() {
+    const box = $('#enemyCodex'); if (!box) return;
+    const defs = selectedEnemyDefs();
+    if (!defs.length) { box.hidden = true; box.innerHTML = ''; return; }
+    box.innerHTML = defs.map((d, i) => `<div class="ec-item">${defs.length > 1 ? `<div class="ec-slot-tag">敌人位置 ${state.enemySlots.findIndex(x => x === d.id) + 1}</div>` : ''}${enemyCodexHtml(d)}</div>`).join('');
     box.hidden = false;
+  }
+  // task-56：敌人逐位选择（5 个位置，各自独立）。每个位置默认木桩；已有敌人来自 DATA.enemies（当前 6 个）。
+  function renderEnemySlotControls() {
+    const host = $('#enemySlotGrid'); if (!host) return;
+    const defs = enemyPresetDefs();
+    host.innerHTML = Array.from({ length: state.targetCount }, (_, i) => {
+      const cur = state.enemySlots[i] || '';
+      const opts = '<option value="">木桩（默认）</option>' + defs.map(d => `<option value="${esc(d.id)}"${d.id === cur ? ' selected' : ''}>${esc(d.ccrfCode || '')} ${esc(d.name)} · ${esc(d.tier || '')}</option>`).join('');
+      return `<label class="enemy-slot"><span class="enemy-slot-no">${i + 1} 号位</span><select data-enemy-slot="${i}" aria-label="敌人位置 ${i + 1}：木桩或已有敌人">${opts}</select></label>`;
+    }).join('');
   }
 
   function renderControls() {
     $$('[data-count]').forEach(b => { const on = Number(b.dataset.count) === state.targetCount; b.classList.toggle('active', on); b.setAttribute('aria-pressed', String(on)); });
     $$('[data-energy]').forEach(b => { const on = b.dataset.energy === state.startEnergy; b.classList.toggle('active', on); b.setAttribute('aria-pressed', String(on)); });
     $$('[data-invest]').forEach(b => { const on = b.dataset.invest === state.invest; b.classList.toggle('active', on); b.setAttribute('aria-pressed', String(on)); });
-    const bi = $('#battleInvest'); if (bi) bi.textContent = state.invest;
+    const bi = $('#battleInvest'); if (bi) { bi.textContent = investSummary(); bi.title = '逐人金数档：' + activeMembers().map(m => `${m.name} ${investOf(m)}`).join(' / '); }
     const map = { optDummyAttack: 'dummyAttack', optDummyFinite: 'dummyFinite', optDummyShield: 'dummyShield' };
     Object.keys(map).forEach(id => { const el = $('#' + id); if (el) el.checked = Boolean(state[map[id]]); });
-    const epSel = $('#optEnemyPreset'); if (epSel && epSel.value !== (state.enemyPreset || '')) epSel.value = state.enemyPreset || '';
-    const hasPreset = Boolean(state.enemyPreset);
-    $$('#viewSetup [data-count]').forEach(b => { b.disabled = hasPreset; });
-    Object.keys(map).forEach(id => { const el = $('#' + id); if (el) el.disabled = hasPreset; });
+    // 木桩勾选只作用于「木桩位」；有敌人位时不再禁用（混合位生效）。
+    renderEnemySlotControls();
     renderEnemyCodex();
   }
   function renderSetup() {
@@ -445,7 +462,8 @@
         onSave: (cfg) => {
           const entry = state.team[i]; if (!entry) return;
           entry.config = cfg;
-          state.invest = '自定义';
+          entry.invest = '自定义';
+          syncGlobalInvest();
           renderSetup();
           toast(`已保存「${m.name}」配装`);
         },
@@ -720,6 +738,32 @@
     }
     return out;
   }
+  // task-56：单源构造「模拟请求」。startBattle 与 __DCCH_TEAM_SIM__.getRequest() 共用，
+  // 后续队伍榜/推荐只依赖这个可序列化形状即可复现同一场战斗（含逐人 config / 逐位 enemySlots）。
+  function buildSimulationOptions(bt) {
+    const slots = state.enemySlots.slice(0, state.targetCount).map(x => x || null);
+    const hasEnemy = slots.some(Boolean);
+    return {
+      team: bt.map(x => x.customUnit ? { customUnit: x.customUnit } : { charId: x.charId, mode: x.mode, config: x.config }),
+      targetCount: state.targetCount, startEnergy: state.startEnergy, seed: 20261226, maxRounds: 40,
+      dummyAttack: state.dummyAttack ? 'basic' : 'none',
+      dummyHp: state.dummyFinite ? 10000 : null,
+      dummyShield: state.dummyShield ? 3000 : 0,
+      dummyElite: false,
+      // task-56：逐位敌人。每个位置 null = 木桩（默认）；全空时不传 → 完全走原木桩路径。
+      ...(hasEnemy ? { enemySlots: slots } : {}),
+    };
+  }
+  function currentSimulationRequest() {
+    const bt = buildBattleTeam();
+    return {
+      requestVersion: 'team-sim-request-1',
+      ...buildSimulationOptions(bt),
+      invest: activeMembers().map(m => ({ slot: m.slot, charId: m.id, name: m.name, invest: investOf(m) })),
+      enemySlotLabels: state.enemySlots.slice(0, state.targetCount).map((x, i) => x || '木桩'),
+      seed: 20261226, maxRounds: 40,
+    };
+  }
   function startBattle(opts = {}) {
     if (state.demoRunning && !opts.force) return;
     state.demoEnding = false;
@@ -732,16 +776,7 @@
     resetBattleRuntime();
     let info;
     try {
-      info = ADP.createBattleFromTeam({
-        team: bt.map(x => x.customUnit ? { customUnit: x.customUnit } : { charId: x.charId, mode: x.mode, config: x.config }),
-        targetCount: state.targetCount, startEnergy: state.startEnergy, seed: 20261226, maxRounds: 40,
-        dummyAttack: state.dummyAttack ? 'basic' : 'none',
-        dummyHp: state.dummyFinite ? 10000 : null,
-        dummyShield: state.dummyShield ? 3000 : 0,
-        dummyElite: false,
-        // 2026-12-29 task-31：选敌后使用 sim/enemies.js 的真实敌人（601–604）；不选 = 原木桩，行为不变
-        enemies: state.enemyPreset ? [state.enemyPreset] : undefined,
-      });
+      info = ADP.createBattleFromTeam(buildSimulationOptions(bt));
     } catch (e) { toast('创建战斗失败：' + (e && e.message || e)); return; }
     state.battle = info.battle; state.battleInfo = info;
     // map original team slots ↔ battle unit ids (for rendering & keyboard 1–4)
@@ -1004,9 +1039,9 @@
     const mode = targetModeOf(action);
     const hitIds = new Set(hitIdsFor(action));
     const allyMode = mode === 'ally'; const noneMode = mode === 'none';
-    // 2026-12-29 task-31：敌人预设时展示全部敌方单位（含 602 的线偶召唤物），不再限于木桩 / targetCount
+    // task-56：按实际战场单位展示（木桩位 + 敌人位 + 602 召唤物），不再用全局预设判断。
     const ds = (snap.units || []).filter(u => u.side === 'enemy' && (u.kind === 'dummy' || u.kind === 'enemy' || u.kind === 'summon')).sort((a, b) => a.position - b.position || String(a.id).localeCompare(String(b.id)));
-    const targetCount = state.enemyPreset ? ds.length : state.targetCount;
+    const targetCount = ds.length || state.targetCount;
     let html = '';
     for (let i = 0; i < targetCount; i++) {
       const u = ds.find(x => Number(x.position) === i + 1) || ds[i];
@@ -1016,7 +1051,7 @@
       const dead = !u.alive;
       const tag = dead ? '已击破' : allyMode ? '友方技能' : noneMode ? '无需目标' : on ? '主目标' : (hit ? '可命中' : '目标占位');
       const caption = dead ? '目标已击破' : allyMode ? '当前技能选友方' : noneMode ? '当前技能无目标' : on && hit ? '主目标 · 可命中' : on ? '主目标 · 已选中' : hit ? '可命中' : '点击选择主目标';
-      const label = u.kind === 'dummy' ? `木桩 ${i + 1}` : (u.name || `敌人 ${i + 1}`);
+      const label = u.kind === 'dummy' ? (u.name || `木桩 ${i + 1}`) : (u.name || `敌人 ${i + 1}`);
       const chips = [];
       for (const a of (u.anomalies || [])) {
         const fam = a.family || a.type || '';
@@ -1029,7 +1064,7 @@
       }
       const hpTxt = u.infiniteHp ? '∞' : `${fmt(u.hp)} / ${fmt(u.maxHp)}`;
       const hpPct = !u.infiniteHp && u.maxHp ? Math.max(0, Math.min(100, u.hp / u.maxHp * 100)) : 100;
-      html += `<button type="button" class="dummy${on ? ' selected' : ''}${hit ? ' in-range' : ''}${dead ? ' dead' : ''}" data-target="${esc(u.id)}" aria-pressed="${on}" aria-label="木桩 ${i + 1}${on ? '（当前主目标）' : ''}${hit ? '（可命中）' : ''}">
+      html += `<button type="button" class="dummy${on ? ' selected' : ''}${hit ? ' in-range' : ''}${dead ? ' dead' : ''}" data-target="${esc(u.id)}" aria-pressed="${on}" aria-label="${esc(label)}${on ? '（当前主目标）' : ''}${hit ? '（可命中）' : ''}">
         <span class="dummy-no">${esc(label)}</span><span class="dummy-tag">${tag}</span>
         ${ROBOT_SVG}
         <span class="dummy-hp"><span class="hp-bar"><i style="width:${hpPct.toFixed(1)}%"></i></span><span class="hp-num">${hpTxt}</span>${u.shield > 0 ? `<span class="shield-chip">🛡 ${fmt(u.shield)}</span>` : ''}</span>
@@ -1264,7 +1299,7 @@
       const shield = state.shieldByActor[u.id] || 0;
       const surv = heal + shield;
       const actionCount = turnActs.filter(a => a.actorId === u.id).length;
-      return { id: u.id, name: u.name || m.name, slot: slotIdx + 1, mark: m.mark, roleLabel: m.roleLabel || '', elementLabel: m.elementLabel || ELEMENT_LABEL[u.element] || '', modeLabel: m.modeLabel || '', dmg, heal, shield, surv, actions: actionCount, dmgShare: total > 0 ? dmg / total * 100 : null, survShare: totalSurv > 0 ? surv / totalSurv * 100 : null };
+      return { id: u.id, name: u.name || m.name, slot: slotIdx + 1, mark: m.mark, roleLabel: m.roleLabel || '', elementLabel: m.elementLabel || ELEMENT_LABEL[u.element] || '', modeLabel: m.modeLabel || '', invest: investOf(m), dmg, heal, shield, surv, actions: actionCount, dmgShare: total > 0 ? dmg / total * 100 : null, survShare: totalSurv > 0 ? surv / totalSurv * 100 : null };
     });
     const sourceRows = bySource.map((x, i) => ({
       key: x.key, name: x.name || ADP.sourceLabel(x.key) || x.key, value: Number(x.value) || 0, hpDamage: Number(x.hpDamage) || 0, shieldAbsorbed: Number(x.shieldAbsorbed) || 0,
@@ -1276,7 +1311,7 @@
       const list = Object.values(map).sort((a, c) => c.value - a.value).map(x => ({ ...x, name: ADP.sourceLabel(x.key) || x.name, share: r.dmg > 0 ? x.value / r.dmg * 100 : 0 }));
       return { actorId: r.id, actorName: r.name, dmg: r.dmg, sources: list };
     });
-    const dummyTurns = (s.turnHistory || []).filter(t => { const u = allUnits.find(x => x.id === (t.unitId || t.actorId)); return u && u.side === 'enemy'; }).length;
+    const dummyTurns = (s.turnHistory || []).filter(t => { const u = allUnits.find(x => x.id === (t.unitId || t.actorId)); return u && u.kind === 'dummy'; }).length;
     return { s, bySource, byActor, byTarget, sourceRows, actorSourceRows, rows, total, totalHp, totalShieldAbs, totalHeal, totalShield, totalSurv, rounds, avgDpr, gen, turnActs: turnActs.length, insertActs: insertActs.length, allActs: acts.length, instanceCount: instances.length, dummyTurns, teamSize: teamU.length, targetCount: state.targetCount };
   }
   function renderSourceBreakdown(r) {
@@ -1313,10 +1348,10 @@
     $('#resRounds').textContent = `共 ${r.rounds} 轮 · ${r.turnActs} 次角色回合行动${r.insertActs ? ` · ${r.insertActs} 次插队` : ''} · ${r.instanceCount} 笔伤害`;
     $('#resTargets').textContent = `${r.targetCount} 目标`;
     const enLabel = { empty: '空能量', half: '半能量', full: '满能量' }[state.startEnergy] || state.startEnergy;
-    $('#resEnergy').textContent = `开局${enLabel} · ${state.invest === '自定义' ? '自定义配装' : '金数档 ' + state.invest}`;
-    $('#resNote').textContent = `共 ${r.turnActs} 次角色回合行动${r.insertActs ? ` + ${r.insertActs} 次终结技插队` : ''}${r.dummyTurns ? ` · ${r.dummyTurns} 次木桩回合` : ''} · 治愈 ${fmt(r.totalHeal)} / 护盾 ${fmt(r.totalShield)} · 实际 HP 伤害 ${fmt(r.totalHp)} · 盾吸收 ${fmt(r.totalShieldAbs)} · 伤害实例 ${r.instanceCount} 笔 · 木桩不攻击（除非开启测试木桩）`;
+    $('#resEnergy').textContent = `开局${enLabel} · 金数档：${activeMembers().map(m => `${m.name} ${investOf(m)}`).join(' / ')}`;
+    $('#resNote').textContent = `共 ${r.turnActs} 次角色回合行动${r.insertActs ? ` + ${r.insertActs} 次终结技插队` : ''}${r.dummyTurns ? ` · ${r.dummyTurns} 次木桩回合` : ''} · 治愈 ${fmt(r.totalHeal)} / 护盾 ${fmt(r.totalShield)} · 实际 HP 伤害 ${fmt(r.totalHp)} · 盾吸收 ${fmt(r.totalShieldAbs)} · 伤害实例 ${r.instanceCount} 笔 · 木桩不攻击（除非开启测试木桩）；敌人位按各自 kit 行动`;
     $('#resRows').innerHTML = r.rows.map(m => `<tr>
-      <td><div class="who"><span class="slot-badge">${m.slot}</span><b>${esc(m.name)}</b><span class="hint">${esc(m.roleLabel)} · ${esc(m.elementLabel)}${m.modeLabel ? ` · ${esc(m.modeLabel)}` : ''}</span></div></td>
+      <td><div class="who"><span class="slot-badge">${m.slot}</span><b>${esc(m.name)}</b><span class="mini-badge" title="该角色独立金数档">${esc(m.invest || '')}</span><span class="hint">${esc(m.roleLabel)} · ${esc(m.elementLabel)}${m.modeLabel ? ` · ${esc(m.modeLabel)}` : ''}</span></div></td>
       <td class="num">${fmt(m.dmg)}</td>
       <td class="share-cell">${shareHtml(m.dmgShare, 'dmg')}</td>
       <td class="num">${m.heal ? fmt(m.heal) : '<span class="zero">—</span>'}</td>
@@ -1343,7 +1378,7 @@
       state.invest = '0+1';
       state.team = SAMPLE_TEAM_IDS.map(id => makeTeamEntry(id)).filter(Boolean);
       state.dummyAttack = false; state.dummyFinite = false; state.dummyShield = false;
-      state.enemyPreset = '';
+      state.enemySlots = ['', '', '', '', ''];
       state.targetCount = 5; state.startEnergy = 'full';
       startBattle({ force: true });
       let guard = 0;
@@ -1393,16 +1428,48 @@
   /* ================= 配置页交互 ================= */
   function configForInvest(id, invest) {
     const raw = charRaw(id); const val = invest && invest !== '自定义' ? invest : '0+1';
-    const bits = String(val).split('+'); const ei = Math.max(0, Math.min(6, Number(bits[0]) || 0)); const wj = Math.max(0, Math.min(5, Number(bits[1]) || 0));
+    const tier = INVEST ? INVEST.parseTier(val) : null;
+    const bits = String(val).split('+');
+    const ei = tier ? tier.eidolon : Math.max(0, Math.min(6, Number(bits[0]) || 0));
+    const wj = tier ? tier.weaponRank : Math.max(0, Math.min(5, Number(bits[1]) || 0));
     const caps = LOAD.skillCapsFor(id, ei) || { basic: 10, resonance: 10, ultimate: 10 };
     return { eidolon: ei, weaponId: wj === 0 ? null : (raw && raw.signatureWeapon) || null, weaponTier: wj >= 1 ? wj : 1, skillLevels: { basic: Math.min(10, caps.basic), resonance: Math.min(10, caps.resonance), ultimate: Math.min(10, caps.ultimate) }, gear: 'default' };
+  }
+  // task-56：每个角色独立金数档。entry.invest 是显式标签；手动改配装/逐件编辑记为「自定义」。
+  function investOf(member) {
+    if (!member) return '';
+    if (member.isCustom) return '自定义';
+    const explicit = member.entry?.invest ?? member.pick?.invest;
+    if (INVEST_TIERS.includes(explicit)) return explicit;
+    const cfg = member.entry?.config || member.config || null;
+    if (!cfg) return '0+1';
+    if (INVEST) return INVEST.tierForConfig(cfg) || '自定义';
+    const label = `${Number(cfg.eidolon) || 0}+${cfg.weaponId ? (Number(cfg.weaponTier) || 1) : 0}`;
+    return INVEST_TIERS.includes(label) ? label : '自定义';
+  }
+  function investSummary() {
+    const members = activeMembers();
+    if (!members.length) return INVEST_TIERS.includes(state.invest) ? `全员 ${state.invest}` : '逐人金数';
+    const labels = members.map(investOf);
+    if (labels.every(x => x === labels[0]) && INVEST_TIERS.includes(labels[0])) return `全员 ${labels[0]}`;
+    return `逐人 ${labels.join(' / ')}`;
+  }
+  function syncGlobalInvest() {
+    const members = activeMembers();
+    if (!members.length) {
+      if (!INVEST_TIERS.includes(state.invest) && state.invest !== '自定义') state.invest = '0+1';
+      return;
+    }
+    const labels = members.map(investOf);
+    state.invest = labels.every(x => x === labels[0] && INVEST_TIERS.includes(x)) ? labels[0] : '自定义';
   }
   function makeTeamEntry(id) {
     const entry = rosterEntry(id); if (!entry) return null;
     const meta = memberMeta(entry);
     if (meta.isCustom) return { id };
     const mode = meta.modes.length ? meta.modes[0].id : '';
-    return { id, mode, config: configForInvest(id, state.invest) };
+    const tier = INVEST_TIERS.includes(state.invest) ? state.invest : '0+1';
+    return { id, mode, config: configForInvest(id, tier), invest: tier };
   }
   function addOrRemoveRoster(id) {
     const entry = rosterEntry(id); if (!entry) return;
@@ -1437,8 +1504,10 @@
     toast(`${meta.name} 模态 → ${mm ? mm.label : modeId}`);
   }
   function fillSampleTeam() {
+    state.activeSlot = null; state.invest = '0+1';
     state.team = SAMPLE_TEAM_IDS.map(id => makeTeamEntry(id)).filter(Boolean);
-    state.activeSlot = null; state.invest = '0+1'; dropBattle(); renderSetup(); toast('已填入示例队伍（0+1 默认配装）');
+    syncGlobalInvest();
+    dropBattle(); renderSetup(); toast('已填入示例队伍（全员 0+1 默认配装）');
   }
   function clearTeam() { state.team = [null, null, null, null]; state.activeSlot = null; dropBattle(); renderSetup(); toast('已清空队伍'); }
   function applyInvest(val) {
@@ -1447,9 +1516,22 @@
     state.team = state.team.map(t => {
       if (!t) return t;
       const entry = rosterEntry(t.id); if (!entry || entry.isCustom) return t;
-      return { ...t, config: configForInvest(t.id, val) };
+      return { ...t, config: configForInvest(t.id, val), invest: val };
     });
+    syncGlobalInvest();
     dropBattle(); renderSetup();
+    toast(`全员金数档 → ${val}（逐人档可在下方配装区单独改）`);
+  }
+  function applyInvestForSlot(slot, val) {
+    if (!INVEST_TIERS.includes(val) || state.demoRunning) return;
+    const entry = state.team[slot]; if (!entry) return;
+    const roster = rosterEntry(entry.id); if (!roster || roster.isCustom) return;
+    const mem = resolveMember(slot);
+    entry.config = configForInvest(entry.id, val);
+    entry.invest = val;
+    syncGlobalInvest();
+    dropBattle(); renderSetup();
+    toast(`${mem ? mem.name : entry.id} 金数档 → ${val}（${investSummary()}）`);
   }
   function changeCountOrEnergy(kind, val) {
     if (state.demoRunning) return;
@@ -1558,17 +1640,25 @@
     $$('[data-count]').forEach(b => b.addEventListener('click', () => changeCountOrEnergy('count', b.dataset.count)));
     $$('[data-energy]').forEach(b => b.addEventListener('click', () => changeCountOrEnergy('energy', b.dataset.energy)));
     $$('[data-invest]').forEach(b => b.addEventListener('click', () => applyInvest(b.dataset.invest)));
+    // task-56：逐人金数档（配装区每个角色一个 select；全员同档仍用上面的 [data-invest] 快捷）。
+    const loOv = $('#loadoutOverview');
+    if (loOv) loOv.addEventListener('change', e => {
+      const sel = e.target.closest('[data-slot-invest]');
+      if (sel) applyInvestForSlot(Number(sel.dataset.slotInvest), sel.value);
+    });
     ['optDummyAttack', 'optDummyFinite', 'optDummyShield'].forEach(id => {
       const el = $('#' + id); if (!el) return;
       el.addEventListener('change', () => { state[{ optDummyAttack: 'dummyAttack', optDummyFinite: 'dummyFinite', optDummyShield: 'dummyShield' }[id]] = el.checked; });
     });
-    // 2026-12-29 task-31：敌人预设（CCRF-601…604）切换 → 刷新图鉴 + 控件状态
-    const epSel = $('#optEnemyPreset');
-    if (epSel) epSel.addEventListener('change', () => {
-      state.enemyPreset = epSel.value || '';
+    // task-56：敌人逐位（每个位置一个 select；空 = 木桩）。切换后刷新图鉴 + 控件状态。
+    const esg = $('#enemySlotGrid');
+    if (esg) esg.addEventListener('change', e => {
+      const sel = e.target.closest('[data-enemy-slot]'); if (!sel) return;
+      const idx = Number(sel.dataset.enemySlot);
+      state.enemySlots[idx] = sel.value || '';
       renderSetup();
-      const d = selectedEnemyDef();
-      toast(d ? `敌人预设：${d.ccrfCode} ${d.name}（${d.tier}）— 选好队伍后点「开始模拟 →」` : '已切回木桩模式（目标数 / 木桩勾选恢复生效）');
+      const d = sel.value ? enemyPresetDefs().find(x => x.id === sel.value) : null;
+      toast(d ? `敌人位置 ${idx + 1} → ${d.ccrfCode || ''} ${d.name}（${d.tier}）；其余位置不变` : `敌人位置 ${idx + 1} → 木桩（默认）`);
     });
     $('#btnBackSetup').addEventListener('click', () => { dropBattle(); switchView('setup'); });
     $('#btnReset').addEventListener('click', () => { if (state.demoRunning) return; startBattle({ force: true }); });
@@ -1615,9 +1705,9 @@
     }
     initWorkspace();
     state.team = SAMPLE_TEAM_IDS.map(id => makeTeamEntry(id)).filter(Boolean);
-    initEnemyPresetOptions();
-    // 2026-12-29 task-31：?enemy=anom-ccrf-601 直达敌人预设（验收/分享用；不填=木桩）
-    try { const ep = new URLSearchParams(location.search).get('enemy'); if (ep && enemyPresetDefs().some(d => d.id === ep)) state.enemyPreset = ep; } catch { /* noop */ }
+    // task-56：?enemy=anom-ccrf-601 兼容直达（放 1 号位，目标数=1，其余默认木桩）；不填=默认木桩。
+    try { const ep = new URLSearchParams(location.search).get('enemy'); if (ep && enemyPresetDefs().some(d => d.id === ep)) { state.enemySlots = ['', '', '', '', '']; state.enemySlots[0] = ep; state.targetCount = 1; } } catch { /* noop */ }
+    syncGlobalInvest();
     renderSetup();
     bindEvents();
     refreshWsSources();
@@ -1631,9 +1721,14 @@
   init();
   // QA / 调试钩子（只读 state 引用 + 关键入口；不改玩法）
   window.__DCCH_TEAM_SIM__ = {
-    version: '4.0.0',
+    version: '4.1.0-task56',
     get state() { return state; },
     startBattle, executeSelected, endTurnBySkip, selectSkill, cycleTarget, beginUltimate, confirmUltimate, cancelUltimate, openResult, closeResult, runDemoResult,
+    // task-56 stable hooks（供后续队伍榜/推荐/自动化复用；不提前造榜单数据）：
+    //  getRequest() → 可序列化模拟请求（team 逐人 config/invest + enemySlots + 设置 + 种子）；
+    //  getResultData() → 当前战斗的真实账本汇总（与结算页同源 buildResultData）。
+    getRequest: currentSimulationRequest,
+    getResultData: buildResultData,
     getSnapshot: () => state.snap,
   };
 })();

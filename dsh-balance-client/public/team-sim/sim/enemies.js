@@ -576,7 +576,26 @@
     return { id: 'anom-ccrf-604', name: d.name, skills: skills, setup: setup, ai: makeAi(['basic']) }
   })()
 
-  var KITS = [KIT_601, KIT_602, KIT_603, KIT_603_FULL, KIT_604].filter(Boolean)
+  // task-56：线偶作为「逐位敌人」的独立选项时也需要一个最小 kit（原本只在 602 的召唤里内联技能）。
+  // 只带 1 个 basic 扯线 90% 物理；与 602 召唤出的线偶同参。旧 7 敌人不在 DCCH team-sim 数据里，不在此列。
+  var KIT_602_1 = (function () {
+    var d = enemyDef('anom-ccrf-602-1')
+    if (!d) return null
+    var ts = d.teamSim || {}
+    var mult = num(ts.basic && ts.basic.multiplier, 0.9)
+    var skills = {
+      basic: {
+        name: (ts.basic && ts.basic.name) || '扯线', kind: 'basic', element: 'physical', targetType: 'single', scalingBase: 'atk', levelKind: 'basic', multiplier: mult,
+        cost: { energy: 0, resonanceIndex: 0 }, gain: { energy: 0, resonanceIndex: 0 }, isAttack: true,
+        execute: function (ctx) {
+          var t = ctx.target
+          if (t && t.alive) ctx.damage({ target: t, multiplier: mult, scalingBase: 'atk', element: 'physical', sourceKind: 'basic', canCrit: true, accumulateAnomaly: true })
+        },
+      },
+    }
+    return { id: 'anom-ccrf-602-1', name: d.name, skills: skills, ai: makeAi(['basic']) }
+  })()
+  var KITS = [KIT_601, KIT_602, KIT_602_1, KIT_603, KIT_603_FULL, KIT_604].filter(Boolean)
   for (var i = 0; i < KITS.length; i++) S.defineCharacter(KITS[i])
 
   function createEnemyUnits(ids, opts) {

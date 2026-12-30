@@ -87,6 +87,40 @@
     return out
   }
 
+  /**
+   * task-56：逐位敌人槽。slots 长度为目标数；'' / null = 该位木桩，否则为 DATA.enemies 的敌人 id。
+   *  - 全是木桩 → 完全回退 dummyUnits（既有木桩行为/ID/命名不变）；
+   *  - 混合 → 木桩按原 dummyUnits(1)+位置重命名（木桩 N），敌人用 createEnemyUnits([id]) 后重排 position；
+   *    同一敌人出现多次时，后续实例 id 加 -2/-3（charId/kitId 仍为原 enemy id，供 kit 查找）。
+   * 这个字段是后续队伍榜/推荐可直接复用的稳定入口；legacy `enemies` 仍保留。
+   */
+  function slotEnemyUnits(slots, settings) {
+    settings = settings || {}
+    var list = Array.isArray(slots) ? slots.slice(0, 5) : []
+    var count = Math.max(1, Math.min(5, list.length || Number(settings.targetCount) || 5))
+    if (!list.some(function (x) { return x && typeof x === 'string' })) return dummyUnits(count, settings)
+    if (!root.DCCHSimEnemies) throw new Error('enemySlots 需要先加载 sim/enemies.js')
+    var out = []
+    var used = {}
+    for (var i = 0; i < count; i++) {
+      var id = list[i] || ''
+      if (!id) {
+        var d = dummyUnits(1, settings)[0]
+        d.id = 'dummy-' + (i + 1)
+        d.name = '木桩 ' + (i + 1)
+        d.position = i + 1
+        out.push(d)
+        continue
+      }
+      var e = root.DCCHSimEnemies.createEnemyUnits([id], settings)[0]
+      e.position = i + 1
+      used[id] = (used[id] || 0) + 1
+      if (used[id] > 1) e.id = id + '-' + used[id]
+      out.push(e)
+    }
+    return out
+  }
+
   // opts: {team:[{charId,mode,config}], targetCount, startEnergy:'empty'|'half'|'full',
   //        seed, maxRounds, dummyAttack|null, dummyHp|null, dummyShield, dummyElite}
   function createBattleFromTeam(opts) {
@@ -111,8 +145,11 @@
       units.push(u); built.push(u); loadouts.push(r)
     }
     var dummies = dummyUnits(opts.targetCount == null ? 5 : opts.targetCount, opts)
-    // 2026-12-28 task-27：可选敌人（CCRF-601…604，sim/enemies.js）；不传 → 原 5 木桩，完全兼容。
-    if (Array.isArray(opts.enemies) && opts.enemies.length && root.DCCHSimEnemies) {
+    // 2026-12-28 task-27：整队敌人数组（旧接口，保留兼容）。
+    // task-56：逐位敌人槽优先（可与木桩混合）；不传 → 原 5 木桩，完全兼容。
+    if (Array.isArray(opts.enemySlots) && root.DCCHSimEnemies) {
+      dummies = slotEnemyUnits(opts.enemySlots, opts)
+    } else if (Array.isArray(opts.enemies) && opts.enemies.length && root.DCCHSimEnemies) {
       dummies = root.DCCHSimEnemies.createEnemyUnits(opts.enemies, opts)
     }
     var all = units.concat(dummies)
@@ -182,6 +219,7 @@
     buildEntryLoadout: buildEntryLoadout,
     unitFromLoadout: unitFromLoadout,
     dummyUnits: dummyUnits,
+    slotEnemyUnits: slotEnemyUnits,
     createBattleFromTeam: createBattleFromTeam,
     partySizeLimit: partySizeLimit,
     sourceLabel: sourceLabel,

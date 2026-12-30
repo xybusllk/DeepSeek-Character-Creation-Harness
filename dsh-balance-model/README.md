@@ -8,9 +8,11 @@
 - **综合分**（专精加权，不把辅助硬塞进 DPS 尺子）
 - **团队依赖度**（0=自洽，100=高度吃队友）与 `soloOutput` / `teamOutput` 参考值
 - **充能**（终结技循环：数据角色读取武器/套装/突破提供的能量恢复效率与命中额外回能；创作工作区自定义评估只用技能卡平均回能）
-- **代际**（设计标注 + 建议代际 + 参考等级；只作内部参考，不暴露为玩家属性）
+- **代际**（设计代际 `declared` + **参考单角色代际** `reference` + 参考等级；只作内部参考，不暴露为玩家属性）
 
-> ⚠️ 这是**筛选模型**，不是 DPR 计算器，也不替代 `Sim battle`。它故意不含暴击、防御、敌人抗性、实际排轴和触发频率。
+> ⚠️ 这是**单人静态参考模型**，不是 DPR 计算器，也不是队伍结论/平衡依据，不替代 `Sim battle`。它故意不含暴击、防御、敌人抗性、实际排轴和触发频率。
+
+> **v2.0.0（task-56）**：1.1.0 重制稿入库后，19 人的 `skills` 只有 `description/rawText`、`eidolons` 只有 `description`（没有 `hits/triggers/onCast/effects`）。旧 v1.6 只读结构化原子 → output/support 全 0。现在：**有结构化 `hits` 的角色仍走旧公式**；当前 19 人走 `dsh-balance-model/lib/text-reference.js` 的**文本派生（text-reference-v2）**。详见 §六·「单人静态参考 v2（task-56）」。
 
 > 🖥️ 可视化客户端在 [`../dsh-balance-client`](../dsh-balance-client/README.md)：双击 `run-client.cmd` 即可使用，支持查询已有角色、逐技能录入新角色、天体榜与模型说明。
 
@@ -207,10 +209,28 @@ node test\smoke.mjs
 
 ### 代际
 
-- `generation.declared`：内部设计代际；非C角色为 `非C`。
-- `generation.suggested`：模型按综合分给出的建议代际（≥85 G3，≥65 G2，其余 G1；非C位保持非C）。
+- `generation.declared`：设计代际；优先 `DECLARED_GENERATIONS`，未登记时取 `data/characters.generation`（19 人都有值；已不再出现「未归档」）。
+- `generation.reference`：**参考单角色代际**（task-56 新增）——由**单人参考分**在 **0+1 基准**（0 权 / 专武 1 阶）下的 `composite`，按现有定位阈值（主C 65/85；副C 58/82；其他 60/82）推导。当前 i+j 只影响分数展示，不改变 reference。
+- `generation.referenceBasis` / `generation.referenceOnly`：`单人参考分 · 0+1 基准（0 权 / 专武 1 阶）` / `true`。
+- `generation.suggested`：**兼容别名**，值等于 `reference`（旧客户端/旧 API 字段名，不在 UI 上再叫「建议代际」）。
 - `generation.referenceLevel`：`80级 / 0权 / 10级技能 / 角色本体`。
-- 二者不一致时保留差异，不自动把设计代际改掉；这是“当前数据表现”和“设计定位”的对照，不是玩家可见属性。
+- `declared` 与 `reference` 不一致时保留差异，不自动改设计档；**参考代际 ≠ 设计代际 ≠ 队伍代际**（队伍代际由队伍平均 DPR 决定，是后续队伍榜/推荐任务的事，本轮不做）。只作参考、不权威。
+
+### 单人静态参考 v2（task-56）
+
+来源：`lib/text-reference.js`。只读当前数据，不恢复旧稿、不手编数值；有结构化 `hits/onCast/triggers/eidolon.effects` 的角色仍走旧公式（`reference.method = 'structured-v1'`）。
+
+文本派生（`reference.method = 'text-reference-v2'`，当前 19 人）：
+
+| 轴 | 从 description/rawText + 字段派生 | 限制 |
+|---|---|---|
+| 输出 | 技能文本里的伤害百分比（`100% 攻击力` / `生命上限 10.5%`）→ 95% 只在「伤害」语境计（治疗/护盾/暴击伤害不计）；按局部上下文取段数/次数（`6 段`、`5 次`）与目标数（全体 3 / 相邻 2 / 单体 1）；HP 倍率按 80 级锚点 HP/ATK 比折算；单技能文本预算封顶 2400。另计被动/天赋里的追加/协同/反击/DOT 关键词与异常层数。**不使用 tags 加输出** | 不还原真实排轴/暴击/防御/抗性/触发频率；文本估算会高估/低估；长描述可能触发封顶 |
+| 辅助 | 关键词/百分比计：群友/单友/自拐/光环/领域/削敌/功能（行动提前、回能、协同、响应绽放等）；tag 补小权重（行动提前、伤害加深、绽放响应、异常精通、团结一致、附加伤害、协同攻击）；治疗/护盾% 同步计入 | 只按「有没有/出现几次」粗算，不等于实际覆盖/轴；领域/资源机制的文本识别不全 |
+| 生存 | 沿用旧模型：80 级锚点 HP 的 baseBulk/effectiveHp；文本补充治疗/护盾百分比（群体按 4 人）、减伤、嘲讽、致命保护；tag 补嘲讽/承伤 | 治疗/护盾按施放量粗算；无过量治疗/盾吸收/实际承伤模型 |
+
+其他：`role/path/anchorRow/base` 与 `charge`（cost/gain、能量恢复、专武/套装回能文本/数值）沿用旧逻辑；`eidolonFactor/weaponFactor/skillLevelFactor` 仍作为 i+j 系数；`scores.basis = 'text-reference-v2'`，`reference.referenceOnly = true`。`MODEL_INFO.referenceNote = '单人静态参考分（文本派生 v2）：非 DPR、非队伍结论、非平衡依据；仅用于同一模型版本内的粗筛。'`
+
+局限（必须随分数一起读）：**是粗筛参考分，不是伤害预测、不是强度结论、不是平衡依据**；不跨模型版本比较；仅覆盖当前重制稿句式；新增/大改文案时**必须复跑测试并复核派生**；不能拿它替代 `Sim battle` 或队伍榜。当前 19 人 `output/support/survival` 均非零且有区分度（回归测试 `test/reference-score.test.mjs`）。
 
 ## 七、边界
 

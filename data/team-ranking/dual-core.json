@@ -1,0 +1,5048 @@
+{
+ "schema": "DualCoreTestV1",
+ "version": "1.0.0-task57",
+ "generatedAt": "2026-12-30T00:37:05.656Z",
+ "baseline": {
+  "tier": "0+1",
+  "targetCount": 1,
+  "dummyDef": 0,
+  "dummyResist": 0,
+  "dummyAnomalyResist": 0,
+  "dummyInfiniteHp": true,
+  "startEnergy": "full",
+  "seed": 20261226,
+  "rounds": 10,
+  "dummyAttack": "none",
+  "note": "单木桩 无限血 / DEF 0 / 0抗性；满能量；10 轮；autoPlay（默认自动轴）；全队同档 0+1；主C 固定、枚举 3 名队友（薇拉 1 名），林靖远/守约人枚举可用模态；非薇拉主C排除薇拉（teamLimit=2）。",
+  "teamTier": "all 8 tiers, same tier for all members",
+  "teamSize": "4 (mainC + 3 teammates); Vera teamLimit=2 → 2 (Vera + 1 teammate)",
+  "exclusion": "主榜含 瓦列里娅（Valeria；task-66 修复后 task-68 重入），Valeria 不再 held；星遥 E6 仍 held（6+1/6+5 中含千语星遥的队伍/记录继续移出主榜→e6-anomaly.json）。薇拉 teamLimit=2 → 2 人队、不进其他主C 4 人队。",
+  "fix": "task-60（Valeria basic canUse）→ task-62 二次异常 → task-66 撤回 cowerPursuit 0 火种豁免（火种≥1 || 意志=5）→ task-68 Valeria 重入（0+1 新最优/阈值更新）；task-60 E6 xy-replay 修复、task-64 E6 高金分榜、task-65 高金转主C、task-68 highGoldFlex V2。"
+ },
+ "verdict": "未成立",
+ "teamId": "team-d65152eb97",
+ "team": {
+  "teamId": "team-d65152eb97",
+  "members": [
+   {
+    "charId": "char-xingyao-darknight",
+    "id": "char-xingyao-darknight",
+    "name": "千语星遥·至暗长夜",
+    "title": "异妄·彼岸旅人",
+    "path": "dps",
+    "pathLabel": "主C",
+    "element": "liye",
+    "mode": null,
+    "modeName": "默认",
+    "rarity": 5,
+    "generation": "G3",
+    "tags": [
+     "终结技伤害较高",
+     "主力输出",
+     "伤害加深"
+    ],
+    "portrait": "portraits/char-xingyao-darknight.png",
+    "damage": 4974807.19,
+    "outputPct": 16.04,
+    "survivalPct": 0,
+    "supportPct": 10.18,
+    "supportPoints": 28.9,
+    "supportEvents": {
+     "charId": "char-xingyao-darknight",
+     "name": "千语星遥·至暗长夜",
+     "allyBuffApps": 0,
+     "enemyDebuffApps": 9,
+     "selfBuffApps": 2,
+     "anomalyGain": 199,
+     "points": 28.9
+    },
+    "damageComposition": {
+     "total": 4974807.19,
+     "shareOfTeam": 16.04,
+     "bySource": [
+      {
+       "key": "resonance",
+       "name": "元素共鸣",
+       "value": 1443189.56,
+       "share": 29.01,
+       "hits": 5
+      },
+      {
+       "key": "ultimate",
+       "name": "终结技",
+       "value": 1280010.11,
+       "share": 25.73,
+       "hits": 3
+      },
+      {
+       "key": "enhanced_basic",
+       "name": "强化普攻",
+       "value": 1207036.77,
+       "share": 24.26,
+       "hits": 5
+      },
+      {
+       "key": "bloom",
+       "name": "元素绽放",
+       "value": 1044570.76,
+       "share": 21,
+       "hits": 4
+      }
+     ]
+    },
+    "ultCount": 3,
+    "energyEnd": {
+     "current": 200,
+     "max": 200,
+     "overflowCap": 0
+    },
+    "alive": true,
+    "survivalPoints": 0,
+    "pressureHeal": 0,
+    "pressureShield": 0,
+    "survivalPure": 0,
+    "portraitAbs": "DCCH/dsh-balance-client/public/team-sim/portraits/char-xingyao-darknight.png",
+    "portraitSheet": "原皮",
+    "feature": "离谒·生命倍率·领域/终结技（离谒）",
+    "slot": 1,
+    "slotRole": "core",
+    "roleOrder": 1
+   },
+   {
+    "charId": "char-xingyao-star-oath",
+    "id": "char-xingyao-star-oath",
+    "name": "千语星遥·群星誓约",
+    "title": "泯妄·黯夜启明",
+    "path": "dps",
+    "pathLabel": "主C",
+    "element": "ice",
+    "mode": null,
+    "modeName": "默认",
+    "rarity": 5,
+    "generation": "G2",
+    "tags": [
+     "终结技伤害较高",
+     "主力输出",
+     "伤害加深",
+     "团结一致"
+    ],
+    "portrait": "portraits/char-xingyao-star-oath.png",
+    "damage": 15955155.43,
+    "outputPct": 51.44,
+    "survivalPct": 27.89,
+    "supportPct": 50.76,
+    "supportPoints": 144.1,
+    "supportEvents": {
+     "charId": "char-xingyao-star-oath",
+     "name": "千语星遥·群星誓约",
+     "allyBuffApps": 0,
+     "enemyDebuffApps": 0,
+     "selfBuffApps": 2,
+     "anomalyGain": 1441,
+     "points": 144.1
+    },
+    "damageComposition": {
+     "total": 15955155.43,
+     "shareOfTeam": 51.44,
+     "bySource": [
+      {
+       "key": "ultimate",
+       "name": "终结技",
+       "value": 14856825.55,
+       "share": 93.12,
+       "hits": 121
+      },
+      {
+       "key": "resonance",
+       "name": "元素共鸣",
+       "value": 643744.85,
+       "share": 4.03,
+       "hits": 4
+      },
+      {
+       "key": "basic",
+       "name": "普攻",
+       "value": 454585.04,
+       "share": 2.85,
+       "hits": 6
+      }
+     ]
+    },
+    "ultCount": 1,
+    "energyEnd": {
+     "current": 0,
+     "max": 0,
+     "overflowCap": 0
+    },
+    "alive": true,
+    "survivalPoints": 25861.32,
+    "pressureHeal": 25861.32,
+    "pressureShield": 0,
+    "survivalPure": 25861.32,
+    "portraitAbs": "DCCH/dsh-balance-client/public/team-sim/portraits/char-xingyao-star-oath.png",
+    "portraitSheet": "原皮",
+    "feature": "冰·星忆·群攻终结技·团结一致（冰）",
+    "slot": 2,
+    "slotRole": "sub_dps",
+    "roleOrder": 2
+   },
+   {
+    "charId": "char-qianyu-xingyao",
+    "id": "char-qianyu-xingyao",
+    "name": "千语星遥",
+    "title": "SITE14 设施总监",
+    "path": "sub_dps",
+    "pathLabel": "副C",
+    "element": "ice",
+    "mode": null,
+    "modeName": "默认",
+    "rarity": 5,
+    "generation": "G1",
+    "tags": [
+     "终结技伤害较高",
+     "伤害加深"
+    ],
+    "portrait": "portraits/char-qianyu-xingyao.png",
+    "damage": 2354509.41,
+    "outputPct": 7.59,
+    "survivalPct": 0,
+    "supportPct": 26.42,
+    "supportPoints": 75,
+    "supportEvents": {
+     "charId": "char-qianyu-xingyao",
+     "name": "千语星遥",
+     "allyBuffApps": 4,
+     "enemyDebuffApps": 27,
+     "selfBuffApps": 39,
+     "anomalyGain": 440,
+     "points": 75
+    },
+    "damageComposition": {
+     "total": 2354509.41,
+     "shareOfTeam": 7.59,
+     "bySource": [
+      {
+       "key": "ultimate",
+       "name": "终结技",
+       "value": 1204174.87,
+       "share": 51.14,
+       "hits": 18
+      },
+      {
+       "key": "resonance",
+       "name": "元素共鸣",
+       "value": 433173.65,
+       "share": 18.4,
+       "hits": 4
+      },
+      {
+       "key": "follow_up",
+       "name": "追加攻击",
+       "value": 391987.42,
+       "share": 16.65,
+       "hits": 12
+      },
+      {
+       "key": "basic",
+       "name": "普攻",
+       "value": 325173.48,
+       "share": 13.81,
+       "hits": 6
+      }
+     ]
+    },
+    "ultCount": 3,
+    "energyEnd": {
+     "current": 78,
+     "max": 105,
+     "overflowCap": 0
+    },
+    "alive": true,
+    "survivalPoints": 0,
+    "pressureHeal": 0,
+    "pressureShield": 0,
+    "survivalPure": 0,
+    "portraitAbs": "DCCH/dsh-balance-client/public/team-sim/portraits/char-qianyu-xingyao.png",
+    "portraitSheet": "原皮",
+    "feature": "冰·追加攻击·终结技（冰）",
+    "slot": 3,
+    "slotRole": "sub_dps",
+    "roleOrder": 2
+   },
+   {
+    "charId": "char-wei-nuan",
+    "id": "char-wei-nuan",
+    "name": "卫暖",
+    "title": "无",
+    "path": "healer",
+    "pathLabel": "生存",
+    "element": "ice",
+    "mode": null,
+    "modeName": "默认",
+    "rarity": 5,
+    "generation": "G3",
+    "tags": [
+     "异常精通",
+     "伤害加深",
+     "行动提前"
+    ],
+    "portrait": "portraits/char-wei-nuan.png",
+    "damage": 160240.65,
+    "outputPct": 0.52,
+    "survivalPct": 72.11,
+    "supportPct": 12.65,
+    "supportPoints": 35.9,
+    "supportEvents": {
+     "charId": "char-wei-nuan",
+     "name": "卫暖",
+     "allyBuffApps": 15,
+     "enemyDebuffApps": 0,
+     "selfBuffApps": 7,
+     "anomalyGain": 209,
+     "points": 35.9
+    },
+    "damageComposition": {
+     "total": 160240.65,
+     "shareOfTeam": 0.52,
+     "bySource": [
+      {
+       "key": "resonance",
+       "name": "元素共鸣",
+       "value": 75733.65,
+       "share": 47.26,
+       "hits": 8
+      },
+      {
+       "key": "ultimate",
+       "name": "终结技",
+       "value": 45579.6,
+       "share": 28.44,
+       "hits": 5
+      },
+      {
+       "key": "basic",
+       "name": "普攻",
+       "value": 38927.39,
+       "share": 24.29,
+       "hits": 6
+      }
+     ]
+    },
+    "ultCount": 5,
+    "energyEnd": {
+     "current": 108.12,
+     "max": 120,
+     "overflowCap": 0
+    },
+    "alive": true,
+    "survivalPoints": 66872.45,
+    "pressureHeal": 66872.45,
+    "pressureShield": 0,
+    "survivalPure": 63574.08,
+    "portraitAbs": "DCCH/dsh-balance-client/public/team-sim/portraits/char-wei-nuan.png",
+    "portraitSheet": "原皮",
+    "feature": "霜寒·冻结·治疗·行动提前（生存）",
+    "slot": 4,
+    "slotRole": "healer",
+    "roleOrder": 4
+   }
+  ],
+  "mainCIds": [
+   "char-xingyao-darknight",
+   "char-xingyao-star-oath"
+  ],
+  "optimalFor": [],
+  "dualCore": true,
+  "sources": [
+   {
+    "type": "dual_core",
+    "mainCIds": [
+     "char-xingyao-darknight",
+     "char-xingyao-star-oath"
+    ]
+   }
+  ],
+  "teamGeneration": "G1",
+  "runs": {
+   "0+0": {
+    "teamId": "team-d65152eb97",
+    "spec": [
+     {
+      "charId": "char-xingyao-darknight",
+      "mode": null
+     },
+     {
+      "charId": "char-qianyu-xingyao",
+      "mode": null
+     },
+     {
+      "charId": "char-wei-nuan",
+      "mode": null
+     },
+     {
+      "charId": "char-xingyao-star-oath",
+      "mode": null
+     }
+    ],
+    "tier": "0+0",
+    "mode": "none",
+    "targetCount": 1,
+    "seed": 20261226,
+    "startEnergy": "full",
+    "rounds": 10,
+    "total": 14533660.79,
+    "hpDamage": 14533660.79,
+    "avgDpr": 1453366.08,
+    "outcome": "timeout",
+    "ended": true,
+    "actionCount": 72,
+    "members": [
+     {
+      "charId": "char-xingyao-darknight",
+      "id": "char-xingyao-darknight",
+      "name": "千语星遥·至暗长夜",
+      "title": "异妄·彼岸旅人",
+      "path": "dps",
+      "pathLabel": "主C",
+      "element": "liye",
+      "mode": null,
+      "modeName": "默认",
+      "rarity": 5,
+      "generation": "G3",
+      "tags": [
+       "终结技伤害较高",
+       "主力输出",
+       "伤害加深"
+      ],
+      "portrait": "portraits/char-xingyao-darknight.png",
+      "damage": 3010338.75,
+      "outputPct": 20.71,
+      "survivalPct": 0,
+      "supportPct": 10.33,
+      "supportPoints": 27.2,
+      "supportEvents": {
+       "charId": "char-xingyao-darknight",
+       "name": "千语星遥·至暗长夜",
+       "allyBuffApps": 0,
+       "enemyDebuffApps": 9,
+       "selfBuffApps": 2,
+       "anomalyGain": 182,
+       "points": 27.2
+      },
+      "damageComposition": {
+       "total": 3010338.75,
+       "shareOfTeam": 20.71,
+       "bySource": [
+        {
+         "key": "resonance",
+         "name": "元素共鸣",
+         "value": 855679.92,
+         "share": 28.42,
+         "hits": 5
+        },
+        {
+         "key": "enhanced_basic",
+         "name": "强化普攻",
+         "value": 796892.01,
+         "share": 26.47,
+         "hits": 5
+        },
+        {
+         "key": "bloom",
+         "name": "元素绽放",
+         "value": 698604.93,
+         "share": 23.21,
+         "hits": 4
+        },
+        {
+         "key": "ultimate",
+         "name": "终结技",
+         "value": 659161.89,
+         "share": 21.9,
+         "hits": 3
+        }
+       ]
+      },
+      "ultCount": 3,
+      "energyEnd": {
+       "current": 200,
+       "max": 200,
+       "overflowCap": 0
+      },
+      "alive": true,
+      "survivalPoints": 0,
+      "pressureHeal": 0,
+      "pressureShield": 0,
+      "survivalPure": 0,
+      "portraitAbs": "DCCH/dsh-balance-client/public/team-sim/portraits/char-xingyao-darknight.png",
+      "portraitSheet": "原皮",
+      "feature": "离谒·生命倍率·领域/终结技（离谒）",
+      "slotRole": "core",
+      "roleOrder": 1,
+      "slot": 1
+     },
+     {
+      "charId": "char-xingyao-star-oath",
+      "id": "char-xingyao-star-oath",
+      "name": "千语星遥·群星誓约",
+      "title": "泯妄·黯夜启明",
+      "path": "dps",
+      "pathLabel": "主C",
+      "element": "ice",
+      "mode": null,
+      "modeName": "默认",
+      "rarity": 5,
+      "generation": "G2",
+      "tags": [
+       "终结技伤害较高",
+       "主力输出",
+       "伤害加深",
+       "团结一致"
+      ],
+      "portrait": "portraits/char-xingyao-star-oath.png",
+      "damage": 6970739.21,
+      "outputPct": 47.96,
+      "survivalPct": 16.69,
+      "supportPct": 49.77,
+      "supportPoints": 131,
+      "supportEvents": {
+       "charId": "char-xingyao-star-oath",
+       "name": "千语星遥·群星誓约",
+       "allyBuffApps": 0,
+       "enemyDebuffApps": 0,
+       "selfBuffApps": 1,
+       "anomalyGain": 1310,
+       "points": 131
+      },
+      "damageComposition": {
+       "total": 6970739.21,
+       "shareOfTeam": 47.96,
+       "bySource": [
+        {
+         "key": "ultimate",
+         "name": "终结技",
+         "value": 6416536.37,
+         "share": 92.05,
+         "hits": 121
+        },
+        {
+         "key": "resonance",
+         "name": "元素共鸣",
+         "value": 327112.89,
+         "share": 4.69,
+         "hits": 4
+        },
+        {
+         "key": "basic",
+         "name": "普攻",
+         "value": 227089.95,
+         "share": 3.26,
+         "hits": 6
+        }
+       ]
+      },
+      "ultCount": 1,
+      "energyEnd": {
+       "current": 0,
+       "max": 0,
+       "overflowCap": 0
+      },
+      "alive": true,
+      "survivalPoints": 10648.13,
+      "pressureHeal": 10648.13,
+      "pressureShield": 0,
+      "survivalPure": 10648.13,
+      "portraitAbs": "DCCH/dsh-balance-client/public/team-sim/portraits/char-xingyao-star-oath.png",
+      "portraitSheet": "原皮",
+      "feature": "冰·星忆·群攻终结技·团结一致（冰）",
+      "slotRole": "sub_dps",
+      "roleOrder": 2,
+      "slot": 2
+     },
+     {
+      "charId": "char-qianyu-xingyao",
+      "id": "char-qianyu-xingyao",
+      "name": "千语星遥",
+      "title": "SITE14 设施总监",
+      "path": "sub_dps",
+      "pathLabel": "副C",
+      "element": "ice",
+      "mode": null,
+      "modeName": "默认",
+      "rarity": 5,
+      "generation": "G1",
+      "tags": [
+       "终结技伤害较高",
+       "伤害加深"
+      ],
+      "portrait": "portraits/char-qianyu-xingyao.png",
+      "damage": 1145907,
+      "outputPct": 7.88,
+      "survivalPct": 0,
+      "supportPct": 26.98,
+      "supportPoints": 71,
+      "supportEvents": {
+       "charId": "char-qianyu-xingyao",
+       "name": "千语星遥",
+       "allyBuffApps": 4,
+       "enemyDebuffApps": 27,
+       "selfBuffApps": 27,
+       "anomalyGain": 400,
+       "points": 71
+      },
+      "damageComposition": {
+       "total": 1145907,
+       "shareOfTeam": 7.88,
+       "bySource": [
+        {
+         "key": "ultimate",
+         "name": "终结技",
+         "value": 608980.63,
+         "share": 53.14,
+         "hits": 18
+        },
+        {
+         "key": "resonance",
+         "name": "元素共鸣",
+         "value": 205512.47,
+         "share": 17.93,
+         "hits": 4
+        },
+        {
+         "key": "follow_up",
+         "name": "追加攻击",
+         "value": 184741.29,
+         "share": 16.12,
+         "hits": 12
+        },
+        {
+         "key": "basic",
+         "name": "普攻",
+         "value": 146672.61,
+         "share": 12.8,
+         "hits": 6
+        }
+       ]
+      },
+      "ultCount": 3,
+      "energyEnd": {
+       "current": 20,
+       "max": 105,
+       "overflowCap": 0
+      },
+      "alive": true,
+      "survivalPoints": 0,
+      "pressureHeal": 0,
+      "pressureShield": 0,
+      "survivalPure": 0,
+      "portraitAbs": "DCCH/dsh-balance-client/public/team-sim/portraits/char-qianyu-xingyao.png",
+      "portraitSheet": "原皮",
+      "feature": "冰·追加攻击·终结技（冰）",
+      "slotRole": "sub_dps",
+      "roleOrder": 2,
+      "slot": 3
+     },
+     {
+      "charId": "char-wei-nuan",
+      "id": "char-wei-nuan",
+      "name": "卫暖",
+      "title": "无",
+      "path": "healer",
+      "pathLabel": "生存",
+      "element": "ice",
+      "mode": null,
+      "modeName": "默认",
+      "rarity": 5,
+      "generation": "G3",
+      "tags": [
+       "异常精通",
+       "伤害加深",
+       "行动提前"
+      ],
+      "portrait": "portraits/char-wei-nuan.png",
+      "damage": 97577.17,
+      "outputPct": 0.67,
+      "survivalPct": 83.31,
+      "supportPct": 12.92,
+      "supportPoints": 34,
+      "supportEvents": {
+       "charId": "char-wei-nuan",
+       "name": "卫暖",
+       "allyBuffApps": 15,
+       "enemyDebuffApps": 0,
+       "selfBuffApps": 6,
+       "anomalyGain": 190,
+       "points": 34
+      },
+      "damageComposition": {
+       "total": 97577.17,
+       "shareOfTeam": 0.67,
+       "bySource": [
+        {
+         "key": "resonance",
+         "name": "元素共鸣",
+         "value": 44900.86,
+         "share": 46.02,
+         "hits": 8
+        },
+        {
+         "key": "ultimate",
+         "name": "终结技",
+         "value": 26815.8,
+         "share": 27.48,
+         "hits": 5
+        },
+        {
+         "key": "basic",
+         "name": "普攻",
+         "value": 25860.51,
+         "share": 26.5,
+         "hits": 6
+        }
+       ]
+      },
+      "ultCount": 5,
+      "energyEnd": {
+       "current": 108.12,
+       "max": 120,
+       "overflowCap": 0
+      },
+      "alive": true,
+      "survivalPoints": 53137.68,
+      "pressureHeal": 53137.68,
+      "pressureShield": 0,
+      "survivalPure": 49839.31,
+      "portraitAbs": "DCCH/dsh-balance-client/public/team-sim/portraits/char-wei-nuan.png",
+      "portraitSheet": "原皮",
+      "feature": "霜寒·冻结·治疗·行动提前（生存）",
+      "slotRole": "healer",
+      "roleOrder": 4,
+      "slot": 4
+     }
+    ],
+    "unattributed": {
+     "value": 3309098.65,
+     "pct": 22.77,
+     "byActor": [
+      {
+       "key": "unattributed",
+       "name": "无归属（破冰/环境）",
+       "value": 3309098.65
+      }
+     ]
+    },
+    "supportFormula": "支持分 = 对友方他人增益施加次数 + 对敌方减益/标记施加次数 + 0.1 × 对敌异常积蓄点（同一次 buffApply 计 1 次；自身增益不计；能量/拉条无来源归属，未计入）",
+    "survivalMain": {
+     "heal": {
+      "char-wei-nuan": 49839.308083050055,
+      "char-xingyao-star-oath": 10648.134205750008
+     },
+     "shield": {},
+     "healTotal": 60487.44228880006,
+     "shieldTotal": 0,
+     "total": 60487.44228880006,
+     "byActor": {
+      "char-xingyao-darknight": 0,
+      "char-qianyu-xingyao": 0,
+      "char-wei-nuan": 49839.308083050055,
+      "char-xingyao-star-oath": 10648.134205750008
+     }
+    },
+    "skillUsage": [
+     {
+      "actorId": "char-qianyu-xingyao",
+      "actorName": "千语星遥",
+      "skillKey": "follow_up",
+      "skillName": "星辰有联结·追击",
+      "skillKind": "follow_up",
+      "count": 12
+     },
+     {
+      "actorId": "char-wei-nuan",
+      "actorName": "卫暖",
+      "skillKey": "resonance",
+      "skillName": "清点盘存",
+      "skillKind": "resonance",
+      "count": 8
+     },
+     {
+      "actorId": "char-xingyao-star-oath",
+      "actorName": "千语星遥·群星誓约",
+      "skillKey": "basic",
+      "skillName": "璀璨之星",
+      "skillKind": "basic",
+      "count": 6
+     },
+     {
+      "actorId": "char-qianyu-xingyao",
+      "actorName": "千语星遥",
+      "skillKey": "basic",
+      "skillName": "起舞伴星跃",
+      "skillKind": "basic",
+      "count": 6
+     },
+     {
+      "actorId": "char-wei-nuan",
+      "actorName": "卫暖",
+      "skillKey": "basic",
+      "skillName": "按份配给",
+      "skillKind": "basic",
+      "count": 6
+     },
+     {
+      "actorId": "char-wei-nuan",
+      "actorName": "卫暖",
+      "skillKey": "ultimate",
+      "skillName": "天塌下来，也照常开饭",
+      "skillKind": "ultimate",
+      "count": 5
+     },
+     {
+      "actorId": "char-xingyao-darknight",
+      "actorName": "千语星遥·至暗长夜",
+      "skillKey": "resonance",
+      "skillName": "终幕圆舞曲",
+      "skillKind": "resonance",
+      "count": 5
+     },
+     {
+      "actorId": "char-xingyao-darknight",
+      "actorName": "千语星遥·至暗长夜",
+      "skillKey": "enhancedBasic",
+      "skillName": "永寂交响诗",
+      "skillKind": "enhanced_basic",
+      "count": 5
+     },
+     {
+      "actorId": "char-qianyu-xingyao",
+      "actorName": "千语星遥",
+      "skillKey": "resonance",
+      "skillName": "星海涌骇浪",
+      "skillKind": "resonance",
+      "count": 4
+     },
+     {
+      "actorId": "char-xingyao-darknight",
+      "actorName": "千语星遥·至暗长夜",
+      "skillKey": "bloom",
+      "skillName": "穿心幽泉",
+      "skillKind": "bloom",
+      "count": 4
+     },
+     {
+      "actorId": "char-xingyao-star-oath",
+      "actorName": "千语星遥·群星誓约",
+      "skillKey": "resonance",
+      "skillName": "璀璨之星·功率解放",
+      "skillKind": "resonance",
+      "count": 4
+     },
+     {
+      "actorId": "char-xingyao-darknight",
+      "actorName": "千语星遥·至暗长夜",
+      "skillKey": "ultimate",
+      "skillName": "西风尽头，花香永溢",
+      "skillKind": "ultimate",
+      "count": 3
+     },
+     {
+      "actorId": "char-qianyu-xingyao",
+      "actorName": "千语星遥",
+      "skillKey": "ultimate",
+      "skillName": "永不落幕的星辰",
+      "skillKind": "ultimate",
+      "count": 3
+     },
+     {
+      "actorId": "char-xingyao-star-oath",
+      "actorName": "千语星遥·群星誓约",
+      "skillKey": "ultimate",
+      "skillName": "比群星更闪耀的",
+      "skillKind": "ultimate",
+      "count": 1
+     }
+    ],
+    "buffEvents": {
+     "buffApplyTotal": 91,
+     "allyBuffApps": 19,
+     "enemyDebuffApps": 36,
+     "selfBuffApps": 36
+    },
+    "teamGeneration": "G1",
+    "survivalBasis": "pressure",
+    "pressure": {
+     "totalDamage": 17785289.55,
+     "avgDpr": 1778528.96,
+     "totalHeal": 63785.81,
+     "totalShield": 0,
+     "totalSurvival": 63785.81,
+     "survivalPct": {
+      "char-xingyao-darknight": 0,
+      "char-qianyu-xingyao": 0,
+      "char-wei-nuan": 83.31,
+      "char-xingyao-star-oath": 16.69
+     },
+     "byActor": {
+      "char-xingyao-darknight": 0,
+      "char-qianyu-xingyao": 0,
+      "char-wei-nuan": 53137.68,
+      "char-xingyao-star-oath": 10648.13
+     },
+     "allyDeaths": [],
+     "outcome": "timeout",
+     "formula": "生存贡献% = （有效治疗量 + 有效护盾施放量）/ 全队合计；来自同队同档同 seed 的「木桩普攻压力口径」（dummyAttack:basic，单木桩，DEF 0 / 抗性 0，满能，10 轮）；非主榜 DPR。",
+     "dummyAttack": "basic"
+    },
+    "buffCoverage": {
+     "buffApplyTotal": 91,
+     "allyBuffApps": 19,
+     "enemyDebuffApps": 36,
+     "selfBuffApps": 36,
+     "uniqueStatusNote": "按 buffApply 事件记录施加次数与来源；未计算逐状态 uptime（正式口径待后续）"
+    },
+    "rank": 74
+   },
+   "0+1": {
+    "teamId": "team-d65152eb97",
+    "spec": [
+     {
+      "charId": "char-xingyao-darknight",
+      "mode": null
+     },
+     {
+      "charId": "char-qianyu-xingyao",
+      "mode": null
+     },
+     {
+      "charId": "char-wei-nuan",
+      "mode": null
+     },
+     {
+      "charId": "char-xingyao-star-oath",
+      "mode": null
+     }
+    ],
+    "tier": "0+1",
+    "mode": "none",
+    "targetCount": 1,
+    "seed": 20261226,
+    "startEnergy": "full",
+    "rounds": 10,
+    "total": 31014617.95,
+    "hpDamage": 31014617.95,
+    "avgDpr": 3101461.79,
+    "outcome": "timeout",
+    "ended": true,
+    "actionCount": 72,
+    "members": [
+     {
+      "charId": "char-xingyao-darknight",
+      "id": "char-xingyao-darknight",
+      "name": "千语星遥·至暗长夜",
+      "title": "异妄·彼岸旅人",
+      "path": "dps",
+      "pathLabel": "主C",
+      "element": "liye",
+      "mode": null,
+      "modeName": "默认",
+      "rarity": 5,
+      "generation": "G3",
+      "tags": [
+       "终结技伤害较高",
+       "主力输出",
+       "伤害加深"
+      ],
+      "portrait": "portraits/char-xingyao-darknight.png",
+      "damage": 4974807.19,
+      "outputPct": 16.04,
+      "survivalPct": 0,
+      "supportPct": 10.18,
+      "supportPoints": 28.9,
+      "supportEvents": {
+       "charId": "char-xingyao-darknight",
+       "name": "千语星遥·至暗长夜",
+       "allyBuffApps": 0,
+       "enemyDebuffApps": 9,
+       "selfBuffApps": 2,
+       "anomalyGain": 199,
+       "points": 28.9
+      },
+      "damageComposition": {
+       "total": 4974807.19,
+       "shareOfTeam": 16.04,
+       "bySource": [
+        {
+         "key": "resonance",
+         "name": "元素共鸣",
+         "value": 1443189.56,
+         "share": 29.01,
+         "hits": 5
+        },
+        {
+         "key": "ultimate",
+         "name": "终结技",
+         "value": 1280010.11,
+         "share": 25.73,
+         "hits": 3
+        },
+        {
+         "key": "enhanced_basic",
+         "name": "强化普攻",
+         "value": 1207036.77,
+         "share": 24.26,
+         "hits": 5
+        },
+        {
+         "key": "bloom",
+         "name": "元素绽放",
+         "value": 1044570.76,
+         "share": 21,
+         "hits": 4
+        }
+       ]
+      },
+      "ultCount": 3,
+      "energyEnd": {
+       "current": 200,
+       "max": 200,
+       "overflowCap": 0
+      },
+      "alive": true,
+      "survivalPoints": 0,
+      "pressureHeal": 0,
+      "pressureShield": 0,
+      "survivalPure": 0,
+      "portraitAbs": "DCCH/dsh-balance-client/public/team-sim/portraits/char-xingyao-darknight.png",
+      "portraitSheet": "原皮",
+      "feature": "离谒·生命倍率·领域/终结技（离谒）",
+      "slotRole": "core",
+      "roleOrder": 1,
+      "slot": 1
+     },
+     {
+      "charId": "char-xingyao-star-oath",
+      "id": "char-xingyao-star-oath",
+      "name": "千语星遥·群星誓约",
+      "title": "泯妄·黯夜启明",
+      "path": "dps",
+      "pathLabel": "主C",
+      "element": "ice",
+      "mode": null,
+      "modeName": "默认",
+      "rarity": 5,
+      "generation": "G2",
+      "tags": [
+       "终结技伤害较高",
+       "主力输出",
+       "伤害加深",
+       "团结一致"
+      ],
+      "portrait": "portraits/char-xingyao-star-oath.png",
+      "damage": 15955155.43,
+      "outputPct": 51.44,
+      "survivalPct": 27.89,
+      "supportPct": 50.76,
+      "supportPoints": 144.1,
+      "supportEvents": {
+       "charId": "char-xingyao-star-oath",
+       "name": "千语星遥·群星誓约",
+       "allyBuffApps": 0,
+       "enemyDebuffApps": 0,
+       "selfBuffApps": 2,
+       "anomalyGain": 1441,
+       "points": 144.1
+      },
+      "damageComposition": {
+       "total": 15955155.43,
+       "shareOfTeam": 51.44,
+       "bySource": [
+        {
+         "key": "ultimate",
+         "name": "终结技",
+         "value": 14856825.55,
+         "share": 93.12,
+         "hits": 121
+        },
+        {
+         "key": "resonance",
+         "name": "元素共鸣",
+         "value": 643744.85,
+         "share": 4.03,
+         "hits": 4
+        },
+        {
+         "key": "basic",
+         "name": "普攻",
+         "value": 454585.04,
+         "share": 2.85,
+         "hits": 6
+        }
+       ]
+      },
+      "ultCount": 1,
+      "energyEnd": {
+       "current": 0,
+       "max": 0,
+       "overflowCap": 0
+      },
+      "alive": true,
+      "survivalPoints": 25861.32,
+      "pressureHeal": 25861.32,
+      "pressureShield": 0,
+      "survivalPure": 25861.32,
+      "portraitAbs": "DCCH/dsh-balance-client/public/team-sim/portraits/char-xingyao-star-oath.png",
+      "portraitSheet": "原皮",
+      "feature": "冰·星忆·群攻终结技·团结一致（冰）",
+      "slotRole": "sub_dps",
+      "roleOrder": 2,
+      "slot": 2
+     },
+     {
+      "charId": "char-qianyu-xingyao",
+      "id": "char-qianyu-xingyao",
+      "name": "千语星遥",
+      "title": "SITE14 设施总监",
+      "path": "sub_dps",
+      "pathLabel": "副C",
+      "element": "ice",
+      "mode": null,
+      "modeName": "默认",
+      "rarity": 5,
+      "generation": "G1",
+      "tags": [
+       "终结技伤害较高",
+       "伤害加深"
+      ],
+      "portrait": "portraits/char-qianyu-xingyao.png",
+      "damage": 2354509.41,
+      "outputPct": 7.59,
+      "survivalPct": 0,
+      "supportPct": 26.42,
+      "supportPoints": 75,
+      "supportEvents": {
+       "charId": "char-qianyu-xingyao",
+       "name": "千语星遥",
+       "allyBuffApps": 4,
+       "enemyDebuffApps": 27,
+       "selfBuffApps": 39,
+       "anomalyGain": 440,
+       "points": 75
+      },
+      "damageComposition": {
+       "total": 2354509.41,
+       "shareOfTeam": 7.59,
+       "bySource": [
+        {
+         "key": "ultimate",
+         "name": "终结技",
+         "value": 1204174.87,
+         "share": 51.14,
+         "hits": 18
+        },
+        {
+         "key": "resonance",
+         "name": "元素共鸣",
+         "value": 433173.65,
+         "share": 18.4,
+         "hits": 4
+        },
+        {
+         "key": "follow_up",
+         "name": "追加攻击",
+         "value": 391987.42,
+         "share": 16.65,
+         "hits": 12
+        },
+        {
+         "key": "basic",
+         "name": "普攻",
+         "value": 325173.48,
+         "share": 13.81,
+         "hits": 6
+        }
+       ]
+      },
+      "ultCount": 3,
+      "energyEnd": {
+       "current": 78,
+       "max": 105,
+       "overflowCap": 0
+      },
+      "alive": true,
+      "survivalPoints": 0,
+      "pressureHeal": 0,
+      "pressureShield": 0,
+      "survivalPure": 0,
+      "portraitAbs": "DCCH/dsh-balance-client/public/team-sim/portraits/char-qianyu-xingyao.png",
+      "portraitSheet": "原皮",
+      "feature": "冰·追加攻击·终结技（冰）",
+      "slotRole": "sub_dps",
+      "roleOrder": 2,
+      "slot": 3
+     },
+     {
+      "charId": "char-wei-nuan",
+      "id": "char-wei-nuan",
+      "name": "卫暖",
+      "title": "无",
+      "path": "healer",
+      "pathLabel": "生存",
+      "element": "ice",
+      "mode": null,
+      "modeName": "默认",
+      "rarity": 5,
+      "generation": "G3",
+      "tags": [
+       "异常精通",
+       "伤害加深",
+       "行动提前"
+      ],
+      "portrait": "portraits/char-wei-nuan.png",
+      "damage": 160240.65,
+      "outputPct": 0.52,
+      "survivalPct": 72.11,
+      "supportPct": 12.65,
+      "supportPoints": 35.9,
+      "supportEvents": {
+       "charId": "char-wei-nuan",
+       "name": "卫暖",
+       "allyBuffApps": 15,
+       "enemyDebuffApps": 0,
+       "selfBuffApps": 7,
+       "anomalyGain": 209,
+       "points": 35.9
+      },
+      "damageComposition": {
+       "total": 160240.65,
+       "shareOfTeam": 0.52,
+       "bySource": [
+        {
+         "key": "resonance",
+         "name": "元素共鸣",
+         "value": 75733.65,
+         "share": 47.26,
+         "hits": 8
+        },
+        {
+         "key": "ultimate",
+         "name": "终结技",
+         "value": 45579.6,
+         "share": 28.44,
+         "hits": 5
+        },
+        {
+         "key": "basic",
+         "name": "普攻",
+         "value": 38927.39,
+         "share": 24.29,
+         "hits": 6
+        }
+       ]
+      },
+      "ultCount": 5,
+      "energyEnd": {
+       "current": 108.12,
+       "max": 120,
+       "overflowCap": 0
+      },
+      "alive": true,
+      "survivalPoints": 66872.45,
+      "pressureHeal": 66872.45,
+      "pressureShield": 0,
+      "survivalPure": 63574.08,
+      "portraitAbs": "DCCH/dsh-balance-client/public/team-sim/portraits/char-wei-nuan.png",
+      "portraitSheet": "原皮",
+      "feature": "霜寒·冻结·治疗·行动提前（生存）",
+      "slotRole": "healer",
+      "roleOrder": 4,
+      "slot": 4
+     }
+    ],
+    "unattributed": {
+     "value": 7569905.26,
+     "pct": 24.41,
+     "byActor": [
+      {
+       "key": "unattributed",
+       "name": "无归属（破冰/环境）",
+       "value": 7569905.26
+      }
+     ]
+    },
+    "supportFormula": "支持分 = 对友方他人增益施加次数 + 对敌方减益/标记施加次数 + 0.1 × 对敌异常积蓄点（同一次 buffApply 计 1 次；自身增益不计；能量/拉条无来源归属，未计入）",
+    "survivalMain": {
+     "heal": {
+      "char-wei-nuan": 63574.07965777807,
+      "char-xingyao-star-oath": 25861.317562982003
+     },
+     "shield": {},
+     "healTotal": 89435.39722076007,
+     "shieldTotal": 0,
+     "total": 89435.39722076007,
+     "byActor": {
+      "char-xingyao-darknight": 0,
+      "char-qianyu-xingyao": 0,
+      "char-wei-nuan": 63574.07965777807,
+      "char-xingyao-star-oath": 25861.317562982003
+     }
+    },
+    "skillUsage": [
+     {
+      "actorId": "char-qianyu-xingyao",
+      "actorName": "千语星遥",
+      "skillKey": "follow_up",
+      "skillName": "星辰有联结·追击",
+      "skillKind": "follow_up",
+      "count": 12
+     },
+     {
+      "actorId": "char-wei-nuan",
+      "actorName": "卫暖",
+      "skillKey": "resonance",
+      "skillName": "清点盘存",
+      "skillKind": "resonance",
+      "count": 8
+     },
+     {
+      "actorId": "char-xingyao-star-oath",
+      "actorName": "千语星遥·群星誓约",
+      "skillKey": "basic",
+      "skillName": "璀璨之星",
+      "skillKind": "basic",
+      "count": 6
+     },
+     {
+      "actorId": "char-qianyu-xingyao",
+      "actorName": "千语星遥",
+      "skillKey": "basic",
+      "skillName": "起舞伴星跃",
+      "skillKind": "basic",
+      "count": 6
+     },
+     {
+      "actorId": "char-wei-nuan",
+      "actorName": "卫暖",
+      "skillKey": "basic",
+      "skillName": "按份配给",
+      "skillKind": "basic",
+      "count": 6
+     },
+     {
+      "actorId": "char-wei-nuan",
+      "actorName": "卫暖",
+      "skillKey": "ultimate",
+      "skillName": "天塌下来，也照常开饭",
+      "skillKind": "ultimate",
+      "count": 5
+     },
+     {
+      "actorId": "char-xingyao-darknight",
+      "actorName": "千语星遥·至暗长夜",
+      "skillKey": "resonance",
+      "skillName": "终幕圆舞曲",
+      "skillKind": "resonance",
+      "count": 5
+     },
+     {
+      "actorId": "char-xingyao-darknight",
+      "actorName": "千语星遥·至暗长夜",
+      "skillKey": "enhancedBasic",
+      "skillName": "永寂交响诗",
+      "skillKind": "enhanced_basic",
+      "count": 5
+     },
+     {
+      "actorId": "char-qianyu-xingyao",
+      "actorName": "千语星遥",
+      "skillKey": "resonance",
+      "skillName": "星海涌骇浪",
+      "skillKind": "resonance",
+      "count": 4
+     },
+     {
+      "actorId": "char-xingyao-darknight",
+      "actorName": "千语星遥·至暗长夜",
+      "skillKey": "bloom",
+      "skillName": "穿心幽泉",
+      "skillKind": "bloom",
+      "count": 4
+     },
+     {
+      "actorId": "char-xingyao-star-oath",
+      "actorName": "千语星遥·群星誓约",
+      "skillKey": "resonance",
+      "skillName": "璀璨之星·功率解放",
+      "skillKind": "resonance",
+      "count": 4
+     },
+     {
+      "actorId": "char-xingyao-darknight",
+      "actorName": "千语星遥·至暗长夜",
+      "skillKey": "ultimate",
+      "skillName": "西风尽头，花香永溢",
+      "skillKind": "ultimate",
+      "count": 3
+     },
+     {
+      "actorId": "char-qianyu-xingyao",
+      "actorName": "千语星遥",
+      "skillKey": "ultimate",
+      "skillName": "永不落幕的星辰",
+      "skillKind": "ultimate",
+      "count": 3
+     },
+     {
+      "actorId": "char-xingyao-star-oath",
+      "actorName": "千语星遥·群星誓约",
+      "skillKey": "ultimate",
+      "skillName": "比群星更闪耀的",
+      "skillKind": "ultimate",
+      "count": 1
+     }
+    ],
+    "buffEvents": {
+     "buffApplyTotal": 105,
+     "allyBuffApps": 19,
+     "enemyDebuffApps": 36,
+     "selfBuffApps": 50
+    },
+    "teamGeneration": "G1",
+    "survivalBasis": "pressure",
+    "pressure": {
+     "totalDamage": 31342561.76,
+     "avgDpr": 3134256.18,
+     "totalHeal": 92733.77,
+     "totalShield": 0,
+     "totalSurvival": 92733.77,
+     "survivalPct": {
+      "char-xingyao-darknight": 0,
+      "char-qianyu-xingyao": 0,
+      "char-wei-nuan": 72.11,
+      "char-xingyao-star-oath": 27.89
+     },
+     "byActor": {
+      "char-xingyao-darknight": 0,
+      "char-qianyu-xingyao": 0,
+      "char-wei-nuan": 66872.45,
+      "char-xingyao-star-oath": 25861.32
+     },
+     "allyDeaths": [],
+     "outcome": "timeout",
+     "formula": "生存贡献% = （有效治疗量 + 有效护盾施放量）/ 全队合计；来自同队同档同 seed 的「木桩普攻压力口径」（dummyAttack:basic，单木桩，DEF 0 / 抗性 0，满能，10 轮）；非主榜 DPR。",
+     "dummyAttack": "basic"
+    },
+    "buffCoverage": {
+     "buffApplyTotal": 105,
+     "allyBuffApps": 19,
+     "enemyDebuffApps": 36,
+     "selfBuffApps": 50,
+     "uniqueStatusNote": "按 buffApply 事件记录施加次数与来源；未计算逐状态 uptime（正式口径待后续）"
+    },
+    "rank": 57
+   },
+   "1+0": {
+    "teamId": "team-d65152eb97",
+    "spec": [
+     {
+      "charId": "char-xingyao-darknight",
+      "mode": null
+     },
+     {
+      "charId": "char-qianyu-xingyao",
+      "mode": null
+     },
+     {
+      "charId": "char-wei-nuan",
+      "mode": null
+     },
+     {
+      "charId": "char-xingyao-star-oath",
+      "mode": null
+     }
+    ],
+    "tier": "1+0",
+    "mode": "none",
+    "targetCount": 1,
+    "seed": 20261226,
+    "startEnergy": "full",
+    "rounds": 10,
+    "total": 10921995.06,
+    "hpDamage": 10921995.06,
+    "avgDpr": 1092199.51,
+    "outcome": "timeout",
+    "ended": true,
+    "actionCount": 83,
+    "members": [
+     {
+      "charId": "char-xingyao-darknight",
+      "id": "char-xingyao-darknight",
+      "name": "千语星遥·至暗长夜",
+      "title": "异妄·彼岸旅人",
+      "path": "dps",
+      "pathLabel": "主C",
+      "element": "liye",
+      "mode": null,
+      "modeName": "默认",
+      "rarity": 5,
+      "generation": "G3",
+      "tags": [
+       "终结技伤害较高",
+       "主力输出",
+       "伤害加深"
+      ],
+      "portrait": "portraits/char-xingyao-darknight.png",
+      "damage": 6993292.82,
+      "outputPct": 64.03,
+      "survivalPct": 0,
+      "supportPct": 29.17,
+      "supportPoints": 55.6,
+      "supportEvents": {
+       "charId": "char-xingyao-darknight",
+       "name": "千语星遥·至暗长夜",
+       "allyBuffApps": 0,
+       "enemyDebuffApps": 27,
+       "selfBuffApps": 2,
+       "anomalyGain": 286,
+       "points": 55.6
+      },
+      "damageComposition": {
+       "total": 6993292.82,
+       "shareOfTeam": 64.03,
+       "bySource": [
+        {
+         "key": "ultimate",
+         "name": "终结技",
+         "value": 3081542.5,
+         "share": 44.06,
+         "hits": 9
+        },
+        {
+         "key": "enhanced_basic",
+         "name": "强化普攻",
+         "value": 1843217.5,
+         "share": 26.36,
+         "hits": 6
+        },
+        {
+         "key": "bloom",
+         "name": "元素绽放",
+         "value": 1160941.25,
+         "share": 16.6,
+         "hits": 6
+        },
+        {
+         "key": "resonance",
+         "name": "元素共鸣",
+         "value": 907591.57,
+         "share": 12.98,
+         "hits": 4
+        }
+       ]
+      },
+      "ultCount": 9,
+      "energyEnd": {
+       "current": 200,
+       "max": 200,
+       "overflowCap": 0
+      },
+      "alive": true,
+      "survivalPoints": 0,
+      "pressureHeal": 0,
+      "pressureShield": 0,
+      "survivalPure": 0,
+      "portraitAbs": "DCCH/dsh-balance-client/public/team-sim/portraits/char-xingyao-darknight.png",
+      "portraitSheet": "原皮",
+      "feature": "离谒·生命倍率·领域/终结技（离谒）",
+      "slotRole": "core",
+      "roleOrder": 1,
+      "slot": 1
+     },
+     {
+      "charId": "char-qianyu-xingyao",
+      "id": "char-qianyu-xingyao",
+      "name": "千语星遥",
+      "title": "SITE14 设施总监",
+      "path": "sub_dps",
+      "pathLabel": "副C",
+      "element": "ice",
+      "mode": null,
+      "modeName": "默认",
+      "rarity": 5,
+      "generation": "G1",
+      "tags": [
+       "终结技伤害较高",
+       "伤害加深"
+      ],
+      "portrait": "portraits/char-qianyu-xingyao.png",
+      "damage": 1400948.79,
+      "outputPct": 12.83,
+      "survivalPct": 0,
+      "supportPct": 48.27,
+      "supportPoints": 92,
+      "supportEvents": {
+       "charId": "char-qianyu-xingyao",
+       "name": "千语星遥",
+       "allyBuffApps": 4,
+       "enemyDebuffApps": 37,
+       "selfBuffApps": 37,
+       "anomalyGain": 510,
+       "points": 92
+      },
+      "damageComposition": {
+       "total": 1400948.79,
+       "shareOfTeam": 12.83,
+       "bySource": [
+        {
+         "key": "ultimate",
+         "name": "终结技",
+         "value": 720415.38,
+         "share": 51.42,
+         "hits": 18
+        },
+        {
+         "key": "follow_up",
+         "name": "追加攻击",
+         "value": 339050.61,
+         "share": 24.2,
+         "hits": 17
+        },
+        {
+         "key": "basic",
+         "name": "普攻",
+         "value": 199264.36,
+         "share": 14.22,
+         "hits": 12
+        },
+        {
+         "key": "resonance",
+         "name": "元素共鸣",
+         "value": 142218.43,
+         "share": 10.15,
+         "hits": 4
+        }
+       ]
+      },
+      "ultCount": 3,
+      "energyEnd": {
+       "current": 85,
+       "max": 105,
+       "overflowCap": 0
+      },
+      "alive": true,
+      "survivalPoints": 0,
+      "pressureHeal": 0,
+      "pressureShield": 0,
+      "survivalPure": 0,
+      "portraitAbs": "DCCH/dsh-balance-client/public/team-sim/portraits/char-qianyu-xingyao.png",
+      "portraitSheet": "原皮",
+      "feature": "冰·追加攻击·终结技（冰）",
+      "slotRole": "sub_dps",
+      "roleOrder": 2,
+      "slot": 2
+     },
+     {
+      "charId": "char-xingyao-star-oath",
+      "id": "char-xingyao-star-oath",
+      "name": "千语星遥·群星誓约",
+      "title": "泯妄·黯夜启明",
+      "path": "dps",
+      "pathLabel": "主C",
+      "element": "ice",
+      "mode": null,
+      "modeName": "默认",
+      "rarity": 5,
+      "generation": "G2",
+      "tags": [
+       "终结技伤害较高",
+       "主力输出",
+       "伤害加深",
+       "团结一致"
+      ],
+      "portrait": "portraits/char-xingyao-star-oath.png",
+      "damage": 670108.31,
+      "outputPct": 6.14,
+      "survivalPct": 6.2,
+      "supportPct": 4.72,
+      "supportPoints": 9,
+      "supportEvents": {
+       "charId": "char-xingyao-star-oath",
+       "name": "千语星遥·群星誓约",
+       "allyBuffApps": 0,
+       "enemyDebuffApps": 0,
+       "selfBuffApps": 0,
+       "anomalyGain": 90,
+       "points": 9
+      },
+      "damageComposition": {
+       "total": 670108.31,
+       "shareOfTeam": 6.14,
+       "bySource": [
+        {
+         "key": "resonance",
+         "name": "元素共鸣",
+         "value": 386034.77,
+         "share": 57.61,
+         "hits": 4
+        },
+        {
+         "key": "basic",
+         "name": "普攻",
+         "value": 284073.55,
+         "share": 42.39,
+         "hits": 5
+        }
+       ]
+      },
+      "ultCount": 0,
+      "energyEnd": {
+       "current": 0,
+       "max": 0,
+       "overflowCap": 0
+      },
+      "alive": true,
+      "survivalPoints": 4259.25,
+      "pressureHeal": 4259.25,
+      "pressureShield": 0,
+      "survivalPure": 4259.25,
+      "portraitAbs": "DCCH/dsh-balance-client/public/team-sim/portraits/char-xingyao-star-oath.png",
+      "portraitSheet": "原皮",
+      "feature": "冰·星忆·群攻终结技·团结一致（冰）",
+      "slotRole": "sub_dps",
+      "roleOrder": 2,
+      "slot": 3
+     },
+     {
+      "charId": "char-wei-nuan",
+      "id": "char-wei-nuan",
+      "name": "卫暖",
+      "title": "无",
+      "path": "healer",
+      "pathLabel": "生存",
+      "element": "ice",
+      "mode": null,
+      "modeName": "默认",
+      "rarity": 5,
+      "generation": "G3",
+      "tags": [
+       "异常精通",
+       "伤害加深",
+       "行动提前"
+      ],
+      "portrait": "portraits/char-wei-nuan.png",
+      "damage": 120794.34,
+      "outputPct": 1.11,
+      "survivalPct": 93.8,
+      "supportPct": 17.84,
+      "supportPoints": 34,
+      "supportEvents": {
+       "charId": "char-wei-nuan",
+       "name": "卫暖",
+       "allyBuffApps": 15,
+       "enemyDebuffApps": 0,
+       "selfBuffApps": 6,
+       "anomalyGain": 190,
+       "points": 34
+      },
+      "damageComposition": {
+       "total": 120794.34,
+       "shareOfTeam": 1.11,
+       "bySource": [
+        {
+         "key": "resonance",
+         "name": "元素共鸣",
+         "value": 46257.92,
+         "share": 38.29,
+         "hits": 8
+        },
+        {
+         "key": "ultimate",
+         "name": "终结技",
+         "value": 38091.19,
+         "share": 31.53,
+         "hits": 5
+        },
+        {
+         "key": "basic",
+         "name": "普攻",
+         "value": 36445.23,
+         "share": 30.17,
+         "hits": 6
+        }
+       ]
+      },
+      "ultCount": 5,
+      "energyEnd": {
+       "current": 108.12,
+       "max": 120,
+       "overflowCap": 0
+      },
+      "alive": true,
+      "survivalPoints": 64479.65,
+      "pressureHeal": 64479.65,
+      "pressureShield": 0,
+      "survivalPure": 62610.57,
+      "portraitAbs": "DCCH/dsh-balance-client/public/team-sim/portraits/char-wei-nuan.png",
+      "portraitSheet": "原皮",
+      "feature": "霜寒·冻结·治疗·行动提前（生存）",
+      "slotRole": "healer",
+      "roleOrder": 4,
+      "slot": 4
+     }
+    ],
+    "unattributed": {
+     "value": 1736850.8,
+     "pct": 15.9,
+     "byActor": [
+      {
+       "key": "unattributed",
+       "name": "无归属（破冰/环境）",
+       "value": 1736850.8
+      }
+     ]
+    },
+    "supportFormula": "支持分 = 对友方他人增益施加次数 + 对敌方减益/标记施加次数 + 0.1 × 对敌异常积蓄点（同一次 buffApply 计 1 次；自身增益不计；能量/拉条无来源归属，未计入）",
+    "survivalMain": {
+     "heal": {
+      "char-wei-nuan": 62610.572618000064,
+      "char-xingyao-star-oath": 4259.253682300005
+     },
+     "shield": {},
+     "healTotal": 66869.82630030008,
+     "shieldTotal": 0,
+     "total": 66869.82630030008,
+     "byActor": {
+      "char-xingyao-darknight": 0,
+      "char-qianyu-xingyao": 0,
+      "char-wei-nuan": 62610.572618000064,
+      "char-xingyao-star-oath": 4259.253682300005
+     }
+    },
+    "skillUsage": [
+     {
+      "actorId": "char-qianyu-xingyao",
+      "actorName": "千语星遥",
+      "skillKey": "follow_up",
+      "skillName": "星辰有联结·追击",
+      "skillKind": "follow_up",
+      "count": 17
+     },
+     {
+      "actorId": "char-xingyao-darknight",
+      "actorName": "千语星遥·至暗长夜",
+      "skillKey": "ultimate",
+      "skillName": "西风尽头，花香永溢",
+      "skillKind": "ultimate",
+      "count": 9
+     },
+     {
+      "actorId": "char-wei-nuan",
+      "actorName": "卫暖",
+      "skillKey": "resonance",
+      "skillName": "清点盘存",
+      "skillKind": "resonance",
+      "count": 8
+     },
+     {
+      "actorId": "char-xingyao-darknight",
+      "actorName": "千语星遥·至暗长夜",
+      "skillKey": "bloom",
+      "skillName": "穿心幽泉",
+      "skillKind": "bloom",
+      "count": 6
+     },
+     {
+      "actorId": "char-xingyao-darknight",
+      "actorName": "千语星遥·至暗长夜",
+      "skillKey": "enhancedBasic",
+      "skillName": "永寂交响诗",
+      "skillKind": "enhanced_basic",
+      "count": 6
+     },
+     {
+      "actorId": "char-qianyu-xingyao",
+      "actorName": "千语星遥",
+      "skillKey": "basic",
+      "skillName": "起舞伴星跃",
+      "skillKind": "basic",
+      "count": 6
+     },
+     {
+      "actorId": "char-wei-nuan",
+      "actorName": "卫暖",
+      "skillKey": "basic",
+      "skillName": "按份配给",
+      "skillKind": "basic",
+      "count": 6
+     },
+     {
+      "actorId": "char-wei-nuan",
+      "actorName": "卫暖",
+      "skillKey": "ultimate",
+      "skillName": "天塌下来，也照常开饭",
+      "skillKind": "ultimate",
+      "count": 5
+     },
+     {
+      "actorId": "char-xingyao-star-oath",
+      "actorName": "千语星遥·群星誓约",
+      "skillKey": "basic",
+      "skillName": "璀璨之星",
+      "skillKind": "basic",
+      "count": 5
+     },
+     {
+      "actorId": "char-xingyao-darknight",
+      "actorName": "千语星遥·至暗长夜",
+      "skillKey": "resonance",
+      "skillName": "终幕圆舞曲",
+      "skillKind": "resonance",
+      "count": 4
+     },
+     {
+      "actorId": "char-qianyu-xingyao",
+      "actorName": "千语星遥",
+      "skillKey": "resonance",
+      "skillName": "星海涌骇浪",
+      "skillKind": "resonance",
+      "count": 4
+     },
+     {
+      "actorId": "char-xingyao-star-oath",
+      "actorName": "千语星遥·群星誓约",
+      "skillKey": "resonance",
+      "skillName": "璀璨之星·功率解放",
+      "skillKind": "resonance",
+      "count": 4
+     },
+     {
+      "actorId": "char-qianyu-xingyao",
+      "actorName": "千语星遥",
+      "skillKey": "ultimate",
+      "skillName": "永不落幕的星辰",
+      "skillKind": "ultimate",
+      "count": 3
+     }
+    ],
+    "buffEvents": {
+     "buffApplyTotal": 128,
+     "allyBuffApps": 19,
+     "enemyDebuffApps": 64,
+     "selfBuffApps": 45
+    },
+    "teamGeneration": "G1",
+    "survivalBasis": "pressure",
+    "pressure": {
+     "totalDamage": 10839634.16,
+     "avgDpr": 1083963.42,
+     "totalHeal": 68738.9,
+     "totalShield": 0,
+     "totalSurvival": 68738.9,
+     "survivalPct": {
+      "char-xingyao-darknight": 0,
+      "char-qianyu-xingyao": 0,
+      "char-wei-nuan": 93.8,
+      "char-xingyao-star-oath": 6.2
+     },
+     "byActor": {
+      "char-xingyao-darknight": 0,
+      "char-qianyu-xingyao": 0,
+      "char-wei-nuan": 64479.65,
+      "char-xingyao-star-oath": 4259.25
+     },
+     "allyDeaths": [],
+     "outcome": "timeout",
+     "formula": "生存贡献% = （有效治疗量 + 有效护盾施放量）/ 全队合计；来自同队同档同 seed 的「木桩普攻压力口径」（dummyAttack:basic，单木桩，DEF 0 / 抗性 0，满能，10 轮）；非主榜 DPR。",
+     "dummyAttack": "basic"
+    },
+    "buffCoverage": {
+     "buffApplyTotal": 128,
+     "allyBuffApps": 19,
+     "enemyDebuffApps": 64,
+     "selfBuffApps": 45,
+     "uniqueStatusNote": "按 buffApply 事件记录施加次数与来源；未计算逐状态 uptime（正式口径待后续）"
+    },
+    "rank": 95
+   },
+   "1+1": {
+    "teamId": "team-d65152eb97",
+    "spec": [
+     {
+      "charId": "char-xingyao-darknight",
+      "mode": null
+     },
+     {
+      "charId": "char-qianyu-xingyao",
+      "mode": null
+     },
+     {
+      "charId": "char-wei-nuan",
+      "mode": null
+     },
+     {
+      "charId": "char-xingyao-star-oath",
+      "mode": null
+     }
+    ],
+    "tier": "1+1",
+    "mode": "none",
+    "targetCount": 1,
+    "seed": 20261226,
+    "startEnergy": "full",
+    "rounds": 10,
+    "total": 19125741.2,
+    "hpDamage": 19125741.2,
+    "avgDpr": 1912574.12,
+    "outcome": "timeout",
+    "ended": true,
+    "actionCount": 88,
+    "members": [
+     {
+      "charId": "char-xingyao-darknight",
+      "id": "char-xingyao-darknight",
+      "name": "千语星遥·至暗长夜",
+      "title": "异妄·彼岸旅人",
+      "path": "dps",
+      "pathLabel": "主C",
+      "element": "liye",
+      "mode": null,
+      "modeName": "默认",
+      "rarity": 5,
+      "generation": "G3",
+      "tags": [
+       "终结技伤害较高",
+       "主力输出",
+       "伤害加深"
+      ],
+      "portrait": "portraits/char-xingyao-darknight.png",
+      "damage": 11299720.57,
+      "outputPct": 59.08,
+      "survivalPct": 0,
+      "supportPct": 28.32,
+      "supportPoints": 62.35,
+      "supportEvents": {
+       "charId": "char-xingyao-darknight",
+       "name": "千语星遥·至暗长夜",
+       "allyBuffApps": 0,
+       "enemyDebuffApps": 30,
+       "selfBuffApps": 2,
+       "anomalyGain": 323.5,
+       "points": 62.35
+      },
+      "damageComposition": {
+       "total": 11299720.57,
+       "shareOfTeam": 59.08,
+       "bySource": [
+        {
+         "key": "ultimate",
+         "name": "终结技",
+         "value": 5256501.16,
+         "share": 46.52,
+         "hits": 10
+        },
+        {
+         "key": "enhanced_basic",
+         "name": "强化普攻",
+         "value": 2900924.5,
+         "share": 25.67,
+         "hits": 6
+        },
+        {
+         "key": "bloom",
+         "name": "元素绽放",
+         "value": 1827132.68,
+         "share": 16.17,
+         "hits": 6
+        },
+        {
+         "key": "resonance",
+         "name": "元素共鸣",
+         "value": 1315162.23,
+         "share": 11.64,
+         "hits": 4
+        }
+       ]
+      },
+      "ultCount": 10,
+      "energyEnd": {
+       "current": 140,
+       "max": 200,
+       "overflowCap": 0
+      },
+      "alive": true,
+      "survivalPoints": 0,
+      "pressureHeal": 0,
+      "pressureShield": 0,
+      "survivalPure": 0,
+      "portraitAbs": "DCCH/dsh-balance-client/public/team-sim/portraits/char-xingyao-darknight.png",
+      "portraitSheet": "原皮",
+      "feature": "离谒·生命倍率·领域/终结技（离谒）",
+      "slotRole": "core",
+      "roleOrder": 1,
+      "slot": 1
+     },
+     {
+      "charId": "char-qianyu-xingyao",
+      "id": "char-qianyu-xingyao",
+      "name": "千语星遥",
+      "title": "SITE14 设施总监",
+      "path": "sub_dps",
+      "pathLabel": "副C",
+      "element": "ice",
+      "mode": null,
+      "modeName": "默认",
+      "rarity": 5,
+      "generation": "G1",
+      "tags": [
+       "终结技伤害较高",
+       "伤害加深"
+      ],
+      "portrait": "portraits/char-qianyu-xingyao.png",
+      "damage": 3485044.16,
+      "outputPct": 18.22,
+      "survivalPct": 0,
+      "supportPct": 50.37,
+      "supportPoints": 110.9,
+      "supportEvents": {
+       "charId": "char-qianyu-xingyao",
+       "name": "千语星遥",
+       "allyBuffApps": 4,
+       "enemyDebuffApps": 42,
+       "selfBuffApps": 61,
+       "anomalyGain": 649,
+       "points": 110.9
+      },
+      "damageComposition": {
+       "total": 3485044.16,
+       "shareOfTeam": 18.22,
+       "bySource": [
+        {
+         "key": "ultimate",
+         "name": "终结技",
+         "value": 1652440.37,
+         "share": 47.42,
+         "hits": 24
+        },
+        {
+         "key": "follow_up",
+         "name": "追加攻击",
+         "value": 827400.09,
+         "share": 23.74,
+         "hits": 19
+        },
+        {
+         "key": "resonance",
+         "name": "元素共鸣",
+         "value": 551181.89,
+         "share": 15.82,
+         "hits": 4
+        },
+        {
+         "key": "basic",
+         "name": "普攻",
+         "value": 454021.8,
+         "share": 13.03,
+         "hits": 12
+        }
+       ]
+      },
+      "ultCount": 4,
+      "energyEnd": {
+       "current": 84,
+       "max": 105,
+       "overflowCap": 0
+      },
+      "alive": true,
+      "survivalPoints": 0,
+      "pressureHeal": 0,
+      "pressureShield": 0,
+      "survivalPure": 0,
+      "portraitAbs": "DCCH/dsh-balance-client/public/team-sim/portraits/char-qianyu-xingyao.png",
+      "portraitSheet": "原皮",
+      "feature": "冰·追加攻击·终结技（冰）",
+      "slotRole": "sub_dps",
+      "roleOrder": 2,
+      "slot": 2
+     },
+     {
+      "charId": "char-xingyao-star-oath",
+      "id": "char-xingyao-star-oath",
+      "name": "千语星遥·群星誓约",
+      "title": "泯妄·黯夜启明",
+      "path": "dps",
+      "pathLabel": "主C",
+      "element": "ice",
+      "mode": null,
+      "modeName": "默认",
+      "rarity": 5,
+      "generation": "G2",
+      "tags": [
+       "终结技伤害较高",
+       "主力输出",
+       "伤害加深",
+       "团结一致"
+      ],
+      "portrait": "portraits/char-xingyao-star-oath.png",
+      "damage": 860627.75,
+      "outputPct": 4.5,
+      "survivalPct": 9.26,
+      "supportPct": 5,
+      "supportPoints": 11,
+      "supportEvents": {
+       "charId": "char-xingyao-star-oath",
+       "name": "千语星遥·群星誓约",
+       "allyBuffApps": 0,
+       "enemyDebuffApps": 0,
+       "selfBuffApps": 0,
+       "anomalyGain": 110,
+       "points": 11
+      },
+      "damageComposition": {
+       "total": 860627.75,
+       "shareOfTeam": 4.5,
+       "bySource": [
+        {
+         "key": "basic",
+         "name": "普攻",
+         "value": 434789.17,
+         "share": 50.52,
+         "hits": 6
+        },
+        {
+         "key": "resonance",
+         "name": "元素共鸣",
+         "value": 425838.58,
+         "share": 49.48,
+         "hits": 4
+        }
+       ]
+      },
+      "ultCount": 0,
+      "energyEnd": {
+       "current": 0,
+       "max": 0,
+       "overflowCap": 0
+      },
+      "alive": true,
+      "survivalPoints": 7577.51,
+      "pressureHeal": 7577.51,
+      "pressureShield": 0,
+      "survivalPure": 10266.31,
+      "portraitAbs": "DCCH/dsh-balance-client/public/team-sim/portraits/char-xingyao-star-oath.png",
+      "portraitSheet": "原皮",
+      "feature": "冰·星忆·群攻终结技·团结一致（冰）",
+      "slotRole": "sub_dps",
+      "roleOrder": 2,
+      "slot": 3
+     },
+     {
+      "charId": "char-wei-nuan",
+      "id": "char-wei-nuan",
+      "name": "卫暖",
+      "title": "无",
+      "path": "healer",
+      "pathLabel": "生存",
+      "element": "ice",
+      "mode": null,
+      "modeName": "默认",
+      "rarity": 5,
+      "generation": "G3",
+      "tags": [
+       "异常精通",
+       "伤害加深",
+       "行动提前"
+      ],
+      "portrait": "portraits/char-wei-nuan.png",
+      "damage": 169763.32,
+      "outputPct": 0.89,
+      "survivalPct": 90.74,
+      "supportPct": 16.31,
+      "supportPoints": 35.9,
+      "supportEvents": {
+       "charId": "char-wei-nuan",
+       "name": "卫暖",
+       "allyBuffApps": 15,
+       "enemyDebuffApps": 0,
+       "selfBuffApps": 7,
+       "anomalyGain": 209,
+       "points": 35.9
+      },
+      "damageComposition": {
+       "total": 169763.32,
+       "shareOfTeam": 0.89,
+       "bySource": [
+        {
+         "key": "resonance",
+         "name": "元素共鸣",
+         "value": 76214.18,
+         "share": 44.89,
+         "hits": 8
+        },
+        {
+         "key": "ultimate",
+         "name": "终结技",
+         "value": 51933.33,
+         "share": 30.59,
+         "hits": 5
+        },
+        {
+         "key": "basic",
+         "name": "普攻",
+         "value": 41615.82,
+         "share": 24.51,
+         "hits": 6
+        }
+       ]
+      },
+      "ultCount": 5,
+      "energyEnd": {
+       "current": 108.12,
+       "max": 120,
+       "overflowCap": 0
+      },
+      "alive": true,
+      "survivalPoints": 74254.29,
+      "pressureHeal": 74254.29,
+      "pressureShield": 0,
+      "survivalPure": 73484.67,
+      "portraitAbs": "DCCH/dsh-balance-client/public/team-sim/portraits/char-wei-nuan.png",
+      "portraitSheet": "原皮",
+      "feature": "霜寒·冻结·治疗·行动提前（生存）",
+      "slotRole": "healer",
+      "roleOrder": 4,
+      "slot": 4
+     }
+    ],
+    "unattributed": {
+     "value": 3310585.4,
+     "pct": 17.31,
+     "byActor": [
+      {
+       "key": "unattributed",
+       "name": "无归属（破冰/环境）",
+       "value": 3310585.4
+      }
+     ]
+    },
+    "supportFormula": "支持分 = 对友方他人增益施加次数 + 对敌方减益/标记施加次数 + 0.1 × 对敌异常积蓄点（同一次 buffApply 计 1 次；自身增益不计；能量/拉条无来源归属，未计入）",
+    "survivalMain": {
+     "heal": {
+      "char-wei-nuan": 73484.67140950006,
+      "char-xingyao-star-oath": 10266.307539180001
+     },
+     "shield": {},
+     "healTotal": 83750.97894868007,
+     "shieldTotal": 0,
+     "total": 83750.97894868007,
+     "byActor": {
+      "char-xingyao-darknight": 0,
+      "char-qianyu-xingyao": 0,
+      "char-wei-nuan": 73484.67140950006,
+      "char-xingyao-star-oath": 10266.307539180001
+     }
+    },
+    "skillUsage": [
+     {
+      "actorId": "char-qianyu-xingyao",
+      "actorName": "千语星遥",
+      "skillKey": "follow_up",
+      "skillName": "星辰有联结·追击",
+      "skillKind": "follow_up",
+      "count": 19
+     },
+     {
+      "actorId": "char-xingyao-darknight",
+      "actorName": "千语星遥·至暗长夜",
+      "skillKey": "ultimate",
+      "skillName": "西风尽头，花香永溢",
+      "skillKind": "ultimate",
+      "count": 10
+     },
+     {
+      "actorId": "char-wei-nuan",
+      "actorName": "卫暖",
+      "skillKey": "resonance",
+      "skillName": "清点盘存",
+      "skillKind": "resonance",
+      "count": 8
+     },
+     {
+      "actorId": "char-xingyao-star-oath",
+      "actorName": "千语星遥·群星誓约",
+      "skillKey": "basic",
+      "skillName": "璀璨之星",
+      "skillKind": "basic",
+      "count": 6
+     },
+     {
+      "actorId": "char-xingyao-darknight",
+      "actorName": "千语星遥·至暗长夜",
+      "skillKey": "bloom",
+      "skillName": "穿心幽泉",
+      "skillKind": "bloom",
+      "count": 6
+     },
+     {
+      "actorId": "char-xingyao-darknight",
+      "actorName": "千语星遥·至暗长夜",
+      "skillKey": "enhancedBasic",
+      "skillName": "永寂交响诗",
+      "skillKind": "enhanced_basic",
+      "count": 6
+     },
+     {
+      "actorId": "char-qianyu-xingyao",
+      "actorName": "千语星遥",
+      "skillKey": "basic",
+      "skillName": "起舞伴星跃",
+      "skillKind": "basic",
+      "count": 6
+     },
+     {
+      "actorId": "char-wei-nuan",
+      "actorName": "卫暖",
+      "skillKey": "basic",
+      "skillName": "按份配给",
+      "skillKind": "basic",
+      "count": 6
+     },
+     {
+      "actorId": "char-wei-nuan",
+      "actorName": "卫暖",
+      "skillKey": "ultimate",
+      "skillName": "天塌下来，也照常开饭",
+      "skillKind": "ultimate",
+      "count": 5
+     },
+     {
+      "actorId": "char-xingyao-darknight",
+      "actorName": "千语星遥·至暗长夜",
+      "skillKey": "resonance",
+      "skillName": "终幕圆舞曲",
+      "skillKind": "resonance",
+      "count": 4
+     },
+     {
+      "actorId": "char-qianyu-xingyao",
+      "actorName": "千语星遥",
+      "skillKey": "ultimate",
+      "skillName": "永不落幕的星辰",
+      "skillKind": "ultimate",
+      "count": 4
+     },
+     {
+      "actorId": "char-qianyu-xingyao",
+      "actorName": "千语星遥",
+      "skillKey": "resonance",
+      "skillName": "星海涌骇浪",
+      "skillKind": "resonance",
+      "count": 4
+     },
+     {
+      "actorId": "char-xingyao-star-oath",
+      "actorName": "千语星遥·群星誓约",
+      "skillKey": "resonance",
+      "skillName": "璀璨之星·功率解放",
+      "skillKind": "resonance",
+      "count": 4
+     }
+    ],
+    "buffEvents": {
+     "buffApplyTotal": 161,
+     "allyBuffApps": 19,
+     "enemyDebuffApps": 72,
+     "selfBuffApps": 70
+    },
+    "teamGeneration": "G1",
+    "survivalBasis": "pressure",
+    "pressure": {
+     "totalDamage": 19413942.8,
+     "avgDpr": 1941394.28,
+     "totalHeal": 81831.8,
+     "totalShield": 0,
+     "totalSurvival": 81831.8,
+     "survivalPct": {
+      "char-xingyao-darknight": 0,
+      "char-qianyu-xingyao": 0,
+      "char-wei-nuan": 90.74,
+      "char-xingyao-star-oath": 9.26
+     },
+     "byActor": {
+      "char-xingyao-darknight": 0,
+      "char-qianyu-xingyao": 0,
+      "char-wei-nuan": 74254.29,
+      "char-xingyao-star-oath": 7577.51
+     },
+     "allyDeaths": [],
+     "outcome": "timeout",
+     "formula": "生存贡献% = （有效治疗量 + 有效护盾施放量）/ 全队合计；来自同队同档同 seed 的「木桩普攻压力口径」（dummyAttack:basic，单木桩，DEF 0 / 抗性 0，满能，10 轮）；非主榜 DPR。",
+     "dummyAttack": "basic"
+    },
+    "buffCoverage": {
+     "buffApplyTotal": 161,
+     "allyBuffApps": 19,
+     "enemyDebuffApps": 72,
+     "selfBuffApps": 70,
+     "uniqueStatusNote": "按 buffApply 事件记录施加次数与来源；未计算逐状态 uptime（正式口径待后续）"
+    },
+    "rank": 98
+   },
+   "2+1": {
+    "teamId": "team-d65152eb97",
+    "spec": [
+     {
+      "charId": "char-xingyao-darknight",
+      "mode": null
+     },
+     {
+      "charId": "char-qianyu-xingyao",
+      "mode": null
+     },
+     {
+      "charId": "char-wei-nuan",
+      "mode": null
+     },
+     {
+      "charId": "char-xingyao-star-oath",
+      "mode": null
+     }
+    ],
+    "tier": "2+1",
+    "mode": "none",
+    "targetCount": 1,
+    "seed": 20261226,
+    "startEnergy": "full",
+    "rounds": 10,
+    "total": 18340883.3,
+    "hpDamage": 18340883.3,
+    "avgDpr": 1834088.33,
+    "outcome": "timeout",
+    "ended": true,
+    "actionCount": 84,
+    "members": [
+     {
+      "charId": "char-xingyao-darknight",
+      "id": "char-xingyao-darknight",
+      "name": "千语星遥·至暗长夜",
+      "title": "异妄·彼岸旅人",
+      "path": "dps",
+      "pathLabel": "主C",
+      "element": "liye",
+      "mode": null,
+      "modeName": "默认",
+      "rarity": 5,
+      "generation": "G3",
+      "tags": [
+       "终结技伤害较高",
+       "主力输出",
+       "伤害加深"
+      ],
+      "portrait": "portraits/char-xingyao-darknight.png",
+      "damage": 10747350.01,
+      "outputPct": 58.6,
+      "survivalPct": 0,
+      "supportPct": 28.29,
+      "supportPoints": 57.95,
+      "supportEvents": {
+       "charId": "char-xingyao-darknight",
+       "name": "千语星遥·至暗长夜",
+       "allyBuffApps": 0,
+       "enemyDebuffApps": 27,
+       "selfBuffApps": 2,
+       "anomalyGain": 309.5,
+       "points": 57.95
+      },
+      "damageComposition": {
+       "total": 10747350.01,
+       "shareOfTeam": 58.6,
+       "bySource": [
+        {
+         "key": "ultimate",
+         "name": "终结技",
+         "value": 4680106.85,
+         "share": 43.55,
+         "hits": 9
+        },
+        {
+         "key": "enhanced_basic",
+         "name": "强化普攻",
+         "value": 2883250.68,
+         "share": 26.83,
+         "hits": 6
+        },
+        {
+         "key": "bloom",
+         "name": "元素绽放",
+         "value": 1816000.91,
+         "share": 16.9,
+         "hits": 6
+        },
+        {
+         "key": "resonance",
+         "name": "元素共鸣",
+         "value": 1367991.57,
+         "share": 12.73,
+         "hits": 4
+        }
+       ]
+      },
+      "ultCount": 9,
+      "energyEnd": {
+       "current": 190,
+       "max": 200,
+       "overflowCap": 0
+      },
+      "alive": true,
+      "survivalPoints": 0,
+      "pressureHeal": 0,
+      "pressureShield": 0,
+      "survivalPure": 0,
+      "portraitAbs": "DCCH/dsh-balance-client/public/team-sim/portraits/char-xingyao-darknight.png",
+      "portraitSheet": "原皮",
+      "feature": "离谒·生命倍率·领域/终结技（离谒）",
+      "slotRole": "core",
+      "roleOrder": 1,
+      "slot": 1
+     },
+     {
+      "charId": "char-qianyu-xingyao",
+      "id": "char-qianyu-xingyao",
+      "name": "千语星遥",
+      "title": "SITE14 设施总监",
+      "path": "sub_dps",
+      "pathLabel": "副C",
+      "element": "ice",
+      "mode": null,
+      "modeName": "默认",
+      "rarity": 5,
+      "generation": "G1",
+      "tags": [
+       "终结技伤害较高",
+       "伤害加深"
+      ],
+      "portrait": "portraits/char-qianyu-xingyao.png",
+      "damage": 3462586.55,
+      "outputPct": 18.88,
+      "survivalPct": 0,
+      "supportPct": 50.82,
+      "supportPoints": 104.1,
+      "supportEvents": {
+       "charId": "char-qianyu-xingyao",
+       "name": "千语星遥",
+       "allyBuffApps": 10,
+       "enemyDebuffApps": 38,
+       "selfBuffApps": 55,
+       "anomalyGain": 561,
+       "points": 104.1
+      },
+      "damageComposition": {
+       "total": 3462586.55,
+       "shareOfTeam": 18.88,
+       "bySource": [
+        {
+         "key": "ultimate",
+         "name": "终结技",
+         "value": 1493639.68,
+         "share": 43.14,
+         "hits": 24
+        },
+        {
+         "key": "resonance",
+         "name": "元素共鸣",
+         "value": 1149502.68,
+         "share": 33.2,
+         "hits": 10
+        },
+        {
+         "key": "follow_up",
+         "name": "追加攻击",
+         "value": 819444.19,
+         "share": 23.67,
+         "hits": 17
+        }
+       ]
+      },
+      "ultCount": 4,
+      "energyEnd": {
+       "current": 84,
+       "max": 105,
+       "overflowCap": 0
+      },
+      "alive": true,
+      "survivalPoints": 0,
+      "pressureHeal": 0,
+      "pressureShield": 0,
+      "survivalPure": 0,
+      "portraitAbs": "DCCH/dsh-balance-client/public/team-sim/portraits/char-qianyu-xingyao.png",
+      "portraitSheet": "原皮",
+      "feature": "冰·追加攻击·终结技（冰）",
+      "slotRole": "sub_dps",
+      "roleOrder": 2,
+      "slot": 2
+     },
+     {
+      "charId": "char-xingyao-star-oath",
+      "id": "char-xingyao-star-oath",
+      "name": "千语星遥·群星誓约",
+      "title": "泯妄·黯夜启明",
+      "path": "dps",
+      "pathLabel": "主C",
+      "element": "ice",
+      "mode": null,
+      "modeName": "默认",
+      "rarity": 5,
+      "generation": "G2",
+      "tags": [
+       "终结技伤害较高",
+       "主力输出",
+       "伤害加深",
+       "团结一致"
+      ],
+      "portrait": "portraits/char-xingyao-star-oath.png",
+      "damage": 1046610.07,
+      "outputPct": 5.71,
+      "survivalPct": 26.67,
+      "supportPct": 5.37,
+      "supportPoints": 11,
+      "supportEvents": {
+       "charId": "char-xingyao-star-oath",
+       "name": "千语星遥·群星誓约",
+       "allyBuffApps": 0,
+       "enemyDebuffApps": 0,
+       "selfBuffApps": 0,
+       "anomalyGain": 110,
+       "points": 11
+      },
+      "damageComposition": {
+       "total": 1046610.07,
+       "shareOfTeam": 5.71,
+       "bySource": [
+        {
+         "key": "resonance",
+         "name": "元素共鸣",
+         "value": 790933.49,
+         "share": 75.57,
+         "hits": 5
+        },
+        {
+         "key": "basic",
+         "name": "普攻",
+         "value": 255676.58,
+         "share": 24.43,
+         "hits": 5
+        }
+       ]
+      },
+      "ultCount": 0,
+      "energyEnd": {
+       "current": 0,
+       "max": 0,
+       "overflowCap": 0
+      },
+      "alive": true,
+      "survivalPoints": 15155.03,
+      "pressureHeal": 15155.03,
+      "pressureShield": 0,
+      "survivalPure": 20043.74,
+      "portraitAbs": "DCCH/dsh-balance-client/public/team-sim/portraits/char-xingyao-star-oath.png",
+      "portraitSheet": "原皮",
+      "feature": "冰·星忆·群攻终结技·团结一致（冰）",
+      "slotRole": "sub_dps",
+      "roleOrder": 2,
+      "slot": 3
+     },
+     {
+      "charId": "char-wei-nuan",
+      "id": "char-wei-nuan",
+      "name": "卫暖",
+      "title": "无",
+      "path": "healer",
+      "pathLabel": "生存",
+      "element": "ice",
+      "mode": null,
+      "modeName": "默认",
+      "rarity": 5,
+      "generation": "G3",
+      "tags": [
+       "异常精通",
+       "伤害加深",
+       "行动提前"
+      ],
+      "portrait": "portraits/char-wei-nuan.png",
+      "damage": 184609.7,
+      "outputPct": 1.01,
+      "survivalPct": 73.33,
+      "supportPct": 15.52,
+      "supportPoints": 31.8,
+      "supportEvents": {
+       "charId": "char-wei-nuan",
+       "name": "卫暖",
+       "allyBuffApps": 12,
+       "enemyDebuffApps": 0,
+       "selfBuffApps": 6,
+       "anomalyGain": 198,
+       "points": 31.8
+      },
+      "damageComposition": {
+       "total": 184609.7,
+       "shareOfTeam": 1.01,
+       "bySource": [
+        {
+         "key": "ultimate",
+         "name": "终结技",
+         "value": 73838.39,
+         "share": 40,
+         "hits": 4
+        },
+        {
+         "key": "basic",
+         "name": "普攻",
+         "value": 59212.02,
+         "share": 32.07,
+         "hits": 8
+        },
+        {
+         "key": "resonance",
+         "name": "元素共鸣",
+         "value": 51559.29,
+         "share": 27.93,
+         "hits": 6
+        }
+       ]
+      },
+      "ultCount": 4,
+      "energyEnd": {
+       "current": 120,
+       "max": 120,
+       "overflowCap": 0
+      },
+      "alive": true,
+      "survivalPoints": 41678.26,
+      "pressureHeal": 41678.26,
+      "pressureShield": 0,
+      "survivalPure": 35690.09,
+      "portraitAbs": "DCCH/dsh-balance-client/public/team-sim/portraits/char-wei-nuan.png",
+      "portraitSheet": "原皮",
+      "feature": "霜寒·冻结·治疗·行动提前（生存）",
+      "slotRole": "healer",
+      "roleOrder": 4,
+      "slot": 4
+     }
+    ],
+    "unattributed": {
+     "value": 2899726.98,
+     "pct": 15.81,
+     "byActor": [
+      {
+       "key": "unattributed",
+       "name": "无归属（破冰/环境）",
+       "value": 2899726.98
+      }
+     ]
+    },
+    "supportFormula": "支持分 = 对友方他人增益施加次数 + 对敌方减益/标记施加次数 + 0.1 × 对敌异常积蓄点（同一次 buffApply 计 1 次；自身增益不计；能量/拉条无来源归属，未计入）",
+    "survivalMain": {
+     "heal": {
+      "char-wei-nuan": 35690.08565420005,
+      "char-xingyao-star-oath": 20043.743290780003
+     },
+     "shield": {},
+     "healTotal": 55733.82894498005,
+     "shieldTotal": 0,
+     "total": 55733.82894498005,
+     "byActor": {
+      "char-xingyao-darknight": 0,
+      "char-qianyu-xingyao": 0,
+      "char-wei-nuan": 35690.08565420005,
+      "char-xingyao-star-oath": 20043.743290780003
+     }
+    },
+    "skillUsage": [
+     {
+      "actorId": "char-qianyu-xingyao",
+      "actorName": "千语星遥",
+      "skillKey": "follow_up",
+      "skillName": "星辰有联结·追击",
+      "skillKind": "follow_up",
+      "count": 17
+     },
+     {
+      "actorId": "char-qianyu-xingyao",
+      "actorName": "千语星遥",
+      "skillKey": "resonance",
+      "skillName": "星海涌骇浪",
+      "skillKind": "resonance",
+      "count": 10
+     },
+     {
+      "actorId": "char-xingyao-darknight",
+      "actorName": "千语星遥·至暗长夜",
+      "skillKey": "ultimate",
+      "skillName": "西风尽头，花香永溢",
+      "skillKind": "ultimate",
+      "count": 9
+     },
+     {
+      "actorId": "char-wei-nuan",
+      "actorName": "卫暖",
+      "skillKey": "basic",
+      "skillName": "按份配给",
+      "skillKind": "basic",
+      "count": 8
+     },
+     {
+      "actorId": "char-wei-nuan",
+      "actorName": "卫暖",
+      "skillKey": "resonance",
+      "skillName": "清点盘存",
+      "skillKind": "resonance",
+      "count": 6
+     },
+     {
+      "actorId": "char-xingyao-darknight",
+      "actorName": "千语星遥·至暗长夜",
+      "skillKey": "bloom",
+      "skillName": "穿心幽泉",
+      "skillKind": "bloom",
+      "count": 6
+     },
+     {
+      "actorId": "char-xingyao-darknight",
+      "actorName": "千语星遥·至暗长夜",
+      "skillKey": "enhancedBasic",
+      "skillName": "永寂交响诗",
+      "skillKind": "enhanced_basic",
+      "count": 6
+     },
+     {
+      "actorId": "char-xingyao-star-oath",
+      "actorName": "千语星遥·群星誓约",
+      "skillKey": "resonance",
+      "skillName": "璀璨之星·功率解放",
+      "skillKind": "resonance",
+      "count": 5
+     },
+     {
+      "actorId": "char-xingyao-star-oath",
+      "actorName": "千语星遥·群星誓约",
+      "skillKey": "basic",
+      "skillName": "璀璨之星",
+      "skillKind": "basic",
+      "count": 5
+     },
+     {
+      "actorId": "char-wei-nuan",
+      "actorName": "卫暖",
+      "skillKey": "ultimate",
+      "skillName": "天塌下来，也照常开饭",
+      "skillKind": "ultimate",
+      "count": 4
+     },
+     {
+      "actorId": "char-xingyao-darknight",
+      "actorName": "千语星遥·至暗长夜",
+      "skillKey": "resonance",
+      "skillName": "终幕圆舞曲",
+      "skillKind": "resonance",
+      "count": 4
+     },
+     {
+      "actorId": "char-qianyu-xingyao",
+      "actorName": "千语星遥",
+      "skillKey": "ultimate",
+      "skillName": "永不落幕的星辰",
+      "skillKind": "ultimate",
+      "count": 4
+     }
+    ],
+    "buffEvents": {
+     "buffApplyTotal": 150,
+     "allyBuffApps": 22,
+     "enemyDebuffApps": 65,
+     "selfBuffApps": 63
+    },
+    "teamGeneration": "G1",
+    "survivalBasis": "pressure",
+    "pressure": {
+     "totalDamage": 18519105.19,
+     "avgDpr": 1851910.52,
+     "totalHeal": 56833.29,
+     "totalShield": 0,
+     "totalSurvival": 56833.29,
+     "survivalPct": {
+      "char-xingyao-darknight": 0,
+      "char-qianyu-xingyao": 0,
+      "char-wei-nuan": 73.33,
+      "char-xingyao-star-oath": 26.67
+     },
+     "byActor": {
+      "char-xingyao-darknight": 0,
+      "char-qianyu-xingyao": 0,
+      "char-wei-nuan": 41678.26,
+      "char-xingyao-star-oath": 15155.03
+     },
+     "allyDeaths": [],
+     "outcome": "timeout",
+     "formula": "生存贡献% = （有效治疗量 + 有效护盾施放量）/ 全队合计；来自同队同档同 seed 的「木桩普攻压力口径」（dummyAttack:basic，单木桩，DEF 0 / 抗性 0，满能，10 轮）；非主榜 DPR。",
+     "dummyAttack": "basic"
+    },
+    "buffCoverage": {
+     "buffApplyTotal": 150,
+     "allyBuffApps": 22,
+     "enemyDebuffApps": 65,
+     "selfBuffApps": 63,
+     "uniqueStatusNote": "按 buffApply 事件记录施加次数与来源；未计算逐状态 uptime（正式口径待后续）"
+    },
+    "rank": 104
+   },
+   "4+1": {
+    "teamId": "team-d65152eb97",
+    "spec": [
+     {
+      "charId": "char-xingyao-darknight",
+      "mode": null
+     },
+     {
+      "charId": "char-qianyu-xingyao",
+      "mode": null
+     },
+     {
+      "charId": "char-wei-nuan",
+      "mode": null
+     },
+     {
+      "charId": "char-xingyao-star-oath",
+      "mode": null
+     }
+    ],
+    "tier": "4+1",
+    "mode": "none",
+    "targetCount": 1,
+    "seed": 20261226,
+    "startEnergy": "full",
+    "rounds": 10,
+    "total": 62848874.28,
+    "hpDamage": 62848874.28,
+    "avgDpr": 6284887.43,
+    "outcome": "timeout",
+    "ended": true,
+    "actionCount": 105,
+    "members": [
+     {
+      "charId": "char-xingyao-darknight",
+      "id": "char-xingyao-darknight",
+      "name": "千语星遥·至暗长夜",
+      "title": "异妄·彼岸旅人",
+      "path": "dps",
+      "pathLabel": "主C",
+      "element": "liye",
+      "mode": null,
+      "modeName": "默认",
+      "rarity": 5,
+      "generation": "G3",
+      "tags": [
+       "终结技伤害较高",
+       "主力输出",
+       "伤害加深"
+      ],
+      "portrait": "portraits/char-xingyao-darknight.png",
+      "damage": 11466060.74,
+      "outputPct": 18.24,
+      "survivalPct": 0,
+      "supportPct": 11.36,
+      "supportPoints": 59.55,
+      "supportEvents": {
+       "charId": "char-xingyao-darknight",
+       "name": "千语星遥·至暗长夜",
+       "allyBuffApps": 0,
+       "enemyDebuffApps": 30,
+       "selfBuffApps": 2,
+       "anomalyGain": 295.5,
+       "points": 59.55
+      },
+      "damageComposition": {
+       "total": 11466060.74,
+       "shareOfTeam": 18.24,
+       "bySource": [
+        {
+         "key": "ultimate",
+         "name": "终结技",
+         "value": 5390072.43,
+         "share": 47.01,
+         "hits": 10
+        },
+        {
+         "key": "enhanced_basic",
+         "name": "强化普攻",
+         "value": 3383262.77,
+         "share": 29.51,
+         "hits": 7
+        },
+        {
+         "key": "resonance",
+         "name": "元素共鸣",
+         "value": 2387489.4,
+         "share": 20.82,
+         "hits": 6
+        },
+        {
+         "key": "bloom",
+         "name": "元素绽放",
+         "value": 305236.15,
+         "share": 2.66,
+         "hits": 1
+        }
+       ]
+      },
+      "ultCount": 10,
+      "energyEnd": {
+       "current": 120,
+       "max": 200,
+       "overflowCap": 0
+      },
+      "alive": true,
+      "survivalPoints": 0,
+      "pressureHeal": 0,
+      "pressureShield": 0,
+      "survivalPure": 0,
+      "portraitAbs": "DCCH/dsh-balance-client/public/team-sim/portraits/char-xingyao-darknight.png",
+      "portraitSheet": "原皮",
+      "feature": "离谒·生命倍率·领域/终结技（离谒）",
+      "slotRole": "core",
+      "roleOrder": 1,
+      "slot": 1
+     },
+     {
+      "charId": "char-xingyao-star-oath",
+      "id": "char-xingyao-star-oath",
+      "name": "千语星遥·群星誓约",
+      "title": "泯妄·黯夜启明",
+      "path": "dps",
+      "pathLabel": "主C",
+      "element": "ice",
+      "mode": null,
+      "modeName": "默认",
+      "rarity": 5,
+      "generation": "G2",
+      "tags": [
+       "终结技伤害较高",
+       "主力输出",
+       "伤害加深",
+       "团结一致"
+      ],
+      "portrait": "portraits/char-xingyao-star-oath.png",
+      "damage": 33365826.53,
+      "outputPct": 53.09,
+      "survivalPct": 16.77,
+      "supportPct": 53.31,
+      "supportPoints": 279.4,
+      "supportEvents": {
+       "charId": "char-xingyao-star-oath",
+       "name": "千语星遥·群星誓约",
+       "allyBuffApps": 0,
+       "enemyDebuffApps": 0,
+       "selfBuffApps": 4,
+       "anomalyGain": 2794,
+       "points": 279.4
+      },
+      "damageComposition": {
+       "total": 33365826.53,
+       "shareOfTeam": 53.09,
+       "bySource": [
+        {
+         "key": "ultimate",
+         "name": "终结技",
+         "value": 31186371.65,
+         "share": 93.47,
+         "hits": 242
+        },
+        {
+         "key": "resonance",
+         "name": "元素共鸣",
+         "value": 1284175.6,
+         "share": 3.85,
+         "hits": 5
+        },
+        {
+         "key": "basic",
+         "name": "普攻",
+         "value": 895279.28,
+         "share": 2.68,
+         "hits": 7
+        }
+       ]
+      },
+      "ultCount": 2,
+      "energyEnd": {
+       "current": 0,
+       "max": 0,
+       "overflowCap": 0
+      },
+      "alive": true,
+      "survivalPoints": 24629.36,
+      "pressureHeal": 24629.36,
+      "pressureShield": 0,
+      "survivalPure": 24629.36,
+      "portraitAbs": "DCCH/dsh-balance-client/public/team-sim/portraits/char-xingyao-star-oath.png",
+      "portraitSheet": "原皮",
+      "feature": "冰·星忆·群攻终结技·团结一致（冰）",
+      "slotRole": "sub_dps",
+      "roleOrder": 2,
+      "slot": 2
+     },
+     {
+      "charId": "char-qianyu-xingyao",
+      "id": "char-qianyu-xingyao",
+      "name": "千语星遥",
+      "title": "SITE14 设施总监",
+      "path": "sub_dps",
+      "pathLabel": "副C",
+      "element": "ice",
+      "mode": null,
+      "modeName": "默认",
+      "rarity": 5,
+      "generation": "G1",
+      "tags": [
+       "终结技伤害较高",
+       "伤害加深"
+      ],
+      "portrait": "portraits/char-qianyu-xingyao.png",
+      "damage": 6069252.14,
+      "outputPct": 9.66,
+      "survivalPct": 0,
+      "supportPct": 25.45,
+      "supportPoints": 133.4,
+      "supportEvents": {
+       "charId": "char-qianyu-xingyao",
+       "name": "千语星遥",
+       "allyBuffApps": 10,
+       "enemyDebuffApps": 53,
+       "selfBuffApps": 77,
+       "anomalyGain": 704,
+       "points": 133.4
+      },
+      "damageComposition": {
+       "total": 6069252.14,
+       "shareOfTeam": 9.66,
+       "bySource": [
+        {
+         "key": "ultimate",
+         "name": "终结技",
+         "value": 2463348.97,
+         "share": 40.59,
+         "hits": 30
+        },
+        {
+         "key": "follow_up",
+         "name": "追加攻击",
+         "value": 2446736.81,
+         "share": 40.31,
+         "hits": 24
+        },
+        {
+         "key": "resonance",
+         "name": "元素共鸣",
+         "value": 1159166.36,
+         "share": 19.1,
+         "hits": 10
+        }
+       ]
+      },
+      "ultCount": 5,
+      "energyEnd": {
+       "current": 96,
+       "max": 105,
+       "overflowCap": 0
+      },
+      "alive": true,
+      "survivalPoints": 0,
+      "pressureHeal": 0,
+      "pressureShield": 0,
+      "survivalPure": 0,
+      "portraitAbs": "DCCH/dsh-balance-client/public/team-sim/portraits/char-qianyu-xingyao.png",
+      "portraitSheet": "原皮",
+      "feature": "冰·追加攻击·终结技（冰）",
+      "slotRole": "sub_dps",
+      "roleOrder": 2,
+      "slot": 3
+     },
+     {
+      "charId": "char-wei-nuan",
+      "id": "char-wei-nuan",
+      "name": "卫暖",
+      "title": "无",
+      "path": "healer",
+      "pathLabel": "生存",
+      "element": "ice",
+      "mode": null,
+      "modeName": "默认",
+      "rarity": 5,
+      "generation": "G3",
+      "tags": [
+       "异常精通",
+       "伤害加深",
+       "行动提前"
+      ],
+      "portrait": "portraits/char-wei-nuan.png",
+      "damage": 369670.36,
+      "outputPct": 0.59,
+      "survivalPct": 83.23,
+      "supportPct": 9.88,
+      "supportPoints": 51.8,
+      "supportEvents": {
+       "charId": "char-wei-nuan",
+       "name": "卫暖",
+       "allyBuffApps": 21,
+       "enemyDebuffApps": 0,
+       "selfBuffApps": 9,
+       "anomalyGain": 308,
+       "points": 51.8
+      },
+      "damageComposition": {
+       "total": 369670.36,
+       "shareOfTeam": 0.59,
+       "bySource": [
+        {
+         "key": "ultimate",
+         "name": "终结技",
+         "value": 154312.63,
+         "share": 41.74,
+         "hits": 7
+        },
+        {
+         "key": "basic",
+         "name": "普攻",
+         "value": 109590.66,
+         "share": 29.65,
+         "hits": 11
+        },
+        {
+         "key": "resonance",
+         "name": "元素共鸣",
+         "value": 105767.07,
+         "share": 28.61,
+         "hits": 10
+        }
+       ]
+      },
+      "ultCount": 7,
+      "energyEnd": {
+       "current": 120,
+       "max": 120,
+       "overflowCap": 0
+      },
+      "alive": true,
+      "survivalPoints": 122248.29,
+      "pressureHeal": 122248.29,
+      "pressureShield": 0,
+      "survivalPure": 122248.29,
+      "portraitAbs": "DCCH/dsh-balance-client/public/team-sim/portraits/char-wei-nuan.png",
+      "portraitSheet": "原皮",
+      "feature": "霜寒·冻结·治疗·行动提前（生存）",
+      "slotRole": "healer",
+      "roleOrder": 4,
+      "slot": 4
+     }
+    ],
+    "unattributed": {
+     "value": 11578064.51,
+     "pct": 18.42,
+     "byActor": [
+      {
+       "key": "unattributed",
+       "name": "无归属（破冰/环境）",
+       "value": 11578064.51
+      }
+     ]
+    },
+    "supportFormula": "支持分 = 对友方他人增益施加次数 + 对敌方减益/标记施加次数 + 0.1 × 对敌异常积蓄点（同一次 buffApply 计 1 次；自身增益不计；能量/拉条无来源归属，未计入）",
+    "survivalMain": {
+     "heal": {
+      "char-wei-nuan": 122248.28731811015,
+      "char-xingyao-star-oath": 24629.360658280395
+     },
+     "shield": {},
+     "healTotal": 146877.64797639055,
+     "shieldTotal": 0,
+     "total": 146877.64797639055,
+     "byActor": {
+      "char-xingyao-darknight": 0,
+      "char-qianyu-xingyao": 0,
+      "char-wei-nuan": 122248.28731811015,
+      "char-xingyao-star-oath": 24629.360658280395
+     }
+    },
+    "skillUsage": [
+     {
+      "actorId": "char-qianyu-xingyao",
+      "actorName": "千语星遥",
+      "skillKey": "follow_up",
+      "skillName": "星辰有联结·追击",
+      "skillKind": "follow_up",
+      "count": 24
+     },
+     {
+      "actorId": "char-wei-nuan",
+      "actorName": "卫暖",
+      "skillKey": "basic",
+      "skillName": "按份配给",
+      "skillKind": "basic",
+      "count": 11
+     },
+     {
+      "actorId": "char-wei-nuan",
+      "actorName": "卫暖",
+      "skillKey": "resonance",
+      "skillName": "清点盘存",
+      "skillKind": "resonance",
+      "count": 10
+     },
+     {
+      "actorId": "char-xingyao-darknight",
+      "actorName": "千语星遥·至暗长夜",
+      "skillKey": "ultimate",
+      "skillName": "西风尽头，花香永溢",
+      "skillKind": "ultimate",
+      "count": 10
+     },
+     {
+      "actorId": "char-qianyu-xingyao",
+      "actorName": "千语星遥",
+      "skillKey": "resonance",
+      "skillName": "星海涌骇浪",
+      "skillKind": "resonance",
+      "count": 10
+     },
+     {
+      "actorId": "char-wei-nuan",
+      "actorName": "卫暖",
+      "skillKey": "ultimate",
+      "skillName": "天塌下来，也照常开饭",
+      "skillKind": "ultimate",
+      "count": 7
+     },
+     {
+      "actorId": "char-xingyao-star-oath",
+      "actorName": "千语星遥·群星誓约",
+      "skillKey": "basic",
+      "skillName": "璀璨之星",
+      "skillKind": "basic",
+      "count": 7
+     },
+     {
+      "actorId": "char-xingyao-darknight",
+      "actorName": "千语星遥·至暗长夜",
+      "skillKey": "enhancedBasic",
+      "skillName": "永寂交响诗",
+      "skillKind": "enhanced_basic",
+      "count": 7
+     },
+     {
+      "actorId": "char-xingyao-darknight",
+      "actorName": "千语星遥·至暗长夜",
+      "skillKey": "resonance",
+      "skillName": "终幕圆舞曲",
+      "skillKind": "resonance",
+      "count": 6
+     },
+     {
+      "actorId": "char-qianyu-xingyao",
+      "actorName": "千语星遥",
+      "skillKey": "ultimate",
+      "skillName": "永不落幕的星辰",
+      "skillKind": "ultimate",
+      "count": 5
+     },
+     {
+      "actorId": "char-xingyao-star-oath",
+      "actorName": "千语星遥·群星誓约",
+      "skillKey": "resonance",
+      "skillName": "璀璨之星·功率解放",
+      "skillKind": "resonance",
+      "count": 5
+     },
+     {
+      "actorId": "char-xingyao-star-oath",
+      "actorName": "千语星遥·群星誓约",
+      "skillKey": "ultimate",
+      "skillName": "比群星更闪耀的",
+      "skillKind": "ultimate",
+      "count": 2
+     },
+     {
+      "actorId": "char-xingyao-darknight",
+      "actorName": "千语星遥·至暗长夜",
+      "skillKey": "bloom",
+      "skillName": "穿心幽泉",
+      "skillKind": "bloom",
+      "count": 1
+     }
+    ],
+    "buffEvents": {
+     "buffApplyTotal": 206,
+     "allyBuffApps": 31,
+     "enemyDebuffApps": 83,
+     "selfBuffApps": 92
+    },
+    "teamGeneration": "G3",
+    "survivalBasis": "pressure",
+    "pressure": {
+     "totalDamage": 62848874.28,
+     "avgDpr": 6284887.43,
+     "totalHeal": 146877.65,
+     "totalShield": 0,
+     "totalSurvival": 146877.65,
+     "survivalPct": {
+      "char-xingyao-darknight": 0,
+      "char-qianyu-xingyao": 0,
+      "char-wei-nuan": 83.23,
+      "char-xingyao-star-oath": 16.77
+     },
+     "byActor": {
+      "char-xingyao-darknight": 0,
+      "char-qianyu-xingyao": 0,
+      "char-wei-nuan": 122248.29,
+      "char-xingyao-star-oath": 24629.36
+     },
+     "allyDeaths": [],
+     "outcome": "timeout",
+     "formula": "生存贡献% = （有效治疗量 + 有效护盾施放量）/ 全队合计；来自同队同档同 seed 的「木桩普攻压力口径」（dummyAttack:basic，单木桩，DEF 0 / 抗性 0，满能，10 轮）；非主榜 DPR。",
+     "dummyAttack": "basic"
+    },
+    "buffCoverage": {
+     "buffApplyTotal": 206,
+     "allyBuffApps": 31,
+     "enemyDebuffApps": 83,
+     "selfBuffApps": 92,
+     "uniqueStatusNote": "按 buffApply 事件记录施加次数与来源；未计算逐状态 uptime（正式口径待后续）"
+    },
+    "rank": 12
+   },
+   "6+1": {
+    "teamId": "team-d65152eb97",
+    "spec": [
+     {
+      "charId": "char-xingyao-darknight",
+      "mode": null
+     },
+     {
+      "charId": "char-qianyu-xingyao",
+      "mode": null
+     },
+     {
+      "charId": "char-wei-nuan",
+      "mode": null
+     },
+     {
+      "charId": "char-xingyao-star-oath",
+      "mode": null
+     }
+    ],
+    "tier": "6+1",
+    "mode": "none",
+    "targetCount": 1,
+    "seed": 20261226,
+    "startEnergy": "full",
+    "rounds": 10,
+    "total": 163394906.21,
+    "hpDamage": 163394906.21,
+    "avgDpr": 16339490.62,
+    "outcome": "timeout",
+    "ended": true,
+    "actionCount": 120,
+    "members": [
+     {
+      "charId": "char-xingyao-darknight",
+      "id": "char-xingyao-darknight",
+      "name": "千语星遥·至暗长夜",
+      "title": "异妄·彼岸旅人",
+      "path": "dps",
+      "pathLabel": "主C",
+      "element": "liye",
+      "mode": null,
+      "modeName": "默认",
+      "rarity": 5,
+      "generation": "G3",
+      "tags": [
+       "终结技伤害较高",
+       "主力输出",
+       "伤害加深"
+      ],
+      "portrait": "portraits/char-xingyao-darknight.png",
+      "damage": 22220301.38,
+      "outputPct": 13.6,
+      "survivalPct": 0,
+      "supportPct": 14.1,
+      "supportPoints": 91.7,
+      "supportEvents": {
+       "charId": "char-xingyao-darknight",
+       "name": "千语星遥·至暗长夜",
+       "allyBuffApps": 0,
+       "enemyDebuffApps": 45,
+       "selfBuffApps": 2,
+       "anomalyGain": 467,
+       "points": 91.7
+      },
+      "damageComposition": {
+       "total": 22220301.38,
+       "shareOfTeam": 13.6,
+       "bySource": [
+        {
+         "key": "ultimate",
+         "name": "终结技",
+         "value": 9764155.67,
+         "share": 43.94,
+         "hits": 15
+        },
+        {
+         "key": "enhanced_basic",
+         "name": "强化普攻",
+         "value": 8804331.15,
+         "share": 39.62,
+         "hits": 8
+        },
+        {
+         "key": "resonance",
+         "name": "元素共鸣",
+         "value": 1982745.5,
+         "share": 8.92,
+         "hits": 5
+        },
+        {
+         "key": "bloom",
+         "name": "元素绽放",
+         "value": 1669069.06,
+         "share": 7.51,
+         "hits": 5
+        }
+       ]
+      },
+      "ultCount": 15,
+      "energyEnd": {
+       "current": 160,
+       "max": 200,
+       "overflowCap": 0
+      },
+      "alive": true,
+      "survivalPoints": 0,
+      "pressureHeal": 0,
+      "pressureShield": 0,
+      "survivalPure": 0,
+      "portraitAbs": "DCCH/dsh-balance-client/public/team-sim/portraits/char-xingyao-darknight.png",
+      "portraitSheet": "原皮",
+      "feature": "离谒·生命倍率·领域/终结技（离谒）",
+      "slotRole": "core",
+      "roleOrder": 1,
+      "slot": 1
+     },
+     {
+      "charId": "char-xingyao-star-oath",
+      "id": "char-xingyao-star-oath",
+      "name": "千语星遥·群星誓约",
+      "title": "泯妄·黯夜启明",
+      "path": "dps",
+      "pathLabel": "主C",
+      "element": "ice",
+      "mode": null,
+      "modeName": "默认",
+      "rarity": 5,
+      "generation": "G2",
+      "tags": [
+       "终结技伤害较高",
+       "主力输出",
+       "伤害加深",
+       "团结一致"
+      ],
+      "portrait": "portraits/char-xingyao-star-oath.png",
+      "damage": 49044495.9,
+      "outputPct": 30.02,
+      "survivalPct": 13.31,
+      "supportPct": 49.39,
+      "supportPoints": 321.2,
+      "supportEvents": {
+       "charId": "char-xingyao-star-oath",
+       "name": "千语星遥·群星誓约",
+       "allyBuffApps": 0,
+       "enemyDebuffApps": 0,
+       "selfBuffApps": 2,
+       "anomalyGain": 3212,
+       "points": 321.2
+      },
+      "damageComposition": {
+       "total": 49044495.9,
+       "shareOfTeam": 30.02,
+       "bySource": [
+        {
+         "key": "ultimate",
+         "name": "终结技",
+         "value": 47045752,
+         "share": 95.92,
+         "hits": 281
+        },
+        {
+         "key": "basic",
+         "name": "普攻",
+         "value": 1114407.29,
+         "share": 2.27,
+         "hits": 8
+        },
+        {
+         "key": "resonance",
+         "name": "元素共鸣",
+         "value": 884336.61,
+         "share": 1.8,
+         "hits": 3
+        }
+       ]
+      },
+      "ultCount": 1,
+      "energyEnd": {
+       "current": 0,
+       "max": 0,
+       "overflowCap": 0
+      },
+      "alive": true,
+      "survivalPoints": 18274.03,
+      "pressureHeal": 18274.03,
+      "pressureShield": 0,
+      "survivalPure": 18274.03,
+      "portraitAbs": "DCCH/dsh-balance-client/public/team-sim/portraits/char-xingyao-star-oath.png",
+      "portraitSheet": "原皮",
+      "feature": "冰·星忆·群攻终结技·团结一致（冰）",
+      "slotRole": "sub_dps",
+      "roleOrder": 2,
+      "slot": 2
+     },
+     {
+      "charId": "char-qianyu-xingyao",
+      "id": "char-qianyu-xingyao",
+      "name": "千语星遥",
+      "title": "SITE14 设施总监",
+      "path": "sub_dps",
+      "pathLabel": "副C",
+      "element": "ice",
+      "mode": null,
+      "modeName": "默认",
+      "rarity": 5,
+      "generation": "G1",
+      "tags": [
+       "终结技伤害较高",
+       "伤害加深"
+      ],
+      "portrait": "portraits/char-qianyu-xingyao.png",
+      "damage": 45361291.81,
+      "outputPct": 27.76,
+      "survivalPct": 0,
+      "supportPct": 28.08,
+      "supportPoints": 182.6,
+      "supportEvents": {
+       "charId": "char-qianyu-xingyao",
+       "name": "千语星遥",
+       "allyBuffApps": 10,
+       "enemyDebuffApps": 67,
+       "selfBuffApps": 98,
+       "anomalyGain": 1056,
+       "points": 182.6
+      },
+      "damageComposition": {
+       "total": 45361291.81,
+       "shareOfTeam": 27.76,
+       "bySource": [
+        {
+         "key": "additional",
+         "name": "附加伤害",
+         "value": 31420033.2,
+         "share": 69.27,
+         "hits": 7
+        },
+        {
+         "key": "ultimate",
+         "name": "终结技",
+         "value": 8400945.93,
+         "share": 18.52,
+         "hits": 49
+        },
+        {
+         "key": "follow_up",
+         "name": "追加攻击",
+         "value": 4206776.37,
+         "share": 9.27,
+         "hits": 30
+        },
+        {
+         "key": "resonance",
+         "name": "元素共鸣",
+         "value": 1333536.31,
+         "share": 2.94,
+         "hits": 10
+        }
+       ]
+      },
+      "ultCount": 7,
+      "energyEnd": {
+       "current": 55,
+       "max": 105,
+       "overflowCap": 0
+      },
+      "alive": true,
+      "survivalPoints": 0,
+      "pressureHeal": 0,
+      "pressureShield": 0,
+      "survivalPure": 0,
+      "portraitAbs": "DCCH/dsh-balance-client/public/team-sim/portraits/char-qianyu-xingyao.png",
+      "portraitSheet": "原皮",
+      "feature": "冰·追加攻击·终结技（冰）",
+      "slotRole": "sub_dps",
+      "roleOrder": 2,
+      "slot": 3
+     },
+     {
+      "charId": "char-wei-nuan",
+      "id": "char-wei-nuan",
+      "name": "卫暖",
+      "title": "无",
+      "path": "healer",
+      "pathLabel": "生存",
+      "element": "ice",
+      "mode": null,
+      "modeName": "默认",
+      "rarity": 5,
+      "generation": "G3",
+      "tags": [
+       "异常精通",
+       "伤害加深",
+       "行动提前"
+      ],
+      "portrait": "portraits/char-wei-nuan.png",
+      "damage": 401657.12,
+      "outputPct": 0.25,
+      "survivalPct": 86.69,
+      "supportPct": 8.43,
+      "supportPoints": 54.8,
+      "supportEvents": {
+       "charId": "char-wei-nuan",
+       "name": "卫暖",
+       "allyBuffApps": 24,
+       "enemyDebuffApps": 0,
+       "selfBuffApps": 10,
+       "anomalyGain": 308,
+       "points": 54.8
+      },
+      "damageComposition": {
+       "total": 401657.12,
+       "shareOfTeam": 0.25,
+       "bySource": [
+        {
+         "key": "resonance",
+         "name": "元素共鸣",
+         "value": 141477.51,
+         "share": 35.22,
+         "hits": 12
+        },
+        {
+         "key": "ultimate",
+         "name": "终结技",
+         "value": 135123.6,
+         "share": 33.64,
+         "hits": 7
+        },
+        {
+         "key": "basic",
+         "name": "普攻",
+         "value": 125056,
+         "share": 31.14,
+         "hits": 9
+        }
+       ]
+      },
+      "ultCount": 7,
+      "energyEnd": {
+       "current": 120,
+       "max": 120,
+       "overflowCap": 0
+      },
+      "alive": true,
+      "survivalPoints": 119070.62,
+      "pressureHeal": 119070.62,
+      "pressureShield": 0,
+      "survivalPure": 119070.62,
+      "portraitAbs": "DCCH/dsh-balance-client/public/team-sim/portraits/char-wei-nuan.png",
+      "portraitSheet": "原皮",
+      "feature": "霜寒·冻结·治疗·行动提前（生存）",
+      "slotRole": "healer",
+      "roleOrder": 4,
+      "slot": 4
+     }
+    ],
+    "unattributed": {
+     "value": 46367159.99,
+     "pct": 28.38,
+     "byActor": [
+      {
+       "key": "unattributed",
+       "name": "无归属（破冰/环境）",
+       "value": 46367159.99
+      }
+     ]
+    },
+    "supportFormula": "支持分 = 对友方他人增益施加次数 + 对敌方减益/标记施加次数 + 0.1 × 对敌异常积蓄点（同一次 buffApply 计 1 次；自身增益不计；能量/拉条无来源归属，未计入）",
+    "survivalMain": {
+     "heal": {
+      "char-wei-nuan": 119070.62069884015,
+      "char-xingyao-star-oath": 18274.027419740396
+     },
+     "shield": {},
+     "healTotal": 137344.64811858055,
+     "shieldTotal": 0,
+     "total": 137344.64811858055,
+     "byActor": {
+      "char-xingyao-darknight": 0,
+      "char-qianyu-xingyao": 0,
+      "char-wei-nuan": 119070.62069884015,
+      "char-xingyao-star-oath": 18274.027419740396
+     }
+    },
+    "skillUsage": [
+     {
+      "actorId": "char-qianyu-xingyao",
+      "actorName": "千语星遥",
+      "skillKey": "follow_up",
+      "skillName": "星辰有联结·追击",
+      "skillKind": "follow_up",
+      "count": 30
+     },
+     {
+      "actorId": "char-xingyao-darknight",
+      "actorName": "千语星遥·至暗长夜",
+      "skillKey": "ultimate",
+      "skillName": "西风尽头，花香永溢",
+      "skillKind": "ultimate",
+      "count": 15
+     },
+     {
+      "actorId": "char-wei-nuan",
+      "actorName": "卫暖",
+      "skillKey": "resonance",
+      "skillName": "清点盘存",
+      "skillKind": "resonance",
+      "count": 12
+     },
+     {
+      "actorId": "char-qianyu-xingyao",
+      "actorName": "千语星遥",
+      "skillKey": "resonance",
+      "skillName": "星海涌骇浪",
+      "skillKind": "resonance",
+      "count": 10
+     },
+     {
+      "actorId": "char-wei-nuan",
+      "actorName": "卫暖",
+      "skillKey": "basic",
+      "skillName": "按份配给",
+      "skillKind": "basic",
+      "count": 9
+     },
+     {
+      "actorId": "char-xingyao-star-oath",
+      "actorName": "千语星遥·群星誓约",
+      "skillKey": "basic",
+      "skillName": "璀璨之星",
+      "skillKind": "basic",
+      "count": 8
+     },
+     {
+      "actorId": "char-xingyao-darknight",
+      "actorName": "千语星遥·至暗长夜",
+      "skillKey": "enhancedBasic",
+      "skillName": "永寂交响诗",
+      "skillKind": "enhanced_basic",
+      "count": 8
+     },
+     {
+      "actorId": "char-wei-nuan",
+      "actorName": "卫暖",
+      "skillKey": "ultimate",
+      "skillName": "天塌下来，也照常开饭",
+      "skillKind": "ultimate",
+      "count": 7
+     },
+     {
+      "actorId": "char-qianyu-xingyao",
+      "actorName": "千语星遥",
+      "skillKey": "ultimate",
+      "skillName": "永不落幕的星辰",
+      "skillKind": "ultimate",
+      "count": 7
+     },
+     {
+      "actorId": "char-xingyao-darknight",
+      "actorName": "千语星遥·至暗长夜",
+      "skillKey": "resonance",
+      "skillName": "终幕圆舞曲",
+      "skillKind": "resonance",
+      "count": 5
+     },
+     {
+      "actorId": "char-xingyao-darknight",
+      "actorName": "千语星遥·至暗长夜",
+      "skillKey": "bloom",
+      "skillName": "穿心幽泉",
+      "skillKind": "bloom",
+      "count": 5
+     },
+     {
+      "actorId": "char-xingyao-star-oath",
+      "actorName": "千语星遥·群星誓约",
+      "skillKey": "resonance",
+      "skillName": "璀璨之星·功率解放",
+      "skillKind": "resonance",
+      "count": 3
+     },
+     {
+      "actorId": "char-xingyao-star-oath",
+      "actorName": "千语星遥·群星誓约",
+      "skillKey": "ultimate",
+      "skillName": "比群星更闪耀的",
+      "skillKind": "ultimate",
+      "count": 1
+     }
+    ],
+    "buffEvents": {
+     "buffApplyTotal": 258,
+     "allyBuffApps": 34,
+     "enemyDebuffApps": 112,
+     "selfBuffApps": 112
+    },
+    "teamGeneration": "G3",
+    "survivalBasis": "pressure",
+    "pressure": {
+     "totalDamage": 163394906.21,
+     "avgDpr": 16339490.62,
+     "totalHeal": 137344.65,
+     "totalShield": 0,
+     "totalSurvival": 137344.65,
+     "survivalPct": {
+      "char-xingyao-darknight": 0,
+      "char-qianyu-xingyao": 0,
+      "char-wei-nuan": 86.69,
+      "char-xingyao-star-oath": 13.31
+     },
+     "byActor": {
+      "char-xingyao-darknight": 0,
+      "char-qianyu-xingyao": 0,
+      "char-wei-nuan": 119070.62,
+      "char-xingyao-star-oath": 18274.03
+     },
+     "allyDeaths": [],
+     "outcome": "timeout",
+     "formula": "生存贡献% = （有效治疗量 + 有效护盾施放量）/ 全队合计；来自同队同档同 seed 的「木桩普攻压力口径」（dummyAttack:basic，单木桩，DEF 0 / 抗性 0，满能，10 轮）；非主榜 DPR。",
+     "dummyAttack": "basic"
+    },
+    "buffCoverage": {
+     "buffApplyTotal": 258,
+     "allyBuffApps": 34,
+     "enemyDebuffApps": 112,
+     "selfBuffApps": 112,
+     "uniqueStatusNote": "按 buffApply 事件记录施加次数与来源；未计算逐状态 uptime（正式口径待后续）"
+    },
+    "rank": 10
+   },
+   "6+5": {
+    "teamId": "team-d65152eb97",
+    "spec": [
+     {
+      "charId": "char-xingyao-darknight",
+      "mode": null
+     },
+     {
+      "charId": "char-qianyu-xingyao",
+      "mode": null
+     },
+     {
+      "charId": "char-wei-nuan",
+      "mode": null
+     },
+     {
+      "charId": "char-xingyao-star-oath",
+      "mode": null
+     }
+    ],
+    "tier": "6+5",
+    "mode": "none",
+    "targetCount": 1,
+    "seed": 20261226,
+    "startEnergy": "full",
+    "rounds": 10,
+    "total": 178656532.93,
+    "hpDamage": 178656532.93,
+    "avgDpr": 17865653.29,
+    "outcome": "timeout",
+    "ended": true,
+    "actionCount": 121,
+    "members": [
+     {
+      "charId": "char-xingyao-darknight",
+      "id": "char-xingyao-darknight",
+      "name": "千语星遥·至暗长夜",
+      "title": "异妄·彼岸旅人",
+      "path": "dps",
+      "pathLabel": "主C",
+      "element": "liye",
+      "mode": null,
+      "modeName": "默认",
+      "rarity": 5,
+      "generation": "G3",
+      "tags": [
+       "终结技伤害较高",
+       "主力输出",
+       "伤害加深"
+      ],
+      "portrait": "portraits/char-xingyao-darknight.png",
+      "damage": 25164533.54,
+      "outputPct": 14.09,
+      "survivalPct": 0,
+      "supportPct": 14.26,
+      "supportPoints": 99.65,
+      "supportEvents": {
+       "charId": "char-xingyao-darknight",
+       "name": "千语星遥·至暗长夜",
+       "allyBuffApps": 0,
+       "enemyDebuffApps": 48,
+       "selfBuffApps": 2,
+       "anomalyGain": 516.5,
+       "points": 99.65
+      },
+      "damageComposition": {
+       "total": 25164533.54,
+       "shareOfTeam": 14.09,
+       "bySource": [
+        {
+         "key": "ultimate",
+         "name": "终结技",
+         "value": 11039091.15,
+         "share": 43.87,
+         "hits": 16
+        },
+        {
+         "key": "enhanced_basic",
+         "name": "强化普攻",
+         "value": 10655293.93,
+         "share": 42.34,
+         "hits": 8
+        },
+        {
+         "key": "resonance",
+         "name": "元素共鸣",
+         "value": 2098796.82,
+         "share": 8.34,
+         "hits": 5
+        },
+        {
+         "key": "bloom",
+         "name": "元素绽放",
+         "value": 1371351.65,
+         "share": 5.45,
+         "hits": 4
+        }
+       ]
+      },
+      "ultCount": 16,
+      "energyEnd": {
+       "current": 170,
+       "max": 200,
+       "overflowCap": 0
+      },
+      "alive": true,
+      "survivalPoints": 0,
+      "pressureHeal": 0,
+      "pressureShield": 0,
+      "survivalPure": 0,
+      "portraitAbs": "DCCH/dsh-balance-client/public/team-sim/portraits/char-xingyao-darknight.png",
+      "portraitSheet": "原皮",
+      "feature": "离谒·生命倍率·领域/终结技（离谒）",
+      "slotRole": "core",
+      "roleOrder": 1,
+      "slot": 1
+     },
+     {
+      "charId": "char-xingyao-star-oath",
+      "id": "char-xingyao-star-oath",
+      "name": "千语星遥·群星誓约",
+      "title": "泯妄·黯夜启明",
+      "path": "dps",
+      "pathLabel": "主C",
+      "element": "ice",
+      "mode": null,
+      "modeName": "默认",
+      "rarity": 5,
+      "generation": "G2",
+      "tags": [
+       "终结技伤害较高",
+       "主力输出",
+       "伤害加深",
+       "团结一致"
+      ],
+      "portrait": "portraits/char-xingyao-star-oath.png",
+      "damage": 54249563.53,
+      "outputPct": 30.37,
+      "survivalPct": 16.26,
+      "supportPct": 48.65,
+      "supportPoints": 340,
+      "supportEvents": {
+       "charId": "char-xingyao-star-oath",
+       "name": "千语星遥·群星誓约",
+       "allyBuffApps": 0,
+       "enemyDebuffApps": 0,
+       "selfBuffApps": 2,
+       "anomalyGain": 3400,
+       "points": 340
+      },
+      "damageComposition": {
+       "total": 54249563.53,
+       "shareOfTeam": 30.37,
+       "bySource": [
+        {
+         "key": "ultimate",
+         "name": "终结技",
+         "value": 52072160.28,
+         "share": 95.99,
+         "hits": 261
+        },
+        {
+         "key": "basic",
+         "name": "普攻",
+         "value": 1361174.06,
+         "share": 2.51,
+         "hits": 8
+        },
+        {
+         "key": "resonance",
+         "name": "元素共鸣",
+         "value": 816229.19,
+         "share": 1.5,
+         "hits": 3
+        }
+       ]
+      },
+      "ultCount": 1,
+      "energyEnd": {
+       "current": 0,
+       "max": 0,
+       "overflowCap": 0
+      },
+      "alive": true,
+      "survivalPoints": 23216.52,
+      "pressureHeal": 23216.52,
+      "pressureShield": 0,
+      "survivalPure": 23216.52,
+      "portraitAbs": "DCCH/dsh-balance-client/public/team-sim/portraits/char-xingyao-star-oath.png",
+      "portraitSheet": "原皮",
+      "feature": "冰·星忆·群攻终结技·团结一致（冰）",
+      "slotRole": "sub_dps",
+      "roleOrder": 2,
+      "slot": 2
+     },
+     {
+      "charId": "char-qianyu-xingyao",
+      "id": "char-qianyu-xingyao",
+      "name": "千语星遥",
+      "title": "SITE14 设施总监",
+      "path": "sub_dps",
+      "pathLabel": "副C",
+      "element": "ice",
+      "mode": null,
+      "modeName": "默认",
+      "rarity": 5,
+      "generation": "G1",
+      "tags": [
+       "终结技伤害较高",
+       "伤害加深"
+      ],
+      "portrait": "portraits/char-qianyu-xingyao.png",
+      "damage": 47200058.44,
+      "outputPct": 26.42,
+      "survivalPct": 0,
+      "supportPct": 28.65,
+      "supportPoints": 200.25,
+      "supportEvents": {
+       "charId": "char-qianyu-xingyao",
+       "name": "千语星遥",
+       "allyBuffApps": 10,
+       "enemyDebuffApps": 69,
+       "selfBuffApps": 101,
+       "anomalyGain": 1212.5,
+       "points": 200.25
+      },
+      "damageComposition": {
+       "total": 47200058.44,
+       "shareOfTeam": 26.42,
+       "bySource": [
+        {
+         "key": "additional",
+         "name": "附加伤害",
+         "value": 32679102.49,
+         "share": 69.24,
+         "hits": 7
+        },
+        {
+         "key": "ultimate",
+         "name": "终结技",
+         "value": 8731031.32,
+         "share": 18.5,
+         "hits": 49
+        },
+        {
+         "key": "follow_up",
+         "name": "追加攻击",
+         "value": 4465357.21,
+         "share": 9.46,
+         "hits": 31
+        },
+        {
+         "key": "resonance",
+         "name": "元素共鸣",
+         "value": 1324567.42,
+         "share": 2.81,
+         "hits": 10
+        }
+       ]
+      },
+      "ultCount": 7,
+      "energyEnd": {
+       "current": 62,
+       "max": 105,
+       "overflowCap": 0
+      },
+      "alive": true,
+      "survivalPoints": 0,
+      "pressureHeal": 0,
+      "pressureShield": 0,
+      "survivalPure": 0,
+      "portraitAbs": "DCCH/dsh-balance-client/public/team-sim/portraits/char-qianyu-xingyao.png",
+      "portraitSheet": "原皮",
+      "feature": "冰·追加攻击·终结技（冰）",
+      "slotRole": "sub_dps",
+      "roleOrder": 2,
+      "slot": 3
+     },
+     {
+      "charId": "char-wei-nuan",
+      "id": "char-wei-nuan",
+      "name": "卫暖",
+      "title": "无",
+      "path": "healer",
+      "pathLabel": "生存",
+      "element": "ice",
+      "mode": null,
+      "modeName": "默认",
+      "rarity": 5,
+      "generation": "G3",
+      "tags": [
+       "异常精通",
+       "伤害加深",
+       "行动提前"
+      ],
+      "portrait": "portraits/char-wei-nuan.png",
+      "damage": 419291.93,
+      "outputPct": 0.23,
+      "survivalPct": 83.74,
+      "supportPct": 8.44,
+      "supportPoints": 59,
+      "supportEvents": {
+       "charId": "char-wei-nuan",
+       "name": "卫暖",
+       "allyBuffApps": 24,
+       "enemyDebuffApps": 0,
+       "selfBuffApps": 10,
+       "anomalyGain": 350,
+       "points": 59
+      },
+      "damageComposition": {
+       "total": 419291.93,
+       "shareOfTeam": 0.23,
+       "bySource": [
+        {
+         "key": "resonance",
+         "name": "元素共鸣",
+         "value": 165621.89,
+         "share": 39.5,
+         "hits": 12
+        },
+        {
+         "key": "ultimate",
+         "name": "终结技",
+         "value": 148664.83,
+         "share": 35.46,
+         "hits": 7
+        },
+        {
+         "key": "basic",
+         "name": "普攻",
+         "value": 105005.21,
+         "share": 25.04,
+         "hits": 9
+        }
+       ]
+      },
+      "ultCount": 7,
+      "energyEnd": {
+       "current": 120,
+       "max": 120,
+       "overflowCap": 0
+      },
+      "alive": true,
+      "survivalPoints": 119559.49,
+      "pressureHeal": 119559.49,
+      "pressureShield": 0,
+      "survivalPure": 119559.49,
+      "portraitAbs": "DCCH/dsh-balance-client/public/team-sim/portraits/char-wei-nuan.png",
+      "portraitSheet": "原皮",
+      "feature": "霜寒·冻结·治疗·行动提前（生存）",
+      "slotRole": "healer",
+      "roleOrder": 4,
+      "slot": 4
+     }
+    ],
+    "unattributed": {
+     "value": 51623085.49,
+     "pct": 28.9,
+     "byActor": [
+      {
+       "key": "unattributed",
+       "name": "无归属（破冰/环境）",
+       "value": 51623085.49
+      }
+     ]
+    },
+    "supportFormula": "支持分 = 对友方他人增益施加次数 + 对敌方减益/标记施加次数 + 0.1 × 对敌异常积蓄点（同一次 buffApply 计 1 次；自身增益不计；能量/拉条无来源归属，未计入）",
+    "survivalMain": {
+     "heal": {
+      "char-wei-nuan": 119559.49248642007,
+      "char-xingyao-star-oath": 23216.521192174194
+     },
+     "shield": {},
+     "healTotal": 142776.01367859426,
+     "shieldTotal": 0,
+     "total": 142776.01367859426,
+     "byActor": {
+      "char-xingyao-darknight": 0,
+      "char-qianyu-xingyao": 0,
+      "char-wei-nuan": 119559.49248642007,
+      "char-xingyao-star-oath": 23216.521192174194
+     }
+    },
+    "skillUsage": [
+     {
+      "actorId": "char-qianyu-xingyao",
+      "actorName": "千语星遥",
+      "skillKey": "follow_up",
+      "skillName": "星辰有联结·追击",
+      "skillKind": "follow_up",
+      "count": 31
+     },
+     {
+      "actorId": "char-xingyao-darknight",
+      "actorName": "千语星遥·至暗长夜",
+      "skillKey": "ultimate",
+      "skillName": "西风尽头，花香永溢",
+      "skillKind": "ultimate",
+      "count": 16
+     },
+     {
+      "actorId": "char-wei-nuan",
+      "actorName": "卫暖",
+      "skillKey": "resonance",
+      "skillName": "清点盘存",
+      "skillKind": "resonance",
+      "count": 12
+     },
+     {
+      "actorId": "char-qianyu-xingyao",
+      "actorName": "千语星遥",
+      "skillKey": "resonance",
+      "skillName": "星海涌骇浪",
+      "skillKind": "resonance",
+      "count": 10
+     },
+     {
+      "actorId": "char-wei-nuan",
+      "actorName": "卫暖",
+      "skillKey": "basic",
+      "skillName": "按份配给",
+      "skillKind": "basic",
+      "count": 9
+     },
+     {
+      "actorId": "char-xingyao-star-oath",
+      "actorName": "千语星遥·群星誓约",
+      "skillKey": "basic",
+      "skillName": "璀璨之星",
+      "skillKind": "basic",
+      "count": 8
+     },
+     {
+      "actorId": "char-xingyao-darknight",
+      "actorName": "千语星遥·至暗长夜",
+      "skillKey": "enhancedBasic",
+      "skillName": "永寂交响诗",
+      "skillKind": "enhanced_basic",
+      "count": 8
+     },
+     {
+      "actorId": "char-wei-nuan",
+      "actorName": "卫暖",
+      "skillKey": "ultimate",
+      "skillName": "天塌下来，也照常开饭",
+      "skillKind": "ultimate",
+      "count": 7
+     },
+     {
+      "actorId": "char-qianyu-xingyao",
+      "actorName": "千语星遥",
+      "skillKey": "ultimate",
+      "skillName": "永不落幕的星辰",
+      "skillKind": "ultimate",
+      "count": 7
+     },
+     {
+      "actorId": "char-xingyao-darknight",
+      "actorName": "千语星遥·至暗长夜",
+      "skillKey": "resonance",
+      "skillName": "终幕圆舞曲",
+      "skillKind": "resonance",
+      "count": 5
+     },
+     {
+      "actorId": "char-xingyao-darknight",
+      "actorName": "千语星遥·至暗长夜",
+      "skillKey": "bloom",
+      "skillName": "穿心幽泉",
+      "skillKind": "bloom",
+      "count": 4
+     },
+     {
+      "actorId": "char-xingyao-star-oath",
+      "actorName": "千语星遥·群星誓约",
+      "skillKey": "resonance",
+      "skillName": "璀璨之星·功率解放",
+      "skillKind": "resonance",
+      "count": 3
+     },
+     {
+      "actorId": "char-xingyao-star-oath",
+      "actorName": "千语星遥·群星誓约",
+      "skillKey": "ultimate",
+      "skillName": "比群星更闪耀的",
+      "skillKind": "ultimate",
+      "count": 1
+     }
+    ],
+    "buffEvents": {
+     "buffApplyTotal": 266,
+     "allyBuffApps": 34,
+     "enemyDebuffApps": 117,
+     "selfBuffApps": 115
+    },
+    "teamGeneration": "G3",
+    "survivalBasis": "pressure",
+    "pressure": {
+     "totalDamage": 178656532.93,
+     "avgDpr": 17865653.29,
+     "totalHeal": 142776.01,
+     "totalShield": 0,
+     "totalSurvival": 142776.01,
+     "survivalPct": {
+      "char-xingyao-darknight": 0,
+      "char-qianyu-xingyao": 0,
+      "char-wei-nuan": 83.74,
+      "char-xingyao-star-oath": 16.26
+     },
+     "byActor": {
+      "char-xingyao-darknight": 0,
+      "char-qianyu-xingyao": 0,
+      "char-wei-nuan": 119559.49,
+      "char-xingyao-star-oath": 23216.52
+     },
+     "allyDeaths": [],
+     "outcome": "timeout",
+     "formula": "生存贡献% = （有效治疗量 + 有效护盾施放量）/ 全队合计；来自同队同档同 seed 的「木桩普攻压力口径」（dummyAttack:basic，单木桩，DEF 0 / 抗性 0，满能，10 轮）；非主榜 DPR。",
+     "dummyAttack": "basic"
+    },
+    "buffCoverage": {
+     "buffApplyTotal": 266,
+     "allyBuffApps": 34,
+     "enemyDebuffApps": 117,
+     "selfBuffApps": 115,
+     "uniqueStatusNote": "按 buffApply 事件记录施加次数与来源；未计算逐状态 uptime（正式口径待后续）"
+    },
+    "rank": 10
+   }
+  },
+  "primaryMainCId": "char-xingyao-darknight"
+ },
+ "members": [
+  {
+   "charId": "char-xingyao-darknight",
+   "id": "char-xingyao-darknight",
+   "name": "千语星遥·至暗长夜",
+   "title": "异妄·彼岸旅人",
+   "path": "dps",
+   "pathLabel": "主C",
+   "element": "liye",
+   "mode": null,
+   "modeName": "默认",
+   "rarity": 5,
+   "generation": "G3",
+   "tags": [
+    "终结技伤害较高",
+    "主力输出",
+    "伤害加深"
+   ],
+   "portrait": "portraits/char-xingyao-darknight.png",
+   "damage": 4974807.19,
+   "outputPct": 16.04,
+   "survivalPct": 0,
+   "supportPct": 10.18,
+   "supportPoints": 28.9,
+   "supportEvents": {
+    "charId": "char-xingyao-darknight",
+    "name": "千语星遥·至暗长夜",
+    "allyBuffApps": 0,
+    "enemyDebuffApps": 9,
+    "selfBuffApps": 2,
+    "anomalyGain": 199,
+    "points": 28.9
+   },
+   "damageComposition": {
+    "total": 4974807.19,
+    "shareOfTeam": 16.04,
+    "bySource": [
+     {
+      "key": "resonance",
+      "name": "元素共鸣",
+      "value": 1443189.56,
+      "share": 29.01,
+      "hits": 5
+     },
+     {
+      "key": "ultimate",
+      "name": "终结技",
+      "value": 1280010.11,
+      "share": 25.73,
+      "hits": 3
+     },
+     {
+      "key": "enhanced_basic",
+      "name": "强化普攻",
+      "value": 1207036.77,
+      "share": 24.26,
+      "hits": 5
+     },
+     {
+      "key": "bloom",
+      "name": "元素绽放",
+      "value": 1044570.76,
+      "share": 21,
+      "hits": 4
+     }
+    ]
+   },
+   "ultCount": 3,
+   "energyEnd": {
+    "current": 200,
+    "max": 200,
+    "overflowCap": 0
+   },
+   "alive": true,
+   "survivalPoints": 0,
+   "pressureHeal": 0,
+   "pressureShield": 0,
+   "survivalPure": 0,
+   "portraitAbs": "DCCH/dsh-balance-client/public/team-sim/portraits/char-xingyao-darknight.png",
+   "portraitSheet": "原皮",
+   "feature": "离谒·生命倍率·领域/终结技（离谒）",
+   "slot": 1,
+   "slotRole": "core",
+   "roleOrder": 1
+  },
+  {
+   "charId": "char-xingyao-star-oath",
+   "id": "char-xingyao-star-oath",
+   "name": "千语星遥·群星誓约",
+   "title": "泯妄·黯夜启明",
+   "path": "dps",
+   "pathLabel": "主C",
+   "element": "ice",
+   "mode": null,
+   "modeName": "默认",
+   "rarity": 5,
+   "generation": "G2",
+   "tags": [
+    "终结技伤害较高",
+    "主力输出",
+    "伤害加深",
+    "团结一致"
+   ],
+   "portrait": "portraits/char-xingyao-star-oath.png",
+   "damage": 15955155.43,
+   "outputPct": 51.44,
+   "survivalPct": 27.89,
+   "supportPct": 50.76,
+   "supportPoints": 144.1,
+   "supportEvents": {
+    "charId": "char-xingyao-star-oath",
+    "name": "千语星遥·群星誓约",
+    "allyBuffApps": 0,
+    "enemyDebuffApps": 0,
+    "selfBuffApps": 2,
+    "anomalyGain": 1441,
+    "points": 144.1
+   },
+   "damageComposition": {
+    "total": 15955155.43,
+    "shareOfTeam": 51.44,
+    "bySource": [
+     {
+      "key": "ultimate",
+      "name": "终结技",
+      "value": 14856825.55,
+      "share": 93.12,
+      "hits": 121
+     },
+     {
+      "key": "resonance",
+      "name": "元素共鸣",
+      "value": 643744.85,
+      "share": 4.03,
+      "hits": 4
+     },
+     {
+      "key": "basic",
+      "name": "普攻",
+      "value": 454585.04,
+      "share": 2.85,
+      "hits": 6
+     }
+    ]
+   },
+   "ultCount": 1,
+   "energyEnd": {
+    "current": 0,
+    "max": 0,
+    "overflowCap": 0
+   },
+   "alive": true,
+   "survivalPoints": 25861.32,
+   "pressureHeal": 25861.32,
+   "pressureShield": 0,
+   "survivalPure": 25861.32,
+   "portraitAbs": "DCCH/dsh-balance-client/public/team-sim/portraits/char-xingyao-star-oath.png",
+   "portraitSheet": "原皮",
+   "feature": "冰·星忆·群攻终结技·团结一致（冰）",
+   "slot": 2,
+   "slotRole": "sub_dps",
+   "roleOrder": 2
+  },
+  {
+   "charId": "char-qianyu-xingyao",
+   "id": "char-qianyu-xingyao",
+   "name": "千语星遥",
+   "title": "SITE14 设施总监",
+   "path": "sub_dps",
+   "pathLabel": "副C",
+   "element": "ice",
+   "mode": null,
+   "modeName": "默认",
+   "rarity": 5,
+   "generation": "G1",
+   "tags": [
+    "终结技伤害较高",
+    "伤害加深"
+   ],
+   "portrait": "portraits/char-qianyu-xingyao.png",
+   "damage": 2354509.41,
+   "outputPct": 7.59,
+   "survivalPct": 0,
+   "supportPct": 26.42,
+   "supportPoints": 75,
+   "supportEvents": {
+    "charId": "char-qianyu-xingyao",
+    "name": "千语星遥",
+    "allyBuffApps": 4,
+    "enemyDebuffApps": 27,
+    "selfBuffApps": 39,
+    "anomalyGain": 440,
+    "points": 75
+   },
+   "damageComposition": {
+    "total": 2354509.41,
+    "shareOfTeam": 7.59,
+    "bySource": [
+     {
+      "key": "ultimate",
+      "name": "终结技",
+      "value": 1204174.87,
+      "share": 51.14,
+      "hits": 18
+     },
+     {
+      "key": "resonance",
+      "name": "元素共鸣",
+      "value": 433173.65,
+      "share": 18.4,
+      "hits": 4
+     },
+     {
+      "key": "follow_up",
+      "name": "追加攻击",
+      "value": 391987.42,
+      "share": 16.65,
+      "hits": 12
+     },
+     {
+      "key": "basic",
+      "name": "普攻",
+      "value": 325173.48,
+      "share": 13.81,
+      "hits": 6
+     }
+    ]
+   },
+   "ultCount": 3,
+   "energyEnd": {
+    "current": 78,
+    "max": 105,
+    "overflowCap": 0
+   },
+   "alive": true,
+   "survivalPoints": 0,
+   "pressureHeal": 0,
+   "pressureShield": 0,
+   "survivalPure": 0,
+   "portraitAbs": "DCCH/dsh-balance-client/public/team-sim/portraits/char-qianyu-xingyao.png",
+   "portraitSheet": "原皮",
+   "feature": "冰·追加攻击·终结技（冰）",
+   "slot": 3,
+   "slotRole": "sub_dps",
+   "roleOrder": 2
+  },
+  {
+   "charId": "char-wei-nuan",
+   "id": "char-wei-nuan",
+   "name": "卫暖",
+   "title": "无",
+   "path": "healer",
+   "pathLabel": "生存",
+   "element": "ice",
+   "mode": null,
+   "modeName": "默认",
+   "rarity": 5,
+   "generation": "G3",
+   "tags": [
+    "异常精通",
+    "伤害加深",
+    "行动提前"
+   ],
+   "portrait": "portraits/char-wei-nuan.png",
+   "damage": 160240.65,
+   "outputPct": 0.52,
+   "survivalPct": 72.11,
+   "supportPct": 12.65,
+   "supportPoints": 35.9,
+   "supportEvents": {
+    "charId": "char-wei-nuan",
+    "name": "卫暖",
+    "allyBuffApps": 15,
+    "enemyDebuffApps": 0,
+    "selfBuffApps": 7,
+    "anomalyGain": 209,
+    "points": 35.9
+   },
+   "damageComposition": {
+    "total": 160240.65,
+    "shareOfTeam": 0.52,
+    "bySource": [
+     {
+      "key": "resonance",
+      "name": "元素共鸣",
+      "value": 75733.65,
+      "share": 47.26,
+      "hits": 8
+     },
+     {
+      "key": "ultimate",
+      "name": "终结技",
+      "value": 45579.6,
+      "share": 28.44,
+      "hits": 5
+     },
+     {
+      "key": "basic",
+      "name": "普攻",
+      "value": 38927.39,
+      "share": 24.29,
+      "hits": 6
+     }
+    ]
+   },
+   "ultCount": 5,
+   "energyEnd": {
+    "current": 108.12,
+    "max": 120,
+    "overflowCap": 0
+   },
+   "alive": true,
+   "survivalPoints": 66872.45,
+   "pressureHeal": 66872.45,
+   "pressureShield": 0,
+   "survivalPure": 63574.08,
+   "portraitAbs": "DCCH/dsh-balance-client/public/team-sim/portraits/char-wei-nuan.png",
+   "portraitSheet": "原皮",
+   "feature": "霜寒·冻结·治疗·行动提前（生存）",
+   "slot": 4,
+   "slotRole": "healer",
+   "roleOrder": 4
+  }
+ ],
+ "at0plus1": {
+  "dualAvgDpr": 3101461.79,
+  "dualTotal": 31014617.95,
+  "dualRank": 57,
+  "darkOptimal": {
+   "teamId": "team-00201bd461",
+   "avgDpr": 4071945.17,
+   "teamGeneration": "G1"
+  },
+  "starOptimal": {
+   "teamId": "team-1c846acdc5",
+   "avgDpr": 4281323.23,
+   "teamGeneration": "G2"
+  },
+  "ratioToBetterSinglePct": 72.44,
+  "vsDarkPct": -23.83,
+  "vsStarPct": -27.56,
+  "isOptimalFor": [],
+  "verdict": "未成立"
+ },
+ "tiers": [
+  {
+   "tier": "0+0",
+   "dualAvgDpr": 1453366.08,
+   "dualTotal": 14533660.79,
+   "darkOptimalAvgDpr": 2356061.25,
+   "starOptimalAvgDpr": 1338794.57,
+   "ratioToBetterSinglePct": 61.69,
+   "beatsBetterSingle": false,
+   "dualRank": 74,
+   "isOptimalFor": []
+  },
+  {
+   "tier": "0+1",
+   "dualAvgDpr": 3101461.79,
+   "dualTotal": 31014617.95,
+   "darkOptimalAvgDpr": 4071945.17,
+   "starOptimalAvgDpr": 4281323.23,
+   "ratioToBetterSinglePct": 72.44,
+   "beatsBetterSingle": false,
+   "dualRank": 57,
+   "isOptimalFor": []
+  },
+  {
+   "tier": "1+0",
+   "dualAvgDpr": 1092199.51,
+   "dualTotal": 10921995.06,
+   "darkOptimalAvgDpr": 2044821.68,
+   "starOptimalAvgDpr": 1939611.51,
+   "ratioToBetterSinglePct": 53.41,
+   "beatsBetterSingle": false,
+   "dualRank": 95,
+   "isOptimalFor": []
+  },
+  {
+   "tier": "1+1",
+   "dualAvgDpr": 1912574.12,
+   "dualTotal": 19125741.2,
+   "darkOptimalAvgDpr": 4284231.04,
+   "starOptimalAvgDpr": 4164759.22,
+   "ratioToBetterSinglePct": 44.64,
+   "beatsBetterSingle": false,
+   "dualRank": 98,
+   "isOptimalFor": []
+  },
+  {
+   "tier": "2+1",
+   "dualAvgDpr": 1834088.33,
+   "dualTotal": 18340883.3,
+   "darkOptimalAvgDpr": 4090525.45,
+   "starOptimalAvgDpr": 5405005.1,
+   "ratioToBetterSinglePct": 33.93,
+   "beatsBetterSingle": false,
+   "dualRank": 104,
+   "isOptimalFor": []
+  },
+  {
+   "tier": "4+1",
+   "dualAvgDpr": 6284887.43,
+   "dualTotal": 62848874.28,
+   "darkOptimalAvgDpr": 4560416.21,
+   "starOptimalAvgDpr": 6092037.88,
+   "ratioToBetterSinglePct": 103.17,
+   "beatsBetterSingle": true,
+   "dualRank": 12,
+   "isOptimalFor": []
+  }
+ ],
+ "applicableTiers": [
+  "4+1"
+ ],
+ "note": "0+1 双C未成立（3.101M vs 至暗4.072M/群星4.281M，−23.8%/−27.6%）；**4+1 双C 6.285M > 较优单C 6.092M（+3.2%）**（新群星最优队在4+1从9.68M→6.09M）→ applicableTiers=[4+1]，供参考；6+1/6+5 双C含星遥→E6 专项（不在主榜）。",
+ "e6HeldTiers": [
+  "6+1",
+  "6+5"
+ ],
+ "e6HeldFile": "e6-anomaly.json",
+ "ordering": {
+  "version": "role-order-v1-task65",
+  "slotDefinition": "仅展示顺序：teams[].members / runs[].members / highGoldFlex members 的 slot=1..N；实际战斗槽序 run.spec 不变（主C在首+ALL_IDS），本排序不改变DPR。",
+  "slots": [
+   {
+    "slot": 1,
+    "key": "core",
+    "label": "输出核心",
+    "note": "主C（9 path dps）或高金转主C（非主C在6+1/6+5当主C）"
+   },
+   {
+    "slot": 2,
+    "key": "sub_dps",
+    "label": "副C/辅助（副输出）",
+    "note": "sub_dps；或非核心的其它主C(dps)按副输出归此组"
+   },
+   {
+    "slot": 3,
+    "key": "support",
+    "label": "辅助",
+    "note": "path=support"
+   },
+   {
+    "slot": 4,
+    "key": "healer",
+    "label": "生存",
+    "note": "path=healer"
+   }
+  ],
+  "roleOrder": {
+   "core": 1,
+   "sub_dps": 2,
+   "support": 3,
+   "healer": 4
+  },
+  "tieBreak": "同 slotRole：outputPct 降序，再 name 升序",
+  "veraException": "薇拉 teamLimit=2 → 1+1（slot1 core 薇拉 + slot2 唯一队友，按副C/辅助归类）；2人队无生存位要求，不在4人队队友池。",
+  "healerRule": "task-65/68 高金转主C 所有候选保证至少 1 名 healer（不出三辅助无生存“三拐一”）；主榜现有 27 支无治疗队 = 8 支薇拉1+1两人队 + 19 支四人队（其中 2 支 dps/副C/辅助/辅助；其余 17 支为 4 输出/副C队），无三辅助无生存成立、按原样；0+1未改（成员显示顺序按 roleOrder 更新）。",
+  "primaryCoreRule": "主榜 team 的 core = optimalFor[0] || mainCIds[0]；高金转主C 的 core = entry.mainCId；双C按主CIds首项为core、另一输出归副输出组。"
+ },
+ "verdictScope": "0+1",
+ "unifiedRowId": "dualCore|4+1|team-d65152eb97",
+ "unifiedInto": "team-leaderboard.rows",
+ "unifiedAt": "2026-12-30T04:17:59.292Z"
+}

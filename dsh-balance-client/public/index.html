@@ -128,7 +128,7 @@
           <h1>从角色建立到角色对话</h1>
           <p>本地评估、LLM 共创、工作区文件工具、世界观选择、角色卡与沉浸式对话。</p>
           <div class="home-version-row">
-            <span class="version-pill">Release <strong id="home-app-version">1.2.4</strong></span>
+            <span class="version-pill">Release <strong id="home-app-version">1.2.5</strong></span>
             <span class="version-note">版本号按数字分段递增，不强制 1.9.9 → 2.0</span>
           </div>
           <div class="home-actions">
@@ -461,32 +461,79 @@
         <div class="card">
           <div class="card-head">
             <div>
-              <h2>天梯榜 · 已归档角色</h2>
-              <p id="board-meta">重置后的参考榜；代际仅作内部参考，不是玩家属性。</p>
+              <h2>队伍天梯榜 · 统一榜 v6（金数档 × 输出核心 / 主C 模态）</h2>
+              <p id="team-board-meta">队伍榜数据加载中…</p>
             </div>
             <div class="actions" style="margin:0">
-              <button id="rebuild-board" class="btn primary" type="button">重算天梯榜</button>
-              <button id="refresh-board" class="btn ghost" type="button">刷新</button>
+              <button id="clear-team-filters" class="btn small" type="button">全看（清空筛选）</button>
+              <button id="refresh-team-board" class="btn ghost" type="button">刷新队伍榜</button>
             </div>
           </div>
           <div class="filter-bar">
-            <label class="field"><span>世界观</span><select id="filter-world"></select></label>
-            <label class="field"><span>构建 i+j</span><select id="filter-build"></select></label>
-            <label class="field"><span>战位 / 定位</span><select id="filter-role"></select></label>
-            <label class="field"><span>模态</span><select id="filter-mode"></select></label>
-            <label class="field"><span>代际</span><select id="filter-generation"></select></label>
-            <label class="field"><span>星级 / 造价</span><select id="filter-rarity"></select></label>
-            <div class="filter-readout" id="filter-readout"></div>
+            <label class="field"><span>金数档</span><select id="team-tier-filter"></select></label>
+            <label class="field"><span>输出核心（实际输出占比最高）</span><select id="team-core-filter"></select></label>
+            <label class="field"><span>主C定位 / 模态（角色 + 模态）</span><select id="team-main-filter"></select></label>
+            <label class="field grow"><span>搜索队伍 / 成员 / 模态 / 标签</span><input id="team-search" class="search" placeholder="例：风蚀守约人、肃清林靖远、爱丽丝、双C、补队…"></label>
+            <div class="filter-readout" id="team-board-readout"></div>
           </div>
-          <div id="compare-note" class="hint compare-note"></div>
-          <div class="table-wrap">
-            <table class="board">
-              <thead>
-                <tr><th>#</th><th>角色</th><th>i+j</th><th>模态</th><th>定位</th><th>星级</th><th>设计代际</th><th>建议代际</th><th>参考等级</th><th>综合</th><th>等级</th><th>团队依赖</th><th>充能</th></tr>
-              </thead>
-              <tbody id="board-body"></tbody>
-            </table>
+          <div class="team-quick-chips" id="team-quick-chips" role="group" aria-label="快捷筛选">
+            <span class="muted">快捷：</span>
+            <button type="button" class="chip" data-team-quick="dual">4+1 双C</button>
+            <button type="button" class="chip" data-team-quick="core">高金输出核心（core）</button>
+            <button type="button" class="chip" data-team-quick="carry">高金适配 carry（非输出核心）</button>
+            <button type="button" class="chip" data-team-quick="supplement">补队 / 纯色 / 新模态</button>
           </div>
+          <p class="hint" id="team-board-note"></p>
+          <div id="team-board-notes" class="team-board-notes"></div>
+          <details id="e6-hold-box" class="e6-hold-box"></details>
+          <div id="team-list-panel">
+            <div class="table-wrap">
+              <table class="board team-board v6-board">
+                <thead>
+                  <tr><th>档内 #</th><th>档位</th><th>队伍（按输出顺位；原皮头像）</th><th>输出核心（actualOutputCore）</th><th>主C定位 / 模态</th><th>特殊 / 来源</th><th>建议代际</th><th>10 轮平均 DPR</th><th>10 轮理论总伤</th></tr>
+                </thead>
+                <tbody id="team-board-body"><tr><td colspan="9">队伍榜加载中…</td></tr></tbody>
+              </table>
+            </div>
+            <p class="hint">一个统一列表：默认<strong>全部金数 × 全部输出核心 × 全部主C定位</strong>，按金数档分组、只排<strong>档内 rank</strong>，不排跨档总 rank。队员默认按 <strong>输出顺位</strong>（实际伤害占比降序）展示；v6 的 roleOrder 展示序与实战斗槽序在详情分别列出。点击行进入队伍详情。</p>
+          </div>
+          <div id="team-detail-panel" class="team-detail-panel" hidden></div>
+          <details class="legacy-board" id="legacy-character-board">
+            <summary>旧角色天梯榜 · v1.6.0 i+j 快照（归档，非队伍榜）</summary>
+            <div id="board-character-view">
+              <div class="card">
+                <div class="card-head">
+                  <div>
+                    <h2>角色天梯 · 旧 i+j 快照（已归档）</h2>
+                    <p id="board-meta">重置后的参考榜；代际仅作内部参考，不是玩家属性。</p>
+                  </div>
+                  <div class="actions" style="margin:0">
+                    <button id="rebuild-board" class="btn primary" type="button">重算天梯榜</button>
+                    <button id="refresh-board" class="btn ghost" type="button">刷新</button>
+                  </div>
+                </div>
+                <div class="filter-bar">
+                  <label class="field"><span>世界观</span><select id="filter-world"></select></label>
+                  <label class="field"><span>构建 i+j</span><select id="filter-build"></select></label>
+                  <label class="field"><span>战位 / 定位</span><select id="filter-role"></select></label>
+                  <label class="field"><span>模态</span><select id="filter-mode"></select></label>
+                  <label class="field"><span>代际</span><select id="filter-generation"></select></label>
+                  <label class="field"><span>星级 / 造价</span><select id="filter-rarity"></select></label>
+                  <div class="filter-readout" id="filter-readout"></div>
+                </div>
+                <div id="compare-note" class="hint compare-note"></div>
+                <p class="hint" id="board-stale-note">⚠ 说明：本榜仍是旧 v1.6.0 的 i+j 快照（630 条，未按重制稿/8 金数档重算）；已归档，不参与统一队伍天梯榜；v2 单人参考分与「参考单角色代际」已更新在「查询角色」页。</p>
+                <div class="table-wrap">
+                  <table class="board">
+                    <thead>
+                      <tr><th>#</th><th>角色</th><th>i+j</th><th>模态</th><th>定位</th><th>星级</th><th>设计代际</th><th>建议代际</th><th>参考等级</th><th>综合</th><th>等级</th><th>团队依赖</th><th>充能</th></tr>
+                    </thead>
+                    <tbody id="board-body"></tbody>
+                  </table>
+                </div>
+              </div>
+            </div>
+          </details>
         </div>
       </section>
 
@@ -616,7 +663,7 @@
           <h2>版本记录</h2>
         </div>
         <div class="changelog-actions">
-          <span id="changelog-version" class="version-pill">Release 1.2.4</span>
+          <span id="changelog-version" class="version-pill">Release 1.2.5</span>
           <button id="changelog-close" class="btn ghost small" type="button">关闭</button>
         </div>
       </div>

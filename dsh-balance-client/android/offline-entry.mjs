@@ -468,6 +468,23 @@ async function handleApi(url, init) {
     if (url.pathname === '/api/leaderboard') {
       return response({ ok: true, ...(window.__WO_LEADERBOARD__ || buildLeaderboard()) })
     }
+    // task-83：统一队伍天梯榜 v6（离线数据由 build-android 写入 offline-team-ranking.js）
+    if (url.pathname === '/api/team-ranking') {
+      const tr = window.__DCCH_TEAM_RANKING__
+      if (!tr || !tr.leaderboard || !Array.isArray(tr.leaderboard.rows)) {
+        return response({ ok: false, error: '队伍榜数据缺失（APK 离线包未包含 offline-team-ranking.js）' }, 503)
+      }
+      return response({ ok: true, ...tr })
+    }
+    if (url.pathname === '/api/team-ranking/report') {
+      return {
+        ok: true,
+        status: 200,
+        headers: { get: name => String(name).toLowerCase() === 'content-type' ? 'text/html; charset=utf-8' : null },
+        async text() { return String(window.__DCCH_TEAM_REPORT_HTML__ || '') },
+        async json() { return { ok: true } },
+      }
+    }
     if (url.pathname === '/api/leaderboard/rebuild') {
       window.__WO_LEADERBOARD__ = buildLeaderboard()
       return response({ ok: true, rebuilt: true, ...window.__WO_LEADERBOARD__ })
