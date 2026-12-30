@@ -54,7 +54,7 @@
 
 - 构建：`build-exe.mjs`（MD_VIEWER_ROOT=`D:\杂项工作目录\md查看器`）exit 0；Android 用 `evidence/make-patched-android-builder.mjs` 的临时 esbuild-CLI 副本 + 正式 release keystore（alias `mdviewer`）exit 0；临时 builder 已删。
 - exe：`DeepSeekCharacterCreationHarness.exe` ProductVersion/FileVersion **1.2.5**；zip 381 entries（1.2.4 为 370）；exe 包内含 `resources/runtime/data/team-ranking/{team-leaderboard.json,character-recommendations.json,waning-team-ranking-dice-report.md}`、`resources/runtime/lib/team-ranking-data.mjs`、UI v6 `public/app.js`。
-- **exe IL**：构建后新 1.2.5 目录继承 **Low**；已第一时间把路径报 PM 设 **Medium**；`latest` 已于 13:12 切至 1.2.5（目标仍 Low）；当前状态与复核结果见 §六 / 报告 §5（以最终为准）。
+- **exe IL**：构建后新 1.2.5 目录继承 **Low** → 已报 PM 补设 **Medium**；**14:25 复核：目录 / exe / `latest\…exe` 均 Medium**（`latest` 已于 13:12 切至 1.2.5）；详见 §六 / 报告 §5。
 - **APK**：`com.waningoath.balance`，**versionCode 72 / versionName 1.2.5**，minSdk 24 / targetSdk 34；**正式 release keystore** 签名；`apksigner verify` **Verifies**，v2 = true、v3 = true（v1 = false）；证书 DN `CN=MD Viewer, O=DSH, C=CN`，证书 SHA-256 `ba7ce62bee8af44b52be08f53ceb42fc73fbd470331535e99cbd340e5988f1aa`。
 - **进包核对（19/19 通过）**：APK/ZIP/exe 的 `app.js`、`data.js` 与源码 SHA-256 一致；APK `assets/team-ranking/team-leaderboard.json` = TeamRankingUnifiedV6 / 1035 行；`offline-team-ranking.js` 可求值得到 1035 行；`offline-app.js` 含 `/api/team-ranking`；APK index 注入 `offline-team-ranking.js` 且 1.2.5；`team-ranking-report.html` 三 anchor；`data.js` v1.2.5；`changelog.js` 1.2.5；`app.js` UI v6（单榜/动态 core/双模态/纯色/whyMissed/dualCore）；`MODEL_INFO 2.0.0/text-reference`；`group-b.js` 有 `xy-replay` 修复；`group-c.js` 有 Valeria basic canUse / 火种门槛（task-66/62）；exe runtime raw board = 1035 rows / core10 / dual1 / 纯色队；runtime report md + `team-ranking-data.mjs` 存在。
 - **exe runtime headless 冒烟**（临时 8793，2 秒后已停）：`/api/team-ranking` 200、rows 1035 / core10 / dual1；`/api/team-ranking/report` 200、9665 chars、三 anchor；`/` 200。
@@ -77,5 +77,5 @@
 
 ## 六、IL / 当前状态
 
-- 构建后新 1.2.5 目录与 exe 为 **Low**；已第一时间报 PM 补设 **Medium**（路径：`release\DeepSeekCharacterCreationHarness-Release-1.2.5-win32-x64`）。**截至 13:12 仍 Low**（本会话 token 为 Low，`icacls` 被拒，未绕过）；**`latest` 已切至 1.2.5（目标仍 Low）**，待 PM 设 Medium 后复核目录/exe/latest 均 Medium。**以 `release-1.2.5-report.md` §5 的最终复核为准**。
+- 构建后新 1.2.5 目录/exe 为 Low → 已第一时间报 PM 补设 Medium；**14:25 复核：1.2.5 目录 `Medium:(OI)(CI)(NW)`、exe `Medium:(I)(NW)`、`latest\…exe` `Medium:(I)(NW)`、`latest` target=1.2.5；1.2.4 仍 Medium**。`latest` 于 13:12 切换；`icacls latest`（junction 重解析点本身）继承 release 父目录打印 Low，非目标文件；目标目录/exe 均为 Medium。**以 `release-1.2.5-report.md` §5 为准**。
 - 8792 临时服务（星遥终验在用）保持运行未动；8788 旧进程未动；8720/8080/存档/版本/引擎未动；Release 1.2.5 已 push / tag / GitHub Release；未改其它仓库。
