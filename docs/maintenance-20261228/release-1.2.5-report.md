@@ -1,6 +1,6 @@
 # DCCH Release 1.2.5 报告（task-83）
 
-> 负责人：工坊（workshop）｜2026-12-30 12:41→12:57 HKT｜状态：**1.2.5 已构建、校验、push、tag、GitHub Release（3 assets）；仅 IL 待 PM 设 Medium + latest 待切**
+> 负责人：工坊（workshop）｜2026-12-30 12:41→13:13 HKT｜状态：**1.2.5 已构建、校验、push、tag、GitHub Release（3 assets）、latest→1.2.5；仅 IL 待 PM 设 Medium**
 > 来源：星遥终验「目前没见问题，打包 exe+APK 并推 GitHub」→ lead task-83（明确授权改版本/打包/commit+push/GitHub Release）。
 > 关联：`docs/release-1.2.5/README.md`、`docs/release-1.2.5/SHA256SUMS.txt`、`logs/task83-*`；前序 `release-1.2.4-report.md`、`waning-team-ranking-dice-report.md`、`waning-team-ranking-ui-report.md`、`waning-phase2e-dcch-foundation-report.md`、`waning-phase2f-valeria-bug-report.md`。
 > 边界：未动 8720/8080/《未尽之誓》/存档；未启动客户端（仅 exe runtime **headless server** 8793 冒烟后停）；8792 保持运行未动；8788 旧进程未动；未改 remote/token 配置；未 commit 其它仓库。
@@ -15,7 +15,7 @@
 | APK | 正式 release keystore；`apksigner` **Verifies**；**v2=true、v3=true**；badging **vc72 / 1.2.5**；minSdk 24 / targetSdk 34；证书 `CN=MD Viewer, O=DSH, C=CN` / `ba7ce62b…f1aa`。 |
 | 进包 | **19/19**：APK team-leaderboard.json = TeamRankingUnifiedV6 / rows **1035**；offline JS 1035；offline API `/api/team-ranking`；report 三 anchor；UI v6；MODEL_INFO 2.0.0/text-reference；group-b/c 修复；exe runtime raw rows 1035 / core10 / dual1 / 纯色队；runtime headless API/report 200。 |
 | 测试 | `npm test` **exit 0**（team-ranking-ui **21/21**）；validate-v6 **exit 0 / 0 error**；sim 关键 **10/10**。 |
-| IL | 构建后 1.2.5 目录/exe 为 **Low** → 已第一时间报 PM 设 **Medium**；截至 12:57 仍 Low（我的 token 也是 Low，`icacls` 被拒）；`latest` 仍指 1.2.4 未切；**待 PM 设好后复核并切 latest（§5/§8 回填）**。 |
+| IL | 构建后 1.2.5 目录/exe 为 **Low** → 已第一时间报 PM 设 **Medium**；截至 13:12 仍 Low（我的 token 也是 Low，`icacls` 被拒）；**`latest` 已切至 1.2.5**（目标仍是 Low，待 PM 设 Medium 后复核；§5/§8 回填）。 |
 | Git | 主提交 **`640e37d4d9ad648a983beb5c94ee783d7cdaa273`** + docs 提交 `170781a0130fb03d60c0a44b248f7b207ce668c3` 已 push；tag `v1.2.5` 已 push；**GitHub Release `Release 1.2.5`**（3 assets）已创建（id 503441012）→ <https://github.com/xybusllk/DeepSeek-Character-Creation-Harness/releases/tag/v1.2.5>。 |
 
 ## 1. 版本点 / CHANGELOG / README
@@ -92,10 +92,9 @@
 ## 5. Medium IL / latest
 
 - 构建后：`release\DeepSeekCharacterCreationHarness-Release-1.2.5-win32-x64` 目录/exe 为 **Low Mandatory Level**；已第一时间把绝对路径报 PM 设 Medium（`build 完立刻` 要求；12:49 路径/大小/exe 版本已报）。
-- **截至 12:57 状态：仍 Low**（`icacls`：目录 `Low Mandatory Level:(I)(OI)(CI)(NW)`、exe `Low Mandatory Level:(I)(NW)`）；本会话 token 自身为 Low，对目录 `icacls /setintegritylevel` 报 Access denied（未绕过；PM 负责补设）。
-- `latest` 仍指 `…-Release-1.2.4-win32-x64`（旧 1.2.4 仍 Medium 未动），尚未切 1.2.5——避免把 Low 目录暴露为最新；PM 设好后：切 `latest` → `…-Release-1.2.5-win32-x64`、复核目录/exe Medium 与 latest 目标、回填本节/§0/README §六，并做 docs follow-up 提交。
-- `latest` 切换方式：`cmd /c rmdir latest`（仅删 junction，不删旧目录）+ `cmd /c mklink /J latest <1.2.5 dir>`。
-- **待回填**：PM 设 Medium 的最终 `icacls` 输出、`latest` 切换后目标、docs follow-up commit hash。
+- **截至 13:12 状态：仍 Low**（`icacls`：目录 `Low Mandatory Level:(I)(OI)(CI)(NW)`、exe `Low Mandatory Level:(I)(NW)`）；本会话 token 自身为 Low，对目录 `icacls /setintegritylevel` 报 Access denied（未绕过；PM 负责补设）。
+- **`latest` 已于 13:12 从 1.2.4 切至 1.2.5**：`cmd /c rmdir latest`（仅删 junction，不删旧目录）+ `cmd /c mklink /J latest …\Release-1.2.5-win32-x64`；切换后 `latest` Target = `…Release-1.2.5-win32-x64`，旧 1.2.4 目录仍在（Medium）；**`latest` 目标当前继承 Low**（与目标目录一致），待 PM 设 Medium 后复核 latest/目录/exe 均 Medium。
+- **待回填**：PM 设 Medium 的最终 `icacls` 输出（目录 / exe / latest 目标）、`latest` 复核、docs 最终提交 hash。若 PM 始终未设：以本节现状（latest→1.2.5、目标 Low 待设）为准，**不谎称 Medium**。
 
 ## 6. 改动文件（task-83，相对 1.2.4）
 
@@ -122,7 +121,7 @@
 
 ## 8. 剩余 / 待办
 
-1. **Medium IL**：等 PM 设 1.2.5 目录 Medium；复核后切 `latest` → 1.2.5；本报告 §5/README 回填。若 PM 未设，`latest` 保持 1.2.4（避免把 Low 暴露为最新）。
+1. **Medium IL**：等 PM 设 1.2.5 目录 Medium；已切 `latest` → 1.2.5；设好后复核目录/exe/latest 目标均 Medium 并回填 §5/README。若 PM 始终未设，报告如实记录「latest→1.2.5、目标 Low 待设」，不谎称已 Medium。
 2. **真机安装 APK / 启动 exe/Electron 客户端 / 真浏览器点击** 未做（按约定不启动客户端；只 headless runtime server + 进包/签名/静态/数据校验）。请星遥在有环境时点开 1.2.5 exe/APK 验收队伍榜 v6 / 评分 v2 / 逐人金数档 / 敌人逐位。
 3. 1.2.5 全量 sim 未重跑（既有 `loadout.gen` 沙箱 EPERM）；关键 10/10 通过。
 4. 新主C模态高金为 0+1 选队沿用、未独立重搜；纯色 4 支/组合覆盖边界见 dice 报告 §5；E6 仍 41/82 union。
