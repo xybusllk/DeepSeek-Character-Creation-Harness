@@ -1,6 +1,6 @@
 # DCCH Release 1.2.5 报告（task-83）
 
-> 负责人：工坊（workshop）｜2026-12-30 12:41→13:xx HKT｜状态：**1.2.5 已构建、校验；GitHub 结果见 §7（推送后回填）**
+> 负责人：工坊（workshop）｜2026-12-30 12:41→12:57 HKT｜状态：**1.2.5 已构建、校验、push、tag、GitHub Release（3 assets）；仅 IL 待 PM 设 Medium + latest 待切**
 > 来源：星遥终验「目前没见问题，打包 exe+APK 并推 GitHub」→ lead task-83（明确授权改版本/打包/commit+push/GitHub Release）。
 > 关联：`docs/release-1.2.5/README.md`、`docs/release-1.2.5/SHA256SUMS.txt`、`logs/task83-*`；前序 `release-1.2.4-report.md`、`waning-team-ranking-dice-report.md`、`waning-team-ranking-ui-report.md`、`waning-phase2e-dcch-foundation-report.md`、`waning-phase2f-valeria-bug-report.md`。
 > 边界：未动 8720/8080/《未尽之誓》/存档；未启动客户端（仅 exe runtime **headless server** 8793 冒烟后停）；8792 保持运行未动；8788 旧进程未动；未改 remote/token 配置；未 commit 其它仓库。
@@ -15,8 +15,8 @@
 | APK | 正式 release keystore；`apksigner` **Verifies**；**v2=true、v3=true**；badging **vc72 / 1.2.5**；minSdk 24 / targetSdk 34；证书 `CN=MD Viewer, O=DSH, C=CN` / `ba7ce62b…f1aa`。 |
 | 进包 | **19/19**：APK team-leaderboard.json = TeamRankingUnifiedV6 / rows **1035**；offline JS 1035；offline API `/api/team-ranking`；report 三 anchor；UI v6；MODEL_INFO 2.0.0/text-reference；group-b/c 修复；exe runtime raw rows 1035 / core10 / dual1 / 纯色队；runtime headless API/report 200。 |
 | 测试 | `npm test` **exit 0**（team-ranking-ui **21/21**）；validate-v6 **exit 0 / 0 error**；sim 关键 **10/10**。 |
-| IL | 构建后 1.2.5 目录 Low → 已第一时间报 PM 设 **Medium**；**状态/复核见 §5**；`latest` 待设好后切 1.2.5。 |
-| Git | 主提交 **`640e37d4d9ad648a983beb5c94ee783d7cdaa273`**（已 rebase 到 remote main 43c3247 之上）；push/tag `v1.2.5`/GitHub Release 结果见 §7（完成后回填）。 |
+| IL | 构建后 1.2.5 目录/exe 为 **Low** → 已第一时间报 PM 设 **Medium**；截至 12:57 仍 Low（我的 token 也是 Low，`icacls` 被拒）；`latest` 仍指 1.2.4 未切；**待 PM 设好后复核并切 latest（§5/§8 回填）**。 |
+| Git | 主提交 **`640e37d4d9ad648a983beb5c94ee783d7cdaa273`** + docs 提交 `170781a0130fb03d60c0a44b248f7b207ce668c3` 已 push；tag `v1.2.5` 已 push；**GitHub Release `Release 1.2.5`**（3 assets）已创建（id 503441012）→ <https://github.com/xybusllk/DeepSeek-Character-Creation-Harness/releases/tag/v1.2.5>。 |
 
 ## 1. 版本点 / CHANGELOG / README
 
@@ -91,9 +91,11 @@
 
 ## 5. Medium IL / latest
 
-- 构建后：`release\DeepSeekCharacterCreationHarness-Release-1.2.5-win32-x64` 目录/exe 为 **Low Mandatory Level**；已第一时间把绝对路径报 PM 设 Medium（`build 完立刻` 要求）。
-- **当前状态：见文末「最终回填」/ `docs/release-1.2.5/README.md` §六**（PM 设后复核目录 `Medium:(OI)(CI)(NW)`、exe `Medium:(I)(NW)`；`latest` 从 1.2.4 切至 1.2.5 后再复核目标；1.2.4 仍 Medium 未动）。
-- `latest` 切换：`cmd /c rmdir latest`（仅删 junction）+ `cmd /c mklink /J latest <1.2.5 dir>`；不删旧目录。
+- 构建后：`release\DeepSeekCharacterCreationHarness-Release-1.2.5-win32-x64` 目录/exe 为 **Low Mandatory Level**；已第一时间把绝对路径报 PM 设 Medium（`build 完立刻` 要求；12:49 路径/大小/exe 版本已报）。
+- **截至 12:57 状态：仍 Low**（`icacls`：目录 `Low Mandatory Level:(I)(OI)(CI)(NW)`、exe `Low Mandatory Level:(I)(NW)`）；本会话 token 自身为 Low，对目录 `icacls /setintegritylevel` 报 Access denied（未绕过；PM 负责补设）。
+- `latest` 仍指 `…-Release-1.2.4-win32-x64`（旧 1.2.4 仍 Medium 未动），尚未切 1.2.5——避免把 Low 目录暴露为最新；PM 设好后：切 `latest` → `…-Release-1.2.5-win32-x64`、复核目录/exe Medium 与 latest 目标、回填本节/§0/README §六，并做 docs follow-up 提交。
+- `latest` 切换方式：`cmd /c rmdir latest`（仅删 junction，不删旧目录）+ `cmd /c mklink /J latest <1.2.5 dir>`。
+- **待回填**：PM 设 Medium 的最终 `icacls` 输出、`latest` 切换后目标、docs follow-up commit hash。
 
 ## 6. 改动文件（task-83，相对 1.2.4）
 
@@ -102,11 +104,20 @@
 - **task-83 发布**：`docs/release-1.2.5/{README.md,SHA256SUMS.txt}`；本报告；`dsh-balance-client/build-exe.mjs`（team-ranking 进包）；`build-android.mjs`（offline 队伍榜/报告注入）；`android/offline-entry.mjs`（离线 API）；`server.mjs`（数据根/报告路径）；`public/app.js`（offline 报告链接）；`lib/team-ranking-data.mjs`。
 - **未提交**：`logs/`、`evidence/`、`_replaced_backups/`、`archive-*` 报告/目录、`data/team-ranking` 搜索中间/archive/legacy 文件、`release/`（gitignored）、`.tmp/`；未提交任何密钥/签名文件。
 
-## 7. Git / GitHub（回填区，完成后更新）
+## 7. Git / GitHub
 
-- 主提交：**`640e37d4d9ad648a983beb5c94ee783d7cdaa273`** — `release: 1.2.5 — 评分模型 v2 + 逐人金数档/敌人逐位 + 统一队伍天梯榜 v6 + 高金异常修复`（82 files；原 eeef36e 已 rebase 到 remote main `43c3247` 之上；push 结果待回填）。
-- docs 提交 / tag `v1.2.5` / GitHub Release `Release 1.2.5` / 3 assets / URL：待执行后回填。
-- 推送方案：沿用 1.2.4 做法（`git -c http.sslBackend=openssl` + 一次性凭据 URL，不写 remote/config）；GitHub API 用本机 GCM 凭据（不落盘/不改配置）；失败则保留本地 commit/tag 并回报错误。
+- 仓库 `DCCH`；`origin` = `https://github.com/xybusllk/DeepSeek-Character-Creation-Harness.git`；分支 **`main`**。
+- 远端在开工后已从 `19ececb` 前进到 `43c3247`（1.2.4 docs 回填）；本地先 `fetch` 后 `rebase refs/remotes/origin/main`，无冲突；原 `eeef36e`/`c337653` 重放为下方两个提交。
+- **主提交**：**`640e37d4d9ad648a983beb5c94ee783d7cdaa273`** — `release: 1.2.5 — 评分模型 v2 + 逐人金数档/敌人逐位 + 统一队伍天梯榜 v6 + 高金异常修复`（82 files；含 code/data/UI/README/CHANGELOG/release README 等；未含 logs/evidence/backups/archive/tmp）。
+- **docs 提交**：**`170781a0130fb03d60c0a44b248f7b207ce668c3`** — `docs(release): 1.2.5 报告 — 版本点/产物 SHA/进包 19/19/APK 验签/测试`（含本报告）。
+- **已 push main**：`43c3247..170781a`；`git ls-remote` 核对 remote main = `170781a…`。推送用 `git -c credential.helper= -c http.sslBackend=openssl` + 一次性凭据 URL（GCM 读取；**未改 remote URL/config/凭据文件**；日志 token 已掩码）。
+- **annotated tag `v1.2.5`**：tag object **`0559be2ec5d4ca40a8b969b4fdbc02140ea17f3a`** → commit `170781a…`；已 push；`ls-remote` 核对 `refs/tags/v1.2.5`。
+- **GitHub Release：已创建** — **`Release 1.2.5`**，id **`503441012`**，target_commitish `170781a0130fb03d60c0a44b248f7b207ce668c3`，<https://github.com/xybusllk/DeepSeek-Character-Creation-Harness/releases/tag/v1.2.5>；3 assets 上传 API 均 **201**：
+  - `DeepSeekCharacterCreationHarness-Release-1.2.5-release.apk` — 48,618,772 B — <https://github.com/xybusllk/DeepSeek-Character-Creation-Harness/releases/download/v1.2.5/DeepSeekCharacterCreationHarness-Release-1.2.5-release.apk>
+  - `DeepSeekCharacterCreationHarness-Release-1.2.5-win-x64.zip` — 197,998,953 B — <https://github.com/xybusllk/DeepSeek-Character-Creation-Harness/releases/download/v1.2.5/DeepSeekCharacterCreationHarness-Release-1.2.5-win-x64.zip>
+  - `SHA256SUMS.txt` — 250 B — <https://github.com/xybusllk/DeepSeek-Character-Creation-Harness/releases/download/v1.2.5/SHA256SUMS.txt>
+- Release JSON 存档（未提交）：`.tmp/task83-release.json`；上传日志 `.tmp/task83-gh-release.log`；release API token 仅用环境变量，未落盘/未改配置。
+- 未 push 其它分支/仓库；未改 remote/token 配置；未提交 `未尽之誓`。
 
 ## 8. 剩余 / 待办
 

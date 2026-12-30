@@ -69,9 +69,13 @@
 
 ## 五、Git / 发布
 
-见 `docs/maintenance-20261228/release-1.2.5-report.md` §Git（主提交 / docs 提交 / tag `v1.2.5` / GitHub Release `Release 1.2.5` / 资产上传结果 / 链接）。
+- 仓库 `DCCH`（origin `xybusllk/DeepSeek-Character-Creation-Harness`，`main`）；远端已先 rebase 到 `43c3247` 之上。
+- 主提交 **`640e37d4d9ad648a983beb5c94ee783d7cdaa273`**（release: 1.2.5 …）+ docs 提交 **`170781a0130fb03d60c0a44b248f7b207ce668c3`**，已 push main（`43c3247..170781a`）。
+- annotated tag **`v1.2.5`**（tag object `0559be2ec5d4ca40a8b969b4fdbc02140ea17f3a` → `170781a…`）已 push。
+- **GitHub Release `Release 1.2.5`**（id `503441012`，target `170781a…`）已创建：<https://github.com/xybusllk/DeepSeek-Character-Creation-Harness/releases/tag/v1.2.5>；3 assets 上传 201：APK 48,618,772 B / ZIP 197,998,953 B / SHA256SUMS.txt 250 B（公开 API 复核 uploaded）。
+- 详见 `docs/maintenance-20261228/release-1.2.5-report.md` §7。
 
 ## 六、IL / 当前状态
 
-- 构建后新 1.2.5 目录与 exe 为 **Low**；已报 PM 补设 **Medium**（路径：`release\DeepSeekCharacterCreationHarness-Release-1.2.5-win32-x64`）；PM 设好后 `icacls` 复核并切换 `latest`。**以 `release-1.2.5-report.md` §5 的最终复核为准**。
+- 构建后新 1.2.5 目录与 exe 为 **Low**；已第一时间报 PM 补设 **Medium**（路径：`release\DeepSeekCharacterCreationHarness-Release-1.2.5-win32-x64`）。**截至 12:57 仍 Low**（本会话 token 为 Low，`icacls` 被拒，未绕过）；`latest` 仍指 1.2.4，待 PM 设好后复核并切 1.2.5。**以 `release-1.2.5-report.md` §5 的最终复核为准**。
 - 8792 临时服务（星遥终验在用）保持运行未动；8788 旧进程未动；8720/8080/存档/版本/引擎未动；未 commit/push 之前不改变其它仓库。
