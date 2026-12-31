@@ -51,7 +51,7 @@
 
 ## 五、Git / Release / IL
 
-- **GitHub Release 1.2.6**：<https://github.com/xybusllk/DeepSeek-Character-Creation-Harness/releases/tag/v1.2.6>（id 504966602；3 assets：zip 199,958,765 B / apk 48,758,137 B / SHA256SUMS 252 B）。main commit `d716c07`；annotated tag `v1.2.6`；详见 `docs/maintenance-20261228/release-1.2.6-report.md`。
-- **latest**：13:54 已切 → `Release-1.2.6-win32-x64`（junction；1.2.5 保留）；**Medium IL** 仍待 PM 设置（当前 latest 目录/exe 为 Low；本会话 token 为 Low，无法设置）。
+- **GitHub Release 1.2.6**：<https://github.com/xybusllk/DeepSeek-Character-Creation-Harness/releases/tag/v1.2.6>（id 504966602；3 assets：zip 199,958,765 B / apk 48,758,137 B / SHA256SUMS 252 B）。main commit `d716c07`；annotated tag `v1.2.6`；docs 回填后 remote main `1724379c`（API 等价 commit；本地 docs `a3e7c9f` 同 tree）；详见 `docs/maintenance-20261228/release-1.2.6-report.md`。
+- **latest**：13:54 已切 → `Release-1.2.6-win32-x64`（junction；1.2.5 保留）；**Medium IL 已由 PM 设置并复核**（1.2.6 dir/exe/latest exe Medium；1.2.5 仍 Medium；详见报告 §5）。
 - 边界：未动 WT-Offline/27015、8792/8720/8080、存档；未改 1.2.5 及以前产物；未改 remote/token 配置；未 force push；未打印 token。
 
