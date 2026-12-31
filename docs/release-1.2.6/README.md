@@ -51,6 +51,7 @@
 
 ## 五、Git / Release / IL
 
-- 见 `docs/maintenance-20261228/release-1.2.6-report.md`（构建后回填 commit/tag/Release/IL/latest 状态）。
+- **GitHub Release 1.2.6**：<https://github.com/xybusllk/DeepSeek-Character-Creation-Harness/releases/tag/v1.2.6>（id 504966602；3 assets：zip 199,958,765 B / apk 48,758,137 B / SHA256SUMS 252 B）。main commit `d716c07`；annotated tag `v1.2.6`；详见 `docs/maintenance-20261228/release-1.2.6-report.md`。
+- **Medium IL / latest**：待 PM 设 1.2.6 目录 Medium 后切 latest（当前 latest 仍 1.2.5）；状态会回填报告。
 - 边界：未动 WT-Offline/27015、8792/8720/8080、存档；未改 1.2.5 及以前产物；未改 remote/token 配置；未 force push；未打印 token。
 
