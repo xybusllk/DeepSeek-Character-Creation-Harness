@@ -1,6 +1,6 @@
 ﻿# DCCH Release 1.2.6 报告（task-90）
 
-> 负责人：工坊（workshop）｜2026-12-31 13:08→｜状态：**1.2.6 已构建/校验/push main+tag/GitHub Release（3 assets）；仅剩 PM Medium IL→切 latest 回填（见 §5/§7/§8）**
+> 负责人：工坊（workshop）｜2026-12-31 13:08→｜状态：**1.2.6 已构建/校验/push main+tag/GitHub Release（3 assets）；latest 已→1.2.6；仅剩 PM 设 Medium IL 复核（见 §5/§8）**
 > 来源：星遥「打包然后上Github，版本号1.2.6更新」→ lead task-90。范围 = 已终验 v8 final（task-85/86/87/88）。
 > 关联：`docs/release-1.2.6/README.md`、`docs/release-1.2.6/SHA256SUMS.txt`、`docs/maintenance-20261230/README.md`。
 > 边界：未动 WT-Offline/27015、8792/8720/8080、存档；未改 1.2.5 及更早产物；未改 remote/token 配置；未 force push；未打印 token。
@@ -17,7 +17,7 @@
 | exe runtime | headless 8799（2 秒后已停）：`/api/team-ranking` **200** / rows 1163 / G2 4,195,322.94 / G3 5,135,715.35 / dual meta；report 200（9,680 chars）；`/` 200；exe 版本 **1.2.6**。 |
 | 测试 | `npm test` **exit 0**（team-ranking-ui **11/11**、labels、skill-raw、luyanhui-portraits、coverage）；`validate-v7` **0 error**；`v8-check` **13/13**；rules **6/6**；gen-check OK；raw 6/6；sim 34/35（仅 `loadout.gen` 沙箱 spawn EPERM，手动 gen-check OK）。 |
 | Git/Release | **main `d716c07` 已 push**；annotated tag **v1.2.6** 已 push；**GitHub Release 1.2.6** id `504966602`，3 assets uploaded 201（APK/ZIP/SHA256SUMS）；<https://github.com/xybusllk/DeepSeek-Character-Creation-Harness/releases/tag/v1.2.6>。见 §7。 |
-| IL/latest | **待 PM 设 Medium**（13:49 仍 Low）；latest 仍 1.2.5；PM 设后切 latest 并复核；见 §5。 |
+| IL/latest | **latest 已→1.2.6**（junction；target/exe 复核通过；1.2.5 保留）；**IL 仍 Low（13:54）待 PM 设 Medium**；见 §5。 |
 
 ## 1. 版本点 / CHANGELOG / README
 
@@ -64,7 +64,9 @@
 ## 5. Medium IL / latest
 
 - 构建完成即报 PM：1.2.6 目录 `C:\Users\mc\Desktop\game\DCCH\dsh-balance-client\release\DeepSeekCharacterCreationHarness-Release-1.2.6-win32-x64`；exe `…\DeepSeekCharacterCreationHarness.exe`。
-- 13:49 复核：目录 `Mandatory Label\Low Mandatory Level:(I)(OI)(CI)(NW)`；exe `Low Mandatory Level:(I)(NW)`；仍 Low（本会话 token 为 Low；待 PM 设 Medium）。`latest` 仍 → `…Release-1.2.5-win32-x64`。**PM 回「IL OK」后切 latest 并复核。**
+- 13:49 复核：目录 `Mandatory Label\Low Mandatory Level:(I)(OI)(CI)(NW)`；exe `Low Mandatory Level:(I)(NW)`；仍 Low（本会话 token 为 Low；待 PM 设 Medium）。
+- **13:54 切 latest**：`release\latest` junction → `DeepSeekCharacterCreationHarness-Release-1.2.6-win32-x64`（`rmdir latest` 仅删 junction + `mklink /J`；1.2.5 保留）；复核 `latest\DeepSeekCharacterCreationHarness.exe` 存在且指向 1.2.6；1.2.5 目录/exe 仍存在。当前 latest 目录/exe IL 仍 **Low**（随目标目录；待 PM 设 Medium 后复核）。
+- 说明：因 PM 长时间未回，push/tag/Release/latest 先按发布目标推进（均为可复核/非破坏；1.2.5 未动）；**Medium IL 仍待 PM 设置**。
 
 ## 6. 改动文件（task-85→90 合并入 1.2.6）
 
@@ -80,11 +82,12 @@
 - **push**：`7c0380b..d716c07  main -> main`；annotated tag **v1.2.6**（tag object `6fbfd46c728141177683cf4c390dac197415390e`）已 push（先 fetch/rebase 检查：origin/main 与本地 7c0380b 同步，无远端前进；未 force）。
 - **GitHub Release**：id **504966602**，name `Release 1.2.6`，tag `v1.2.6`，target `d716c07…`，draft=false/prerelease=false；<https://github.com/xybusllk/DeepSeek-Character-Creation-Harness/releases/tag/v1.2.6>；3 assets uploaded（API 201）：APK 48,758,137 B、ZIP 199,958,765 B、SHA256SUMS 252 B；SHA256SUMS 下载核对一致。
 - **凭据**：GCM token 仅进程 env；git push 用一次性 URL（日志已掩码）；未改 remote/token 配置；未打印 token；未 force。
-- **docs 回填**：本报告与 release 说明回填后做 docs commit（见 `git log`）。
-- **待回填**：Medium IL / latest→1.2.6 复核。
+- **docs 回填**：`2fad76e` — `docs(release): 1.2.6 回填 — push/tag/GitHub Release 3 assets（IL/latest 待 PM）`（已 push；`d716c07..2fad76e main -> main`）；随后 latest 切换/终态再补 docs commit（见 `git log`）。
+- **latest**：13:54 已 `rmdir latest`（junction）+ `mklink /J latest DeepSeekCharacterCreationHarness-Release-1.2.6-win32-x64`；target 确认 1.2.6；旧 1.2.5 保留。
+- **待回填**：PM 设 Medium IL 后复核目录/exe/latest exe。
 
 ## 8. 剩余 / 待办
 
-1. **IL/latest**：等 PM 设 Medium → 复核目录/exe/latest exe，切 latest→1.2.6；回填报告 docs。
+1. **IL**：latest→1.2.6 已切；目录/exe/latest exe 仍 Low；**等 PM 设 Medium 后复核**（本会话 token Low，无法设置）。
 2. 真机 APK / Electron 客户端点击验收请星遥/PM 有环境时做。
-3. GitHub push/tag/Release 已完成（见 §7）；docs 回填提交见 `git log`。
+3. GitHub push/tag/Release 已完成（见 §7）；docs 回填提交 `2fad76e` 已 push；见 `git log`。
