@@ -1,4 +1,4 @@
-/* DCCH team-sim · kit group B (t76-spec-b / task-84)
+﻿/* DCCH team-sim · kit group B (t76-spec-b / task-84)
  * char-lin-jingyuan (physical / lightning dual mode), char-qianyu-jingxing,
  * char-qianyu-xingyao, char-xingyao-star-oath.
  * Load order: sim/data.js -> sim/loadout.js -> sim/engine.js -> sim/kits/group-b.js
@@ -646,6 +646,18 @@
     me.resourceMeta = { '镜印': { name: '镜印', max: jxMarkCap(me), note: '千语镜星专属；4 件套 6→7；同步给星遥形态的副本' } };
     battle.setResource(me, JX_MARK, 0);
     me.skills = jxSkills;
+    // task-85 机制拆分：镜光同调（仅星遥系在场）— 把原本由星遥/爱乃/主C顺带提供的团队乘区，归到 4★ 辅助千语镜星；
+    // 全队无视 30% 防御、全队伤害 +15%、暴伤 +20%（PM 批准的原型值；全量后按需微调）。无星遥时不生效，避免成为泛用必带。
+    battle.addDamageModifier({ id: 'jx-sync-pen', pen: 0.30, when: function (info) { return me.alive && anyXingyaoAlive(battle) && info.source && info.source.side === 'ally' && !info.isAnomaly && !info.isTrue && (info.category === 'direct' || info.category === 'additional'); } });
+    battle.addDamageModifier({ id: 'jx-sync-amp', bonus: 0.15, when: function (info) { return me.alive && anyXingyaoAlive(battle) && info.source && info.source.side === 'ally'; } });
+    battle.addDamageModifier({ id: 'jx-sync-cd', critDmg: 0.20, when: function (info) { return me.alive && anyXingyaoAlive(battle) && info.source && info.source.side === 'ally'; } });
+    // A2：「孤星同调」+20% 全队伤害——必须恰好 1 名 path 主C 且无洛伦莎/群星誓约；
+    // 多名孤星辅助只取最高（霜序30 > 陆雁回30 > 镜星20）：镜星仅在无霜序/无陆雁回时生效。
+    battle.addDamageModifier({ id: 'jx-sync-lone', bonus: 0.20, when: function (info) {
+      if (!battle._task85LoneEligible || !battle._task85LoneEligible()) return false;
+      if (!me.alive || !info.source || info.source.side !== 'ally' || !anyXingyaoAlive(battle)) return false;
+      return !battle.units.some(function (u) { return u.side === 'ally' && u.kind === 'character' && u.alive && (u.charId === 'char-shuang-xu' || u.charId === 'char-lu-yanhui'); });
+    } });
     // 天赋①：全队共鸣指数上限 +2（E2 → +3）
     var bonus = 2 + (eid(me) >= 2 ? 1 : 0);
     battle.resonance.cap += bonus;
@@ -1346,3 +1358,4 @@
     kits: { [ID.lin]: linKit, [ID.jx]: jxKit, [ID.xy]: xyKit, [ID.qx]: qxKit }
   };
 })(typeof globalThis !== 'undefined' ? globalThis : this);
+

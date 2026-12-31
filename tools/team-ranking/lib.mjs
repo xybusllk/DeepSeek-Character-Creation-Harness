@@ -121,6 +121,9 @@ export function runRaw(spec, opts = {}) {
     dummyHp: null,
     dummyShield: 0,
     dummyElite: false,
+    // task-85 平衡规则（单核协同 +8%、多核非核心主C −8%、孤星辅助适配）只在统一榜/推荐重算层开启；
+    // 机制单元测试默认关闭（engine DEFAULT_RULES.task85Balance=false）。
+    rules: { task85Balance: true, task85LoneStar: true },
   });
   if (zeroDef) zeroDummy(info.battle);
   const battle = info.battle;

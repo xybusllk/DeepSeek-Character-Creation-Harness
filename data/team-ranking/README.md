@@ -1,3 +1,50 @@
+> **task-88 UI/API 收口**：server schema guard 接受 TeamRankingUnifiedV7/V6；live 8799 `/api/team-ranking` 200（rows 1163/阈值/dual meta 未成立）；app 4+1 文案 data-driven 未成立（48.96%）；team-ranking-ui 11 passed；npm test exit 0；详见报告顶部 task-88 节。
+
+> **task-87 final**：0+1 全量重扫 8562 → 新增 32 队 → **0+1 216 行 / 209 unique team**；总 **rows 1163 / unique rowId 1163 / carry 762**；13 项目标全过、阈值不变（G2 4,195,322.94 / G3 5,135,715.35）。细节见报告顶部 task-87 final 条。
+
+﻿# DCCH 队伍榜 v8 · **task-86 修订版**（2026-12-31；supersedes 下方 v7）
+
+> **task-86 判官退修后重建**：去重、全 8 档重评 v7 roster、高金重选、dual-core/team-axes 同步、A2 门+回拨、B 统一结算；schema `TeamRankingUnifiedV7` / version `7.0.0-task85`（rev task-86，所有 row `recomputedTask:'task-86'`）。报告：`DCCH/docs/maintenance-20261230/README.md`（§ task-86 修订）。
+
+## v8 关键数字（0+1，rows；unique roster 也全过）
+- rows **1163**（unique rowId **1163**；0+1 **216** 行 = **209 unique team**，task-87 final 全量重扫 8562 后）；byTier：0+0 142 / **0+1 216** / 1+0 142 / 1+1 142 / 2+1 142 / 4+1 143 / 6+1 118 / 6+5 118；bySource main 1078 / newMode 24 / curated 32 / highGoldFlex 28 / dualCore 1；carry 751。
+- **全 8 档按新 kits/规则重评**：1198 个唯一 (spec,tier)（v7 全 roster 8 档 + 高金池）`analyzeFast` 重跑 1198/1198 + `pressureOnly` 1198/1198；另补 30 个旧高金 core/carry specs 与 dual 8 档；全部 row `recomputedTask:'task-86'`。
+- **目标（v6→v8 rows）**：top10 ≥2主C **9→5/10**（≤5 ✅）、≥3 **5→0** ✅；top20 ≥2 **18→9/20**（≤10 ✅）、≥3 **6→0** ✅；exact 标准 top10 **0→4**（≥2✅）、top20 **0→6**（≥4✅）；support top10 **0→6**（≥3✅）、top20 **1→11**（≥6✅）；best exact **std_jx 5,455,374** / top1 5,705,573 = **95.6%**（≥90✅）；top1/best 1.046（≤1.15✅）；carry 762（0+1 top10 2/10、top20 6/20；unique top10 2、top20 3）。
+- **判官新线**：top10 霜序 **3/10**（≤5✅）、top10 陆+霜序 **1/10**（≤2✅）、top1/2/3 不全同对 ✅。
+- top1：洛伦莎·维恩+星见爱乃+千语星遥+卫暖 5,705,573；#2 std_jx 洛+爱乃+镜星+星遥 5,455,374（best exact）；#3 群星+爱丽丝+镜星+卫暖 5,138,570；#4 ice 爱丽丝+星遥+霜序+群星 5,135,715；#5 卡+爱乃+洛+星遥 4,924,889；#6 群星+镜星+霜序+卫暖 4,913,277；#7 洛+爱乃+卡+星遥 4,817,120；#8 洛+爱乃+陆+霜序 4,718,257；#9 洛+爱乃+林+星遥 4,464,271；#10 洛+爱乃+陆+星遥 4,379,182。
+- **阈值（重算，0+1 top9 主C单位升序第4/第7）**：G2 **4,195,322.94**（v6 4,582,478.81）；G3 **5,135,715.35**（v6 5,043,759.76）。mainC bests：洛 5.706M、群星 5.139M、爱丽丝 5.136M、卡尔 4.925M、征战林 4.296M、至暗 4.195M、肃清林 4.161M、K 4.086M、风涌 3.963M、贝尔 3.639M、风蚀 3.025M、薇拉 0.747M。
+- **高金（6+1/6+5，已排除 6+1/6+5 含星遥候选）**：carry 9 + core 5 每档、共 28 行；core **守约/爱乃/瓦列/霜序/卫暖 5/5 均保留**（6+1：守约 2.533M、爱乃 1.784M、瓦列 0.984M、霜序 0.681M、卫暖 0.574M；6+5：守约 2.441M、爱乃 1.921M、瓦列 1.637M、霜序 0.878M、卫暖 0.815M）；carry top 6+1 霜序/卫暖 33.74M、陆 19.62M；6+5 霜序/卫暖 48.41M、陆 44.47M。
+- **A2 最终版（task-86）**：1C 门（**恰好 1 名 path 主C 且无洛/群星**）+ 孤星只取最高（**霜序30 > 陆30 > 镜星20**；霜序在场陆不叠、霜序/陆在场镜星不叠）；霜序通用易伤 **25→15**、陆邮路不歇 **25→15**；单核协同 +8%、B −8% 保留；无新惩罚。**B**：仅战斗结束/结算时按全终局结算（`_task85Base` 先还原再 ×0.92，幂等；`_recalcActionRecs` 同步 actionRec；autoPlay 末尾 / ended 的 performPlayerAction/endTurn/snapshot / `_finalizeTeamBalance`；app `openResult` 收口）。
+- **去重**：rows/teams 按 rowId/teamId 合并 flags/sources/runs；0+1 191→**216 unique rowId / 209 unique team**（task-87 final 全量重扫后）；总 rows 1189→**1163 唯一 rowId**；重复 0。
+- **dual-core / team-axes**：4+1 双C **6,193,158.94** = special row = `dual.team.runs['4+1']` = `dual.tiers[4+1]`（旧 6.2849M 已清）；**4+1 未成立：6,193,158.94 vs 群星 12,649,867.88 = 48.96%，beatsBetterSingle:false；applicableTiers=[]；本轮仅已知双C队复评、未重搜全组合**；at0+1 3,061,663.34 / ratio 59.58% / verdict 未成立；dual 8 档已重跑；`team-axes.optimalByMain` teamId 同步 v8，0+1/4+1 axis+skillUsage 按新规则重生成。
+- **范围（task-87 final，如实）**：① **0+1 已按 final rules 全量重扫 8562**（noV 6837+Valeria 125+守约双模态 1600；去重 3934 roster；新增 32 支候选 → 216 行/209 team）；② 其他 8 档为 **v7 roster 全量重评**（1198 唯一 spec/tier + 高金池 30 旧 specs + dual 8），未重新全量搜索；③ **4+1 已知双C队复评未成立（6.193M vs 12.650M=48.96%，applicableTiers=[]），未重搜全组合**；④ E6 星遥 held 沿用。## ⚠️ 历史存档（v7 / v6；以下旧口径已作废）
+
+> **以下 v7（task-86 首版）与 v6（task-76）段落仅作历史存档。** 其中旧「4+1 双C 成立（6.2849M > 6.092M，+3.2%，applicableTiers=[4+1]）」等结论已作废：**v8 中 4+1 已知双C队复评未成立（6,193,158.94 vs 12,649,867.88=48.96%），beatsBetterSingle=false，applicableTiers=[]，未重搜 4+1 全组合**；其他旧阈值/旧行数亦以顶部 v8/task-87 final 与报告 task-88 为准。
+
+# DCCH 队伍榜 v7 · **统一队伍天梯榜**（task-85）
+
+> **v7 = v6 结构 + task-85 平衡性调整 / 机制拆分后重算**（2026-12-30，workshop）。
+> 详细改动、诊断、before/after 与风险：`DCCH/docs/maintenance-20261230/README.md`；改动清单：`task85-balance-notes.json`。
+> **本轮重算范围**：0+1 全量 8566 候选（noV 6837 + Valeria 129 + 守约双模态 1600）→ 3942 去重 roster，重跑 178 队（136 旧 + 42 新）→ 0+1 **191 行**；高金受限 6+1/6+5 重算（carry 9×2 + core 5×2 + 新候选）；extras 58 runs 重跑。**其余档位（0+0/1+0/1+1/2+1/4+1/6+1/6+5 main）仅首批 7 队重跑，其余沿用 v6 run 数值（未整档重算）**；详见报告 §5.3。
+
+## v7 结论（0+1 行口径；unique roster 同过）
+- rows **1189**：byTier 0+0 149 / **0+1 191** / 1+0 149 / 1+1 149 / 2+1 149 / 4+1 150 / 6+1 126 / 6+5 126；bySource main 1104 / newMode 24 / curated 32 / highGoldFlex 28 / dualCore 1；carry **797**；schema `TeamRankingUnifiedV7`，version `7.0.0-task85`。
+- **多主C**：0+1 top10 ≥2主C **3/10**（v6 9/10）、≥3 **0/10**（5/10）；top20 ≥2 **6/20**（18/20）、≥3 **0/20**（6/20）；unique top20 ≥2 5/20。
+- **标准/辅助**：exact 标准 top10 **3/10**（v6 0）、top20 **6/20**（0）；support top10 **9/10**（0）、top20 **17/20**（1）；top10 治疗 5/10。
+- **top1** 7,156,607 林靖远[lightning]+星见爱乃+陆雁回+霜序（1C exact）；top2 6,632,306 爱丽丝+爱乃+陆+霜序；top3 6,077,973 爱丽丝+K+陆+霜序（2C）。best exact = top1 → **100%**；top1/best 1.00。旧 top1 5,904,254（2C）→ 多主C 溢价消失，标准队成为新王。
+- **阈值**：G2 **5,288,703.30**（v6 4,582,478.81）；G3 **5,862,806.84**（v6 5,043,759.76）；top9/12 mode-aware 主C最优：肃清林 7.156M、爱丽丝 6.632M、至暗 5.863M、洛 5.706M、卡尔 5.363M、群星 5.289M、风蚀守约 5.048M、K 4.783M、征战林 4.678M、…（完整 `_v7-mainc-best.json` / `thresholds`）。
+- **高金受限**：carry 9 + core 5（每档），共 28 行进 rows；6+1 core 守约 2.533M / 爱乃 1.784M / 瓦列 1.583M / 霜序 1.128M / 卫暖 1.004M；6+5 core 瓦列 2.988M / 守约 2.441M / 爱乃 1.921M / 卫暖 1.282M / 霜序 1.264M；carry top 6+1 陆 48.26M / 卫暖 47.03M / 镜星 40.97M，6+5 陆 59.32M / 卫暖 54.17M / 镜星 52.26M。**5 名高金非主C核心均保留 bestCore**。
+- **动态核心**：carry 797/1189；0+1 top10 carry 4/10、top20 8/20；top6/9/10/15/16/17/19 等实际输出核心为 星遥/林（carry=true），非 declared 主C。
+- **平衡规则（仅 v7 榜单/推荐与 team-sim 界面启用 `rules.task85Balance/task85LoneStar=true`；单测默认 false）**：
+  - 单核协同：path 主C=1 → 全队 +8%；多核机会成本：path 主C≥2 → 仅非最高输出 path 主C −8%（不罚最高主C/功能位/高金非主C核心）。
+  - 团结一致 tag：洛/K/群星 → 镜星/陆雁回/霜序；4 人队 +10%。
+  - 洛伦莎绽放响应仅非 path 主C 队友触发；引雷压场 −50% 移给罗兰达（−35%）；卡尔秩序团队物理+10/15% 拆给罗兰达（+10%，2回合）；K 复伤对其他 path 主C 只 15% 计入，一同上课仅自身；陆雁回挂号 30/35%、邮路不歇 +25%、领域 +20%、孤星 +60%；霜序通用易伤 25%/破防 20%、孤星 +90%；镜星镜光同调 amp15%/暴伤20%/破防30%、孤星 +35%；罗兰达火压 −35% + 全队物理 +10%；卡尔秩序仅自身。rawText/rawMarkdown 未改，仅 effective description。
+- **⚠️ 判官/PM 重点看**：A2 孤星叠加使「陆+霜序」双辅助在 top10 占 5/10（霜序 8/10、陆 5/10）、top20 11/20（霜序 15/20）；top1/2/3 均为双辅助；top1 7.156M 较旧 top1 +21.2%。各项数值目标全过，但「不造唯一必带辅助」有争议；本轮按 PM「A2 后不再加码」未再回拨，建议判官定是否降孤星/改不叠层后重跑。
+- **其他未变**：E6 held（星遥 6+1/6+5）、4+1 双C、Valeria normal、旧 8 档结构、UI 字段契约；仅 v7 0+1/高金重算与 extras，其它档位数值未整档刷新（见上）。
+
+---
+
+# 历史：DCCH 队伍榜 v6（task-76）
 # DCCH 队伍榜 v6 · **统一队伍天梯榜**（task-76）
 
 > **一个列表看全部**：`team-leaderboard.json.rows`（1035 行）= 0+0/0+1/1+0/1+1/2+1/4+1 主线 + 6+1/6+5 主线（无星遥）+ **4+1 双C special** + **高金 core/carry** + **新主C模态** + **纯色/机制补队**。默认不筛选=全金数、全输出核心；**`tierRank` 是档内排序，无跨档总 rank**。
@@ -65,3 +112,4 @@ node DCCH/tools/team-ranking/validate.mjs
 - 单 seed 20261226、autoPlay、无限血 0 防 0 抗 10 轮；非真实环境/非官方强度。
 - 动态核心=输出占比最高（实际伤害）；同占比按展示槽序破平；`pathMainCCount` 含所有 path=dps 成员（含实际核心），`extraPathMainCCount` 为其外的 path-mainC 队友数。
 - 旧 `team-axes`/0+1 CSV 为 legacy；旧 archive 仅历史。E6 星遥不参与 6+1/6+5 正常 rows；Valeria 正常。
+

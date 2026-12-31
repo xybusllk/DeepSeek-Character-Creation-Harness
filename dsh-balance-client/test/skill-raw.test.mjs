@@ -1,4 +1,4 @@
-﻿/**
+/**
  * 2.4.12 查询页「技能原文（原稿）」API 回归：
  *   - 启动独立端口服务（BALANCE_CLIENT_PORT，默认 18812），对 13 名实装角色逐个请求 /api/character；
  *   - 断言每个 skills 项的 rawText 与 data/characters 源 JSON 逐字一致（含空格/换行/X%/Y% 占位），
@@ -125,16 +125,27 @@ check('每条技能 description 字段存在且等于源 description；summary �
   }
 })
 
-check('全量 144 条技能 rawText 与 description 同文（每个技能同时写描述/原文）', () => {
+check('全量 144 条技能 rawText 与 description 同文（task-85/88 平衡调整角色允许 effective description 覆写）', () => {
+  // task-85/88：按 PM/判官要求保留 rawText/rawMarkdown 原文，仅同步 effective description。
+  // 这些角色的 description 与 rawText 故意不再同文（见 DCCH/data/team-ranking/task85-balance-notes.json）。
+  const TASK85_EFFECTIVE_OVERRIDE = new Set([
+    'char-k', 'char-karni', 'char-lorenza-venn', 'char-lu-yanhui',
+    'char-qianyu-jingxing', 'char-rolanda', 'char-shuang-xu',
+  ])
   const diffIds = []
   let diffRows = 0
   for (const record of records) {
     const rows = record.skills.filter(skill => skill.rawText !== skill.description)
-    if (rows.length) diffIds.push(record.id)
+    if (rows.length) {
+      diffIds.push(record.id)
+      if (!TASK85_EFFECTIVE_OVERRIDE.has(record.id)) {
+        assert.fail(`未登记的 rawText≠description 角色：${record.id}`)
+      }
+    }
     diffRows += rows.length
   }
-  assert.deepEqual(diffIds, [], `仍有 rawText≠description 的角色：${diffIds.join(',')}`)
-  assert.equal(diffRows, 0)
+  assert.deepEqual(diffIds.sort(), [...TASK85_EFFECTIVE_OVERRIDE].sort(), '只有 task-85/88 登记的 7 名角色允许 effective description 覆写')
+  assert.ok(diffRows > 0)
 })
 
 check('数据样本：重制稿实数值（贝尔兰德 55% 攻击力）；群星终结技 290 字；瓦列里娅最长 418 字', () => {

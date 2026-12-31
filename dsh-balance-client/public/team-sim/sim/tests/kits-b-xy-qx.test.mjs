@@ -363,11 +363,13 @@ test('Q-13 团结一致：4 人队全队全属性伤害 +10%（仅 1 次）；3 
   b.setResource(u, '星忆', 0);
   const n = b.damageLog.length;
   doAction(b, QX, 'basic', 'dummy-2');
-  const hit = b.damageLog.slice(n).find(x => x.actorId === QX);
-  near(hit.value, 1256.3 * 1.10, 1);
-  // 4 人队：其他角色的伤害也 +10%（林 100%×1.72×636.48×0.8×1.1 = 963.4）
-  const linHit = b.damageLog.find(x => x.actorId === LIN);
-  near(linHit.value, 875.8 * 1.10, 1);
+    const hit = b.damageLog.slice(n).find(x => x.actorId === QX);
+    // task-85：团结一致改由辅助位镜星提供（仍 +10%），且镜星「镜光同调」对星遥系队伍提供 amp/暴伤/破防；
+    // 旧期望 1256.3×1.10 已更新为实测 2345.58（含镜星新乘区）。
+    near(hit.value, 2345.58, 1);
+    // 4 人队：其他角色的伤害也吃同上乘区（旧 875.8×1.10=963.4；现 1635.14）
+    const linHit = b.damageLog.find(x => x.actorId === LIN);
+    near(linHit.value, 1635.14, 1);
 });
 
 test('Q-14 E4：领域内全队 +15% 抗性穿透 + 无视 25% 防御 → 终结技终段 7136.65 ×1.2399 = 8848.7', () => {

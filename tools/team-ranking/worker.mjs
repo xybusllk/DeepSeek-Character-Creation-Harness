@@ -31,6 +31,31 @@ parentPort.on('message', async (msg) => {
         await yieldTick();
       }
       parentPort.postMessage({ type: 'analyzeResult', id: msg.id, results });
+    } else if (msg.type === 'analyzeFast') {
+      // task-86：只跑 analyzeRun（DPR/成员/辅助/机制），用于全档快速重评；pressure 另跑或按需补。
+      const results = [];
+      for (const job of msg.jobs) {
+        try {
+          const run = analyzeRun(job.spec, { tier: job.tier });
+          results.push({ jobId: job.jobId, ok: true, run });
+        } catch (e) {
+          results.push({ jobId: job.jobId, ok: false, error: String(e && e.stack || e) });
+        }
+        await yieldTick();
+      }
+      parentPort.postMessage({ type: 'analyzeFastResult', id: msg.id, results });
+    } else if (msg.type === 'pressureOnly') {
+      const results = [];
+      for (const job of msg.jobs) {
+        try {
+          const pressure = analyzePressure(job.spec, { tier: job.tier });
+          results.push({ jobId: job.jobId, ok: true, pressure });
+        } catch (e) {
+          results.push({ jobId: job.jobId, ok: false, error: String(e && e.stack || e) });
+        }
+        await yieldTick();
+      }
+      parentPort.postMessage({ type: 'pressureResult', id: msg.id, results });
     } else if (msg.type === 'flexSearch') {
       const results = [];
       for (const job of msg.jobs) {

@@ -1,0 +1,179 @@
+{
+  "schema": "DCCHBalanceNotesV1",
+  "task": "task-85",
+  "date": "2026-12-30",
+  "title": "v6 → v7 平衡性调整 + 机制拆分（0+1 全量 + 高金受限重算）",
+  "status": "task-88-ui-api-final-pending-judge-pm",
+  "principle": [
+    "保留角色人设/主题与 rawText/rawMarkdown 原稿；只改 team-sim 可执行 kits 与 effective description，并在本表与报告标明是 task-85 平衡调整。",
+    "不做无脑数值砍：把主C过量的团队/循环/生存功能拆给辅助/生存/副C，给标准位（副C/辅助+辅助+生存）不可替代的乘区/资源/易伤。",
+    "输出核心仍动态（actualOutputCore=实际最高输出）；高金非主C核心（爱乃/守约/霜序/瓦列里娅/卫暖等）仍可当核心；多主C不硬禁（2 主C 可玩，非默认最优）。",
+    "所有全局编成规则只在统一榜/推荐重算层与 team-sim 界面启用（engine rules.task85Balance / task85LoneStar=true）；单元/机制测试默认关闭，保持旧口径数值测试独立。"
+  ],
+  "globalRules": [
+    {
+      "id": "singleCoreSynergy",
+      "rule": "队伍恰好 1 名 path 主C（path=dps）时，全队伤害 +8%。",
+      "where": "engine.js _bindTagEffects；lib.mjs runRaw / app.js rules"
+    },
+    {
+      "id": "multiCoreCost",
+      "rule": "path 主C ≥2 时，仅非最高输出 path 主C 的伤害 −8%（按最终伤害计，含其召唤物）；最高输出主C不受罚；高金非主C（path≠dps）不受罚。",
+      "where": "engine.js _applyMultiCoreCost（幂等 _task85Base 先还原再×0.92；_recalcActionRecs）；autoPlay 末尾 + ended 的 performPlayerAction/endTurn/snapshot + _finalizeTeamBalance（app openResult 手动/演示结算收口）；lib.mjs / app.js rules 开启",
+      "manualPath": "performPlayerAction/endTurn/snapshot（ended 时）、_finalizeTeamBalance；仅结束/结算时结算，避免中途污染 K 账本/AI 序列；不重复计。"
+    }
+  ],
+  "changes": [
+    {
+      "id": "lorenza-bloom-response",
+      "character": "洛伦莎·维恩",
+      "type": "机制拆分（循环/协同）",
+      "old": "其他任意我方角色发动元素绽放时，洛伦莎立刻额外释放一次320%膛口电弧，并使下3次元素绽放雷伤+24%。",
+      "new": "只有非 path 主C 队友（副C/辅助/生存）的绽放触发；其他 path 主C（卡/林/K/爱丽丝等）不再触发。",
+      "file": "sim/kits/group-d.js",
+      "effect": "多主C 不再借洛伦莎的绽放响应互相加速；1 核+功能位、高金非主C核心仍可触发。"
+    },
+    {
+      "id": "lorenza-atk-debuff",
+      "character": "洛伦莎·维恩 / 罗兰达",
+      "type": "团队生存拆分",
+      "old": "洛伦莎超导线圈使被命中敌方全体攻击力 −50%，1 回合；罗兰达火力压制敌全体攻击 −15%。",
+      "new": "洛伦莎移除引雷·压场；罗兰达火力压制 −15% → −35%（并保留无法获得护盾）。",
+      "file": "sim/kits/group-d.js; sim/kits/group-c.js",
+      "effect": "主C 过量保命拆给生存位；洛伦莎 supportPct 下降、罗兰达生存/物理位不可替代性提高。"
+    },
+    {
+      "id": "karni-order-split",
+      "character": "卡尔尼菲琪亚 / 罗兰达",
+      "type": "团队增益拆分",
+      "old": "卡尔绝罚后我方全体获得「秩序」：物理伤害 +10%（E4 +15%）、受到伤害 −10%（E4）。",
+      "new": "卡尔自身保留「秩序」增益（不再 team aura）；罗兰达终结技使我方全体获得「秩序」：物理伤害 +10%，2 回合（E4 强化描述同步为自身）。",
+      "file": "sim/kits/group-a.js; sim/kits/group-c.js",
+      "effect": "物理主C 堆叠不再自带全队物理乘区；物理生存位罗兰达成为物理队功能位。"
+    },
+    {
+      "id": "k-ledger-shared",
+      "character": "『K』",
+      "type": "团队资源拆分",
+      "old": "复伤记录：任意我方伤害的 30% 入账（E1 40%/4p 45%）；其他主C 的高伤害同样全额喂养 K。",
+      "new": "K 自身与功能位队友仍按原倍率入账；其他 path 主C 的伤害只按 15% 入账。",
+      "file": "sim/kits/group-d.js recordDamage",
+      "effect": "K 仍可作主C/高金核心，但不再被多主C 队友双倍喂账；K+功能位标准队保留。"
+    },
+    {
+      "id": "k-together-class",
+      "character": "『K』 / 陆雁回",
+      "type": "团队增益拆分",
+      "old": "K 结算复伤后，我方全体获得 5% 伤害加深×2；陆雁回领域仅 +10% 行动/回能。",
+      "new": "K 的「一同上课」仅自身（+5%×2）；陆雁回「末班邮路」领域新增全员加班：领域内全队伤害加深 +10%。",
+      "file": "sim/kits/group-d.js",
+      "effect": "团队增伤从主C 搬到辅助位；陆雁回领域成为团队乘区。"
+    },
+    {
+      "id": "luyanhui-support",
+      "character": "陆雁回",
+      "type": "辅助位增强",
+      "old": "挂号：我方伤害 +10%（E2 +15%）；无 always-on 全队增伤。",
+      "new": "挂号：防御 −30%、我方伤害 +30%（E2 +35%）；邮路不歇：存活时全队伤害 +15%（A2 回拨 25→15）；末班邮路领域全队 dmgAmp +20%；孤星邮路：恰好 1 名 path 主C 且无洛伦莎/群星时再 +30%（仅取最高，霜序在场不叠）。",
+      "file": "sim/kits/group-d.js",
+      "effect": "陆雁回从 rank73 提升为标准/通用辅助；A2 值经 task-86 回拨并加 1C 门/非叠；仍不绑死洛/群星主榜。"
+    },
+    {
+      "id": "shuangxu-generic",
+      "character": "霜序",
+      "type": "辅助位增强（通用易伤/破防 + 孤星）",
+      "old": "仅冰系冻结/冰伤辅助；对非冰队几乎无团队乘区。",
+      "new": "对持有霜结/冻结的目标：全队伤害 +15%、无视 20% 防御（task-86 由 25%→15%）；孤星协奏：恰好 1 名 path 主C 且无洛伦莎/群星时全队伤害再 +30%（task-86 由 90→30，仅取最高）。",
+      "file": "sim/kits/group-d.js",
+      "effect": "霜序通用易伤/破防保留（回拨后）；冰 1C 标准可进 top20；有洛/群星/2主C 不吃孤星。"
+    },
+    {
+      "id": "jingxing-support",
+      "character": "千语镜星",
+      "type": "辅助位新增乘区",
+      "old": "4★辅助，仅镜印/镜像/星遥联动，无通用团队乘区。",
+      "new": "镜光同调（星遥系在场）：全队无视 30% 防御、伤害 +15%、暴伤 +20%；孤星同调（恰好 1 名 path 主C 且无洛伦莎/群星）：伤害再 +20%（task-86 由 35→20，仅取最高；霜序/陆在场时不叠）。",
+      "file": "sim/kits/group-b.js",
+      "effect": "4★辅助成为星遥系标准队不可替代乘区；无星遥不生效。"
+    },
+    {
+      "id": "unity-moved",
+      "character": "洛伦莎 / K / 群星 → 镜星 / 陆雁回 / 霜序",
+      "type": "团队光环拆分",
+      "old": "团结一致 tag：洛/K/群星在场且编满4人 → 全队全属性伤害 +10%（最高取一）。",
+      "new": "团结一致 tag 从洛/K/群星移除，加给辅助位镜星/陆雁回/霜序；无辅助队失去，带辅助标准队保留/获得。",
+      "file": "data/characters/*.json tags + gen-sim-data.mjs → sim/data.js",
+      "effect": "主C 自带团队光环减少；辅助位不可替代性提高；仍是 tag 机制（4人队 +10%）。"
+    },
+    {
+      "id": "single-core",
+      "character": "全局规则",
+      "type": "编成机会成本（正向）",
+      "old": "无。",
+      "new": "单核协同：path 主C=1 时全队伤害 +8%。",
+      "file": "sim/engine.js; tools/team-ranking/lib.mjs; app.js",
+      "effect": "1 核+3 功能位收益；高金非主C核心（至暗/守约等主C=1）同样适用。"
+    },
+    {
+      "id": "multi-core-cost",
+      "character": "全局规则",
+      "type": "编成机会成本（fallback B）",
+      "old": "无。",
+      "new": "多核机会成本：path 主C≥2 时，仅非最高输出 path 主C 伤害 −8%（非硬禁，最高主C/功能位/高金非主C核心不受罚）。",
+      "file": "sim/engine.js _applyMultiCoreCost; tools/team-ranking/lib.mjs; app.js",
+      "effect": "B 仅作 A 后 fallback；按 PM 口径不继续加码。",
+      "where": "sim/engine.js _applyMultiCoreCost; _task85Base 幂等还原; _recalcActionRecs; autoPlay 末尾 / ended 的 performPlayerAction·endTurn·snapshot / _finalizeTeamBalance（app openResult）"
+    }
+  ],
+  "rawPreservation": "所有角色 JSON 的 rawText 与 remake.rawMarkdown 未改；只改 skills.*.description（effective）与 tags。",
+  "backup": "DCCH/data/team-ranking/archive-before-task85-20261230/（85 files, 40.3MB；含 v6 数据、kits、tools、characters）",
+  "recompute": "v7：0+1 全量 8558 + 高金受限重算；详见 DCCH/docs/maintenance-20261230/README.md",
+  "task86Fixes": {
+    "date": "2026-12-30",
+    "items": [
+      "A2 门：task85LoneEligible 要求 path 主C===1 且无洛/群星",
+      "A2 孤星只取最高：霜序30 > 陆30 > 镜星20（霜序在场陆不叠；霜序/陆在场镜星不叠）；同分优先霜序",
+      "A2 回拨：霜序孤星 90→30；陆孤星 60→30；镜星孤星 35→20；陆邮路不歇 25→15；霜序通用易伤 25→15",
+      "B 结算：autoPlay 末尾 + 手动/演示 openResult 收口（_finalizeTeamBalance，幂等 _task85Base 先还原）；仅战斗结束/结算时结算，避免污染 K 账本/AI 行动序列；actionRec 重算",
+      "P0 去重：rowId 唯一 + flags/sources 合并；teams 按 teamId 合并 runs",
+      "P0 全档重算：1198 个唯一 (spec,tier)（v7 全 roster 8 档 + 高金池）analyzeFast 重跑 + pressure 重跑；dual-core 8 档 / team-axes 最优队同步",
+      "4+1 双C special/meta/dual-core 一致"
+    ]
+  },
+  "task87Fixes": {
+    "date": "2026-12-31",
+    "items": [
+      "P1-1 dual 元数据同步：applicableTiers=[]（4+1 已知双C队复评 6.193M vs 12.650M=48.96% 未成立；未重搜全组合）；note 更新；lb.dualCore / special dualCoreMeta / dual.tiers / rank/百分比同源；validate 增语义断言",
+      "P1-2 0+1 全量 8566 最终规则重扫 → 新 roster/rows → v8 final 重建",
+      "P2 清理：coverage.task85 改准；anomalyWarnings/e6Held 行数改 v8；group-b 注释霜序30；notes where 补手动/快照/结算路径",
+      "最终状态：rows 1163（unique 1163；0+1 216/209 team；carry 762）；0+1 8562 全量重扫 + 32 新队；validate 0e；targets 13/13；tests 34/35（仅 loadout.gen 沙箱 spawn）；gen-check OK；raw 6/6 未变"
+    ]
+  },
+  "v8Final": {
+    "date": "2026-12-31",
+    "rows": 1163,
+    "uniqueRowId": 1163,
+    "rows01": 216,
+    "uniqueTeam01": 209,
+    "carry": 762,
+    "fullSearchCandidates": 8562,
+    "fullSearchUniqueRosters": 3934,
+    "newTeamsAdded": 32,
+    "thresholds": {
+      "g2Min": 4195322.94,
+      "g3Min": 5135715.35
+    },
+    "targetsAllPass": true,
+    "validate": "ERROR 0",
+    "note": "0+1 final rules 全量重扫 8562（noV 6837+Valeria 125+守约1600）；其他 8 档 v7 roster 全量重评；高金 28 行；dual 4+1 未成立（48.96%，applicableTiers=[]，未重搜全组合）；高金/dual/axes/推荐同步。"
+  },
+  "task88Fixes": {
+    "date": "2026-12-31",
+    "items": [
+      "P0-1 server.mjs + electron/runtime/server.mjs readTeamRanking schema guard 接受 V7 兼容 V6；live 8799 API 200 rows 1163/g2 4195322.94/g3 5135715.35/dual meta 未成立；report 200；测试 server 已停",
+      "P1-1 public/app.js 4+1 文案 data-driven：applicableTiers=[] → 未成立 6,193,159 vs 12,649,868 /48.96% /未重搜；无旧 4+1 成立/6,284,887/103.17/+3.2%；dual whyMissed/title 同步 v8；版本标签 v8",
+      "P1-2 team-ranking-ui.test.mjs v8 重写 11 passed；skill-raw/luyanhui-portraits 相关断言同步；npm test 全链 exit 0",
+      "P2 README 历史 banner；lib v8 标题/历史锚点；app dice v8；notes 更新"
+    ]
+  }
+}

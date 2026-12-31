@@ -127,6 +127,9 @@
   var ULTIMATE_KINDS = { ultimate: 1, enhanced_ultimate: 1 };
 
   var DEFAULT_RULES = {
+    // task-85 队伍编成平衡规则：默认关闭（单元/机制测试沿用旧口径）；统一榜/推荐与 team-sim 界面显式开启。
+    task85Balance: false,
+    task85LoneStar: false,
     defK: DEF_K,
     critRateCap: CRIT_RATE_CAP,
     critDmgCap: CRIT_DMG_CAP,
@@ -699,6 +702,17 @@
     if (unityBonus > 0 && allyChars.length >= unityReq) {
       this._autoTagModifiers.push(this.addDamageModifier({
         id: 'tag:unity', when: function (info) { return info.source && info.source.side === 'ally'; }, bonus: unityBonus,
+      }));
+    }
+    // task-85 单核协同：队伍恰好 1 名 path 主C 时，全队伤害 +8%（不硬禁多主C；高金非主C核心同样适用）。
+    var simData = (typeof globalThis !== 'undefined' && globalThis.DCCHSimData) || null;
+    var pathMainCs = allyChars.filter(function (u) {
+      var raw = simData && simData.characters && simData.characters[u.charId];
+      return !!(raw && raw.path === 'dps');
+    });
+    if (this.rules.task85Balance && pathMainCs.length === 1) {
+      this._autoTagModifiers.push(this.addDamageModifier({
+        id: 'rule:singleCoreSynergy', when: function (info) { return info.source && info.source.side === 'ally'; }, bonus: 0.08,
       }));
     }
     if (maxSlayer > 0) {
@@ -4148,6 +4162,8 @@
       this.awaiting = null;
       this._advanceAutoLoop();
     }
+    // task-85 B：结算口径——仅战斗结束时按全程输出结算（中途不污染 K 账本/自动选择，避免改变行动序列）。
+    if (this.rules.task85Balance && this.ended) this._applyMultiCoreCost();
     var dmg = 0;
     for (var i = fromDmg; i < this.damageLog.length; i++) dmg += this.damageLog[i].value;
     return {
@@ -4182,6 +4198,7 @@
     }
     this.awaiting = null;
     this._advanceAutoLoop();
+    if (this.rules.task85Balance && this.ended) this._applyMultiCoreCost();
     var dmg = 0;
     for (var i = fromDmg; i < this.damageLog.length; i++) dmg += this.damageLog[i].value;
     return {
@@ -4216,7 +4233,93 @@
       if (res.actionKind === 'insert') { inserts++; }
       else { turns++; inserts = 0; }
     }
+    // task-85（B fallback）：多核机会成本——每多 1 名 path 主C，仅非最高输出 path 主C 的伤害 −8%；
+    // 不硬禁多主C、不罚功能位/高金非主C核心。
+    if (this.rules.task85Balance) this._applyMultiCoreCost();
     return { ok: true, turns: turns, ended: this.ended, outcome: this.outcome, awaiting: this.awaiting ? this.awaiting.actorId : null, snapshot: this.snapshot() };
+  };
+  // task-85 A2：孤星适配资格——同时要求「恰好 1 名 path 主C」且「无洛伦莎/群星誓约」。
+  Battle.prototype._task85LoneEligible = function () {
+    if (!this.rules || this.rules.task85Balance !== true || this.rules.task85LoneStar !== true) return false;
+    var data = (typeof globalThis !== 'undefined' && globalThis.DCCHSimData) || null;
+    if (!data || !data.characters) return false;
+    var mainCs = 0, hasLorenzaOrStar = false;
+    for (var i = 0; i < (this.units || []).length; i++) {
+      var u = this.units[i];
+      if (!u || u.side !== 'ally' || u.kind !== 'character') continue;
+      var raw = data.characters[u.charId];
+      if (raw && raw.path === 'dps') mainCs++;
+      if (u.charId === 'char-lorenza-venn' || u.charId === 'char-xingyao-star-oath') hasLorenzaOrStar = true;
+    }
+    return mainCs === 1 && !hasLorenzaOrStar;
+  };
+  Battle.prototype._recalcActionRecs = function () {
+    var log = this.damageLog || [], hist = this.actionHistory || [];
+    for (var i = 0; i < hist.length; i++) {
+      var a = hist[i];
+      var from = Math.max(0, Math.min(Number(a.startedSeq) || 0, log.length));
+      var to = log.length;
+      for (var j = i + 1; j < hist.length; j++) {
+        var s = Number(hist[j].startedSeq) || 0;
+        if (s > from) { to = Math.min(s, log.length); break; }
+      }
+      var dmg = 0, crits = 0, inst = 0;
+      for (var k = from; k < to; k++) {
+        dmg += Number(log[k].value) || 0;
+        if (log[k].isCrit) crits++;
+        inst++;
+      }
+      a.damage = dmg; a.crits = crits; a.instances = inst;
+    }
+  };
+  Battle.prototype._applyMultiCoreCost = function () {
+    if (!this.rules || this.rules.task85Balance !== true) return;
+    var data = (typeof globalThis !== 'undefined' && globalThis.DCCHSimData) || null;
+    if (!data || !data.characters) return;
+    var chars = (this.units || []).filter(function (u) { return u.side === 'ally' && u.kind === 'character'; });
+    var mainCs = chars.filter(function (u) { var raw = data.characters[u.charId]; return !!(raw && raw.path === 'dps'); });
+    // 先还原原始值，保证结算/快照/手动多次调用幂等（不会重复 ×0.92）。
+    for (var r0 = 0; r0 < this.damageLog.length; r0++) {
+      var rec0 = this.damageLog[r0];
+      if (rec0._task85Base) {
+        rec0.value = rec0._task85Base.value;
+        rec0.hpDamage = rec0._task85Base.hpDamage;
+        if (rec0._task85Base.shieldAbsorbed != null) rec0.shieldAbsorbed = rec0._task85Base.shieldAbsorbed;
+        else delete rec0.shieldAbsorbed;
+      } else {
+        rec0._task85Base = { value: Number(rec0.value) || 0, hpDamage: Number(rec0.hpDamage) || 0, shieldAbsorbed: rec0.shieldAbsorbed != null ? Number(rec0.shieldAbsorbed) || 0 : null };
+      }
+    }
+    if (mainCs.length <= 1) { this._recalcActionRecs(); return; }
+    var owner = {};
+    for (var i = 0; i < (this.units || []).length; i++) {
+      var u0 = this.units[i];
+      if (u0 && u0.id && (u0.isSummon || u0.kind === 'summon') && u0.ownerId) owner[u0.id] = u0.ownerId;
+    }
+    var ids = mainCs.map(function (u) { return u.charId; });
+    var dmg = {};
+    for (var j = 0; j < this.damageLog.length; j++) {
+      var r = this.damageLog[j];
+      var aid = owner[r.actorId] || r.actorId;
+      if (ids.indexOf(aid) >= 0) dmg[aid] = (dmg[aid] || 0) + (Number(r._task85Base ? r._task85Base.value : r.value) || 0);
+    }
+    var top = ids[0];
+    for (var k = 1; k < ids.length; k++) if ((dmg[ids[k]] || 0) > (dmg[top] || 0)) top = ids[k];
+    var penalized = ids.filter(function (id) { return id !== top; });
+    if (!penalized.length) return;
+    for (var m = 0; m < this.damageLog.length; m++) {
+      var rec = this.damageLog[m];
+      var ownerId = owner[rec.actorId] || rec.actorId;
+      if (penalized.indexOf(ownerId) < 0) continue;
+      rec.value = (Number(rec.value) || 0) * 0.92;
+      rec.hpDamage = (Number(rec.hpDamage) || 0) * 0.92;
+      if (rec.shieldAbsorbed != null) rec.shieldAbsorbed = (Number(rec.shieldAbsorbed) || 0) * 0.92;
+    }
+    this._recalcActionRecs();
+  };
+  // 供手动/演示结算路径显式收口（幂等；runDemoResult/openResult 在展示前调用）。
+  Battle.prototype._finalizeTeamBalance = function () {
+    if (this.rules && this.rules.task85Balance) this._applyMultiCoreCost();
   };
   Battle.prototype.canUseSkill = function (actorOrId, skillKey, opts) {
     opts = opts || {};
@@ -4472,6 +4575,7 @@
   };
   Battle.prototype.snapshot = function () {
     var self = this;
+    if (this.rules.task85Balance && this.ended) this._applyMultiCoreCost();
     var awaiting = this.awaiting ? { actorId: this.awaiting.actorId, reason: this.awaiting.reason, turn: this.awaiting.turn } : null;
     var units = [];
     for (var i = 0; i < this.units.length; i++) units.push(this._snapshotUnit(this.units[i]));

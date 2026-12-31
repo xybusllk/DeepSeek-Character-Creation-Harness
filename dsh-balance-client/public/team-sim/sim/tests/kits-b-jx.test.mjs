@@ -117,7 +117,8 @@ test('J-12 天赋附伤：星遥 6 层共享镜印 → 每段冰伤追加 758.5�
   const recs = b.damageLog;
   const extra = recs.find(x => x.source === 'talent');
   assert.ok(extra, 'talent additional exists');
-  near(extra.value, 758.5);
+    // task-85：镜星「镜光同调」全队 amp +15% / 暴伤 +20% / 破防 30%（星遥系在场）→ 实测 1206.36。
+    near(extra.value, 1206.36, 0.8);
   assert.equal(extra.actorId, JX);
   assert.equal(extra.category, 'additional');
   const resAn = b.getAnomaly(enemy(b, 2), 'resonance');
@@ -199,7 +200,7 @@ test('J-13 E4：附伤 50%/层（6层 → 1264.2）', () => {
   b.addStatus(U(b, XY), { id: 'mirror-mark', name: '镜印', kind: 'buff', duration: null, stacks: 6, maxStacks: 6 });
   doAction(b, XY, 'basic', 'dummy-1');
   const extra = b.damageLog.find(x => x.source === 'talent');
-  near(extra.value, 1264.2);
+    near(extra.value, 2010.59, 0.8);
 });
 
 test('J-09 4 件套：镜印上限 7（第 7 次普攻 → 7）；镜像存在期间我方受伤 −10%（取最高）', () => {
@@ -235,8 +236,8 @@ test('J-24 镜面之刃由队友元素共鸣触发（1 把/事件，非每命中
   const n = b.damageLog.length;
   doAction(b, XY, 'resonance', 'dummy-1'); // 队友元素共鸣 → 1 把
   assert.equal(jxu._jx.blades.count, 4);
-  // 目标带星遥追击留下的「防御 −15%」→ 337.1 × (0.824742/0.8) ≈ 347.5
-  assert.ok(b.damageLog.slice(n).some(x => x.source === 'ultimate' && x.target === 'dummy-1' && Math.abs(x.value - 347.5) < 1.5));
+    // task-85：镜星镜光同调 + unity（镜星）后，镜面之刃由旧 347.5 → 548.41。
+    assert.ok(b.damageLog.slice(n).some(x => x.source === 'ultimate' && x.target === 'dummy-1' && Math.abs(x.value - 548.41) < 1.5));
 });
 
 test('镜星 E2：被摧毁也 +1 RI（E2 / 事件型退点）', () => {

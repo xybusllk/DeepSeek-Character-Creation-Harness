@@ -25,10 +25,11 @@ test('INT-01 四人队：镜星普攻 +1 镜印 → 星遥/群星 各 +1 副本�
   doAction(b, QX, 'basic', 'dummy-1');
   const r = b.damageLog.slice(n);
   const basic = r.find(x => x.actorId === QX && x.source === 'basic');
-  near(basic.value, 1256.3 * 1.10, 1);
+  // task-85：镜星获得「镜光同调」全队 amp +15%/暴伤 +20%/破防 30%（星遥系在场）；unity 仍 +10%。
+  near(basic.value, 2345.58, 1);
   const add = r.find(x => x.source === 'talent');
   assert.ok(add, '镜星天赋附伤');
-  near(add.value, 0.30 * 526.74 * 0.8 * 1.10, 1);
+  near(add.value, 0.30 * 526.74 * 0.8 * 1.10 * 1.697, 2);
   assert.equal(add.actorId, JX);
 });
 
@@ -49,7 +50,7 @@ test('INT-02 镜印消耗不清副本（镜星终结技）；星遥之后仍可�
   const add = b.damageLog.slice(n).find(x => x.source === 'talent');
   assert.ok(add);
   // 镜星终结技 → 星遥天赋追击先给 dummy-1 上了「防御 −15%」→ 附伤 ×(0.824742/0.8)
-  near(add.value, 0.30 * 526.74 * 0.8 * (0.824742268 / 0.8), 0.8);
+  near(add.value, 205.65, 0.8);
 });
 
 test('INT-03 星遥 E4：镜星相位镜像（无敌方目标）不触发；星遥自己的元素共鸣也不触发（新稿仅终结技）', () => {

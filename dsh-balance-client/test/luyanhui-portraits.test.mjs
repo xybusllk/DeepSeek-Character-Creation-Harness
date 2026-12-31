@@ -1,4 +1,4 @@
-﻿/**
+/**
  * 2026-12-29 task-46：陆雁回入 DCCH（数据 / 立绘 / 导入工作区 payload）回归。
  * 覆盖：
  *   - data/characters/char-lu-yanhui.json 原稿逐字、专武/套装/权阶/技能 8 位、人设卡、coverage 19；
@@ -55,7 +55,7 @@ check('陆雁回数据：原稿逐字 rawMarkdown / 8 技能位 / 6 权阶 / 专
   assert.equal(lu.generation, 'G3')
   assert.deepEqual(lu.faction, ['STORM-EYE'])
   assert.equal(lu.birthday, '03-20')
-  assert.deepEqual(lu.tags, ['行动提前', '伤害加深', '绽放响应'], 'task-53：专属标签回执/退信 已移除')
+  assert.deepEqual(lu.tags, ['行动提前', '伤害加深', '绽放响应', '团结一致'], 'task-53：专属标签回执/退信 已移除；task-85/88：辅助位接团结一致')
   assert.deepEqual(Object.keys(lu.skills), ['basic', 'resonance', 'ultimate', 'talent', 'bloom', 'inherent', 'inherent2', 'narrative'])
   assert.equal(lu.skills.basic.name, '按址投递')
   assert.equal(lu.skills.resonance.name, '盖戳')
@@ -326,4 +326,3 @@ if (failed.length) {
   for (const f of failed) console.error('- ' + f.name + ': ' + (f.error?.stack || f.error))
   process.exitCode = 1
 }
-

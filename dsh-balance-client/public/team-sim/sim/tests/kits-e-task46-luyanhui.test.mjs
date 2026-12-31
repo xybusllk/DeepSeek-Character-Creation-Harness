@@ -52,7 +52,8 @@ test('陆雁回：数据/原稿逐字/schema/注册；专属标签已移除（ta
   assert.equal(c.path, 'support')
   assert.equal(c.weaponType, 'gun')
   assert.equal(c.rarity, 5)
-  assert.deepEqual(c.tags, ['行动提前', '伤害加深', '绽放响应'], '专属标签「回执」「退信」已移除（task-53）；只删标签，机制保留')
+  // task-85：辅助位接收「团结一致」团队光环标签（从洛/K/群星拆出）；回执/退信仍只作机制。
+  assert.deepEqual(c.tags, ['行动提前', '伤害加深', '绽放响应', '团结一致'], '专属标签「回执」「退信」已移除（task-53）；task-85 加入团结一致')
   assert.equal(Object.keys(c.skills).length, 8, '8 个原稿技能位')
   assert.deepEqual(Object.keys(c.skills), ['basic', 'resonance', 'ultimate', 'talent', 'bloom', 'inherent', 'inherent2', 'narrative'])
   assert.equal(c.eidolons.length, 6)
@@ -100,14 +101,14 @@ test('陆雁回·回执：开局 2 层（E1 4）；普攻 +1；打挂号目标 +
   assert.equal(hz(b1, b1.getUnit(LU)), 4, 'E1 开局额外 +2 → 4')
 })
 
-test('陆雁回·挂号：2 自然回合、刷新不叠加；vuln +10%；E2 → 3 回合 +15%；专武 +4~8%', () => {
+test('陆雁回·挂号：2 自然回合、刷新不叠加；vuln +30%；E2 → 3 回合 +35%；专武 +4~8%', () => {
   const b = mk()
   b.castSkill(b.getUnit(LU), 'resonance', { free: true, target: 'dummy-1' })
   let st = b.getStatus(d1(b), GH)
   assert.ok(st, '挂号存在')
   assert.equal(st.remaining, 2, '持续 2 自然回合')
   assert.equal(st.tickSource, 'natural')
-  assert.ok(Math.abs(b.getStat(d1(b), 'vuln') - 0.14) < 1e-9, 'E0 + 专武1阶：10% + 4% = 14%（' + b.getStat(d1(b), 'vuln') + '）')
+  assert.ok(Math.abs(b.getStat(d1(b), 'vuln') - 0.34) < 1e-9, 'task-85 E0 + 专武1阶：30% + 4% = 34%（' + b.getStat(d1(b), 'vuln') + '）')
   // 刷新不叠加：再盖一次 → 仍只有 1 个挂号，remaining 重置
   b.castSkill(b.getUnit(LU), 'resonance', { free: true, target: 'dummy-1' })
   const list = b.getUnit('dummy-1').statuses.filter(s => s.id === GH)
@@ -118,7 +119,7 @@ test('陆雁回·挂号：2 自然回合、刷新不叠加；vuln +10%；E2 → 
   b2.castSkill(b2.getUnit(LU), 'resonance', { free: true, target: 'dummy-1' })
   const st2 = b2.getStatus(d1(b2), GH)
   assert.equal(st2.remaining, 3, 'E2：2→3 自然回合')
-  assert.ok(Math.abs(b2.getStat(d1(b2), 'vuln') - (0.15 + 0.08)) < 1e-9, 'E2 15% + 专武5阶 8% = 23%')
+  assert.ok(Math.abs(b2.getStat(d1(b2), 'vuln') - (0.35 + 0.08)) < 1e-9, 'task-85 E2 35% + 专武5阶 8% = 43%')
 })
 
 test('陆雁回·末班邮路：需 ≥1 回执；消耗全部；全体 180% + 挂号；领域 2 回合；行动提前 10%+2%/层', () => {
@@ -290,7 +291,7 @@ test('陆雁回·专武 未签收：终结技后回 1 层回执（未装备则�
   b0.castSkill(m0, 'ultimate', { target: 'dummy-1' })
   const withoutW = b0.getResource(m0, HZ)
   assert.equal(withW - withoutW, 1, '专武：终结技后额外 +1 回执（有专武 ' + withW + ' / 无 ' + withoutW + '）')
-  assert.ok(b.getStat(d1(b), 'vuln') >= 0.14, '专武 1 阶：挂号易伤 10% + 4%')
+  assert.ok(b.getStat(d1(b), 'vuln') >= 0.3399, '任务85 专武 1 阶：挂号易伤 30% + 4%（实际 ' + b.getStat(d1(b), 'vuln') + '）')
 })
 
 test('陆雁回·权阶Ⅲ/Ⅴ 技能等级 +2（上限 12/15）；E6 领域内队友首次终结技回 20 能 + 陆雁回 +1 回执', () => {

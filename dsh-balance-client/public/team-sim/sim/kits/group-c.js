@@ -160,9 +160,9 @@
       return {
         id: '火力压制', name: '火力压制', kind: 'debuff', maxStacks: 1, stackPolicy: 'refresh', unremovable: true,
         duration: 2, tickSource: 'owner',
-        mods: [{ key: 'atk', mode: 'pct', value: -0.15 }],
+        mods: [{ key: 'atk', mode: 'pct', value: -0.35 }],
         data: { noShield: true },
-        description: '攻击力 −15%；无法获得护盾。',
+        description: '攻击力 −35%；无法获得护盾。',
       };
     }
     function overheatDef() {
@@ -228,6 +228,12 @@
             b.addStatus(es[j], suppressionDef(), { duration: 2, source: me });
             if (E >= 6) b.delayAction(es[j], 0.20);
           }
+          // task-85 机制拆分：卡尔「秩序」团队物理增益 → 物理生存位罗兰达（全队物理伤害 +10%，2 回合）。
+          b.addStatus(me, {
+            id: 'rolanda-order', name: '秩序', kind: 'buff', duration: 2, durationUnit: 'turn', tickSource: 'owner',
+            stackPolicy: 'replace', aura: { scope: 'allies', mods: [{ key: 'dmgBonus', element: 'physical', value: 0.10 }] },
+            description: '全队物理伤害 +10%，2 回合。',
+          }, { source: me });
           if (E < 6) b.addStatus(me, overheatDef(), { duration: 2, source: me });
           if (E >= 6) {
             if (hasTaunt(b, me)) { refreshTaunt(b, me, 2); }

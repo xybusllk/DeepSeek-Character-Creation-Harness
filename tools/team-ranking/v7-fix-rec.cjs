@@ -1,0 +1,11 @@
+﻿const fs=require('fs'); const D='C:/Users/mc/Desktop/game/DCCH/data/team-ranking/';
+const lb=JSON.parse(fs.readFileSync(D+'team-leaderboard.json','utf8')); const rec=JSON.parse(fs.readFileSync(D+'character-recommendations.json','utf8'));
+const rows=lb.rows.filter(r=>r.tier==='0+1'); const r2=x=>Math.round(Number(x)*100)/100;
+for(const mc of rec.mainCs){ const unit=lb.mainCUnits.find(u=>u.key===mc.mainCKey); if(!unit) continue; const row=rows.find(r=>r.mainCKey===mc.mainCKey && r.teamId===unit.best0plus1?.teamId) || rows.find(r=>r.mainCKey===mc.mainCKey); if(!row) continue;
+  mc.teamId=row.teamId; mc.avgDpr=row.avgDpr; mc.total=row.total; mc.teamGeneration=row.teamGeneration; mc.actualOutputCore=row.actualOutputCore; mc.actualOutputCoreName=row.actualOutputCoreName; mc.actualOutputCorePct=row.actualOutputCorePct; mc.mainCOutputRank=row.mainCOutputRank; mc.mainCOutputPct=row.mainCOutputPct; mc.isOutputCore=row.isOutputCore; mc.carry=row.carry; mc.mainCRankLabel=row.mainCRankLabel; mc.pathMainCCount=row.pathMainCCount; mc.members=row.members; mc.membersList=row.members;
+  if(!mc.title) mc.title='';
+  mc.recommendedTeammates=row.members.filter(m=>m.charId!==mc.mainCId).map((m,i)=>({slot:i+1,charId:m.charId,name:m.name,title:m.title||'',pathLabel:m.pathLabel,element:m.element,mode:m.mode,modeName:m.modeName||'默认',...{portrait:m.portrait,portraitAbs:m.portraitAbs,portraitSheet:m.portraitSheet||'原皮'},feature:(m.feature||m.tags?.[0]||''),teamId:row.teamId,avgDpr:row.avgDpr,teamGeneration:row.teamGeneration,role:m.displayRole||m.pathLabel,outputPct:m.outputPct,supportPct:m.supportPct,survivalPct:m.survivalPct,slotRole:m.slotRole,roleOrder:m.roleOrder,teamSlot:m.slot}));
+  mc.damageSummary=(row.members||[]).map(m=>`${m.name}：${m.pathLabel}；输出 ${m.outputPct}%、辅助 ${m.supportPct}%、生存 ${m.survivalPct==null?'—':m.survivalPct+'%'}`); mc.teamGeneration=row.teamGeneration;
+}
+rec.task='task-85'; rec.version='7.0.0-task85'; rec.generatedAt=new Date().toISOString(); rec.task85Note='0+1 全量 8566 + 高金受限重算；平衡规则 task85Balance/task85LoneStar 开启；详见 DCCH/docs/maintenance-20261230/README.md';
+fs.writeFileSync(D+'character-recommendations.json',JSON.stringify(rec)); console.log('fixed mainCs',rec.mainCs.map(m=>m.mainCLabel+':'+Math.round(m.avgDpr)).join(' | '));

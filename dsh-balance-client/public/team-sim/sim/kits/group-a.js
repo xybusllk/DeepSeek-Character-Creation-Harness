@@ -1170,11 +1170,11 @@
     var mods = hasE(me, 4)
       ? [{ key: 'dmgBonus', element: 'physical', value: 0.15 }, { key: 'damageReduction', value: 0.10 }]
       : [{ key: 'dmgBonus', element: 'physical', value: 0.10 }];
-    // 2026-12-27 星遥批：全队型定时增益 → 光环/source tick → 挂在来源（卡尔）身上的 aura，按卡尔行动计时
+    // task-85 机制拆分：卡尔的「秩序」团队物理增益拆给物理生存位罗兰达；卡尔只保留自身增益。
     battle.addStatus(me, {
       id: 'order', name: '秩序', kind: 'buff', duration: 2, durationUnit: 'turn', tickSource: 'owner', stackPolicy: 'replace',
-      description: hasE(me, 4) ? '全队物理伤害 +15%、受到伤害 −10%，2 回合' : '全队物理伤害 +10%，2 回合',
-      aura: { scope: 'allies', mods: mods },
+      description: hasE(me, 4) ? '自身物理伤害 +15%、受到伤害 −10%，2 回合' : '自身物理伤害 +10%，2 回合',
+      mods: mods,
     }, { source: me });
   }
   function karniHandleKill(battle, me, target) {

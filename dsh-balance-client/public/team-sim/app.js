@@ -750,6 +750,8 @@
       dummyHp: state.dummyFinite ? 10000 : null,
       dummyShield: state.dummyShield ? 3000 : 0,
       dummyElite: false,
+      // task-85：team-sim 界面与统一榜同口径启用队伍编成平衡规则（单核协同/多核机会成本/孤星辅助适配）。
+      rules: { task85Balance: true, task85LoneStar: true },
       // task-56：逐位敌人。每个位置 null = 木桩（默认）；全空时不传 → 完全走原木桩路径。
       ...(hasEnemy ? { enemySlots: slots } : {}),
     };
@@ -1336,6 +1338,8 @@
     if (state.view !== 'battle' || !state.battle) return;
     if (state.ultPhase) return;
     refreshSnapshot();
+    // task-86：手动/演示结算统一收口——按全程输出结算多核机会成本（幂等、不重复计）。
+    try { if (state.battle && state.battle._finalizeTeamBalance) state.battle._finalizeTeamBalance(); } catch (e) { console.error(e); }
     const r = buildResultData(); if (!r) return;
     if (!opts.auto && r.turnActs < 1) {
       toast('还不能结算：先执行至少 1 次普攻 / 元素共鸣（终结技插队不占回合，不能单独算平均 DPR）');

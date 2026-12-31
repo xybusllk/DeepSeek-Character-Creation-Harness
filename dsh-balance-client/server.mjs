@@ -456,7 +456,7 @@ function readLeaderboard() {
   }
 }
 
-// task-77：统一队伍天梯榜 v6（TeamRankingUnifiedV6；只读，不重算、不写回）
+// task-77/88：统一队伍天梯榜（v8=TeamRankingUnifiedV7，兼容 V6；只读，不重算、不写回）
 function readTeamRanking() {
   // 开发：DCCH/data；Electron 打包：main.js 设 DSH_BALANCE_DATA_ROOT=<runtime>/data。
   const dataRoot = process.env.DSH_BALANCE_DATA_ROOT || path.join(HERE, '..', 'data')
@@ -467,7 +467,8 @@ function readTeamRanking() {
     try { return JSON.parse(fs.readFileSync(file, 'utf8')) } catch { return null }
   }
   const leaderboard = read('team-leaderboard.json')
-  if (!leaderboard || leaderboard.schema !== 'TeamRankingUnifiedV6') return null
+  // task-88：v8 = TeamRankingUnifiedV7；兼容旧 V6 数据文件（只读）。
+  if (!leaderboard || (leaderboard.schema !== 'TeamRankingUnifiedV7' && leaderboard.schema !== 'TeamRankingUnifiedV6')) return null
   return {
     generatedAt: leaderboard.generatedAt || null,
     leaderboard,

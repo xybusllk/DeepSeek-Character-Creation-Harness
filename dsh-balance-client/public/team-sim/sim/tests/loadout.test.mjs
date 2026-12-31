@@ -738,11 +738,14 @@ test('buildMaxLoadout: E6 + tier 5 + skill caps; tier 5 description from real we
 console.log('\n[7] 标签 / 队伍：团结一致、异常特攻、孤胆英雄、拆垒特攻')
 // ═════════════════════════════════════════════════════════════════════════════
 test('per-loadout tagEffects declare all numeric tag mechanics (no guessing of party/enemy)', () => {
-  const star = L.buildLoadout('char-xingyao-star-oath')
-  assert.equal(star.tagEffects.unityAllElementDmg, 0.1)
-  assert.equal(star.tagEffects.unityRequiresParty, 4)
-  assert.deepEqual(star.tagEffects.unity, { tag: '团结一致', requireParty: 4, dmgBonusAll: 0.1, scope: 'partyAll' })
-  assert.equal(star.stats.dmgBonus.all, 0) // NOT folded into solo panel; engine/team layer applies at 4 members
+  // task-85：团结一致从洛/K/群星拆给辅助位（镜星/陆/霜序）；用镜星代表 unity 标签。
+  const jx = L.buildLoadout('char-qianyu-jingxing')
+  assert.equal(jx.tagEffects.unityAllElementDmg, 0.1)
+  assert.equal(jx.tagEffects.unityRequiresParty, 4)
+  assert.deepEqual(jx.tagEffects.unity, { tag: '团结一致', requireParty: 4, dmgBonusAll: 0.1, scope: 'partyAll' })
+  assert.equal(jx.stats.dmgBonus.all, 0) // NOT folded into solo panel; engine/team layer applies at 4 members
+  // 旧主C（群星誓约）不再自带团队 unity
+  assert.equal(L.buildLoadout('char-xingyao-star-oath').tagEffects.unityAllElementDmg, 0)
 
   const alice = L.buildLoadout('char-alice')
   assert.equal(alice.tagEffects.anomalyCategoryFinalDmg, 0.1)
@@ -778,17 +781,18 @@ test('per-loadout tagEffects declare all numeric tag mechanics (no guessing of p
 
 test('teamTagEffects: 团结一致 only at 4 members; 异常特攻 only vs anomaly; 孤胆英雄 caps at 2; no stacking', () => {
   const star = L.buildLoadout('char-xingyao-star-oath')
+  const jx = L.buildLoadout('char-qianyu-jingxing')
   const alice = L.buildLoadout('char-alice')
   const vera = L.buildLoadout('char-vera')
   const b = L.buildLoadout('char-belrand')
   const ro = L.buildLoadout('char-rolanda')
   // unity
-  let t = L.teamTagEffects([star, alice, b, ro], { partySize: 4 })
+  let t = L.teamTagEffects([jx, alice, b, ro], { partySize: 4 })
   assert.equal(t.unityActive, true)
   assert.equal(t.unityAllElementDmg, 0.1)
   assert.equal(t.dmgBonusAll, 0.1)
   assert.equal(t.allowed, true)
-  t = L.teamTagEffects([star, alice, b], { partySize: 3 })
+  t = L.teamTagEffects([jx, alice, b], { partySize: 3 })
   assert.equal(t.unityActive, false)
   assert.equal(t.unityAllElementDmg, 0)
   // anomaly only if enemyCategories contains anomaly

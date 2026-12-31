@@ -165,7 +165,12 @@ test('终结技：3 转速 → 3×205.43 = 616.29；不消耗转速；过热；�
   assert.ok(b.getStatus(me, '过热'))
   assert.ok(b.getStatus(dummies[0], '火力压制'))
   const sp = b.getStatus(dummies[0], '火力压制')
-  assert.equal(sp.mods[0].value, -0.15)
+  // task-85：洛伦莎「引雷·压场」的敌攻−50%拆给罗兰达，火力压制 −15% → −35%。
+  assert.equal(sp.mods[0].value, -0.35)
+  // task-85：卡尔的团队「秩序」拆给罗兰达（全队物理伤害 +10%，aura）。
+  const ord = b.getStatus(me, 'rolanda-order')
+  assert.ok(ord && ord.aura, '罗兰达应提供全队秩序 aura')
+  assert.equal(ord.aura.mods.find(m => m.key === 'dmgBonus').value, 0.10)
 })
 test('终结技：0 转速 → 0 伤害但仍施加 debuff/过热', () => {
   const { b, dummies } = mk([teamUnit('char-rolanda')])

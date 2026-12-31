@@ -1488,5 +1488,130 @@
   "notes": [
    "task-76 统一榜 v6：rows=1035（0+0–2+1 各135；4+1 136含dual；6+1/6+5 各112）；动态 actualOutputCore 由输出占比最高者决定，carry 702/1035（main 643/950）；新增主C模态3（征战/肃清林靖远、风涌/风蚀守约人）后 G2 4,281,323.23→4,582,478.81，G3 不变；纯色4队并入；highGoldFlex 仅 raw，28 行并入 rows；dual 4+1 special 并入；E6 未扩。"
   ]
+ },
+ "task85": {
+  "generatedAt": "2026-12-31T04:58:44.320Z",
+  "thresholds": {
+   "before": {
+    "g2Min": 4582478.81,
+    "g3Min": 5043759.76
+   },
+   "after": {
+    "g2Min": 4195322.94,
+    "g3Min": 5135715.35
+   },
+   "top9": [
+    {
+     "key": "char-lorenza-venn::default",
+     "label": "洛伦莎·维恩",
+     "avgDpr": 5705572.69,
+     "teamId": "team-1ef1aa6713"
+    },
+    {
+     "key": "char-xingyao-star-oath::default",
+     "label": "千语星遥·群星誓约",
+     "avgDpr": 5138570.33,
+     "teamId": "team-46654d67c1"
+    },
+    {
+     "key": "char-alice::default",
+     "label": "爱丽丝",
+     "avgDpr": 5135715.35,
+     "teamId": "team-727ca14b4a"
+    },
+    {
+     "key": "char-karni::default",
+     "label": "卡尔尼菲琪亚",
+     "avgDpr": 4924889.39,
+     "teamId": "team-278ae87254"
+    },
+    {
+     "key": "char-lin-jingyuan::physical",
+     "label": "征战林靖远",
+     "avgDpr": 4295809.73,
+     "teamId": "team-480cfbf1bc"
+    },
+    {
+     "key": "char-xingyao-darknight::default",
+     "label": "千语星遥·至暗长夜",
+     "avgDpr": 4195322.94,
+     "teamId": "team-00533dba25"
+    },
+    {
+     "key": "char-lin-jingyuan::lightning",
+     "label": "肃清林靖远",
+     "avgDpr": 4161122.52,
+     "teamId": "team-2c4d66eacf"
+    },
+    {
+     "key": "char-k::default",
+     "label": "『K』",
+     "avgDpr": 4086370.55,
+     "teamId": "team-7f18c7856c"
+    },
+    {
+     "key": "char-shouyueren::windsurge",
+     "label": "风涌守约人",
+     "avgDpr": 3963257.42,
+     "teamId": "team-f5e8029eec"
+    }
+   ]
+  },
+  "rows": {
+   "before": 1035,
+   "after": 1163,
+   "rows01": {
+    "before": 135,
+    "after": 216
+   }
+  },
+  "dynamicCore": {
+   "carry": 762,
+   "beforeCarry": 702
+  },
+  "multi": {
+   "before": {
+    "top10": {
+     "rows": 10,
+     "ge2": 9,
+     "ge3": 5,
+     "support": 0,
+     "exact": 0,
+     "carry": 7
+    },
+    "top20": {
+     "rows": 20,
+     "ge2": 18,
+     "ge3": 6,
+     "support": 1,
+     "exact": 0,
+     "carry": 14
+    }
+   },
+   "after": {
+    "top10": {
+     "rows": 10,
+     "ge2": 5,
+     "ge3": 0,
+     "support": 6,
+     "exact": 4,
+     "carry": 2
+    },
+    "top20": {
+     "rows": 20,
+     "ge2": 9,
+     "ge3": 0,
+     "support": 11,
+     "exact": 6,
+     "carry": 6
+    }
+   }
+  },
+  "highgold": {
+   "before": 28,
+   "after": 28,
+   "coreAfter": 10
+  },
+  "task86Rerun": true
  }
 }

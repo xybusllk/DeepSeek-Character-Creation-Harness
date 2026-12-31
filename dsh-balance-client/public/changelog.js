@@ -1,10 +1,24 @@
 window.WO_CHANGELOG = {
-  appVersion: '1.2.5',
-  releaseName: 'Release 1.2.5',
-  updatedAt: '2026-12-30',
-  versioning: 'Release 1.0.0（2026-12-24）起使用正式版号；当前为 Release 1.2.5（2026-12-30）。2.4.x 与更早版本均为「早期测试版本号」，仅作历史存档，不指代当前版本。',
-  lost: '早期测试阶段的 1.1.0 ~ 1.1.9 以及个别中间版本（如 1.5.x）的日志已丢失（与 Release 1.1.0 / 1.2.0 / 1.2.1 / 1.2.2 / 1.2.3 / 1.2.4 / 1.2.5 等正式版号无关）；这里只保留能够确认的版本，未确认的版本不补写具体改动。',
+  appVersion: '1.2.6',
+  releaseName: 'Release 1.2.6',
+  updatedAt: '2026-12-31',
+  versioning: 'Release 1.0.0（2026-12-24）起使用正式版号；当前为 Release 1.2.6（2026-12-31）。2.4.x 与更早版本均为「早期测试版本号」，仅作历史存档，不指代当前版本。',
+  lost: '早期测试阶段的 1.1.0 ~ 1.1.9 以及个别中间版本（如 1.5.x）的日志已丢失（与 Release 1.1.0 / 1.2.0 / 1.2.1 / 1.2.2 / 1.2.3 / 1.2.4 / 1.2.5 / 1.2.6 等正式版号无关）；这里只保留能够确认的版本，未确认的版本不补写具体改动。',
   entries: [
+    {
+      version: '1.2.6',
+      releaseName: 'Release 1.2.6',
+      date: '2026-12-31',
+      title: 'Release 1.2.6：平衡性调整与机制拆分 + 统一队伍天梯榜 v8 + UI/API v8',
+      items: [
+        "平衡性调整与机制拆分（task-85/86/87）：洛伦莎「绽放响应」仅非 path 主C 队友（副C/辅助/生存）触发；「引雷·压场」敌攻 −50% 拆给罗兰达「火力压制」−35%；卡尔「秩序」团队物理 +10/15% 拆给罗兰达（全队物理 +10%，2 回合）与卡尔自身；K「复伤」对其他 path 主C 只按 15% 计入、「一同上课」仅自身；团结一致从 洛/K/群星 转给 镜星/陆雁回/霜序；陆雁回 挂号 30/35%、邮路不歇 15%、领域 dmgAmp +20%；霜序 通用易伤 15%/破防 20%；镜星 镜光同调 amp15%/暴伤20%/破防30%；孤星适配增加「恰好 1 名 path 主C 且无洛/群星」门、只取最高（霜序30 > 陆30 > 镜星20，霜序在陆不叠、霜序/陆在镜星不叠）；单核协同 +8%；多 path 主C 时仅非最高输出 path 主C −8%（结算时生效、幂等、手动/演示路径统一，actionRec 重算）。rawText/rawMarkdown 保留原文，仅同步 effective description。",
+        "统一队伍天梯榜 v8（task-87/88）：0+1 全量重扫 8562（noV 6837 + Valeria 125 + 守约双模态 1600；3934 unique roster）→ 新增 32 支候选 → 0+1 216 行 / 209 unique team；总 rows 1163 / unique rowId 1163 / 重复 0；分布 0+0 142、0+1 216、1+0 142、1+1 142、2+1 142、4+1 143、6+1 118、6+5 118；13/13 平衡目标通过：top10 ≥2主C 5/10、≥3 0；top20 ≥2 9/20、≥3 0；exact 4/10、6/20；support 6/10、11/20；best exact 5,455,374/top1 5,705,573=95.6%；top1/best 1.046；carry 762；0+1 top10 霜序 3、陆+霜序 1；高金 28 行（carry 18 + core 10）5/5 非主C core 保留；E6 星遥 held 沿用。",
+        "阈值重算：G2 4,195,322.94 / G3 5,135,715.35（0+1 top9 主C单位升序第4/第7；before 4,582,478.81 / 5,043,759.76）。4+1 已知双C队复评 6,193,158.94 vs 12,649,867.88=48.96% → **未成立**（beatsBetterSingle=false、applicableTiers=[]；本轮未重搜 4+1 全组合）；dual-core / team-axes / 推荐 / before-after 同步 v8。",
+        "范围与验证：其他 8 档为 v7 roster 全量重评（1198 唯一 spec/tier，final rules；非重新全量搜索）；高金 6+1/6+5 28 行 + 旧 30 specs 重排（已排除含星遥候选）；validate-v7 0 error、v8-check 13/13、rules 6/6、gen-check OK、raw 6/6 未变；sim 34/35（仅 loadout.gen 沙箱 spawn EPERM，手动 gen-check OK）。",
+        "UI/API v8（task-88）：server `readTeamRanking()` 接受 TeamRankingUnifiedV7 并兼容 V6；`GET /api/team-ranking` 200 / rows 1163 / 阈值 / dual meta 未成立（临时 8799 实测后停）；页面 4+1 文案 data-driven「未成立（未重搜全组合）」6,193,159 vs 12,649,868 / 48.96% / applicableTiers=[]，清旧「4+1 成立 / 6.2849M / 103.17%」；版本标签/报告链接改 v8；team-ranking-ui.test.mjs 11 passed；npm test exit 0；skill-raw / luyanhui-portraits 相关断言同步 task-85/88。",
+        "版本与构建：Release 1.2.6（root / electron package / About）；Android versionCode 73 / versionName 1.2.6；public/changelog.js + CHANGELOG.md 同步；sim/data.js 重生成 dcchVersion=1.2.6；exe + ZIP + APK + SHA256SUMS；正式 release keystore（同 1.2.5 正式证书）；旧 1.0.0–1.2.5 产物保留。",
+      ],
+    },
     {
       version: '1.2.5',
       releaseName: 'Release 1.2.5',

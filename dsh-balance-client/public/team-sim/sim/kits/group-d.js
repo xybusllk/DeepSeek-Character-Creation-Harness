@@ -1,4 +1,4 @@
-/* DCCH team-sim · kits group-d (2026-12-28 task-22, v2 "核心机制版")
+﻿/* DCCH team-sim · kits group-d (2026-12-28 task-22, v2 "核心机制版")
  *
  * 5 名原未实装角色（洛伦莎·维恩 / 霜序 / 卫暖 / 『K』 / 沈砚）的核心战斗套件：
  *   - 洛伦莎：电枢(0-6) / 磁约束 / 引雷层数 1→3→5 / 余震 / 权阶 1·2·4·6 / 4p / 天赋触发；
@@ -115,11 +115,6 @@
           strike(ctx, ts[i], 1.5, { target: ts[i], sourceKind: 'resonance' })
           if (!ts[i].alive) continue
           ctx.applyAnomaly(ts[i], { element: 'lightning', stacks: 1 })
-          if (ts[i].alive) b.addStatus(ts[i], {
-            id: '引雷·压场', name: '引雷·压场', kind: 'debuff', duration: 1, durationUnit: 'natural', tickSource: 'natural',
-            stackPolicy: 'refresh', unremovable: true, mods: [{ key: 'atk', mode: 'pct', value: -0.50 }],
-            description: '被超导线圈命中：攻击力 −50%，持续 1 回合。',
-          }, { source: me })
         }
         b.addResource(me, '电枢', 2, { cap: 6 })
         if (anchor(me) >= 6) { enterConstraint(b, me); b.advanceAction(me, 0.2) }
@@ -207,9 +202,10 @@
       })
       battle.on('bloomCast', function (ev) { if (me.alive && ev && ev.actor === me) addAftershock(battle, me) })
       // 2026-12-29 task-34：绽放响应 → 引擎原生 reaction（bloomCast → auto cast bloom）；before 里给「下 3 次 +24%」充能 3 层。
+      // task-85 机制拆分：只响应非 path 主C 队友（副C/辅助/生存）的绽放；其他主C不再给洛伦莎白送额外回合/充能。
       battle.addReaction({
         id: 'lorena-bloom-response', on: 'bloomCast', owner: me, skillKey: 'bloom',
-        when: function (ev) { return !!(ev && ev.actor && ev.actor !== me && ev.actor.side === me.side && !ev.actor.__reactionBusy) },
+        when: function (ev) { return !!(ev && ev.actor && ev.actor !== me && ev.actor.side === me.side && !ev.actor.__reactionBusy && root.DCCHSimData.characters[ev.actor.charId].path !== 'dps') },
         before: function () { me.__lorenaBloomCharges = 3 },
         target: function (ev) { return (ev.targetIds && ev.targetIds[0]) || (ev.target && ev.target.id) || (battle.aliveEnemies()[0] && battle.aliveEnemies()[0].id) },
       })
@@ -455,6 +451,28 @@
         id: 'shuangxu-field-vuln', vuln: 0.15,
         when: function (info) { return inField(battle) && info.source && info.source.side === me.side && info.element === 'ice' },
       })
+      // task-85：霜序新增通用易伤/破防——对持有「霜结」或处于「冻结」的敌人，全队伤害 +15%、无视 15% 防御。
+      function frostMarked(t) {
+        if (!t || t.side === me.side) return false
+        return (battle.getStacks(t, '霜结') > 0) || (t.anomalies && t.anomalies.ice && t.anomalies.ice.frozen)
+      }
+      battle.addDamageModifier({
+        id: 'shuangxu-frost-generic-vuln', vuln: 0.15,
+        when: function (info) { return battle.rules.task85Balance === true && me.alive && info.source && info.source.side === me.side && frostMarked(info.target) },
+      })
+      battle.addDamageModifier({
+        id: 'shuangxu-frost-generic-pen', pen: 0.20,
+        when: function (info) {
+          return battle.rules.task85Balance === true && me.alive && info.source && info.source.side === me.side && frostMarked(info.target) &&
+            !info.isAnomaly && !info.isTrue && (info.category === 'direct' || info.category === 'additional')
+        },
+      })
+      // A2：「孤星协奏」+30% 全队伤害——恰好 1 名 path 主C 且无洛伦莎/群星誓约；孤星取最高（霜序优先）。
+      battle.addDamageModifier({ id: 'shuangxu-lone-aria', bonus: 0.30, when: function (info) {
+        if (!battle._task85LoneEligible || !battle._task85LoneEligible()) return false;
+        if (!me.alive || !info.source || info.source.side !== me.side) return false;
+        return true;
+      } })
       // 恒温层②：每有 1 个冻结敌人，我方全体暴击率 +4%，最多 3 层
       for (var k = 1; k <= 3; k++) (function (kk) {
         battle.addDamageModifier({
@@ -711,7 +729,9 @@
       if (me.__k && me.__k.autoBusy) return
       var cap = ledgerCap(b, me)
       var cur = num(t.__kLedger, 0)
-      t.__kLedger = Math.min(cap, cur + ev.value * ratio(me))
+      // task-85 机制拆分：其他 path 主C 的伤害只按 15% 记入（不再被多主C 队友双倍喂养）；K 自身与功能位仍按原倍率。
+      var recRatio = (ev.source !== me && ev.source && root.DCCHSimData.characters[ev.source.charId] && root.DCCHSimData.characters[ev.source.charId].path === 'dps') ? 0.15 : ratio(me)
+      t.__kLedger = Math.min(cap, cur + ev.value * recRatio)
       syncLedgerDisplay(b, me)
       if (t.__kLedger >= cap - 1e-6) {
         if (!me.__k) me.__k = { lastAutoRound: -99, autoBusy: false }
@@ -755,9 +775,9 @@
     function afterSettle(b, me, opts, fulls) {
       // 划重点：结算时自身暴击伤害 +20%，持续 1 自然回合
       b.addStatus(me, { id: '划重点·暴伤', name: '划重点·暴伤', kind: 'buff', duration: 1, durationUnit: 'natural', tickSource: 'natural', stackPolicy: 'replace', unremovable: true, mods: [{ key: 'critDmg', value: 0.20 }], description: '结算「复伤记录」时，自身暴击伤害 +20%，持续 1 自然回合。' }, { source: me })
-      // 一同上课：全队伤害加深 +5%，2 自然回合，最多 2 层
-      var as = b.aliveAllies()
-      for (var i = 0; i < as.length; i++) b.addStatus(as[i], { id: '一同上课·伤害加深', name: '一同上课·伤害加深', kind: 'buff', duration: 2, durationUnit: 'natural', tickSource: 'natural', maxStacks: 2, stackPolicy: 'add', unremovable: true, mods: [{ key: 'dmgAmp', value: 0.05 }], description: 'K 结算一次「复伤记录」后，我方全体获得 5% 伤害加深，持续 2 自然回合（最多 2 层）。' }, { source: me })
+      // task-85 机制拆分：一同上课 全队伤害加深 → 仅自身（团队版移给陆雁回「末班邮路」领域）。
+      var as = [me]
+      for (var i = 0; i < as.length; i++) b.addStatus(as[i], { id: '一同上课·伤害加深', name: '一同上课·伤害加深', kind: 'buff', duration: 2, durationUnit: 'natural', tickSource: 'natural', maxStacks: 2, stackPolicy: 'add', unremovable: true, mods: [{ key: 'dmgAmp', value: 0.05 }], description: 'K 结算一次「复伤记录」后，自身获得 5% 伤害加深，持续 2 自然回合（最多 2 层）。' }, { source: me })
       // 权阶Ⅱ：K 自己结算复伤记录时也获得「讲义」
       if (hasE(me, 2)) addLecture(b, me, 1)
       // 套装 4p：每次结算后暴击伤害 +20%，持续 2 自然回合，可叠 2 层
@@ -957,7 +977,7 @@
         var as = b.aliveAllies()
         for (var i = 0; i < as.length; i++) b.addStatus(as[i], {
           id: '白垩回响·增伤', name: '白垩回响·增伤', kind: 'buff', duration: 2, durationUnit: 'natural', tickSource: 'natural',
-          stackPolicy: 'replace', unremovable: true, mods: [{ key: 'dmgAmp', value: 0.10 }],
+          stackPolicy: 'replace', unremovable: true, mods: [{ key: 'dmgAmp', value: 0.20 }],
           description: '我方任意「白垩护盾」被击破时，我方全体造成的伤害提高 10%，持续 2 自然回合。',
         }, { source: me })
       }
@@ -1150,25 +1170,25 @@
     function inField(b) { var f = b.getField(FIELD); return !!(f && f.active !== false) }
     function ghDur(me) { return hasE(me, 2) ? 3 : 2 }
     function ghVuln(me) {
-      var v = hasE(me, 2) ? 0.15 : 0.10
+      var v = hasE(me, 2) ? 0.35 : 0.30
       if (hasWeapon(me, WID)) { var t = wpnTier(me); if (t > 0) v += 0.03 + 0.01 * t }
       return v
     }
     function applyGuahao(b, me, t) {
       if (!t || !t.alive || t.side === me.side) return false
       var v = ghVuln(me), dur = ghDur(me)
-      var desc = '挂号：目标受到的我方伤害 +' + Math.round(v * 100) + '%，持续 ' + dur + ' 自然回合（刷新不叠加）；持有者被击倒时陆雁回获得 2 层「回执」。'
+      var desc = '挂号：目标防御 −30%、受到的我方伤害 +' + Math.round(v * 100) + '%，持续 ' + dur + ' 自然回合（刷新不叠加）；持有者被击倒时陆雁回获得 2 层「回执」。'
       var existed = b.getStatus(t, GH)
       if (existed) {
-        existed.mods = [{ key: 'vuln', value: v }]
+        existed.mods = [{ key: 'vuln', value: v }, { key: 'def', mode: 'pct', value: -0.30 }]
         existed.duration = dur; existed.remaining = dur; existed.createdRound = b.round
         existed.description = desc
       }
       var st = b.addStatus(t, {
         id: GH, name: GH, kind: 'debuff', duration: dur, durationUnit: 'natural', tickSource: 'natural',
-        stackPolicy: 'refresh', unremovable: true, mods: [{ key: 'vuln', value: v }], description: desc,
+        stackPolicy: 'refresh', unremovable: true, mods: [{ key: 'vuln', value: v }, { key: 'def', mode: 'pct', value: -0.30 }], description: desc,
       }, { source: me })
-      if (st) { st.duration = dur; st.remaining = dur; st.createdRound = b.round; st.mods = [{ key: 'vuln', value: v }]; st.description = desc }
+      if (st) { st.duration = dur; st.remaining = dur; st.createdRound = b.round; st.mods = [{ key: 'vuln', value: v }, { key: 'def', mode: 'pct', value: -0.30 }]; st.description = desc }
       return true
     }
     function spendHZ(b, me, n, reason) {
@@ -1256,6 +1276,13 @@
         if (fld) {
           var as = b.aliveAllies()
           for (var k = 0; k < as.length; k++) b.advanceAction(as[k], adv)
+          // task-85：接收 K 的「一同上课」团队版 → 领域内全队伤害加深 +10%。
+          b.addStatus(me, {
+            id: 'lyh-field-amp', name: '末班邮路·全员加班', kind: 'buff', duration: dur, durationUnit: 'natural',
+            tickSource: 'natural', stackPolicy: 'replace', unremovable: true,
+            aura: { scope: 'allies', mods: [{ key: 'dmgAmp', value: 0.20 }] },
+            description: '领域内：我方全体伤害加深 +20%（2 自然回合）。',
+          }, { source: me })
           b.say('末班邮路：消耗 ' + consumed + ' 层回执；全体行动提前 ' + Math.round(adv * 100) + '%；领域 ' + dur + ' 自然回合', { level: 2, kind: 'field' })
         } else {
           b.say('末班邮路：场上已有领域 → 领域未展开（不触发行动提前）；本次伤害/挂号/回执消耗照常结算', { level: 2, kind: 'field' })
@@ -1363,6 +1390,13 @@
           return es[battle.rng.int(es.length)].id
         },
       })
+      battle.addDamageModifier({ id: 'lyh-post-aura', bonus: 0.15, when: function (info) { return me.alive && info.source && info.source.side === me.side; } });
+      // A2：「孤星邮路」+30% 全队伤害——恰好 1 名 path 主C 且无洛伦莎/群星誓约；孤星取最高，霜序在场时陆不叠。
+      battle.addDamageModifier({ id: 'lyh-lone-aura', bonus: 0.30, when: function (info) {
+        if (!battle._task85LoneEligible || !battle._task85LoneEligible()) return false;
+        if (!me.alive || !info.source || info.source.side !== me.side) return false;
+        return !battle.units.some(function (u) { return u.side === 'ally' && u.kind === 'character' && u.alive && u.charId === 'char-shuang-xu'; });
+      } });
     }
     return { id: 'char-lu-yanhui', name: '陆雁回', skills: skills, setup: setup }
   })()
@@ -1373,3 +1407,8 @@
   root.DCCHSimKitsD = { VERSION: '2.1.0-core', LORENZA: LORENZA, SHUANGXU: SHUANGXU, WEINUAN: WEINUAN, K: K, SHENYAN: SHENYAN, LUYANHUI: LUYANHUI }
   return root.DCCHSimKitsD
 })(typeof globalThis !== 'undefined' ? globalThis : this)
+
+
+
+
+

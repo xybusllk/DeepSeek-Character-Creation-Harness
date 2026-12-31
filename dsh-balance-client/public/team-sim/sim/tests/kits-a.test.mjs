@@ -532,10 +532,9 @@ test('Karni: 绝罚 120 能 → 全体+1裁决 → 880% → sweep 逐个处决 �
   const ord = b.getStatus(K, 'order');
   assert.ok(ord);
   assert.equal(ord.remaining, 2);
-  // task-18：秩序改为 aura on source（挂在卡尔身上）→ mods 在 aura.mods
-  assert.ok(ord.aura, '秩序应为 aura on 卡尔');
-  assert.equal(ord.mods, null);
-  near(ord.aura.mods.find(m => m.key === 'dmgBonus').value, 0.10, 1e-9);
+  // task-85：卡尔「秩序」团队物理增益拆给物理生存位罗兰达；卡尔只保留自身增益（aura 移除）。
+  assert.equal(ord.aura, null, 'task-85：卡尔秩序不再提供 team aura');
+  near(ord.mods.find(m => m.key === 'dmgBonus').value, 0.10, 1e-9);
   // 绝罚内处决击杀不发额外回合（此处不死）；且绝罚 sweep 不发额外回合
   // 用 E6：裁决 +2，sweep 全体（即使 0 层也处决）
   const e6 = mkBattle('char-karni', Object.assign({}, BARE, { eidolon: 6 }), [dummy(1), dummy(2)]);
@@ -545,8 +544,8 @@ test('Karni: 绝罚 120 能 → 全体+1裁决 → 880% → sweep 逐个处决 �
   assert.equal(records(e6.b, x => x.label === '处决·主段').length, 2, 'E6: all enemies executed');
   const ord6 = e6.b.getStatus(e6.u, 'order');
   assert.ok(ord6);
-  near(ord6.aura.mods.find(m => m.key === 'dmgBonus').value, 0.15, 1e-9, 'E4 strengthens order');
-  assert.ok(ord6.aura.mods.find(m => m.key === 'damageReduction'), 'E4 order damageReduction');
+  near(ord6.mods.find(m => m.key === 'dmgBonus').value, 0.15, 1e-9, 'E4 strengthens order');
+  assert.ok(ord6.mods.find(m => m.key === 'damageReduction'), 'E4 order damageReduction');
   // 额外回合：E6 最多 2 次/自然回合（计数）
   assert.equal(e6.b.getEnergy(e6.u), 40);
 });

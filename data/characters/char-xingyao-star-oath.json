@@ -261,8 +261,7 @@
   "tags": [
     "终结技伤害较高",
     "主力输出",
-    "伤害加深",
-    "团结一致"
+    "伤害加深"
   ],
   "generation": "G2",
   "remake": {
@@ -326,64 +325,64 @@
         "slot": "普攻",
         "type": "单攻",
         "name": "璀璨之星",
-        "energyGain": 0.0,
-        "energyCost": 0.0
+        "energyGain": 0,
+        "energyCost": 0
       },
       {
         "mode": "默认",
         "slot": "元素共鸣",
         "type": "群攻",
         "name": "璀璨之星·功率解放",
-        "energyGain": 0.0,
-        "energyCost": 0.0
+        "energyGain": 0,
+        "energyCost": 0
       },
       {
         "mode": "默认",
         "slot": "天赋",
         "type": "治疗",
         "name": "与世无争",
-        "energyGain": 0.0,
-        "energyCost": 0.0
+        "energyGain": 0,
+        "energyCost": 0
       },
       {
         "mode": "默认",
         "slot": "终结技",
         "type": "弹射",
         "name": "比群星更闪耀的",
-        "energyGain": 0.0,
-        "energyCost": 0.0
+        "energyGain": 0,
+        "energyCost": 0
       },
       {
         "mode": "默认",
         "slot": "强化普攻",
         "type": "扩散",
         "name": "追忆-白矮坍堕",
-        "energyGain": 0.0,
-        "energyCost": 0.0
+        "energyGain": 0,
+        "energyCost": 0
       },
       {
         "mode": "默认",
         "slot": "强化共鸣",
         "type": "弹射",
         "name": "追忆-新星爆发",
-        "energyGain": 0.0,
-        "energyCost": 0.0
+        "energyGain": 0,
+        "energyCost": 0
       },
       {
         "mode": "默认",
         "slot": "剧情叙事",
         "type": "其他",
         "name": "溯忆",
-        "energyGain": 0.0,
-        "energyCost": 0.0
+        "energyGain": 0,
+        "energyCost": 0
       },
       {
         "mode": "默认",
         "slot": "剧情叙事",
         "type": "其他",
         "name": "忆库",
-        "energyGain": 0.0,
-        "energyCost": 0.0
+        "energyGain": 0,
+        "energyCost": 0
       }
     ],
     "skillBlocks": [
@@ -392,8 +391,8 @@
         "mode": "默认",
         "slot": "普攻",
         "type": "单攻",
-        "energyGain": 0.0,
-        "energyCost": 0.0,
+        "energyGain": 0,
+        "energyCost": 0,
         "description": "8%最大生命值冰属性伤害；+1共鸣指数",
         "extra": {}
       },
@@ -402,8 +401,8 @@
         "mode": "默认",
         "slot": "元素共鸣",
         "type": "群攻",
-        "energyGain": 0.0,
-        "energyCost": 0.0,
+        "energyGain": 0,
+        "energyCost": 0,
         "description": "消耗当前生命5%；敌方全体16%最大生命值冰属性伤害；−1共鸣指数；获得2层「星忆」（上限10）",
         "extra": {}
       },
@@ -412,8 +411,8 @@
         "mode": "默认",
         "slot": "天赋",
         "type": "治疗",
-        "energyGain": 0.0,
-        "energyCost": 0.0,
+        "energyGain": 0,
+        "energyCost": 0,
         "description": "若自身一回合内未被选为攻击目标，则自身回合开始时回复20%最大生命值，并获得1层「星忆」，若自身被攻击，获得6%冰属性伤害加深，持续2回合，可叠加4层，叠加时刷新持续时间，获得一层「星忆」\n当千语星遥·群星誓约在场时我方全体全属性伤害提高10%",
         "extra": {}
       },
@@ -422,8 +421,8 @@
         "mode": "默认",
         "slot": "终结技",
         "type": "弹射",
-        "energyGain": 0.0,
-        "energyCost": 0.0,
+        "energyGain": 0,
+        "energyCost": 0,
         "description": "消耗10层「星忆」；展开领域「灿星」，自身获得强化元素共鸣「追忆-新星爆发」与强化普攻「追忆-白矮坍堕」，并立即解除所有负面状态；领域内自身暴击率+20%/暴击伤害+40%，我方全体均可为自身叠加「星忆」，除自己外的我方单位每次行动叠1层；随后立即行动；终结技状态持续5次行动，期间所有增益效果不会损耗；5次行动完成后对敌方全体造成45%最大生命值冰属性伤害；若第5次行动后仍持有「星忆」，每层消耗并额外对随机敌方单体造成10次8.5%最大生命值冰属性伤害（优先弹射未被本次额外攻击打击过的目标）；上述两段均为终结技伤害；攻击完成后退出终结技状态，并关闭领域、使自身行动延后10%",
         "extra": {}
       },
@@ -432,8 +431,8 @@
         "mode": "默认",
         "slot": "强化普攻",
         "type": "扩散",
-        "energyGain": 0.0,
-        "energyCost": 0.0,
+        "energyGain": 0,
+        "energyCost": 0,
         "description": "单体35%+相邻30%最大生命值冰属性伤害；每命中1名敌人获得1层「星忆」（一次行动最多3层，可溢出，最多10层）；等级系数与「璀璨之星」共用；不回复共鸣指数",
         "extra": {}
       },
@@ -442,8 +441,8 @@
         "mode": "默认",
         "slot": "强化共鸣",
         "type": "弹射",
-        "energyGain": 0.0,
-        "energyCost": 0.0,
+        "energyGain": 0,
+        "energyCost": 0,
         "description": "消耗「星忆」（最多3层，上限10层），每层对随机敌方单体造成6次30%最大生命值冰属性伤害；若消耗5层，额外对敌方全体造成45%最大生命值冰属性伤害；等级系数与「璀璨之星·功率解放」共用；不消耗共鸣指数",
         "extra": {}
       },
@@ -452,8 +451,8 @@
         "mode": "默认",
         "slot": "剧情叙事",
         "type": "其他",
-        "energyGain": 0.0,
-        "energyCost": 0.0,
+        "energyGain": 0,
+        "energyCost": 0,
         "description": "可以读取任意人或物品以往在该主体上发生的任何事并记录在「忆库」中\n剧情 / 叙事技能；不计入战斗评分。",
         "extra": {}
       },
@@ -462,8 +461,8 @@
         "mode": "默认",
         "slot": "剧情叙事",
         "type": "其他",
-        "energyGain": 0.0,
-        "energyCost": 0.0,
+        "energyGain": 0,
+        "energyCost": 0,
         "description": "一个用于存放所见往事的数据库的，载体是一块毫无品牌标识的平板电脑，但似乎有着无限的储存空间\n剧情 / 叙事技能；不计入战斗评分。",
         "extra": {}
       }
